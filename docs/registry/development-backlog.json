@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "updatedAt": "2026-11-16",
   "sourceOfTruth": "docs/registry/requirement-traceability.json",
-  "nextExecutableDevelopmentTask": "Continue individual source checks for the 109 source-tagged web-confirmed URLs, then verify API signatures, licenses, supported Windows versions, dependencies, and provider limitations across all 158 distinct URLs; source-level retrieval is not implementation validation.",
+  "nextExecutableDevelopmentTask": "Complete per-assignment API signature, license, supported-Windows, dependency, provider-limit, and acceptance-evidence validation for all 365 reference assignments; source-level retrieval is not implementation validation.",
   "requirements": [
     {
       "requirementId": "implementation.configuration.settings-import-export",
@@ -58,16 +58,16 @@
       "dependencies": [],
       "implementationStatus": "PARTIAL_VERIFIED",
       "verificationStatus": "PARTIAL",
-      "remainingWork": "The supplied 73-menu × 5-reference matrix is a canonical 365-assignment requirement source with 158 distinct URLs. All 49 candidate-direct-link URLs have limited source-level checks; 109 source-tagged web-confirmed URLs remain unopened. Complete API signatures/versions, licenses, supported Windows versions, dependencies, provider limitations, and acceptance-evidence validation for every source and assignment before implementation.",
+      "remainingWork": "The supplied 73-menu × 5-reference matrix is a canonical 365-assignment requirement source with 158 distinct URLs. All 49 candidate-direct-link URLs and all 109 source-tagged web-confirmed URLs have limited source-level checks. Complete API signatures/versions, licenses, supported Windows versions, dependencies, provider limitations, and acceptance-evidence validation for every source and assignment before implementation.",
       "blockingConditions": [
         "No complete API/license/platform/dependency compatibility review has been completed; current source-level checks are partial and do not establish implementation suitability."
       ],
       "evidence": [
         "scripts/generate_traceability.py imported all 365 assignments and verified 73 route names, five references per menu, unique assignment IDs, and 158 distinct URLs.",
-        "docs/registry/technical-reference-validation.json records 49 limited source-level checks. Five supplied URLs returned 404; alternate official pages were found for three and two remain unresolved. One vendor URL returned 403. No integration suitability is asserted.",
+        "docs/registry/technical-reference-validation.json records 158 limited source-level checks across all distinct URLs, including all 109 web-confirmed references and 49 candidate-direct-link references. Five supplied URLs returned 404; alternate official pages were found for three and two remain unresolved. One vendor URL returned 403. No integration suitability is asserted.",
         "Reference source tags are recorded as provenance only; they do not establish API, license, platform, or dependency compatibility."
       ],
-      "nextExecutableTask": "Open the 109 source-tagged web-confirmed URLs and complete API, license, Windows support, dependency, provider-limitation, and acceptance checks for all 158 unique sources."
+      "nextExecutableTask": "Validate APIs, licenses, platform support, dependencies, provider limitations, and evidence requirements for each of the 365 assignments; document unsupported and unresolved references without inferring compatibility."
     },
     {
       "requirementId": "implementation.application-health.privileged-worker",
