@@ -9,6 +9,15 @@ namespace HyperBoostX.Tests;
 
 public sealed class ShellTests
 {
+    private static void AssertWmiProviderObserved(DiagnosticReport report,string provider)
+    {
+        var facts=report.Facts.Where(f=>f.Source.Contains(provider,StringComparison.Ordinal)).ToArray();
+        Assert.NotEmpty(facts);
+        Assert.True(facts.Any(f=>f.Availability=="Available")||
+                    facts.Any(f=>f.Name=="Provider unavailable"&&f.Availability=="Unavailable"),
+            $"Expected {provider} data or an explicit unavailable result.");
+    }
+
     private static void Run(Action<ShellViewModel> test)
     {
         Exception? error=null;
@@ -143,6 +152,8 @@ public sealed class ShellTests
     [Fact]public async Task StartupDiagnosticsReportBootTimesOrExplicitUnavailableValues()
     {
         var report=await new Diagnostics().ScanAsync("Startup",default);
+        AssertWmiProviderObserved(report,"Win32_Service");
+        AssertWmiProviderObserved(report,"MSFT_ScheduledTask");
         foreach(var name in new[]{"Windows boot time","Windows main-path boot time","Startup completion time"})
         {
             var measurement=report.Facts.Single(f=>f.Name==name);
@@ -151,5 +162,11 @@ public sealed class ShellTests
             if(measurement.Availability=="Unavailable")Assert.Equal("Unavailable",measurement.Value);
             else Assert.Equal("Measured",measurement.Quality);
         }
+    }
+    [Fact]public async Task WindowsDiagnosticsExposeReadOnlyServiceAndTaskInventoryResults()
+    {
+        var report=await new Diagnostics().ScanAsync("Windows",default);
+        AssertWmiProviderObserved(report,"Win32_Service");
+        AssertWmiProviderObserved(report,"MSFT_ScheduledTask");
     }
 }

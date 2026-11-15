@@ -153,7 +153,7 @@ public static class FeatureRouteCatalog
             "Device inventory depends on Windows properties and access rights; vendor-specific utility management is not supported.",
             "Driver Health", "Device Manager");
         Add(RouteSupport.Limited, "Startup",
-            "Startup observations, selected current-user Run-entry recovery and Diagnostics-Performance boot durations when logged are available. Boot impact and full startup-source coverage are not implemented.",
+            "Registry/folder startup entries, auto-start services, scheduled tasks when the Windows provider is available, selected current-user Run-entry recovery and Diagnostics-Performance boot durations when logged are available. Startup-trigger attribution and impact estimates are not implemented.",
             "Startup Manager");
         Add(RouteSupport.Limited, "Apps",
             "Installed application observations are available. Bulk debloating and package removal are not implemented.",
@@ -210,11 +210,11 @@ public static class FeatureRouteCatalog
         Add(RouteSupport.Unsupported, "Hardware",
             "Read-only Windows boot-event duration is shown on Startup when available. Boot optimization and comparable application launch-time measurements are not implemented.",
             "Boot Optimizer", "App Load Optimizer");
-        Add(RouteSupport.Unsupported, "Windows",
-            "No safe, dependency-aware Windows Service action provider is implemented.",
+        Add(RouteSupport.Limited, "Windows",
+            "Read-only service inventory is available; service status changes and dependency-aware mutations are not implemented.",
             "Windows Services");
-        Add(RouteSupport.Unsupported, "Windows",
-            "Scheduled task inventory and modification are not implemented.",
+        Add(RouteSupport.Limited, "Windows",
+            "Read-only scheduled task inventory is available when the Windows provider responds; startup-trigger attribution and task modification are not implemented.",
             "Scheduled Tasks");
         Add(RouteSupport.Unsupported, "Storage",
             "User-selected duplicate discovery and large-file analysis are not implemented.",

@@ -141,6 +141,8 @@ public sealed class Diagnostics
                 {
                     var path=Environment.GetFolderPath(folder);if(Directory.Exists(path))foreach(var file in Directory.EnumerateFiles(path).Take(200))Add(Path.GetFileName(file),folder.ToString(),"Startup folder");
                 }
+                await Query(@"root\cimv2","SELECT Name,DisplayName,State,StartMode FROM Win32_Service WHERE StartMode='Auto'","Name","DisplayName","State","StartMode");
+                await Query(@"root\Microsoft\Windows\TaskScheduler","SELECT TaskName,TaskPath,State,Enabled FROM MSFT_ScheduledTask","TaskName","TaskPath","State","Enabled");
                 var boot=ReadLatestBootMeasurement();
                 facts.Add(new("Latest boot event",boot.EventTime?.ToLocalTime().ToString("G",CultureInfo.CurrentCulture)??"Unavailable",boot.Source,boot.EventTime is null?"Unavailable":"Direct",boot.EventTime is null?"Unavailable":"Available"));
                 facts.Add(new("Windows boot time",boot.WindowsBootTime is {} total?$"{total.TotalMilliseconds:F0} ms":"Unavailable",boot.Source,boot.WindowsBootTime is null?"Unavailable":"Measured",boot.WindowsBootTime is null?"Unavailable":"Available"));
@@ -167,7 +169,8 @@ public sealed class Diagnostics
                 Firewall(facts);PendingReboot(facts,findings);break;
             case "Windows":
                 await Query(@"root\cimv2","SELECT Caption,Version,BuildNumber,OSArchitecture,LastBootUpTime FROM Win32_OperatingSystem","Caption","Version","BuildNumber","OSArchitecture","LastBootUpTime");
-                await Query(@"root\cimv2","SELECT Name,State,StartMode FROM Win32_Service WHERE Name='wuauserv' OR Name='BITS' OR Name='WinDefend' OR Name='Audiosrv' OR Name='MpsSvc'","Name","State","StartMode");
+                await Query(@"root\cimv2","SELECT Name,DisplayName,State,StartMode FROM Win32_Service","Name","DisplayName","State","StartMode");
+                await Query(@"root\Microsoft\Windows\TaskScheduler","SELECT TaskName,TaskPath,State,Enabled FROM MSFT_ScheduledTask","TaskName","TaskPath","State","Enabled");
                 await Query(@"root\cimv2","SELECT HotFixID,Description,InstalledOn FROM Win32_QuickFixEngineering","HotFixID","Description","InstalledOn");
                 PendingReboot(facts,findings);break;
             case "Power":
