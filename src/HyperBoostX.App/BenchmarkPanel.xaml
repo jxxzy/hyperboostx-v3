@@ -1,0 +1,19 @@
+<UserControl x:Class="HyperBoostX.App.BenchmarkPanel" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+ <StackPanel>
+  <TextBlock Text="BENCHMARK LAB" Foreground="{DynamicResource AccentBrush}" FontWeight="Bold"/>
+  <WrapPanel Margin="0,12"><Button Content="Run CPU benchmark · 3 seconds" Command="{Binding CpuBenchmarkCommand}"/><Button Content="Run storage benchmark · 64 MiB" Command="{Binding StorageBenchmarkCommand}"/></WrapPanel>
+  <TextBlock Text="Tes lokal mengukur throughput SHA-256 atau I/O file. Hasil tersimpan di Reports dan tidak dikonversi menjadi skor FPS." Foreground="{DynamicResource MutedBrush}"/>
+  <TextBlock Text="Catat hasil capture Anda atau impor CSV. Angka diberi label User Reported; aplikasi tidak mengarang FPS atau mengklaim pengukuran GPU otomatis." Margin="0,10,0,15"/>
+  <Grid IsEnabled="{Binding Busy,Converter={StaticResource InverseBool}}">
+   <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+   <StackPanel Margin="0,0,12,0"><TextBlock Text="Game / workload"/><TextBox Text="{Binding BenchmarkGame,UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Benchmark game" Margin="0,5,0,12"/><TextBlock Text="Average FPS"/><TextBox Text="{Binding BenchmarkAverage,UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Average FPS" Margin="0,5,0,12"/></StackPanel>
+   <StackPanel Grid.Column="1"><TextBlock Text="1% low FPS"/><TextBox Text="{Binding BenchmarkLow,UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="1% low FPS" Margin="0,5,0,12"/><TextBlock Text="Average frametime (ms)"/><TextBox Text="{Binding BenchmarkFrametime,UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Average frametime" Margin="0,5,0,12"/></StackPanel>
+  </Grid>
+  <TextBlock Text="Notes: resolution, settings, capture tool, workload"/><TextBox Text="{Binding BenchmarkNotes,UpdateSourceTrigger=PropertyChanged}" Margin="0,5,0,12"/>
+  <WrapPanel Margin="0,0,0,12"><Button Content="Save benchmark" Command="{Binding AddBenchmarkCommand}"/><Button Content="Import CSV" Command="{Binding ImportBenchmarkCommand}"/></WrapPanel>
+  <TextBlock Text="CSV: game,avg_fps,one_percent_low_fps,average_frametime_ms,notes (decimal point; max 200 rows). Import is validated completely before saving." Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,14"/>
+  <TextBlock Text="Selected result"/><ComboBox ItemsSource="{Binding BenchmarkHistory}" SelectedItem="{Binding SelectedBenchmark}" AutomationProperties.Name="Benchmark results" Margin="0,5,0,12"/>
+  <TextBlock Text="Baseline for comparison"/><ComboBox ItemsSource="{Binding BenchmarkHistory}" SelectedItem="{Binding BaselineBenchmark}" AutomationProperties.Name="Benchmark baseline" Margin="0,5,0,12"/>
+  <Button Content="Compare selected with baseline" Command="{Binding CompareBenchmarksCommand}" HorizontalAlignment="Left" Margin="0,0,0,20"/>
+ </StackPanel>
+</UserControl>

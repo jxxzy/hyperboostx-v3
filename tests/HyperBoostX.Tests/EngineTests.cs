@@ -1,0 +1,202 @@
+using System.Text;
+using System.IO;
+using HyperBoostX.Core;
+using HyperBoostX.Windows;
+using Xunit;
+
+namespace HyperBoostX.Tests;
+
+public sealed class EngineTests:IDisposable
+{
+    private readonly string _root=Path.Combine(Path.GetTempPath(),"HyperBoostX-tests",Guid.NewGuid().ToString("N"));
+    private readonly FakeAction _action=new();
+    private Journal Store=>new(_root,new TestProtector());
+    private ActionEngine Engine(string? block=null)=>new([_action],Store,new SafetyGuard(()=>block),"test-owner");
+    [Fact]public async Task ApplyPersistsBeforeAndVerifiesRollback()
+    {
+        var e=Engine();var p=await e.PreviewAsync("test","",default);var c=await e.ApplyAsync(p.Token,true,null,default);
+        Assert.Equal("Verified",c.Status);Assert.Equal("1",_action.State.Value);Assert.Equal("0",Store.Find(c.Id).Before.Value);
+        var undone=await e.RollbackAsync(c.Id,true,default);Assert.Equal("RolledBack",undone.Status);Assert.Equal("0",_action.State.Value);
+    }
+    [Fact]public async Task ConsentRequiredAndDoesNotConsumePreview()
+    {
+        var e=Engine();var p=await e.PreviewAsync("test","",default);
+        await Assert.ThrowsAsync<HbxException>(()=>e.ApplyAsync(p.Token,false,null,default));Assert.Equal(0,_action.Writes);
+        Assert.Equal("Verified",(await e.ApplyAsync(p.Token,true,null,default)).Status);
+    }
+    [Fact]public async Task PreviewCannotBeReplayed()
+    {
+        var e=Engine();var p=await e.PreviewAsync("test","",default);await e.ApplyAsync(p.Token,true,null,default);
+        await Assert.ThrowsAsync<HbxException>(()=>e.ApplyAsync(p.Token,true,null,default));Assert.Equal(1,_action.Writes);
+    }
+    [Fact]public async Task StalePreviewNeverWrites()
+    {
+        var e=Engine();var p=await e.PreviewAsync("test","",default);_action.State=new(true,"Int","2");
+        await Assert.ThrowsAsync<HbxException>(()=>e.ApplyAsync(p.Token,true,null,default));Assert.Equal(0,_action.Writes);
+    }
+    [Fact]public async Task AlreadyDesiredIsNotRewritten()
+    {
+        _action.State=new(true,"Int","1");var e=Engine();var p=await e.PreviewAsync("test","",default);
+        var c=await e.ApplyAsync(p.Token,true,null,default);Assert.Equal("AlreadyDesiredState",c.Status);Assert.Equal(0,_action.Writes);Assert.False(c.Recoverable);
+    }
+    [Fact]public async Task ExternalDriftIsNeverOverwritten()
+    {
+        var e=Engine();var p=await e.PreviewAsync("test","",default);var c=await e.ApplyAsync(p.Token,true,null,default);
+        _action.State=new(true,"Int","2");var result=await e.RollbackAsync(c.Id,true,default);
+        Assert.Equal("ConflictDetected",result.Status);Assert.Equal("2",_action.State.Value);Assert.Equal(1,_action.Writes);
+    }
+    [Fact]public async Task WrongOwnerCannotRestore()
+    {
+        var e=Engine();var p=await e.PreviewAsync("test","",default);var c=await e.ApplyAsync(p.Token,true,null,default);
+        var foreign=new ActionEngine([_action],Store,new SafetyGuard(()=>null),"foreign");
+        await Assert.ThrowsAsync<HbxException>(()=>foreign.RollbackAsync(c.Id,true,default));Assert.Equal("1",_action.State.Value);
+    }
+    [Fact]public async Task UnknownActionBlocked()=>await Assert.ThrowsAsync<HbxException>(()=>Engine().PreviewAsync("powershell.exe","-command evil",default));
+    [Fact]public async Task MandatoryGuardBlocksRegardlessOfUi()=>await Assert.ThrowsAsync<HbxException>(()=>Engine("Managed device").PreviewAsync("test","",default));
+    [Fact]public async Task FailedReadbackIsNotSuccess()
+    {
+        _action.IgnoreWrite=true;var e=Engine();var p=await e.PreviewAsync("test","",default);
+        var c=await e.ApplyAsync(p.Token,true,null,default);Assert.Equal("FailedRestored",c.Status);Assert.Equal("0",_action.State.Value);
+    }
+    [Fact]public async Task ExceptionAfterMutationCompensates()
+    {
+        _action.ThrowAfterApply=true;var e=Engine();var p=await e.PreviewAsync("test","",default);
+        var c=await e.ApplyAsync(p.Token,true,null,default);Assert.Equal("FailedRestored",c.Status);Assert.Equal("0",_action.State.Value);
+    }
+    [Fact]public async Task CrashIntentCanBeRestoredByNewEngine()
+    {
+        var c=new Change{ActionId="test",Before=new(true,"Int","0"),Desired=new(true,"Int","1"),Owner="test-owner",Status="Applying"};Store.Save(c);_action.State=c.Desired;
+        Assert.Equal("RolledBack",(await Engine().RollbackAsync(c.Id,true,default)).Status);
+    }
+    [Fact]public async Task GlobalOperationLockPreventsConcurrentChanges()
+    {
+        var e=Engine();var p=await e.PreviewAsync("test","",default);using var held=Store.Acquire();
+        await Assert.ThrowsAsync<IOException>(()=>e.ApplyAsync(p.Token,true,null,default));Assert.Equal(0,_action.Writes);
+    }
+    [Fact]public async Task BackupFailurePreventsMutation()
+    {
+        var e=Engine();var p=await e.PreviewAsync("test","",default);
+        var recovery=Path.Combine(_root,"Recovery");Directory.Move(recovery,recovery+"-moved");File.WriteAllText(recovery,"not a directory");
+        await Assert.ThrowsAnyAsync<IOException>(()=>e.ApplyAsync(p.Token,true,null,default));Assert.Equal(0,_action.Writes);
+    }
+    [Theory][InlineData("../outside")][InlineData("C:\\outside")][InlineData("file:stream")]
+    public void UnsafePathsAreBlocked(string path)=>Assert.Throws<HbxException>(()=>SafePaths.Under(_root,path));
+    [Theory][InlineData("Windows Defender")][InlineData("NVIDIA App")][InlineData("vgtray")][InlineData("TRYX KANALI")][InlineData("Realtek Audio")]
+    public void CriticalStartupIsProtected(string name)=>Assert.True(SafetyGuard.ProtectedStartup(name,""));
+    [Fact]public void DpapiRejectsDamagedCiphertext()
+    {
+        var protector=new WindowsProtector();var encrypted=protector.Protect(Encoding.UTF8.GetBytes("restore secret"));encrypted[^1]^=0xFF;
+        Assert.ThrowsAny<System.Security.Cryptography.CryptographicException>(()=>protector.Unprotect(encrypted));
+    }
+    [Fact]public void CsvPreventsFormulaExecution()
+    {
+        var report=new DiagnosticReport("Test",DateTimeOffset.UtcNow,[new("=HYPERLINK(\"bad\")","+cmd","@source")],[]);
+        var csv=ReportExport.Csv(report);Assert.Contains("\"'=",csv);Assert.Contains("\"'+cmd",csv);Assert.Contains("\"'@source",csv);
+    }
+    [Fact]public void RedactionPreservesValidJson()
+    {
+        var report=new DiagnosticReport("Test",DateTimeOffset.UtcNow,[new("secret","C:\\Users\\example\\file token=abcdef at 192.168.1.2","source")],[]);
+        var json=Json.Write(ReportExport.Sanitize(report));Assert.DoesNotContain("abcdef",json);Assert.DoesNotContain("192.168",json);Assert.DoesNotContain("example",json);Assert.NotNull(Json.Read<DiagnosticReport>(json));
+    }
+    [Theory][InlineData("Authorization: Bearer sensitive-token")][InlineData("Authorization=Basic sensitive-token")]
+    public void AuthorizationCredentialsAreFullyRedacted(string input)=>Assert.DoesNotContain("sensitive-token",ReportExport.Redact(input));
+    [Theory][InlineData("  =1+1")][InlineData("\n+cmd")][InlineData("\t@formula")]
+    public void CsvEscapesWhitespacePrefixedFormulas(string input)
+    {
+        var report=new DiagnosticReport("Test",DateTimeOffset.UtcNow,[new(input,"Value","Test")],[]);
+        Assert.Contains("\"'"+input,ReportExport.Csv(report));
+    }
+    [Fact]public void MarkdownIncludesFindings()
+    {
+        var report=new DiagnosticReport("Test",DateTimeOffset.UtcNow,[],[new("Low disk space","2 GiB","Review Storage","Measured")]);
+        var markdown=ReportExport.Markdown(report);Assert.Contains("Low disk space",markdown);Assert.Contains("Review Storage",markdown);
+    }
+    [Fact]public void JournalRecoversFromCorruptDatabase()
+    {
+        var journal=Store;var c=new Change{ActionId="test",Owner="test-owner"};journal.Save(c);
+        File.WriteAllBytes(Path.Combine(_root,"hyperboostx.db"),Encoding.UTF8.GetBytes("corrupt database"));
+        var recovered=Store;Assert.Contains("recovered",recovered.RecoveryNotice);Assert.Equal(c.Id,recovered.History().Single().Id);
+    }
+    [Fact]public async Task ActualWindowsRegistryRoundTripUsesEncryptedRecovery()
+    {
+        var path=@"Software\HyperBoostX\TestLab\"+Guid.NewGuid().ToString("N");
+        try
+        {
+            using(var key=Microsoft.Win32.Registry.CurrentUser.CreateSubKey(path))key.SetValue("EnableTransparency",1,Microsoft.Win32.RegistryValueKind.DWord);
+            var action=new RegistryAction("test.windows","Windows test","Optimize",path,"EnableTransparency",0,"Isolated registry test");
+            var journal=new Journal(_root,new WindowsProtector());
+            var engine=new ActionEngine([action],journal,new SafetyGuard(()=>null),"test-owner");
+            var preview=await engine.PreviewAsync("test.windows","",default);var result=await engine.ApplyAsync(preview.Token,true,null,default);
+            Assert.Equal("Verified",result.Status);Assert.Equal("0",(await action.ReadAsync("",default)).Value);
+            var raw=File.ReadAllBytes(Path.Combine(_root,"Recovery",result.Id+".hbx"));Assert.DoesNotContain("test.windows",Encoding.UTF8.GetString(raw));
+            Assert.Equal("RolledBack",(await engine.RollbackAsync(result.Id,true,default)).Status);Assert.Equal("1",(await action.ReadAsync("",default)).Value);
+        }
+        finally{Microsoft.Win32.Registry.CurrentUser.DeleteSubKey(path,false);}
+    }
+    [Fact]public void NativeSqliteIsPatched()
+    {
+        using var c=new Microsoft.Data.Sqlite.SqliteConnection("Data Source=:memory:");c.Open();using var cmd=c.CreateCommand();cmd.CommandText="SELECT sqlite_version()";
+        Assert.True(Version.Parse((string)cmd.ExecuteScalar()!)>=new Version(3,50,2));
+    }
+    [Fact]public void DamagedRecoveryDoesNotHideHealthyHistory()
+    {
+        var journal=Store;var c=new Change{ActionId="test",Owner="test-owner"};journal.Save(c);
+        File.WriteAllText(Path.Combine(_root,"Recovery",Guid.NewGuid().ToString("N")+".hbx"),"broken JSON");
+        var reopened=Store;reopened.Reconcile();
+        Assert.Contains("1 recovery record",reopened.RecoveryNotice);Assert.Equal(c.Id,reopened.History().Single().Id);
+        Assert.Equal(c, reopened.Find(c.Id));
+    }
+    [Fact]public void CorruptDatabaseAndDamagedRecordStillRecoverHealthyRecords()
+    {
+        var journal=Store;var c=new Change{ActionId="test",Owner="test-owner"};journal.Save(c);
+        File.WriteAllText(Path.Combine(_root,"Recovery",Guid.NewGuid().ToString("N")+".hbx"),"broken JSON");
+        File.WriteAllText(Path.Combine(_root,"hyperboostx.db"),"broken database");
+        Assert.Equal(c.Id,Store.History().Single().Id);
+    }
+    [Fact]public void RecoveryFileCannotImpersonateAnotherRecord()
+    {
+        var journal=Store;var c=new Change{ActionId="test",Owner="test-owner"};
+        File.WriteAllText(Path.Combine(_root,"Recovery",Guid.NewGuid().ToString("N")+".hbx"),Json.Write(c));
+        journal.Reconcile();Assert.Empty(journal.History());Assert.Contains("could not be read",journal.RecoveryNotice);
+    }
+    [Fact]public void ReportsPersistAcrossRestartAndKeepLatestHundred()
+    {
+        var journal=Store;var start=DateTimeOffset.UtcNow;
+        for(var i=0;i<105;i++)journal.SaveReport(new DiagnosticReport("Report "+i,start.AddSeconds(i),[new("Fact","Value","Test")],[]));
+        var reports=Store.Reports();Assert.Equal(100,reports.Count);Assert.Equal("Report 104",reports[0].Center);Assert.Equal("Report 5",reports[^1].Center);
+        Assert.Equal("Value",reports[0].Facts.Single().Value);
+    }
+    [Fact]public async Task RecoveryValidatesOriginalStateInsteadOfRemovedApplyTarget()
+    {
+        var action=new RemovedTargetAction();var journal=Store;
+        var c=new Change{ActionId="removed",Target="deleted-plan",Before=new(true,"Int","0"),Desired=new(true,"Int","1"),Owner="test-owner",Status="Verified"};journal.Save(c);
+        var engine=new ActionEngine([action],journal,new SafetyGuard(()=>"Managed"),"test-owner");
+        Assert.Equal(c.Desired,await engine.VerifyAsync(c.Id,default));
+        Assert.Equal("RolledBack",(await engine.RollbackAsync(c.Id,true,default)).Status);
+    }
+    private sealed class RemovedTargetAction:ISystemAction
+    {
+        private State _state=new(true,"Int","1");
+        public ActionInfo Info=>new("removed","Test","Test","Test","Test","Low","None","Test");
+        public void Validate(string target)=>throw new HbxException("Target was removed");
+        public void ValidateRestore(string target,State before){if(before.Value!="0")throw new HbxException("Invalid backup");}
+        public Task<State> ReadAsync(string target,CancellationToken token)=>Task.FromResult(_state);
+        public State Desired(string target,State before)=>new(true,"Int","1");
+        public Task WriteAsync(string target,State state,CancellationToken token){_state=state;return Task.CompletedTask;}
+    }
+    public void Dispose()
+    {
+        var root=Path.GetFullPath(_root);var parent=Path.GetFullPath(Path.Combine(Path.GetTempPath(),"HyperBoostX-tests"))+Path.DirectorySeparatorChar;
+        if(root.StartsWith(parent,StringComparison.OrdinalIgnoreCase)&&Directory.Exists(root))Directory.Delete(root,true);
+    }
+    private sealed class TestProtector:IStateProtector{public byte[] Protect(byte[] b)=>b;public byte[] Unprotect(byte[] b)=>b;}
+    private sealed class FakeAction:ISystemAction
+    {
+        public State State=new(true,"Int","0");public int Writes;public bool IgnoreWrite;public bool ThrowAfterApply;
+        public ActionInfo Info=>new("test","Test","Test","Test","Test","Low","None","Test");
+        public void Validate(string target){if(target!="")throw new HbxException("invalid target");}
+        public Task<State> ReadAsync(string target,CancellationToken token)=>Task.FromResult(State);
+        public State Desired(string target,State before)=>new(true,"Int","1");
+        public Task WriteAsync(string target,State state,CancellationToken token){Writes++;if(!IgnoreWrite)State=state;if(ThrowAfterApply&&state.Value=="1")throw new IOException("Injected failure after OS write");return Task.CompletedTask;}
+    }
+}

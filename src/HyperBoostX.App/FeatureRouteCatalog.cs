@@ -1,0 +1,254 @@
+using System.Reflection;
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using System.Text.RegularExpressions;
+
+namespace HyperBoostX.App;
+
+public sealed record Navigation(
+    string Name,
+    string Group,
+    string Short,
+    [property: JsonPropertyName("desc")] string Description,
+    string Action,
+    string Kind,
+    IReadOnlyList<string> Features)
+{
+    public string FeatureId => $"ui.{FeatureRouteCatalog.Slug(Group)}.{FeatureRouteCatalog.Slug(Name)}";
+    public string Aliases => string.Join(' ', new[] { Short, Description, Action }.Concat(Features));
+    public string Icon => Name switch
+    {
+        "Dashboard" => "◈",
+        "Smart Scan" => "⌕",
+        "One Click Boost" => "✦",
+        "HyperBoost Score" => "◉",
+        "Activity & Notifications" => "♧",
+        "AI Assistant" or "GPU AI Assistant" => "✧",
+        "Game Boost Engine" or "Gaming" => "◆",
+        "Game Library" or "Per-Game Profiles" => "▣",
+        "Benchmark Center" or "FPS & Frame Time" => "↗",
+        "Settings" or "Plugin Manager" => "⚙",
+        _ => "◇"
+    };
+    public override string ToString() => Name;
+}
+
+public enum RouteSupport
+{
+    Implemented,
+    Limited,
+    Unsupported
+}
+
+public sealed record NativeRouteBinding(string Surface, RouteSupport Support, string Detail);
+
+public static class FeatureRouteCatalog
+{
+    private static readonly IReadOnlyList<Navigation> Routes = Load();
+    private static readonly IReadOnlyDictionary<string, NativeRouteBinding> Bindings = CreateBindings();
+
+    public static IReadOnlyList<Navigation> All => Routes;
+
+    public static string Slug(string value) =>
+        Regex.Replace(value.ToLowerInvariant(), @"[^a-z0-9]+", "-").Trim('-');
+
+    public static NativeRouteBinding BindingFor(string routeName) =>
+        Bindings.TryGetValue(routeName, out var binding)
+            ? binding
+            : throw new InvalidOperationException($"No native route binding exists for '{routeName}'.");
+
+    private static IReadOnlyList<Navigation> Load()
+    {
+        var resource = Assembly.GetExecutingAssembly().GetManifestResourceNames()
+            .SingleOrDefault(name => name.EndsWith(".Assets.navigation.json", StringComparison.Ordinal));
+        if (resource is null)
+            throw new InvalidOperationException("The embedded 73-route navigation catalog is missing.");
+
+        using var stream = Assembly.GetExecutingAssembly().GetManifestResourceStream(resource)
+            ?? throw new InvalidOperationException("The embedded navigation catalog could not be opened.");
+        var routes = JsonSerializer.Deserialize<Navigation[]>(stream, new JsonSerializerOptions
+        {
+            PropertyNameCaseInsensitive = true
+        }) ?? throw new InvalidOperationException("The embedded navigation catalog is empty.");
+        if (routes.Length != 73 ||
+            routes.Any(route => string.IsNullOrWhiteSpace(route.Name) ||
+                                string.IsNullOrWhiteSpace(route.Group) ||
+                                route.Features is null) ||
+            routes.Select(route => route.Name).Distinct(StringComparer.Ordinal).Count() != routes.Length ||
+            routes.Select(route => route.FeatureId).Distinct(StringComparer.Ordinal).Count() != routes.Length)
+            throw new InvalidOperationException("The reference navigation catalog must contain 73 unique, complete routes.");
+        return Array.AsReadOnly(routes);
+    }
+
+    private static IReadOnlyDictionary<string, NativeRouteBinding> CreateBindings()
+    {
+        var bindings = new Dictionary<string, NativeRouteBinding>(StringComparer.Ordinal);
+
+        void Add(RouteSupport support, string surface, string detail, params string[] names)
+        {
+            foreach (var name in names)
+                if (!bindings.TryAdd(name, new(surface, support, detail)))
+                    throw new InvalidOperationException($"Duplicate native route binding: {name}.");
+        }
+
+        Add(RouteSupport.Implemented, "Dashboard",
+            "Live CPU, physical memory and network readings are available. GPU sensors and a readiness score are not provided by a validated source.",
+            "Dashboard");
+        Add(RouteSupport.Implemented, "Smart Scan",
+            "Runs the local diagnostic centers that are implemented in this build; no Windows setting is changed by a scan.",
+            "Smart Scan");
+        Add(RouteSupport.Limited, "Dashboard",
+            "The reference health/readiness score is not calculated. Only available, timestamped CPU, memory and network measurements are shown; unsupported values remain unavailable.",
+            "HyperBoost Score");
+        Add(RouteSupport.Implemented, "Notifications",
+            "Shows local notification history. Optional webhook delivery requires an explicit preview and consent.",
+            "Activity & Notifications");
+        Add(RouteSupport.Implemented, "Game Library",
+            "Executable registration, profile CRUD, validated import/export, approved session changes and restore are available.",
+            "Game Library");
+        Add(RouteSupport.Implemented, "Restore",
+            "Managed action history, state verification and conflict-aware rollback are available.",
+            "Restore & Rollback");
+        Add(RouteSupport.Implemented, "Reports",
+            "Saved local reports, export and a redacted support bundle are available.",
+            "Reports Center");
+        Add(RouteSupport.Implemented, "Knowledge Base",
+            "Offline guidance is available; articles do not perform Windows changes.",
+            "Knowledge Base");
+        Add(RouteSupport.Implemented, "Settings",
+            "Local appearance, goal, experience level, sidebar and window preferences are available.",
+            "Settings");
+        Add(RouteSupport.Implemented, "License Center",
+            "Version, local entitlement and release limitations are shown. This build has no paid tiers or activation requirement.",
+            "License Center", "About HyperBoostX");
+
+        Add(RouteSupport.Limited, "Optimize",
+            "Only registered reversible actions are exposed. The reference profile/tweak catalog is not treated as an implemented action list.",
+            "One Click Boost", "Safe Tweak Library", "Advanced Tweaks", "Windows Optimization");
+        Add(RouteSupport.Limited, "Dashboard",
+            "The supported Memory Guard only notifies; it does not purge memory or terminate processes.",
+            "Smart Memory Guard");
+        Add(RouteSupport.Limited, "Power",
+            "Existing Windows power plans can be inspected and selected with backup and verification. Processor, sleep and AC/DC policies are not changed.",
+            "Power Optimization", "Laptop & Battery");
+        Add(RouteSupport.Limited, "Processes",
+            "Process inventory and sampled interval CPU/memory data are available. Priority, affinity and process termination controls are not implemented.",
+            "CPU Optimization", "Process & Task Manager");
+        Add(RouteSupport.Limited, "Hardware",
+            "Available Windows hardware properties are read; temperature, clocks and vendor sensor data remain unavailable.",
+            "CPU Turbo Diagnostics", "Hardware Tuner", "Hardware Inventory");
+        Add(RouteSupport.Limited, "GPU",
+            "GPU presence and supported Windows properties may be inspected; real-time utilization, VRAM and thermal vendor telemetry are unavailable.",
+            "GPU AI Assistant", "GPU Center");
+        Add(RouteSupport.Limited, "Gaming",
+            "Game Library can launch a registered executable with an approved, reversible profile. Automatic detection, overlays and FPS capture are not implemented.",
+            "Game Boost Engine", "Auto Gaming Mode");
+        Add(RouteSupport.Limited, "Game Library",
+            "Per-game profile CRUD and import/export are available. Automatic rules and lifecycle detection are not implemented.",
+            "Performance Profiles", "Per-Game Profiles");
+        Add(RouteSupport.Limited, "Benchmark Lab",
+            "CPU and storage microbenchmarks are measured. FPS/frametime entries are user-reported; frame capture and stutter correlation are unavailable.",
+            "FPS & Frame Time", "Benchmark Center");
+        Add(RouteSupport.Limited, "Hardware",
+            "Device inventory depends on Windows properties and access rights; vendor-specific utility management is not supported.",
+            "Driver Health", "Device Manager");
+        Add(RouteSupport.Limited, "Startup",
+            "Startup observations and selected current-user Run-entry recovery are available. Boot duration and full startup-source coverage are not implemented.",
+            "Startup Manager");
+        Add(RouteSupport.Limited, "Apps",
+            "Installed application observations are available. Bulk debloating and package removal are not implemented.",
+            "Debloat Center");
+        Add(RouteSupport.Limited, "Windows",
+            "Windows and update indicators can be inspected. Service/task mutations and update repair are not implemented.",
+            "Windows Update");
+        Add(RouteSupport.Limited, "Repair",
+            "The page provides safe guidance and Windows recovery handoffs; elevated SFC/DISM execution is not implemented.",
+            "Repair & Troubleshooting");
+        Add(RouteSupport.Limited, "Storage",
+            "Volumes and available capacity are inspected. Duplicate discovery and drive optimization controls are not implemented.",
+            "Storage Center");
+        Add(RouteSupport.Limited, "Cleanup",
+            "Bounded old temporary files can be quarantined and restored. Quarantine does not free disk space and does not cover the preview's broader cleanup scope.",
+            "Cleanup Center");
+        Add(RouteSupport.Limited, "Network",
+            "Interface diagnostics and a short ICMP sample are available. DNS selection and network profile mutations are not implemented.",
+            "Network Center", "DNS & Latency");
+        Add(RouteSupport.Limited, "Creator",
+            "Audio/camera settings can be opened in Windows. Encoder analysis, capture and device controls are not implemented.",
+            "Streaming Center", "Audio & DJ Performance", "Webcam Diagnostics");
+        Add(RouteSupport.Limited, "Security",
+            "Security state is read-only. HyperBoostX does not disable security controls.",
+            "Privacy Center", "Security Health");
+        Add(RouteSupport.Limited, "License Center",
+            "Local trust/release information is available. Plugin isolation, publisher trust validation and signed update verification are not implemented.",
+            "Trust Center");
+        Add(RouteSupport.Limited, "Restore",
+            "The local action journal and database backup are available; crash/reboot recovery is limited to persisted managed-action state.",
+            "Backup Snapshot Center", "Emergency Recovery");
+        Add(RouteSupport.Limited, "Reports",
+            "Stored diagnostic and action evidence is available. Research-mode A/B/C/D experiment management is not implemented.",
+            "Before / After Report", "Test Center", "Application Health");
+        Add(RouteSupport.Limited, "AI Center",
+            "An opt-in NVIDIA-compatible provider and offline guidance are implemented. The provider is not granted action execution and requires explicit data-sharing consent.",
+            "AI Assistant", "AI Provider Center");
+        Add(RouteSupport.Limited, "Devices",
+            "Windows device observations are available. Vendor-specific lighting, cooling and optimizer controls are not exposed.",
+            "Hardware Vendor Center");
+        Add(RouteSupport.Limited, "Notifications",
+            "An optional redacted Discord webhook can be stored locally and enabled with consent. It is not a general chat or event-stream integration.",
+            "Discord Webhook");
+
+        Add(RouteSupport.Unsupported, "Benchmark Lab",
+            "No supported frame-time provider is integrated; this route does not capture FPS, 1% lows, or frame-time data.",
+            "Stutter Analyzer");
+        Add(RouteSupport.Unsupported, "Gaming",
+            "There is no verified overlay inventory or overhead measurement provider in this build.",
+            "Overlay Conflict Detector");
+        Add(RouteSupport.Unsupported, "Devices",
+            "Vendor RGB applications and services are not enumerated or modified by this build.",
+            "RGB Software Detector", "MSI Safe Optimizer");
+        Add(RouteSupport.Unsupported, "Hardware",
+            "Boot-event duration and comparable application launch-time measurements are not implemented.",
+            "Boot Optimizer", "App Load Optimizer");
+        Add(RouteSupport.Unsupported, "Windows",
+            "No safe, dependency-aware Windows Service action provider is implemented.",
+            "Windows Services");
+        Add(RouteSupport.Unsupported, "Windows",
+            "Scheduled task inventory and modification are not implemented.",
+            "Scheduled Tasks");
+        Add(RouteSupport.Unsupported, "Storage",
+            "User-selected duplicate discovery and large-file analysis are not implemented.",
+            "Duplicate & Large Files");
+        Add(RouteSupport.Unsupported, "Storage",
+            "Media-aware TRIM/defragmentation scheduling and maintenance actions are not implemented.",
+            "Drive Optimization");
+        Add(RouteSupport.Unsupported, "Network",
+            "Network profile and DNS mutation workflows are not implemented.",
+            "Network Profiles");
+        Add(RouteSupport.Unsupported, "Security",
+            "No LCD utility monitoring provider exists. Cooling or security controls are never disabled.",
+            "LCD Performance Guard");
+        Add(RouteSupport.Unsupported, "Settings",
+            "Opt-in scheduling, trigger evaluation and rule conflict handling are not implemented.",
+            "Scheduled Automation", "Task & Rule System");
+        Add(RouteSupport.Unsupported, "Benchmark Lab",
+            "Controlled multi-configuration research trials are not implemented.",
+            "Research Mode");
+        Add(RouteSupport.Unsupported, "License Center",
+            "Plugin execution, isolation and trust revocation are not implemented.",
+            "Plugin Manager");
+        Add(RouteSupport.Unsupported, "License Center",
+            "Signed update discovery, validation and rollback are not implemented.",
+            "Update Center");
+
+        var catalogNames = Routes.Select(route => route.Name).ToHashSet(StringComparer.Ordinal);
+        if (bindings.Count != Routes.Count || !catalogNames.SetEquals(bindings.Keys))
+        {
+            var missing = catalogNames.Except(bindings.Keys, StringComparer.Ordinal);
+            var extra = bindings.Keys.Except(catalogNames, StringComparer.Ordinal);
+            throw new InvalidOperationException(
+                $"Native route bindings do not match the catalog. Missing: {string.Join(", ", missing)}. Extra: {string.Join(", ", extra)}.");
+        }
+        return bindings;
+    }
+}

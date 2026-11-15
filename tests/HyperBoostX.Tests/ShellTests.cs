@@ -1,0 +1,130 @@
+using System.IO;
+using System.Runtime.ExceptionServices;
+using HyperBoostX.App;
+using HyperBoostX.Core;
+using HyperBoostX.Windows;
+using Xunit;
+
+namespace HyperBoostX.Tests;
+
+public sealed class ShellTests
+{
+    private static void Run(Action<ShellViewModel> test)
+    {
+        Exception? error=null;
+        var root=Path.Combine(Path.GetTempPath(),"HyperBoostX-tests",Guid.NewGuid().ToString("N"));
+        var thread=new Thread(()=>
+        {
+            try{test(new ShellViewModel(new Runtime(root)));}
+            catch(Exception e){error=e;}
+        });
+        thread.SetApartmentState(ApartmentState.STA);thread.Start();
+        Assert.True(thread.Join(TimeSpan.FromSeconds(30)),"WPF component test timed out.");
+        var parent=Path.GetFullPath(Path.Combine(Path.GetTempPath(),"HyperBoostX-tests"))+Path.DirectorySeparatorChar;
+        if(Path.GetFullPath(root).StartsWith(parent,StringComparison.OrdinalIgnoreCase)&&Directory.Exists(root))Directory.Delete(root,true);
+        if(error!=null)ExceptionDispatchInfo.Capture(error).Throw();
+    }
+    [Fact]public void EveryNavigationPageHasItsExpectedCommands()=>Run(vm=>
+    {
+        Assert.Equal(73,ShellViewModel.AllNavigation.Count);
+        Assert.Equal(73,ShellViewModel.AllNavigation.Select(page=>page.FeatureId).Distinct().Count());
+        Assert.Equal(73,ShellViewModel.AllNavigation.Select(page=>page.Name).Distinct().Count());
+        var groupCounts=ShellViewModel.AllNavigation.GroupBy(page=>page.Group)
+            .ToDictionary(group=>group.Key,group=>group.Count(),StringComparer.Ordinal);
+        Assert.Equal(14,groupCounts.Count);
+        Assert.Equal(5,groupCounts["COMMAND CENTER"]);
+        Assert.Equal(8,groupCounts["OPTIMIZATION"]);
+        Assert.Equal(7,groupCounts["GAMING"]);
+        Assert.Equal(10,groupCounts["WINDOWS"]);
+        var executableActionIds=vm.Runtime.Engine.Actions.Select(action=>action.Id).ToHashSet(StringComparer.Ordinal);
+        var navigableActionIds=ShellViewModel.AllNavigation
+            .SelectMany(page=>vm.Runtime.Engine.Actions.Where(action=>action.Center==FeatureRouteCatalog.BindingFor(page.Name).Surface))
+            .Select(action=>action.Id).ToHashSet(StringComparer.Ordinal);
+        Assert.Equal(executableActionIds,navigableActionIds);
+        foreach(var page in ShellViewModel.AllNavigation)
+        {
+            vm.Navigate(page.Name);Assert.Equal(page.Name,vm.Title);
+            Assert.Equal(Diagnostics.Centers.Contains(vm.SurfaceTitle)&&vm.RouteBinding.Support!=RouteSupport.Unsupported,vm.ScanCommand.CanExecute(null));
+            Assert.Equal(vm.SurfaceTitle=="Network"&&vm.RouteBinding.Support!=RouteSupport.Unsupported,vm.PingCommand.CanExecute(null));
+            if(vm.RouteBinding.Support==RouteSupport.Unsupported)
+            {
+                Assert.False(vm.ApplyCommand.CanExecute(null));
+                Assert.False(vm.OpenToolCommand.CanExecute(null));
+            }
+            Assert.All(vm.Actions,a=>Assert.Equal(vm.SurfaceTitle,a.Center));
+            Assert.Equal(vm.RouteBinding.Support==RouteSupport.Unsupported?0:Handoffs.For(vm.SurfaceTitle).Count,vm.Tools.Count);
+            Assert.NotEmpty(vm.FeatureId);
+            Assert.NotEmpty(vm.RouteDetail);
+            Assert.NotEmpty(vm.Subtitle);
+        }
+    });
+    [Fact]public void GroupedNavigationAndCompactSidebarPreferencesPersist()=>Run(vm=>
+    {
+        Assert.True(vm.NavigationView.Groups?.Count>1);
+        vm.ToggleSidebarCommand.Execute(null);Assert.True(vm.SidebarCollapsed);Assert.Equal(new System.Windows.GridLength(64),vm.SidebarWidth);
+        vm.Navigate("Game Library");var reopened=new ShellViewModel(vm.Runtime);
+        Assert.True(reopened.SidebarCollapsed);Assert.Equal("Game Library",reopened.Selected?.Name);
+        reopened.NotificationsCommand.Execute(null);Assert.Equal("Activity & Notifications",reopened.Title);
+        Assert.Equal("Activity & Notifications",vm.Runtime.Journal.GetSetting("last-page"));
+        Assert.Equal(reopened.Selected?.FeatureId,vm.Runtime.Journal.GetSetting("last-feature"));
+    });
+    [Fact]public void SavedReportsLoadOnNewShellAndSwitchContent()=>Run(vm=>
+    {
+        vm.Runtime.Journal.SaveReport(new("Hardware",DateTimeOffset.UtcNow.AddSeconds(-1),[new("CPU","Test CPU","Fixture")],[]));
+        vm.Runtime.Journal.SaveReport(new("Network benchmark",DateTimeOffset.UtcNow,[new("Replies","6 / 6","Fixture")],[]));
+        var reopened=new ShellViewModel(vm.Runtime);reopened.Navigate("Reports");
+        Assert.Equal(2,reopened.Reports.Count);Assert.Equal("Replies",reopened.Facts.Single().Name);
+        reopened.SelectedReport=reopened.Reports.Last();Assert.Equal("CPU",reopened.Facts.Single().Name);
+        Assert.True(reopened.ExportCommand.CanExecute(null));Assert.Contains("Hardware",reopened.ObservationSummary);
+        reopened.Navigate("GPU");Assert.Empty(reopened.Facts);Assert.Contains("Belum ada scan",reopened.ObservationSummary);
+    });
+    [Fact]public void RestoreSelectsCurrentRecordAndActionsReflectItsStatus()=>Run(vm=>
+    {
+        var change=new Change{ActionId="test",Status="Verified"};vm.Runtime.Journal.Save(change);vm.Navigate("Restore");
+        Assert.Equal(change.Id,vm.SelectedChange?.Id);Assert.True(vm.RollbackCommand.CanExecute(null));
+        vm.Runtime.Journal.Save(change with{Status="RolledBack"});vm.Navigate("Dashboard");vm.Navigate("Restore");
+        Assert.False(vm.RollbackCommand.CanExecute(null));Assert.True(vm.VerifyCommand.CanExecute(null));
+    });
+    [Fact]public void SearchFindsAliasesAndRecoversAllPages()=>Run(vm=>
+    {
+        vm.Search="webcam";Assert.Equal("Webcam Diagnostics",vm.Navigation.Single().Name);
+        vm.Search="no-such-feature";Assert.Empty(vm.Navigation);
+        vm.Search="";Assert.Equal(ShellViewModel.AllNavigation.Count,vm.Navigation.Count);
+    });
+    [Fact]public void LanguagePacksAreCompleteSelectableAndPersisted()=>Run(vm=>
+    {
+        Assert.Equal(6,vm.LanguageOptions.Count);
+        Assert.Equal(6,vm.LanguageOptions.Select(language=>language.Code).Distinct(StringComparer.Ordinal).Count());
+        foreach(var language in vm.LanguageOptions)
+        {
+            vm.Language=language.Code;
+            Assert.Equal(language.Code,vm.Localization.Language);
+            Assert.NotEqual("[Language]",vm.Localization["Language"]);
+            Assert.NotEqual("[Search]",vm.Localization["Search"]);
+            Assert.Equal(vm.Localization["ImplementedStatus"],vm.RouteStatus);
+            Assert.Equal(vm.Localization["ReadyStatus"],vm.Status);
+            Assert.Equal(vm.Localization["Sampling"],vm.TelemetryStatus);
+        }
+        Assert.Equal("zh-CN",vm.Runtime.Journal.GetSetting("language"));
+        Assert.Equal("语言",vm.Localization["Language"]);
+        Assert.Throws<ArgumentException>(()=>vm.Language="ru-RU");
+        Assert.Equal("zh-CN",vm.Language);
+        var reopened=new ShellViewModel(vm.Runtime);
+        Assert.Equal("zh-CN",reopened.Language);
+        Assert.Equal("语言",reopened.Localization["Language"]);
+    });
+    [Fact]public void WebhookCannotBeEnabledBeforeAValidDestinationIsSaved()=>Run(vm=>
+    {
+        Assert.False(vm.WebhookEnabled);Assert.False(vm.CanToggleWebhook);
+        vm.WebhookEnabled=true;
+        Assert.False(vm.WebhookEnabled);Assert.False(vm.Runtime.Notifications.Enabled);
+        Assert.Contains("URL webhook",vm.Status);
+    });
+    [Fact]public void MissingTargetDisablesApplyAndGuidanceCanBeExported()=>Run(vm=>
+    {
+        vm.Navigate("Startup");vm.SelectedStartup=null;Assert.False(vm.ApplyCommand.CanExecute(null));
+        vm.Navigate("Power");vm.SelectedPlan=null;Assert.False(vm.ApplyCommand.CanExecute(null));
+        vm.Navigate("Knowledge Base");Assert.True(vm.HasFacts);Assert.True(vm.ExportCommand.CanExecute(null));
+        Assert.Contains("Knowledge Base",vm.ObservationSummary);
+    });
+}
