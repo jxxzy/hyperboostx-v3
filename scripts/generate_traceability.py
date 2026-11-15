@@ -363,6 +363,18 @@ def main():
             "Technical reference matrix inventory mismatch: "
             f"assignments={len(reference_assignments)}, distinct URLs={len(distinct_reference_urls)}."
         )
+    unknown_reviewed_urls = set(validated_sources) - distinct_reference_urls
+    required_review_fields = {"sourceUrl", "finalUrl", "title", "result", "evidence"}
+    malformed_reviews = [
+        item.get("sourceUrl", "<missing source URL>")
+        for item in reference_validation.get("records", [])
+        if not required_review_fields.issubset(item)
+    ]
+    if unknown_reviewed_urls or malformed_reviews:
+        raise SystemExit(
+            "Technical reference validation ledger is inconsistent: "
+            f"unknown URLs={len(unknown_reviewed_urls)}, malformed records={len(malformed_reviews)}."
+        )
     subfeature_count = sum(len(route.get("features", [])) for route in navigation)
     legacy_actions = [
         (menu, action)

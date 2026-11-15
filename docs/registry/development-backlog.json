@@ -58,16 +58,16 @@
       "dependencies": [],
       "implementationStatus": "PARTIAL_VERIFIED",
       "verificationStatus": "PARTIAL",
-      "remainingWork": "The supplied 73-menu × 5-reference matrix is a canonical 365-assignment requirement source with 158 distinct URLs. Nine URLs received limited source-level review; 149 URLs remain unopened. Independently validate final URLs, API signatures/versions, licenses, supported Windows versions, dependencies, provider limitations, and acceptance evidence for all 158 sources and every assignment before implementation.",
+      "remainingWork": "The supplied 73-menu × 5-reference matrix is a canonical 365-assignment requirement source with 158 distinct URLs. Nineteen URLs received limited source-level review; 139 URLs remain unopened. Independently validate final URLs, API signatures/versions, licenses, supported Windows versions, dependencies, provider limitations, and acceptance evidence for all 158 sources and every assignment before implementation.",
       "blockingConditions": [
         "No complete API/license/platform/dependency compatibility review has been completed; current source-level checks are partial and do not establish implementation suitability."
       ],
       "evidence": [
         "scripts/generate_traceability.py imported all 365 assignments and verified 73 route names, five references per menu, unique assignment IDs, and 158 distinct URLs.",
-        "docs/registry/technical-reference-validation.json records nine limited source-level checks. Two supplied Microsoft Learn URLs returned 404; alternate official pages were found. No integration suitability is asserted.",
+        "docs/registry/technical-reference-validation.json records 19 limited source-level checks. Three supplied Microsoft Learn URLs returned 404; alternate official pages were found. No integration suitability is asserted.",
         "Reference source tags are recorded as provenance only; they do not establish API, license, platform, or dependency compatibility."
       ],
-      "nextExecutableTask": "Open the 149 unreviewed URLs and continue the API, license, Windows support, dependency, and provider-limitation review for all 158 unique sources."
+      "nextExecutableTask": "Open the 139 unreviewed URLs and continue the API, license, Windows support, dependency, and provider-limitation review for all 158 unique sources."
     },
     {
       "requirementId": "implementation.application-health.privileged-worker",

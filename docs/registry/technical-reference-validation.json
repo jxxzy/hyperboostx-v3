@@ -65,6 +65,76 @@
       "title": "Processor power management options",
       "result": "OPENED",
       "evidence": "Microsoft Learn page opened and describes Windows 10 processor power management policy and OEM/provisioning-package customization. It does not establish that runtime changes are safe or supported for arbitrary PCs; no mutation is authorized by this source."
+    },
+    {
+      "sourceUrl": "https://learn.microsoft.com/en-us/dotnet/api/system.diagnostics.process.totalprocessortime?view=net-8.0",
+      "finalUrl": "https://learn.microsoft.com/en-us/dotnet/api/system.diagnostics.process.totalprocessortime?view=net-11.0",
+      "title": "Process.TotalProcessorTime Property",
+      "result": "OPENED_WITH_VERSION_FALLBACK",
+      "evidence": "Microsoft Learn API page opened with net-8.0 among the listed monikers and net-11.0 as the default view. This is cumulative process CPU time, not an instantaneous utilization percentage; sampling and normalization methodology remain application responsibilities."
+    },
+    {
+      "sourceUrl": "https://learn.microsoft.com/en-us/windows-hardware/test/wpt/windows-performance-recorder",
+      "finalUrl": "https://learn.microsoft.com/en-us/windows-hardware/test/wpt/windows-performance-recorder",
+      "title": "Windows Performance Recorder",
+      "result": "OPENED",
+      "evidence": "Microsoft Learn page opened and describes WPR as an ETW-based recording tool included in the Windows Assessment and Deployment Kit. This is an external diagnostic tool, not a redistributable runtime dependency or an app measurement API."
+    },
+    {
+      "sourceUrl": "https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-getsystempowerstatus",
+      "finalUrl": "https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-getsystempowerstatus",
+      "title": "GetSystemPowerStatus function",
+      "result": "OPENED",
+      "evidence": "Microsoft Learn API page opened. It identifies Winbase.h/Windows.h, Kernel32.dll, and Windows XP or later desktop-app support. The function reports current AC/DC and battery status; no battery policy is changed."
+    },
+    {
+      "sourceUrl": "https://learn.microsoft.com/en-us/windows/win32/api/powersetting/nf-powersetting-powerreadacvalueindex",
+      "finalUrl": "https://learn.microsoft.com/en-us/windows/win32/api/powrprof/nf-powrprof-powerreadacvalueindex",
+      "title": "PowerReadACValueIndex function",
+      "result": "SOURCE_URL_404_ALTERNATE_OPENED",
+      "evidence": "The supplied URL returned 404. The Microsoft Learn powrprof.h page opened and identifies PowrProf.dll, Windows Vista or later desktop-app support, and a read API for a selected AC power setting index. This does not authorize or verify any write operation."
+    },
+    {
+      "sourceUrl": "https://support.microsoft.com/windows",
+      "finalUrl": "https://support.microsoft.com/en-us/windows/",
+      "title": "Windows help & learning",
+      "result": "OPENED_BROAD_PORTAL",
+      "evidence": "Microsoft Support redirected to the general Windows help portal, which links broad hardware, driver, and settings topics. It is not a graphics-preference API or a hardware compatibility matrix."
+    },
+    {
+      "sourceUrl": "https://learn.microsoft.com/en-us/dotnet/api/system.io.filesystemwatcher?view=net-8.0",
+      "finalUrl": "https://learn.microsoft.com/en-us/dotnet/api/system.io.filesystemwatcher?view=net-11.0",
+      "title": "FileSystemWatcher Class",
+      "result": "OPENED_WITH_VERSION_FALLBACK",
+      "evidence": "Microsoft Learn API page opened with net-8.0 among the listed monikers and net-11.0 as the default view. Watch notifications are not themselves durable transaction/recovery evidence; consumers must account for buffer overflow and missed-event recovery."
+    },
+    {
+      "sourceUrl": "https://learn.microsoft.com/en-us/dotnet/api/system.diagnostics.processstartinfo?view=net-8.0",
+      "finalUrl": "https://learn.microsoft.com/en-us/dotnet/api/system.diagnostics.processstartinfo?view=net-11.0",
+      "title": "ProcessStartInfo Class",
+      "result": "OPENED_WITH_VERSION_FALLBACK",
+      "evidence": "Microsoft Learn API page opened with net-8.0 among the listed monikers and net-11.0 as the default view. ProcessStartInfo can launch processes; it is not permission to execute arbitrary or AI-generated commands."
+    },
+    {
+      "sourceUrl": "https://partner.steamgames.com/doc/sdk/api",
+      "finalUrl": "https://partner.steamgames.com/doc/sdk/api",
+      "title": "Steamworks API overview",
+      "result": "OPENED",
+      "evidence": "Steamworks partner documentation opened. It describes the API as a game integration SDK, requires SDK setup and supports C++ as the official interface; it does not document a general API for discovering or tuning third-party installed games. Partner terms and redistribution rights remain unreviewed."
+    },
+    {
+      "sourceUrl": "https://learn.microsoft.com/en-us/uwp/api/windows.management.deployment.packagemanager",
+      "finalUrl": "https://learn.microsoft.com/en-us/uwp/api/windows.management.deployment.packagemanager?view=winrt-28000",
+      "title": "PackageManager Class",
+      "result": "OPENED_WITH_REDIRECT",
+      "evidence": "Microsoft Learn page opened with a redirect to the current WinRT view and lists Windows 10/11 API contract monikers. This API manages application packages; desktop app identity, capability, access and deployment constraints require separate validation."
+    },
+    {
+      "sourceUrl": "https://learn.microsoft.com/en-us/windows-hardware/test/wpt/windows-performance-analyzer",
+      "finalUrl": "https://learn.microsoft.com/en-us/windows-hardware/test/wpt/windows-performance-analyzer",
+      "title": "Windows Performance Analyzer",
+      "result": "OPENED",
+      "evidence": "Microsoft Learn page opened and describes WPA as a Windows Performance Toolkit analysis tool. It is tooling for analyzing traces, not a supported embedded real-time game frametime provider."
     }
   ]
 }
