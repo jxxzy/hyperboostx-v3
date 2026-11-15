@@ -153,7 +153,7 @@ public static class FeatureRouteCatalog
             "Device inventory depends on Windows properties and access rights; vendor-specific utility management is not supported.",
             "Driver Health", "Device Manager");
         Add(RouteSupport.Limited, "Startup",
-            "Startup observations and selected current-user Run-entry recovery are available. Boot duration and full startup-source coverage are not implemented.",
+            "Startup observations, selected current-user Run-entry recovery and Diagnostics-Performance boot durations when logged are available. Boot impact and full startup-source coverage are not implemented.",
             "Startup Manager");
         Add(RouteSupport.Limited, "Apps",
             "Installed application observations are available. Bulk debloating and package removal are not implemented.",
@@ -208,7 +208,7 @@ public static class FeatureRouteCatalog
             "Vendor RGB applications and services are not enumerated or modified by this build.",
             "RGB Software Detector", "MSI Safe Optimizer");
         Add(RouteSupport.Unsupported, "Hardware",
-            "Boot-event duration and comparable application launch-time measurements are not implemented.",
+            "Read-only Windows boot-event duration is shown on Startup when available. Boot optimization and comparable application launch-time measurements are not implemented.",
             "Boot Optimizer", "App Load Optimizer");
         Add(RouteSupport.Unsupported, "Windows",
             "No safe, dependency-aware Windows Service action provider is implemented.",

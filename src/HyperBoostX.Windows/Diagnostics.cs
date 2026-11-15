@@ -6,6 +6,8 @@ using System.Net;
 using System.Net.NetworkInformation;
 using System.Net.Sockets;
 using System.Runtime.InteropServices;
+using System.Security;
+using System.Xml.Linq;
 using Microsoft.Win32;
 using HyperBoostX.Core;
 
@@ -139,7 +141,13 @@ public sealed class Diagnostics
                 {
                     var path=Environment.GetFolderPath(folder);if(Directory.Exists(path))foreach(var file in Directory.EnumerateFiles(path).Take(200))Add(Path.GetFileName(file),folder.ToString(),"Startup folder");
                 }
-                Add("Startup impact",null,"Requires boot traces; entry count does not establish impact");break;
+                var boot=ReadLatestBootMeasurement();
+                facts.Add(new("Latest boot event",boot.EventTime?.ToLocalTime().ToString("G",CultureInfo.CurrentCulture)??"Unavailable",boot.Source,boot.EventTime is null?"Unavailable":"Direct",boot.EventTime is null?"Unavailable":"Available"));
+                facts.Add(new("Windows boot time",boot.WindowsBootTime is {} total?$"{total.TotalMilliseconds:F0} ms":"Unavailable",boot.Source,boot.WindowsBootTime is null?"Unavailable":"Measured",boot.WindowsBootTime is null?"Unavailable":"Available"));
+                facts.Add(new("Windows main-path boot time",boot.MainPathBootTime is {} main?$"{main.TotalMilliseconds:F0} ms":"Unavailable",boot.Source,boot.MainPathBootTime is null?"Unavailable":"Measured",boot.MainPathBootTime is null?"Unavailable":"Available"));
+                facts.Add(new("Startup completion time",boot.StartupCompletionTime is {} completion?$"{completion.TotalMilliseconds:F0} ms":"Unavailable",boot.Source,boot.StartupCompletionTime is null?"Unavailable":"Measured",boot.StartupCompletionTime is null?"Unavailable":"Available"));
+                if(boot.Error is not null)facts.Add(new("Boot measurement status",boot.Error,boot.Source,"Unavailable","Unavailable"));
+                Add("Startup impact",null,"Requires additional startup instrumentation; entry count does not establish impact");break;
             case "Apps":
                 foreach(var hive in new[]{RegistryHive.LocalMachine,RegistryHive.CurrentUser})foreach(var view in new[]{RegistryView.Registry64,RegistryView.Registry32})
                 {
@@ -200,6 +208,32 @@ public sealed class Diagnostics
                 findings.Add(new("Review free space on "+d.Name,$"{d.AvailableFreeSpace/1073741824d:F1} GiB available","Below the 5 GiB review threshold. Check Storage Settings; required space depends on your workload.","Direct free-space observation; heuristic review threshold"));
         }catch(Exception e) when(e is IOException or UnauthorizedAccessException){facts.Add(new(d.Name,"Unavailable","DriveInfo","Unavailable","Unavailable"));}
     }
+    private static BootMeasurement ReadLatestBootMeasurement()
+    {
+        const string channel="Microsoft-Windows-Diagnostics-Performance/Operational";
+        if(!OperatingSystem.IsWindows())return new(null,null,null,null,channel,"Unsupported operating system.");
+        try
+        {
+            using var reader=new EventLogReader(new EventLogQuery(channel,PathType.LogName,"*[System[(EventID=100)]]"){ReverseDirection=true,TolerateQueryErrors=true});
+            using var record=reader.ReadEvent();
+            if(record is null)return new(null,null,null,null,channel,"No Diagnostics-Performance Event 100 is available.");
+            var values=XDocument.Parse(record.ToXml(),LoadOptions.None).Descendants()
+                .Where(element=>element.Name.LocalName=="Data"&&element.Attribute("Name") is not null)
+                .GroupBy(element=>element.Attribute("Name")!.Value,StringComparer.Ordinal)
+                .ToDictionary(group=>group.Key,group=>group.First().Value,StringComparer.Ordinal);
+            return new(record.TimeCreated is null?null:new DateTimeOffset(record.TimeCreated.Value),
+                ReadBootDuration(values,"BootTime"),ReadBootDuration(values,"MainPathBootTime"),ReadBootDuration(values,"BootPostBootTime"),
+                $"{channel} Event 100",null);
+        }
+        catch(Exception exception) when(exception is EventLogException or UnauthorizedAccessException or InvalidOperationException or SecurityException or System.ComponentModel.Win32Exception or System.Xml.XmlException)
+        {
+            return new(null,null,null,null,channel,exception.GetType().Name);
+        }
+    }
+    private static TimeSpan? ReadBootDuration(IReadOnlyDictionary<string,string> values,string key) =>
+        values.TryGetValue(key,out var text)&&long.TryParse(text,NumberStyles.Integer,CultureInfo.InvariantCulture,out var milliseconds)&&milliseconds>=0&&milliseconds<=TimeSpan.MaxValue.TotalMilliseconds
+            ?TimeSpan.FromMilliseconds(milliseconds):null;
+    private sealed record BootMeasurement(DateTimeOffset? EventTime,TimeSpan? WindowsBootTime,TimeSpan? MainPathBootTime,TimeSpan? StartupCompletionTime,string Source,string? Error);
     private static void Power(List<Fact> facts)
     {
         try{var active=PowerAction.Current();foreach(var plan in PowerAction.Plans())facts.Add(new(plan.Name,(plan.Id==active?"Active · ":"")+plan.Id,"PowrProf"));}

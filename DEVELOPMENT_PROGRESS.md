@@ -40,7 +40,8 @@ Migrate supported V1–V2.10 capabilities into working native V3 features, verif
 
 - Added a real DNS-resolution action to the native DNS & Latency route. It validates host/IP input, uses the Windows system resolver, records measured elapsed time and returned addresses, explicitly reports resolver failures, and makes no network configuration changes. IP input is identified as not requiring a DNS query.
 - Added localized control/input/status labels for all six language packs. Added regression coverage for localhost resolution, IP inputs, URL rejection, cancellation, and route-specific command availability.
-- `dotnet test HyperBoostX.sln -c Release --no-restore` passed 95/95. The self-contained published UI smoke passed all 73 routes and invoked the DNS action for `localhost`, verifying a resolved result.
+- Ported the read-only Windows boot Event 100 measurement concept from the later V3 beta into Startup diagnostics. Boot, main-path, and post-boot times are reported only when the event provides valid non-negative durations; otherwise each value is explicitly unavailable. No boot changes are applied.
+- `dotnet test HyperBoostX.sln -c Release --no-restore` passed 96/96. The self-contained published UI smoke passed all 73 routes and invoked the DNS action for `localhost`, verifying a resolved result.
 - Compared the DNS route with the referenced NEXORAID browser prototype. Resolver comparison/selection and DNS mutation were not copied: they require provider disclosure/consent, elevated write authorization, backup, rollback and verified recovery that this build does not provide. DNS provider selection and changes remain explicitly unsupported.
 
 ## Outstanding

@@ -140,4 +140,16 @@ public sealed class ShellTests
         using var cancelled=new CancellationTokenSource();cancelled.Cancel();
         await Assert.ThrowsAnyAsync<OperationCanceledException>(()=>Diagnostics.ResolveDnsAsync("127.0.0.1",cancelled.Token));
     }
+    [Fact]public async Task StartupDiagnosticsReportBootTimesOrExplicitUnavailableValues()
+    {
+        var report=await new Diagnostics().ScanAsync("Startup",default);
+        foreach(var name in new[]{"Windows boot time","Windows main-path boot time","Startup completion time"})
+        {
+            var measurement=report.Facts.Single(f=>f.Name==name);
+            Assert.Contains("Diagnostics-Performance",measurement.Source,StringComparison.Ordinal);
+            Assert.Contains(measurement.Availability,new[]{"Available","Unavailable"});
+            if(measurement.Availability=="Unavailable")Assert.Equal("Unavailable",measurement.Value);
+            else Assert.Equal("Measured",measurement.Quality);
+        }
+    }
 }

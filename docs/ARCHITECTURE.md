@@ -2,7 +2,7 @@
 
 `HyperBoostX.App` is the WPF presentation/MVVM layer. `HyperBoostX.Core` owns typed state, the mandatory action lifecycle, safety, journaling, redaction and file boundaries. `HyperBoostX.Windows` owns native power APIs, Registry adapters, WMI/COM/Event Log and known Windows-tool handoffs. `HyperBoostX.Cli` reuses the runtime and recovery engine without WPF. Tests include failure injection plus an isolated Windows Registry round trip.
 
-The app was written separately from V1 and V3 beta. No Flask process, listening HTTP server, beta service, secret directory, or unsigned third-party optimizer binary was copied.
+The app's architecture remains separate from V1 and V3 beta; reviewed behaviors are ported individually against the typed native providers. No Flask process, listening HTTP server, beta service, secret directory, or unsigned third-party optimizer binary was copied.
 
 Decisions:
 
