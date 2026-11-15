@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "updatedAt": "2026-11-16",
   "sourceOfTruth": "docs/registry/requirement-traceability.json",
-  "nextExecutableDevelopmentTask": "Independently validate the 158 distinct technical-reference URLs and their API signatures, licenses, supported Windows versions, dependencies, and provider limitations; do not treat source classification as validation.",
+  "nextExecutableDevelopmentTask": "Continue individual source checks for the 109 source-tagged web-confirmed URLs, then verify API signatures, licenses, supported Windows versions, dependencies, and provider limitations across all 158 distinct URLs; source-level retrieval is not implementation validation.",
   "requirements": [
     {
       "requirementId": "implementation.configuration.settings-import-export",
@@ -58,16 +58,16 @@
       "dependencies": [],
       "implementationStatus": "PARTIAL_VERIFIED",
       "verificationStatus": "PARTIAL",
-      "remainingWork": "The supplied 73-menu × 5-reference matrix is a canonical 365-assignment requirement source with 158 distinct URLs. Nineteen URLs received limited source-level review; 139 URLs remain unopened. Independently validate final URLs, API signatures/versions, licenses, supported Windows versions, dependencies, provider limitations, and acceptance evidence for all 158 sources and every assignment before implementation.",
+      "remainingWork": "The supplied 73-menu × 5-reference matrix is a canonical 365-assignment requirement source with 158 distinct URLs. All 49 candidate-direct-link URLs have limited source-level checks; 109 source-tagged web-confirmed URLs remain unopened. Complete API signatures/versions, licenses, supported Windows versions, dependencies, provider limitations, and acceptance-evidence validation for every source and assignment before implementation.",
       "blockingConditions": [
         "No complete API/license/platform/dependency compatibility review has been completed; current source-level checks are partial and do not establish implementation suitability."
       ],
       "evidence": [
         "scripts/generate_traceability.py imported all 365 assignments and verified 73 route names, five references per menu, unique assignment IDs, and 158 distinct URLs.",
-        "docs/registry/technical-reference-validation.json records 19 limited source-level checks. Three supplied Microsoft Learn URLs returned 404; alternate official pages were found. No integration suitability is asserted.",
+        "docs/registry/technical-reference-validation.json records 49 limited source-level checks. Five supplied URLs returned 404; alternate official pages were found for three and two remain unresolved. One vendor URL returned 403. No integration suitability is asserted.",
         "Reference source tags are recorded as provenance only; they do not establish API, license, platform, or dependency compatibility."
       ],
-      "nextExecutableTask": "Open the 139 unreviewed URLs and continue the API, license, Windows support, dependency, and provider-limitation review for all 158 unique sources."
+      "nextExecutableTask": "Open the 109 source-tagged web-confirmed URLs and complete API, license, Windows support, dependency, provider-limitation, and acceptance checks for all 158 unique sources."
     },
     {
       "requirementId": "implementation.application-health.privileged-worker",
@@ -85,9 +85,10 @@
         "Do not add a generic elevated command runner or execute privileged mutations on the user's host."
       ],
       "evidence": [
-        "Test Center reports privileged worker and IPC as UNSUPPORTED; no elevated operation was attempted."
+        "Test Center reports privileged worker and IPC as UNSUPPORTED; no elevated operation was attempted.",
+        "docs/SECURITY_THREAT_MODEL.md documents the verified asInvoker/in-process baseline, current limitations, threat scenarios, least-privilege worker contract, and isolated verification matrix. The worker and authenticated IPC remain unimplemented."
       ],
-      "nextExecutableTask": "Write the protocol and threat model, then provision an isolated Windows test environment before implementing the broker."
+      "nextExecutableTask": "Provision an isolated disposable Windows environment. Only then implement and test one narrowly scoped reversible broker action; do not use the user's host."
     },
     {
       "requirementId": "implementation.application-health.safe-repair",

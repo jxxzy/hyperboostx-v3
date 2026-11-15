@@ -718,6 +718,79 @@ def main():
                 ),
                 "status": "IMPLEMENTED_VERIFIED",
             })
+        elif record["requirementId"] == "req.addendum.0177-threat-model":
+            record.update({
+                "featureId": "security.architecture.threat-model",
+                "uiComponent": "docs/SECURITY_THREAT_MODEL.md",
+                "command": "N/A - documented security architecture requirement",
+                "backendHandler": (
+                    "Source-grounded assessment of App.xaml.cs, app.manifest, Runtime.cs, "
+                    "ActionEngine.cs, Journal.cs, SafePaths.cs, and Handoffs.cs"
+                ),
+                "provider": (
+                    "Current .NET 8 WPF asInvoker application; in-process typed action handlers; "
+                    "DPAPI CurrentUser; no privileged worker or authenticated IPC server"
+                ),
+                "verification": (
+                    "Threat model records current verified boundaries, limitations, attacker "
+                    "scenarios, broker security contract, and isolated verification gates. "
+                    "It explicitly does not claim that planned controls are implemented."
+                ),
+                "test": (
+                    "Manual source review against src/HyperBoostX.App/app.manifest, "
+                    "src/HyperBoostX.App/App.xaml.cs, src/HyperBoostX.Windows/Runtime.cs, "
+                    "src/HyperBoostX.Core/ActionEngine.cs, Journal.cs, SafePaths.cs, and "
+                    "src/HyperBoostX.Windows/Handoffs.cs"
+                ),
+                "evidence": (
+                    "docs/SECURITY_THREAT_MODEL.md; source review confirms asInvoker, fixed "
+                    "in-process action registry, current-user DPAPI, path validation, and absence "
+                    "of a privileged worker or named-pipe server. This verifies the threat-model "
+                    "document only; privileged mutation and security audit remain unverified."
+                ),
+                "status": "IMPLEMENTED_VERIFIED",
+            })
+        elif record["requirementId"] == "req.addendum.0178-privilege-separation":
+            record.update({
+                "featureId": "security.architecture.privilege-separation",
+                "uiComponent": "docs/SECURITY_THREAT_MODEL.md; desktop application manifest",
+                "command": "N/A - architecture requirement",
+                "backendHandler": (
+                    "Desktop process requests asInvoker; no privileged worker is implemented"
+                ),
+                "provider": "Windows application manifest and current in-process action engine",
+                "verification": (
+                    "The desktop process requests asInvoker and the future least-privilege "
+                    "worker contract is documented; actual process/broker isolation is not implemented."
+                ),
+                "test": "Source review of app.manifest and Runtime.cs; privileged worker test is blocked.",
+                "evidence": (
+                    "src/HyperBoostX.App/app.manifest; src/HyperBoostX.Windows/Runtime.cs; "
+                    "docs/SECURITY_THREAT_MODEL.md. No elevation or privileged mutation was attempted."
+                ),
+                "status": "PARTIAL_VERIFIED",
+            })
+        elif record["requirementId"] == "req.addendum.0179-ipc-security":
+            record.update({
+                "featureId": "security.architecture.authenticated-ipc",
+                "uiComponent": "docs/SECURITY_THREAT_MODEL.md",
+                "command": "N/A - no privileged IPC endpoint",
+                "backendHandler": "No privileged IPC handler exists; single-instance activation is signal-only",
+                "provider": "Windows Local named mutex and auto-reset event with no explicit application ACL",
+                "verification": (
+                    "Source inspection confirms there is no named-pipe privileged worker. "
+                    "The existing activation event is not an authenticated mutation protocol."
+                ),
+                "test": (
+                    "Source search for named pipes and review of App.OnStartup / "
+                    "SignalExistingInstance / WaitForActivation; privileged IPC tests not run."
+                ),
+                "evidence": (
+                    "src/HyperBoostX.App/App.xaml.cs; docs/SECURITY_THREAT_MODEL.md. "
+                    "Cross-user, endpoint-squatting, and IPC denial tests require a disposable Windows environment."
+                ),
+                "status": "UNSUPPORTED",
+            })
 
     ids = [record["requirementId"] for record in records]
     if len(ids) != len(set(ids)):

@@ -135,6 +135,216 @@
       "title": "Windows Performance Analyzer",
       "result": "OPENED",
       "evidence": "Microsoft Learn page opened and describes WPA as a Windows Performance Toolkit analysis tool. It is tooling for analyzing traces, not a supported embedded real-time game frametime provider."
+    },
+    {
+      "sourceUrl": "https://learn.microsoft.com/en-us/dotnet/api/system.diagnostics.fileversioninfo?view=net-8.0",
+      "finalUrl": "https://learn.microsoft.com/en-us/dotnet/api/system.diagnostics.fileversioninfo?view=net-11.0",
+      "title": "FileVersionInfo Class",
+      "result": "OPENED_WITH_VERSION_FALLBACK",
+      "evidence": "Microsoft Learn API page opened with net-8.0 among the listed monikers and net-11.0 as the default. File version metadata is available through .NET; it is descriptive metadata and must not be used by itself as signature or trust verification."
+    },
+    {
+      "sourceUrl": "https://www.asus.com/support/",
+      "finalUrl": "https://www.asus.com/support/",
+      "title": "ASUS Official Support",
+      "result": "RAW_HTML_OPENED",
+      "evidence": "The official ASUS support page returned raw HTML identifying the ASUS Global support portal, but content extraction failed. No hardware tuning SDK/API or licensing terms were verified."
+    },
+    {
+      "sourceUrl": "https://www.msi.com/Landing/MSI-Center",
+      "finalUrl": "https://www.msi.com/Landing/MSI-Center",
+      "title": "MSI Center official product",
+      "result": "FETCH_BLOCKED_403",
+      "evidence": "The source fetch returned HTTP 403. This does not establish that the page or product is unavailable. MSI Center APIs, product compatibility, terms, and redistribution are unverified."
+    },
+    {
+      "sourceUrl": "https://learn.microsoft.com/en-us/dotnet/api/system.serviceprocess.servicecontroller?view=net-8.0",
+      "finalUrl": "https://learn.microsoft.com/en-us/dotnet/api/system.serviceprocess.servicecontroller?view=net-11.0-pp",
+      "title": "ServiceController Class",
+      "result": "OPENED_WITH_PREVIEW_FALLBACK",
+      "evidence": "Microsoft Learn redirected the net-8.0 query to a net-11.0-pp preview view; the returned monikers did not show a stable net-8.0 target. The current project must use an explicitly pinned and tested package version; service mutations remain unimplemented and require isolated Windows tests."
+    },
+    {
+      "sourceUrl": "https://learn.microsoft.com/en-us/dotnet/api/system.diagnostics.eventing.reader.eventlogreader?view=net-8.0",
+      "finalUrl": "https://learn.microsoft.com/en-us/dotnet/api/system.diagnostics.eventing.reader.eventlogreader?view=windowsdesktop-11.0",
+      "title": "EventLogReader Class",
+      "result": "OPENED_WITH_VERSION_FALLBACK",
+      "evidence": "Microsoft Learn redirected the net-8.0 query to windowsdesktop-11.0 and lists windowsdesktop-8.0 support. This documents the API class; permissions, channel access, event-query behavior, and package/runtime behavior need separate tests."
+    },
+    {
+      "sourceUrl": "https://learn.microsoft.com/en-us/windows-hardware/test/wpt/",
+      "finalUrl": "https://learn.microsoft.com/en-us/windows-hardware/test/wpt/",
+      "title": "Windows Performance Toolkit",
+      "result": "OPENED",
+      "evidence": "Microsoft Learn page opened and states that Windows Performance Toolkit is included in the Windows Assessment and Deployment Kit. It is optional external test/analysis tooling, not a bundled runtime dependency."
+    },
+    {
+      "sourceUrl": "https://learn.microsoft.com/en-us/dotnet/api/system.net.networkinformation.networkinterface?view=net-8.0",
+      "finalUrl": "https://learn.microsoft.com/en-us/dotnet/api/system.net.networkinformation.networkinterface?view=net-11.0",
+      "title": "NetworkInterface Class",
+      "result": "OPENED_WITH_VERSION_FALLBACK",
+      "evidence": "Microsoft Learn API page opened with net-8.0 among the listed monikers and net-11.0 as the default. It describes interface inventory/statistics; provider-specific availability and counter semantics still require runtime validation."
+    },
+    {
+      "sourceUrl": "https://developer.nvidia.com/video-codec-sdk",
+      "finalUrl": "https://developer.nvidia.com/video-codec-sdk",
+      "title": "NVIDIA Video Codec SDK",
+      "result": "OPENED",
+      "evidence": "NVIDIA page opened and describes NVENC/NVDEC APIs and SDK support for Windows and Linux. Exact GPU generation support, SDK license, redistribution conditions, and compatibility remain unreviewed; no SDK integration is implied."
+    },
+    {
+      "sourceUrl": "https://learn.microsoft.com/en-us/windows/win32/multimedia/midi",
+      "finalUrl": "https://learn.microsoft.com/en-us/windows/win32/multimedia/midi",
+      "title": "MIDI",
+      "result": "SOURCE_URL_404",
+      "evidence": "The supplied Microsoft Learn URL returned 404. No replacement page or current MIDI API contract has been verified."
+    },
+    {
+      "sourceUrl": "https://support.microsoft.com/windows/windows-camera-microphone-and-privacy-a83257bc-e990-d54a-df1c-29097f7d3a6c",
+      "finalUrl": "https://support.microsoft.com/en-us/topic/a83257bc-e990-d54a-df1c-29097f7d3a6c",
+      "title": "Windows camera, microphone and privacy",
+      "result": "SOURCE_URL_404",
+      "evidence": "Microsoft Support redirected the supplied URL to a topic URL that returned 404. No replacement page or camera/microphone API contract has been verified."
+    },
+    {
+      "sourceUrl": "https://learn.microsoft.com/en-us/dotnet/api/system.environment.getfolderpath?view=net-8.0",
+      "finalUrl": "https://learn.microsoft.com/en-us/dotnet/api/system.environment.getfolderpath?view=net-11.0",
+      "title": "Environment.GetFolderPath Method",
+      "result": "OPENED_WITH_VERSION_FALLBACK",
+      "evidence": "Microsoft Learn API page opened with net-8.0 among the listed monikers and net-11.0 as the default. Folder special-path results are runtime/environment dependent and should not be assumed to be writable or equivalent across Windows profiles."
+    },
+    {
+      "sourceUrl": "https://learn.microsoft.com/en-us/windows/privacy/",
+      "finalUrl": "https://learn.microsoft.com/en-us/windows/privacy/",
+      "title": "Windows Privacy hub",
+      "result": "OPENED_BROAD_GUIDANCE",
+      "evidence": "Microsoft Learn privacy hub opened and describes organizational data-privacy controls and resources. It is guidance, not a local app-permissions API or permission-state contract."
+    },
+    {
+      "sourceUrl": "https://learn.microsoft.com/en-us/powershell/module/trustedplatformmodule/get-tpm",
+      "finalUrl": "https://learn.microsoft.com/en-us/powershell/module/trustedplatformmodule/get-tpm?view=windowsserver2025-ps",
+      "title": "Get-Tpm",
+      "result": "OPENED_WITH_REDIRECT",
+      "evidence": "Microsoft Learn identifies the TrustedPlatformModule PowerShell module and syntax Get-Tpm. It returns a TpmObject with hardware/provisioning fields, including owner-authorization-related fields that must never be logged or exported. Runtime module/TPM availability remains to be detected."
+    },
+    {
+      "sourceUrl": "https://learn.microsoft.com/en-us/powershell/module/secureboot/confirm-securebootuefi",
+      "finalUrl": "https://learn.microsoft.com/en-us/powershell/module/secureboot/confirm-securebootuefi?view=windowsserver2025-ps",
+      "title": "Confirm-SecureBootUEFI",
+      "result": "OPENED_WITH_REDIRECT",
+      "evidence": "Microsoft Learn documents the no-argument Confirm-SecureBootUEFI cmdlet. It requires administrator-mode PowerShell and reports unsupported on non-UEFI systems; this application has no privileged worker, so it must not claim this check is available without a validated authorized provider."
+    },
+    {
+      "sourceUrl": "https://learn.microsoft.com/en-us/powershell/module/netsecurity/get-netfirewallprofile",
+      "finalUrl": "https://learn.microsoft.com/en-us/powershell/module/netsecurity/get-netfirewallprofile?view=windowsserver2025-ps",
+      "title": "Get-NetFirewallProfile",
+      "result": "OPENED_WITH_REDIRECT",
+      "evidence": "Microsoft Learn documents read-oriented Get-NetFirewallProfile parameter sets for profile/policy-store queries. The module/provider must be present and access errors surfaced. This cmdlet does not itself justify firewall changes."
+    },
+    {
+      "sourceUrl": "https://learn.microsoft.com/en-us/windows-hardware/drivers/devtest/signtool",
+      "finalUrl": "https://learn.microsoft.com/en-us/windows-hardware/drivers/devtest/signtool",
+      "title": "SignTool",
+      "result": "OPENED",
+      "evidence": "Microsoft Learn describes SignTool as a command-line CryptoAPI tool for signing, verifying, and timestamping files. This is SDK/WDK tooling, not a runtime trust verifier or an available signing identity; no certificate or signature is asserted."
+    },
+    {
+      "sourceUrl": "https://learn.microsoft.com/en-us/dotnet/api/system.threading.mutex?view=net-8.0",
+      "finalUrl": "https://learn.microsoft.com/en-us/dotnet/api/system.threading.mutex?view=net-11.0",
+      "title": "Mutex Class",
+      "result": "OPENED_WITH_VERSION_FALLBACK",
+      "evidence": "Microsoft Learn API page opened with net-8.0 among the listed monikers and net-11.0 as the default. API documentation alone does not establish named-object ACL behavior or cross-session identity; the app's single-instance policy is validated separately."
+    },
+    {
+      "sourceUrl": "https://www.sqlite.org/pragma.html#pragma_integrity_check",
+      "finalUrl": "https://www.sqlite.org/pragma.html#pragma_integrity_check",
+      "title": "SQLite PRAGMA statements",
+      "result": "OPENED",
+      "evidence": "Official SQLite PRAGMA documentation opened. It warns PRAGMAs are SQLite-specific and unknown PRAGMAs may be silently ignored, so integrity checks must verify returned rows and errors rather than treat command execution as success."
+    },
+    {
+      "sourceUrl": "https://joshclose.github.io/CsvHelper/",
+      "finalUrl": "https://joshclose.github.io/CsvHelper/",
+      "title": "CsvHelper",
+      "result": "OPENED_VERSION_COMPATIBILITY_UNRESOLVED",
+      "evidence": "Project documentation opened and identifies CsvHelper v34 as the latest release, with advertised .NET 10, .NET Standard 2.0/2.1, and .NET Framework targets. The exact package target, license, and .NET 8 compatibility must be confirmed from a pinned release before adoption."
+    },
+    {
+      "sourceUrl": "https://learn.microsoft.com/en-us/dotnet/api/system.text.encodings.web.htmlencoder?view=net-8.0",
+      "finalUrl": "https://learn.microsoft.com/en-us/dotnet/api/system.text.encodings.web.htmlencoder?view=net-11.0",
+      "title": "HtmlEncoder Class",
+      "result": "OPENED_WITH_VERSION_FALLBACK",
+      "evidence": "Microsoft Learn API page opened and lists net-8.0 support. HtmlEncoder is suitable for context-appropriate HTML encoding, but does not replace URL/attribute validation or safe DOM construction."
+    },
+    {
+      "sourceUrl": "https://docs.github.com/en/actions/automating-builds-and-tests/building-and-testing-net",
+      "finalUrl": "https://docs.github.com/en/actions/tutorials/build-and-test-code/net",
+      "title": "Building and testing .NET",
+      "result": "OPENED_WITH_REDIRECT",
+      "evidence": "GitHub Docs redirected to its current .NET build/test tutorial. It describes GitHub-hosted runner workflows and repository workflow files; exact runner images, action versions, permissions, and release gates still require a pinned workflow."
+    },
+    {
+      "sourceUrl": "https://github.com/xunit/xunit",
+      "finalUrl": "https://github.com/xunit/xunit",
+      "title": "xUnit.net",
+      "result": "REPOSITORY_OPENED_LICENSE_UNREVIEWED",
+      "evidence": "The public GitHub repository describes xUnit.net as a free, open-source .NET test framework. The specific license text, selected package versions, support policy, and transitive dependencies were not reviewed."
+    },
+    {
+      "sourceUrl": "https://learn.microsoft.com/en-us/dotnet/api/system.runtime.interopservices.runtimeinformation?view=net-8.0",
+      "finalUrl": "https://learn.microsoft.com/en-us/dotnet/api/system.runtime.interopservices.runtimeinformation?view=net-11.0",
+      "title": "RuntimeInformation Class",
+      "result": "OPENED_WITH_VERSION_FALLBACK",
+      "evidence": "Microsoft Learn API page opened and lists net-8.0 support. Runtime/OS identification is not a hardware compatibility or capability proof."
+    },
+    {
+      "sourceUrl": "https://learn.microsoft.com/en-us/windows/win32/procthread/job-objects",
+      "finalUrl": "https://learn.microsoft.com/en-us/windows/win32/procthread/job-objects",
+      "title": "Job Objects - Win32 apps",
+      "result": "OPENED",
+      "evidence": "Microsoft Learn page opened and describes job objects as securable, shareable groups of processes with controlling attributes. Plugin isolation requires a threat model and explicit limits; the page alone does not establish a safe sandbox."
+    },
+    {
+      "sourceUrl": "https://learn.microsoft.com/en-us/dotnet/api/system.reflection.assemblyinformationalversionattribute?view=net-8.0",
+      "finalUrl": "https://learn.microsoft.com/en-us/dotnet/api/system.reflection.assemblyinformationalversionattribute?view=net-11.0",
+      "title": "AssemblyInformationalVersionAttribute",
+      "result": "OPENED_WITH_VERSION_FALLBACK",
+      "evidence": "Microsoft Learn API page opened and lists net-8.0 support. Informational version is assembly metadata and is not evidence of a trusted publisher, signed build, or release provenance."
+    },
+    {
+      "sourceUrl": "https://spdx.dev/use/specifications/",
+      "finalUrl": "https://spdx.dev/use/specifications/",
+      "title": "SPDX specifications",
+      "result": "OPENED",
+      "evidence": "SPDX specifications page opened and is dated 2025-08-05. It describes a standard for software package/license information; using SPDX does not itself establish that this project's dependency inventory or license conclusions are complete."
+    },
+    {
+      "sourceUrl": "https://docs.github.com/en/actions/security-for-github-actions/using-artifact-attestations/using-artifact-attestations-to-establish-provenance-for-builds",
+      "finalUrl": "https://docs.github.com/en/actions/how-tos/secure-your-work/use-artifact-attestations/use-artifact-attestations",
+      "title": "GitHub artifact attestations",
+      "result": "OPENED_WITH_REDIRECT",
+      "evidence": "GitHub Docs redirected to the current attestation guide. The guide requires workflow permissions including id-token and attestations write and an attest action step. No attestation has been generated or verified for these local artifacts."
+    },
+    {
+      "sourceUrl": "https://nsis.sourceforge.io/Docs/",
+      "finalUrl": "https://nsis.sourceforge.io/Docs/",
+      "title": "NSIS Users Manual",
+      "result": "OPENED_LICENSE_UNREVIEWED",
+      "evidence": "NSIS Users Manual opened and describes a scriptable Win32 installer/uninstaller system. NSIS is used by the local packaging script, but the applicable license, included plugins, and redistribution compliance still require review."
+    },
+    {
+      "sourceUrl": "https://docs.github.com/en/rest/releases/releases",
+      "finalUrl": "https://docs.github.com/en/rest/releases/releases",
+      "title": "REST API endpoints for releases",
+      "result": "OPENED",
+      "evidence": "GitHub REST API documentation opened. It describes release list/create/update/delete endpoints and authorization requirements. No release endpoint was called and no release was created."
+    },
+    {
+      "sourceUrl": "https://learn.microsoft.com/en-us/style-guide/welcome/",
+      "finalUrl": "https://learn.microsoft.com/en-us/style-guide/welcome/",
+      "title": "Microsoft Writing Style Guide",
+      "result": "OPENED",
+      "evidence": "Microsoft Writing Style Guide landing page opened. This is writing guidance and does not provide application functionality, localization coverage, or technical API validation."
     }
   ]
 }
