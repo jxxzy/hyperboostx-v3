@@ -80,6 +80,8 @@
   "Availability": "Disponibilidad",
   "OperationDetails": "Detalles de la operación",
   "OperationStatus": "Estado de la operación",
+  "TrayShow": "Mostrar HyperBoostX",
+  "TrayExit": "Salir",
   "AiSectionTitle": "NVIDIA / pasarela HTTPS compatible",
   "OnlineRequestsOptIn": "Las solicitudes en línea son opcionales y se revisan antes de enviarse. La IA puede sugerir acciones registradas, pero no ejecutar comandos ni modificar Windows. El análisis sin conexión no necesita clave.",
   "ProviderApiBaseUrl": "URL base de la API del proveedor",

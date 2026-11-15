@@ -80,6 +80,8 @@
   "Availability": "利用可能性",
   "OperationDetails": "操作の詳細",
   "OperationStatus": "操作の状態",
+  "TrayShow": "HyperBoostX を表示",
+  "TrayExit": "終了",
   "AiSectionTitle": "NVIDIA / 互換 HTTPS ゲートウェイ",
   "OnlineRequestsOptIn": "オンライン要求は任意で、送信前に確認できます。AI は登録済み操作を提案できますが、コマンド実行や Windows の変更はできません。オフライン分析にキーは不要です。",
   "ProviderApiBaseUrl": "プロバイダー API のベース URL",

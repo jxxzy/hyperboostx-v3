@@ -43,12 +43,18 @@ Migrate supported V1–V2.10 capabilities into working native V3 features, verif
 - Ported the read-only Windows boot Event 100 measurement concept from the later V3 beta into Startup diagnostics. Boot, main-path, and post-boot times are reported only when the event provides valid non-negative durations; otherwise each value is explicitly unavailable. No boot changes are applied.
 - Ported the safe part of V1 StartupService coverage by enumerating automatic Windows services and scheduled tasks through read-only WMI; the Windows Services and Scheduled Tasks pages now expose bounded read-only inventories through the same provider. V1's suggested startup impact scores and enable/disable methods were not ported because the scores were heuristics and those methods did not mutate Windows.
 - Added a native observation filter that searches diagnostic name, value, source, quality and availability fields; selecting a row shows its details in the active language, and changing routes clears stale selection/filter state.
-- `dotnet test HyperBoostX.sln -c Release --no-restore` passed 96/96. The self-contained published UI smoke passed all 73 routes and invoked the DNS action for `localhost`, verifying a resolved result.
+- Integrated a localized Windows system-tray menu using the executable's embedded icon, with Show and Exit actions; window close still honors active-operation and game-session recovery prompts.
+- `dotnet test HyperBoostX.sln -c Release --no-restore` passed 98/98. The latest self-contained published UI smoke passed all 73 routes, resolved `localhost`, scanned and filtered Windows service/task inventories, selected rows, verified visible item details, and exited cleanly with the tray icon initialized/disposed.
 - Compared the DNS route with the referenced NEXORAID browser prototype. Resolver comparison/selection and DNS mutation were not copied: they require provider disclosure/consent, elevated write authorization, backup, rollback and verified recovery that this build does not provide. DNS provider selection and changes remain explicitly unsupported.
+
+## Next priority
+
+- The P0 elevated worker and authenticated, allowlisted IPC are not implemented. Do not expose a generic command runner or add elevated mutations until request validation, identity/consent, durable backups, verification, rollback, and isolated Windows tests are designed and exercised.
+- No disposable Windows VM is available in this session; privileged service/task/DNS mutation, crash/reboot recovery, installer lifecycle, hardware compatibility, and soak tests remain NOT RUN.
 
 ## Outstanding
 
-Historical 606-action mapping to verified handler/test equivalence; implementation of most of the 73 route feature sets; full Indonesian/English localization; system tray and supported external monitor; process controls and full sensor coverage (GPU/VRAM/temperature/vendor providers are not available); cleanup beyond the bounded old-.tmp quarantine; supported privileged workflows; rule scheduling, plugin isolation, signed updater and compatibility packaging; installed-runtime/VM/hardware testing; remaining release evidence. CPU/RAM/network sampling and per-process interval CPU estimates exist but do not satisfy the broader master requirements.
+Historical 606-action mapping to verified handler/test equivalence; implementation of most of the 73 route feature sets; full Indonesian/English localization; supported external monitor; process controls and full sensor coverage (GPU/VRAM/temperature/vendor providers are not available); cleanup beyond the bounded old-.tmp quarantine; supported privileged workflows; rule scheduling, plugin isolation, signed updater and compatibility packaging; installed-runtime/VM/hardware testing; remaining release evidence. CPU/RAM/network sampling and per-process interval CPU estimates exist but do not satisfy the broader master requirements.
 
 ## Test constraints and next verification
 

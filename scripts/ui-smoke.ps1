@@ -115,6 +115,15 @@ foreach($route in $routes){
  }
  if($page -in @('Windows Services','Scheduled Tasks')){
   Invoke-ControlById 'ScanButton'
+  $statusCondition=New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::AutomationIdProperty,'OperationStatus')
+  $deadline=[DateTime]::UtcNow.AddSeconds(30)
+  $scanFinished=$false
+  while([DateTime]::UtcNow -lt $deadline){
+   $scanStatus=$window.FindFirst([System.Windows.Automation.TreeScope]::Descendants,$statusCondition)
+   if($scanStatus -and $scanStatus.Current.Name -like '*observasi terbaca.*'){$scanFinished=$true;break}
+   Start-Sleep -Milliseconds 150
+  }
+  if(!$scanFinished){throw "$page diagnostic scan did not finish."}
   $filterCondition=New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::AutomationIdProperty,'ObservationFilter')
   $deadline=[DateTime]::UtcNow.AddSeconds(30)
   $filterControl=$null

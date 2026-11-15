@@ -80,6 +80,8 @@
   "Availability": "可用性",
   "OperationDetails": "操作详情",
   "OperationStatus": "操作状态",
+  "TrayShow": "显示 HyperBoostX",
+  "TrayExit": "退出",
   "AiSectionTitle": "NVIDIA / 兼容的 HTTPS 网关",
   "OnlineRequestsOptIn": "在线请求为可选，并会在发送前预览。AI 可以建议已注册的操作，但不能执行命令或修改 Windows。离线分析无需密钥。",
   "ProviderApiBaseUrl": "服务提供方 API 基础 URL",

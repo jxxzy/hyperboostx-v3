@@ -1,8 +1,11 @@
+using System.ComponentModel;
+using Drawing=System.Drawing;
 using System.Globalization;
 using System.Windows;
 using System.Windows.Data;
 using System.Windows.Input;
 using HyperBoostX.Core;
+using WinForms=System.Windows.Forms;
 
 namespace HyperBoostX.App;
 
@@ -14,9 +17,20 @@ public sealed class InverseBoolConverter:IValueConverter
 public partial class MainWindow:Window
 {
     private readonly ShellViewModel _vm;
+    private readonly WinForms.ContextMenuStrip _trayMenu=new();
+    private readonly Drawing.Icon _trayImage;
+    private readonly WinForms.NotifyIcon _trayIcon;
     public MainWindow(ShellViewModel vm,bool initializeOnLoad=true)
     {
         _vm=vm;InitializeComponent();DataContext=vm;
+        _trayImage=Drawing.Icon.ExtractAssociatedIcon(Environment.ProcessPath??throw new InvalidOperationException("The application executable path is unavailable."))
+            ??throw new InvalidOperationException("The application icon could not be loaded for the system tray.");
+        _trayMenu.Items.Add(vm.Localization["TrayShow"],null,(_,_)=>RestoreFromTray());
+        _trayMenu.Items.Add(new WinForms.ToolStripSeparator());
+        _trayMenu.Items.Add(vm.Localization["TrayExit"],null,(_,_)=>Close());
+        _trayIcon=new WinForms.NotifyIcon{Icon=_trayImage,Text="HyperBoostX V3",ContextMenuStrip=_trayMenu,Visible=true};
+        _trayIcon.DoubleClick+=(_,_)=>RestoreFromTray();
+        vm.Localization.PropertyChanged+=RefreshTrayLabels;
         try
         {
             var state=vm.Runtime.Journal.GetSetting("window");
@@ -29,7 +43,7 @@ public partial class MainWindow:Window
             }
         }catch(Exception e)when(e is System.Text.Json.JsonException or ArgumentException){}
         if(initializeOnLoad)Loaded+=(_,_)=>{vm.Initialize();vm.StartTelemetry();};
-        Closed+=(_,_)=>vm.StopTelemetry();
+        Closed+=(_,_)=>{vm.StopTelemetry();vm.Localization.PropertyChanged-=RefreshTrayLabels;_trayIcon.Visible=false;_trayIcon.Dispose();_trayMenu.Dispose();_trayImage.Dispose();};
         PreviewKeyDown+=(_,e)=>{if(e.Key==Key.K&&Keyboard.Modifiers.HasFlag(ModifierKeys.Control)){SearchBox.Focus();SearchBox.SelectAll();e.Handled=true;}};
         Closing+=(_,e)=>
         {
@@ -39,6 +53,17 @@ public partial class MainWindow:Window
             try{vm.Runtime.Journal.SetSetting("window",Json.Write(new WindowPosition(b.Left,b.Top,b.Width,b.Height,WindowState==WindowState.Maximized)));}
             catch(Exception){/* Closing must remain available if settings storage fails. */}
         };
+    }
+    private void RestoreFromTray()
+    {
+        if(WindowState==WindowState.Minimized)WindowState=WindowState.Normal;
+        Show();Activate();
+    }
+    private void RefreshTrayLabels(object? sender,PropertyChangedEventArgs e)
+    {
+        if(e.PropertyName is not ("Language" or "Item[]"))return;
+        _trayMenu.Items[0].Text=_vm.Localization["TrayShow"];
+        _trayMenu.Items[2].Text=_vm.Localization["TrayExit"];
     }
     private sealed record WindowPosition(double Left,double Top,double Width,double Height,bool Maximized);
 }

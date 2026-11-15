@@ -80,6 +80,8 @@
   "Availability": "Ketersediaan",
   "OperationDetails": "Detail operasi",
   "OperationStatus": "Status operasi",
+  "TrayShow": "Buka HyperBoostX",
+  "TrayExit": "Keluar",
   "AiSectionTitle": "NVIDIA / gateway HTTPS kompatibel",
   "OnlineRequestsOptIn": "Permintaan online bersifat opsional dan ditinjau sebelum dikirim. AI dapat menyarankan tindakan terdaftar, tetapi tidak dapat menjalankan perintah shell atau mengubah Windows. Analisis offline tidak memerlukan key.",
   "ProviderApiBaseUrl": "URL dasar API provider",

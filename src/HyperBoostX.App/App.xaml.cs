@@ -8,7 +8,7 @@ using HyperBoostX.Core;
 
 namespace HyperBoostX.App;
 
-public partial class App:Application
+public partial class App:System.Windows.Application
 {
     private Mutex? _mutex;
     private string? _root;

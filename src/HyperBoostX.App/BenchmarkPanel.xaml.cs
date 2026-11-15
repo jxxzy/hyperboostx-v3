@@ -1,3 +1,3 @@
 using System.Windows.Controls;
 namespace HyperBoostX.App;
-public partial class BenchmarkPanel:UserControl {public BenchmarkPanel()=>InitializeComponent();}
+public partial class BenchmarkPanel:System.Windows.Controls.UserControl {public BenchmarkPanel()=>InitializeComponent();}
