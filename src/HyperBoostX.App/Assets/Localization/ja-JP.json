@@ -76,6 +76,8 @@
   "Observation": "観測項目",
   "Value": "値",
   "Evidence": "根拠",
+  "Source": "ソース",
+  "Availability": "利用可能性",
   "OperationDetails": "操作の詳細",
   "OperationStatus": "操作の状態",
   "AiSectionTitle": "NVIDIA / 互換 HTTPS ゲートウェイ",

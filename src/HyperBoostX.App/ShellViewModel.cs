@@ -28,9 +28,11 @@ public sealed partial class ShellViewModel:INotifyPropertyChanged
     private bool _busy;
     private string _status="";
     private string _search="";
+    private string _factFilter="";
     private Navigation? _selected;
     private bool _sidebarCollapsed;
     private ActionInfo? _selectedAction;
+    private Fact? _selectedFact;
     private PowerPlan? _selectedPlan;
     private StartupEntry? _selectedStartup;
     private Change? _selectedChange;
@@ -45,6 +47,7 @@ public sealed partial class ShellViewModel:INotifyPropertyChanged
     public ObservableCollection<Navigation> Navigation {get;}=new(AllNavigation);
     public ICollectionView NavigationView {get;}
     public ObservableCollection<Fact> Facts {get;}=[];
+    public ICollectionView FactsView {get;}
     public ObservableCollection<Finding> Findings {get;}=[];
     public ObservableCollection<ActionInfo> Actions {get;}=[];
     public ObservableCollection<PowerPlan> Plans {get;}=[];
@@ -72,7 +75,7 @@ public sealed partial class ShellViewModel:INotifyPropertyChanged
             Runtime.Journal.SetSetting("language",_language);
             Notify();
             if(wasReady)Status=Localization["ReadyStatus"];
-            foreach(var name in new[]{nameof(RouteStatus),nameof(SafetyStatus),nameof(SafetyDetail),nameof(ActionDescription),nameof(ObservationSummary),nameof(LiveCpu),nameof(LiveMemory),nameof(LiveNetwork),nameof(LiveUptime),nameof(UptimeText),nameof(TelemetryStatus)})Notify(name);
+            foreach(var name in new[]{nameof(RouteStatus),nameof(SafetyStatus),nameof(SafetyDetail),nameof(ActionDescription),nameof(ObservationSummary),nameof(FactDetails),nameof(LiveCpu),nameof(LiveMemory),nameof(LiveNetwork),nameof(LiveUptime),nameof(UptimeText),nameof(TelemetryStatus)})Notify(name);
         }
     }
     public bool Expert=>Mode=="Expert";
@@ -94,6 +97,34 @@ public sealed partial class ShellViewModel:INotifyPropertyChanged
     public string SafetyDetail=>Runtime.EnvironmentBlock()??Localization["RegisteredActionsRequireReview"];
     public bool HasDetail=>!string.IsNullOrWhiteSpace(Detail);
     public bool HasFacts=>Facts.Count>0;
+    public bool HasFactDetails=>SelectedFact is not null;
+    public string FactDetails=>SelectedFact is {} fact
+        ?$"{Localization["Observation"]}: {fact.Name}\n{Localization["Value"]}: {fact.Value}\n{Localization["Source"]}: {fact.Source}\n{Localization["Evidence"]}: {fact.Quality}\n{Localization["Availability"]}: {fact.Availability}"
+        :"";
+    public Fact? SelectedFact
+    {
+        get=>_selectedFact;
+        set
+        {
+            if(_selectedFact==value)return;
+            _selectedFact=value;
+            Notify();
+            Notify(nameof(HasFactDetails));
+            Notify(nameof(FactDetails));
+        }
+    }
+    public string FactFilter
+    {
+        get=>_factFilter;
+        set
+        {
+            if(_factFilter==value)return;
+            _factFilter=value??"";
+            Notify();
+            FactsView.Refresh();
+            if(SelectedFact is {} selected&&!MatchesFact(selected))SelectedFact=null;
+        }
+    }
     public string Search{get=>_search;set{_search=value;Notify();Navigation.Clear();foreach(var n in AllNavigation.Where(n=>(n.Name+" "+n.Aliases+" "+n.Group).Contains(value,StringComparison.OrdinalIgnoreCase)))Navigation.Add(n);}}
     public Navigation? Selected{get=>_selected;set{if(value==null||value==_selected||Busy)return;_selected=value;Runtime.Journal.SetSetting("last-page",value.Name);Runtime.Journal.SetSetting("last-feature",value.FeatureId);Notify();LoadPage();}}
     public ActionInfo? SelectedAction{get=>_selectedAction;set{_selectedAction=value;Notify();Notify(nameof(ActionDescription));CommandManager.InvalidateRequerySuggested();}}
@@ -145,6 +176,7 @@ public sealed partial class ShellViewModel:INotifyPropertyChanged
         _status=Localization["ReadyStatus"];
         _sidebarCollapsed=bool.TryParse(runtime.Journal.GetSetting("sidebar-collapsed"),out var collapsed)&&collapsed;
         NavigationView=CollectionViewSource.GetDefaultView(Navigation);NavigationView.GroupDescriptions?.Add(new PropertyGroupDescription("Group"));
+        FactsView=CollectionViewSource.GetDefaultView(Facts);FactsView.Filter=MatchesFact;
         Facts.CollectionChanged+=(_,_)=>Notify(nameof(HasFacts));
         ScanCommand=new Command(()=>Run(Scan),()=>!Busy&&IsDiagnostic&&RouteBinding.Support!=RouteSupport.Unsupported);
         CancelCommand=new Command(()=>_cts?.Cancel(),()=>Busy);
@@ -198,7 +230,7 @@ public sealed partial class ShellViewModel:INotifyPropertyChanged
     }
     private void LoadPage()
     {
-        _pageReport=null;Facts.Clear();Findings.Clear();Actions.Clear();Tools.Clear();Detail="";
+        FactFilter="";SelectedFact=null;_pageReport=null;Facts.Clear();Findings.Clear();Actions.Clear();Tools.Clear();Detail="";
         var surface=SurfaceTitle;
         foreach(var action in Runtime.Engine.Actions.Where(a=>a.Center==surface))Actions.Add(action);SelectedAction=Actions.FirstOrDefault();
         if(RouteBinding.Support!=RouteSupport.Unsupported)
@@ -220,6 +252,17 @@ public sealed partial class ShellViewModel:INotifyPropertyChanged
         Notify(nameof(ObservationSummary));
         foreach(var name in new[]{nameof(Title),nameof(Subtitle),nameof(Breadcrumb),nameof(SurfaceTitle),nameof(RouteBinding),nameof(RouteStatus),nameof(RouteDetail),nameof(FeatureId),nameof(RouteFeatures),nameof(IsRouteLimited),nameof(IsDashboard),nameof(HasActions),nameof(HasTools),nameof(IsPower),nameof(IsStartup),nameof(IsNetwork),nameof(IsRestore),nameof(IsSettings),nameof(IsReports),nameof(IsDiagnostic),nameof(HasFindings)})Notify(name);
         CommandManager.InvalidateRequerySuggested();
+    }
+    private bool MatchesFact(object item)
+    {
+        if(item is not Fact fact)return false;
+        var filter=_factFilter.Trim();
+        return filter.Length==0||
+               fact.Name.Contains(filter,StringComparison.OrdinalIgnoreCase)||
+               fact.Value.Contains(filter,StringComparison.OrdinalIgnoreCase)||
+               fact.Source.Contains(filter,StringComparison.OrdinalIgnoreCase)||
+               fact.Quality.Contains(filter,StringComparison.OrdinalIgnoreCase)||
+               fact.Availability.Contains(filter,StringComparison.OrdinalIgnoreCase);
     }
     private void LoadKnowledge()
     {
@@ -249,7 +292,7 @@ public sealed partial class ShellViewModel:INotifyPropertyChanged
     }
     private void Show(DiagnosticReport report)
     {
-        _report=report;_pageReport=report;Facts.Clear();foreach(var f in report.Facts)Facts.Add(f);Findings.Clear();foreach(var f in report.Findings.OrderBy(f=>Goal=="Gaming"&&f.ActionId?.StartsWith("gaming.",StringComparison.Ordinal)==true?0:1))Findings.Add(f);
+        _report=report;_pageReport=report;SelectedFact=null;Facts.Clear();foreach(var f in report.Facts)Facts.Add(f);Findings.Clear();foreach(var f in report.Findings.OrderBy(f=>Goal=="Gaming"&&f.ActionId?.StartsWith("gaming.",StringComparison.Ordinal)==true?0:1))Findings.Add(f);
         Notify(nameof(HasFindings));Notify(nameof(ObservationSummary));CommandManager.InvalidateRequerySuggested();
     }
     private async Task Apply(CancellationToken token)

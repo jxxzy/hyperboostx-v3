@@ -76,6 +76,8 @@
   "Observation": "Observation",
   "Value": "Value",
   "Evidence": "Evidence",
+  "Source": "Source",
+  "Availability": "Availability",
   "OperationDetails": "Operation details",
   "OperationStatus": "Operation status",
   "AiSectionTitle": "NVIDIA / compatible HTTPS gateway",

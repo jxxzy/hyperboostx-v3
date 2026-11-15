@@ -76,6 +76,8 @@
   "Observation": "Pengamatan",
   "Value": "Nilai",
   "Evidence": "Bukti",
+  "Source": "Sumber",
+  "Availability": "Ketersediaan",
   "OperationDetails": "Detail operasi",
   "OperationStatus": "Status operasi",
   "AiSectionTitle": "NVIDIA / gateway HTTPS kompatibel",

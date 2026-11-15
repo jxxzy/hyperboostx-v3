@@ -22,6 +22,22 @@ function Invoke-ControlById([string]$AutomationId){
  if(!$control -or !$control.TryGetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern,[ref]$pattern)){throw "Control is not invokable: $AutomationId"}
  $pattern.Invoke()
 }
+function Get-GridRowCount([string]$AutomationId){
+ $condition=New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::AutomationIdProperty,$AutomationId)
+ $grid=$window.FindFirst([System.Windows.Automation.TreeScope]::Descendants,$condition)
+ $pattern=$null
+ if(!$grid -or !$grid.TryGetCurrentPattern([System.Windows.Automation.GridPattern]::Pattern,[ref]$pattern)){return 0}
+ return $pattern.Current.RowCount
+}
+function Select-FirstGridRow([System.Windows.Automation.AutomationElement]$Grid){
+ $condition=New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ControlTypeProperty,[System.Windows.Automation.ControlType]::DataItem)
+ $rows=$Grid.FindAll([System.Windows.Automation.TreeScope]::Descendants,$condition)
+ foreach($row in $rows){
+  $selection=$null
+  if($row.TryGetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern,[ref]$selection)){$selection.Select();return $true}
+ }
+ return $false
+}
 function Select-ComboOptionById([string]$AutomationId,[string]$OptionName){
  $condition=New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::AutomationIdProperty,$AutomationId)
  $control=$window.FindFirst([System.Windows.Automation.TreeScope]::Descendants,$condition)
@@ -96,6 +112,39 @@ foreach($route in $routes){
    if($resolved){break};Start-Sleep -Milliseconds 100
   }
   if(!$resolved){throw 'DNS command did not report a successful localhost resolution.'}
+ }
+ if($page -in @('Windows Services','Scheduled Tasks')){
+  Invoke-ControlById 'ScanButton'
+  $filterCondition=New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::AutomationIdProperty,'ObservationFilter')
+  $deadline=[DateTime]::UtcNow.AddSeconds(30)
+  $filterControl=$null
+  while([DateTime]::UtcNow -lt $deadline){
+   $filterControl=$window.FindFirst([System.Windows.Automation.TreeScope]::Descendants,$filterCondition)
+   if($filterControl){break};Start-Sleep -Milliseconds 150
+  }
+  $filterPattern=$null
+  if(!$filterControl -or !$filterControl.TryGetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern,[ref]$filterPattern)){throw 'Observation filter is unavailable.'}
+  $term=if($page -eq 'Windows Services'){'Win32_Service'}else{'MSFT_ScheduledTask'}
+  $filterPattern.SetValue($term)
+  $deadline=[DateTime]::UtcNow.AddSeconds(30)
+  $rowCount=0
+  while([DateTime]::UtcNow -lt $deadline){
+   $rowCount=Get-GridRowCount 'ObservationFacts'
+   if($rowCount -gt 0){break};Start-Sleep -Milliseconds 150
+  }
+  if($rowCount -le 0){throw "$page scan/filter returned no visible inventory rows."}
+  $gridCondition=New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::AutomationIdProperty,'ObservationFacts')
+  $grid=$window.FindFirst([System.Windows.Automation.TreeScope]::Descendants,$gridCondition)
+  if(!$grid -or !(Select-FirstGridRow $grid)){throw "$page inventory rows could not be selected."}
+  $detailCondition=New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::AutomationIdProperty,'FactDetailsText')
+  $deadline=[DateTime]::UtcNow.AddSeconds(5)
+  $detail=$null
+  while([DateTime]::UtcNow -lt $deadline){
+   $detail=$window.FindFirst([System.Windows.Automation.TreeScope]::Descendants,$detailCondition)
+   if($detail -and $detail.Current.Name -like "*$term*"){break};Start-Sleep -Milliseconds 100
+  }
+  if(!$detail -or $detail.Current.Name -notlike "*$term*"){throw "$page selected item details were not rendered."}
+  $filterPattern.SetValue('')
  }
  if($page -eq 'Dashboard'){$search.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).SetValue('')}
  Start-Sleep -Milliseconds 150

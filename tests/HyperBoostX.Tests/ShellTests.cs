@@ -101,6 +101,24 @@ public sealed class ShellTests
         vm.Search="no-such-feature";Assert.Empty(vm.Navigation);
         vm.Search="";Assert.Equal(ShellViewModel.AllNavigation.Count,vm.Navigation.Count);
     });
+    [Fact]public void ObservationFilterSearchesEvidenceFieldsAndResetsForANewPage()=>Run(vm=>
+    {
+        var service=new Fact("Windows Update","Stopped","Win32_Service","Direct","Available");
+        vm.Facts.Add(service);
+        vm.Facts.Add(new("Scheduled task","Ready","MSFT_ScheduledTask","Unavailable","Unavailable"));
+        Assert.Equal(2,vm.FactsView.Cast<Fact>().Count());
+        vm.SelectedFact=service;
+        Assert.True(vm.HasFactDetails);Assert.Contains("Sumber",vm.FactDetails);
+        vm.Language="en-US";Assert.Contains("Source",vm.FactDetails);
+        vm.FactFilter="windows update";Assert.Single(vm.FactsView.Cast<Fact>());
+        vm.FactFilter="stopped";Assert.Single(vm.FactsView.Cast<Fact>());
+        vm.FactFilter="win32_service";Assert.Single(vm.FactsView.Cast<Fact>());
+        vm.FactFilter="direct";Assert.Single(vm.FactsView.Cast<Fact>());
+        vm.FactFilter="unavailable";Assert.Single(vm.FactsView.Cast<Fact>());
+        Assert.Null(vm.SelectedFact);Assert.False(vm.HasFactDetails);
+        vm.Navigate("Windows Services");
+        Assert.Equal("",vm.FactFilter);
+    });
     [Fact]public void LanguagePacksAreCompleteSelectableAndPersisted()=>Run(vm=>
     {
         Assert.Equal(6,vm.LanguageOptions.Count);

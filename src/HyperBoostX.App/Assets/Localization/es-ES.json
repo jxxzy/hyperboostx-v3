@@ -76,6 +76,8 @@
   "Observation": "Observación",
   "Value": "Valor",
   "Evidence": "Evidencia",
+  "Source": "Fuente",
+  "Availability": "Disponibilidad",
   "OperationDetails": "Detalles de la operación",
   "OperationStatus": "Estado de la operación",
   "AiSectionTitle": "NVIDIA / pasarela HTTPS compatible",

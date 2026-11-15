@@ -76,6 +76,8 @@
   "Observation": "观测项",
   "Value": "值",
   "Evidence": "证据",
+  "Source": "来源",
+  "Availability": "可用性",
   "OperationDetails": "操作详情",
   "OperationStatus": "操作状态",
   "AiSectionTitle": "NVIDIA / 兼容的 HTTPS 网关",
