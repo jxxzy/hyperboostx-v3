@@ -171,7 +171,7 @@ public static class FeatureRouteCatalog
             "Bounded old temporary files can be quarantined and restored. Quarantine does not free disk space and does not cover the preview's broader cleanup scope.",
             "Cleanup Center");
         Add(RouteSupport.Limited, "Network",
-            "Interface diagnostics and a short ICMP sample are available. DNS selection and network profile mutations are not implemented.",
+            "Interface/IP/DNS configuration can be inspected, with ICMP and system-resolver timing tests. Resolver selection and network profile mutations are not implemented.",
             "Network Center", "DNS & Latency");
         Add(RouteSupport.Limited, "Creator",
             "Audio/camera settings can be opened in Windows. Encoder analysis, capture and device controls are not implemented.",

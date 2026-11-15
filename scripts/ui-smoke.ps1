@@ -81,9 +81,25 @@ foreach($route in $routes){
  $titleCondition=New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::AutomationIdProperty,'CurrentPageTitle')
  $pageTitle=$window.FindFirst([System.Windows.Automation.TreeScope]::Descendants,$titleCondition)
  if(!$pageTitle -or $pageTitle.Current.Name -ne $page){throw "Route selection did not load the expected page: $page"}
+ if($page -eq 'DNS & Latency'){
+  $hostCondition=New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::AutomationIdProperty,'NetworkTestHost')
+  $hostControl=$window.FindFirst([System.Windows.Automation.TreeScope]::Descendants,$hostCondition)
+  $hostValue=$null
+  if(!$hostControl -or !$hostControl.TryGetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern,[ref]$hostValue)){throw 'DNS test host input is unavailable.'}
+  $hostValue.SetValue('localhost')
+  Invoke-ControlById 'ResolveDnsButton'
+  $resolvedCondition=New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty,'Resolved')
+  $deadline=[DateTime]::UtcNow.AddSeconds(10)
+  $resolved=$null
+  while([DateTime]::UtcNow -lt $deadline){
+   $resolved=$window.FindFirst([System.Windows.Automation.TreeScope]::Descendants,$resolvedCondition)
+   if($resolved){break};Start-Sleep -Milliseconds 100
+  }
+  if(!$resolved){throw 'DNS command did not report a successful localhost resolution.'}
+ }
  if($page -eq 'Dashboard'){$search.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).SetValue('')}
  Start-Sleep -Milliseconds 150
- if($page -in @('Dashboard','Game Boost Engine','Game Library')){
+ if($page -in @('Dashboard','Game Boost Engine','Game Library','DNS & Latency')){
   $slug=$page.ToLowerInvariant() -replace '\s+','-'
   Save-WindowScreenshot (Join-Path $OutputDirectory ($slug+'.png'))
  }

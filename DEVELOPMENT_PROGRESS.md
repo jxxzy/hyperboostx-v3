@@ -36,6 +36,13 @@ Migrate supported V1–V2.10 capabilities into working native V3 features, verif
 - `scripts/package.ps1` passed the 90-test gate and rebuilt self-contained win-x64 publish, NSIS installer and portable ZIP. UI Automation against the published `artifacts/publish/win-x64/HyperBoostX.exe` passed all 73 route selections and page-heading checks; evidence is in `artifacts/published-ui-73-smoke-76d51cf0f4f441108b3d14752c4fda38`. Both package SHA-256 values were independently checked against `dist/SHA256SUMS.txt`; portable contents include the desktop app and CLI. Installer signature status is `NotSigned`; it was not run.
 - Current-host CLI smoke: `hbx scan Processes --data-dir <isolated temp>` returned 141 sampled process rows and an explicit approximately 500 ms interval methodology; the isolated data directory was removed.
 
+## Latest continuation (2026-11-16)
+
+- Added a real DNS-resolution action to the native DNS & Latency route. It validates host/IP input, uses the Windows system resolver, records measured elapsed time and returned addresses, explicitly reports resolver failures, and makes no network configuration changes. IP input is identified as not requiring a DNS query.
+- Added localized control/input/status labels for all six language packs. Added regression coverage for localhost resolution, IP inputs, URL rejection, cancellation, and route-specific command availability.
+- `dotnet test HyperBoostX.sln -c Release --no-restore` passed 95/95. The self-contained published UI smoke passed all 73 routes and invoked the DNS action for `localhost`, verifying a resolved result.
+- Compared the DNS route with the referenced NEXORAID browser prototype. Resolver comparison/selection and DNS mutation were not copied: they require provider disclosure/consent, elevated write authorization, backup, rollback and verified recovery that this build does not provide. DNS provider selection and changes remain explicitly unsupported.
+
 ## Outstanding
 
 Historical 606-action mapping to verified handler/test equivalence; implementation of most of the 73 route feature sets; full Indonesian/English localization; system tray and supported external monitor; process controls and full sensor coverage (GPU/VRAM/temperature/vendor providers are not available); cleanup beyond the bounded old-.tmp quarantine; supported privileged workflows; rule scheduling, plugin isolation, signed updater and compatibility packaging; installed-runtime/VM/hardware testing; remaining release evidence. CPU/RAM/network sampling and per-process interval CPU estimates exist but do not satisfy the broader master requirements.

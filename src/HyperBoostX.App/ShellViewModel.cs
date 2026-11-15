@@ -125,6 +125,7 @@ public sealed partial class ShellViewModel:INotifyPropertyChanged
     public ICommand ExportCommand{get;}
     public ICommand SupportCommand{get;}
     public ICommand PingCommand{get;}
+    public ICommand ResolveDnsCommand{get;}
     public ICommand OpenToolCommand{get;}
     public ICommand BackupCommand{get;}
     public ICommand SmartScanCommand{get;}
@@ -153,6 +154,7 @@ public sealed partial class ShellViewModel:INotifyPropertyChanged
         ExportCommand=new Command(Export,()=>!Busy&&_report!=null);
         SupportCommand=new Command(Support,()=>!Busy);
         PingCommand=new Command(()=>Run(async t=>{var report=await Diagnostics.PingAsync(Host.Trim(),t);t.ThrowIfCancellationRequested();Runtime.Journal.SaveReport(report);Show(report);Status="Pengukuran selesai. Tidak ada pengaturan jaringan yang diubah.";}),()=>!Busy&&IsNetwork);
+        ResolveDnsCommand=new Command(()=>Run(async t=>{var report=await Diagnostics.ResolveDnsAsync(Host.Trim(),t);t.ThrowIfCancellationRequested();Runtime.Journal.SaveReport(report);Show(report);Status=Localization["DnsResultRecorded"];}),()=>!Busy&&IsNetwork);
         OpenToolCommand=new Command(()=>{try{if(SelectedHandoff!=null){Handoffs.Open(SelectedHandoff);Status="Alat Windows dibuka. Hasil perubahan di alat eksternal belum diverifikasi HyperBoostX.";}}catch(Exception e){Status=e.Message;}},()=>!Busy&&RouteBinding.Support!=RouteSupport.Unsupported&&SelectedHandoff!=null);
         BackupCommand=new Command(()=>Run(async _=>{await Task.Run(Runtime.Journal.Backup);Status="Backup database lokal selesai.";}),()=>!Busy);
         SmartScanCommand=new Command(()=>{Navigate("Smart Scan");Run(Scan);},()=>!Busy);

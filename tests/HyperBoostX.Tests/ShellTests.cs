@@ -46,6 +46,7 @@ public sealed class ShellTests
             vm.Navigate(page.Name);Assert.Equal(page.Name,vm.Title);
             Assert.Equal(Diagnostics.Centers.Contains(vm.SurfaceTitle)&&vm.RouteBinding.Support!=RouteSupport.Unsupported,vm.ScanCommand.CanExecute(null));
             Assert.Equal(vm.SurfaceTitle=="Network"&&vm.RouteBinding.Support!=RouteSupport.Unsupported,vm.PingCommand.CanExecute(null));
+            Assert.Equal(vm.SurfaceTitle=="Network"&&vm.RouteBinding.Support!=RouteSupport.Unsupported,vm.ResolveDnsCommand.CanExecute(null));
             if(vm.RouteBinding.Support==RouteSupport.Unsupported)
             {
                 Assert.False(vm.ApplyCommand.CanExecute(null));
@@ -127,4 +128,16 @@ public sealed class ShellTests
         vm.Navigate("Knowledge Base");Assert.True(vm.HasFacts);Assert.True(vm.ExportCommand.CanExecute(null));
         Assert.Contains("Knowledge Base",vm.ObservationSummary);
     });
+    [Fact]public async Task DnsDiagnosticsHandleIpInputsAndRejectUrls()
+    {
+        var report=await Diagnostics.ResolveDnsAsync("127.0.0.1",default);
+        Assert.Equal("DNS resolution",report.Center);
+        Assert.Equal("Not applicable: input is an IP address",report.Facts.Single(f=>f.Name=="DNS result").Value);
+        var local=await Diagnostics.ResolveDnsAsync("localhost",default);
+        Assert.Equal("Resolved",local.Facts.Single(f=>f.Name=="DNS result").Value);
+        Assert.NotEmpty(local.Facts.Single(f=>f.Name=="Addresses").Value);
+        await Assert.ThrowsAsync<HbxException>(()=>Diagnostics.ResolveDnsAsync("https://example.com",default));
+        using var cancelled=new CancellationTokenSource();cancelled.Cancel();
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(()=>Diagnostics.ResolveDnsAsync("127.0.0.1",cancelled.Token));
+    }
 }

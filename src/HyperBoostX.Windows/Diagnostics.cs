@@ -4,6 +4,7 @@ using System.Globalization;
 using System.Management;
 using System.Net;
 using System.Net.NetworkInformation;
+using System.Net.Sockets;
 using System.Runtime.InteropServices;
 using Microsoft.Win32;
 using HyperBoostX.Core;
@@ -258,7 +259,7 @@ public sealed class Diagnostics
     }
     public static async Task<DiagnosticReport> PingAsync(string host,CancellationToken token)
     {
-        if(host.Length>253||Uri.CheckHostName(host)==UriHostNameType.Unknown)throw new HbxException("HBX-NET-0001: Enter a hostname or IP address, without a URL or command.");
+        host=ValidateHost(host);token.ThrowIfCancellationRequested();
         var samples=new List<long>();var differences=new List<long>();long? previous=null;var losses=0;using var ping=new Ping();
         for(var i=0;i<6;i++)
         {
@@ -271,6 +272,42 @@ public sealed class Diagnostics
         facts.Add(differences.Count>0?new("RTT variation (jitter)",$"{differences.Average():F2} ms","Mean absolute RTT difference between consecutive successful probes","Derived"):new("RTT variation (jitter)","Unavailable — requires consecutive replies","ICMP","Unavailable","Unavailable"));
         facts.Add(new("Interpretation","Six probes are a short sample; VPN, Wi-Fi and ICMP filtering can affect results.","Methodology"));
         return new("Network benchmark",DateTimeOffset.UtcNow,facts,[]);
+    }
+    public static async Task<DiagnosticReport> ResolveDnsAsync(string host,CancellationToken token)
+    {
+        host=ValidateHost(host);token.ThrowIfCancellationRequested();
+        var facts=new List<Fact>{new("Host",host,"User input","User Reported")};
+        if(IPAddress.TryParse(host,out var address))
+        {
+            facts.Add(new("DNS result","Not applicable: input is an IP address","System resolver","NotApplicable","NotApplicable"));
+            facts.Add(new("Address",address.ToString(),"User input","Direct"));
+            return new("DNS resolution",DateTimeOffset.UtcNow,facts,[]);
+        }
+
+        var started=Stopwatch.GetTimestamp();
+        try
+        {
+            var addresses=await Dns.GetHostAddressesAsync(host,token);
+            var elapsed=Stopwatch.GetElapsedTime(started);
+            facts.Add(new("DNS result",addresses.Length>0?"Resolved":"Unavailable", "Windows system resolver","Derived",addresses.Length>0?"Available":"Unavailable"));
+            facts.Add(new("Resolution time",addresses.Length>0?$"{elapsed.TotalMilliseconds:F2} ms":"Unavailable","Includes Windows resolver/cache behavior; not a controlled server RTT",addresses.Length>0?"Measured":"Unavailable",addresses.Length>0?"Available":"Unavailable"));
+            facts.Add(new("Addresses",addresses.Length>0?string.Join(", ",addresses.Select(item=>item.ToString()).Distinct(StringComparer.OrdinalIgnoreCase)):"Unavailable","System resolver",addresses.Length>0?"Direct":"Unavailable",addresses.Length>0?"Available":"Unavailable"));
+        }
+        catch(SocketException exception)
+        {
+            facts.Add(new("DNS result","Unavailable","Windows system resolver","Unavailable","Unavailable"));
+            facts.Add(new("Resolver error",exception.SocketErrorCode.ToString(),"SocketException","Unavailable","Unavailable"));
+            facts.Add(new("Resolution time",$"{Stopwatch.GetElapsedTime(started).TotalMilliseconds:F2} ms before failure","Windows system resolver","Measured","Available"));
+        }
+        facts.Add(new("Interpretation","Resolution may be served from cache and does not measure application or endpoint connectivity.","Methodology"));
+        return new("DNS resolution",DateTimeOffset.UtcNow,facts,[]);
+    }
+    private static string ValidateHost(string host)
+    {
+        host=host.Trim();
+        if(host.Length>253||Uri.CheckHostName(host)==UriHostNameType.Unknown)
+            throw new HbxException("HBX-NET-0001: Enter a hostname or IP address, without a URL or command.");
+        return host;
     }
     [StructLayout(LayoutKind.Sequential)]private struct MemoryStatus{public uint Length,Load;public ulong TotalPhysical,AvailablePhysical,TotalPageFile,AvailablePageFile,TotalVirtual,AvailableVirtual,AvailableExtended;}
     [DllImport("kernel32.dll",SetLastError=true)][return:MarshalAs(UnmanagedType.Bool)]private static extern bool GlobalMemoryStatusEx(ref MemoryStatus status);
