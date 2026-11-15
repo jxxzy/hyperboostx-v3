@@ -187,7 +187,13 @@ public static class FeatureRouteCatalog
             "Backup Snapshot Center", "Emergency Recovery");
         Add(RouteSupport.Limited, "Reports",
             "Stored diagnostic and action evidence is available. Research-mode A/B/C/D experiment management is not implemented.",
-            "Before / After Report", "Test Center", "Application Health");
+            "Before / After Report");
+        Add(RouteSupport.Limited, "Test Center",
+            "Runs safe, read-only application checks and records timestamped results. Elevated mutation tests and unconsented network checks are not run.",
+            "Test Center");
+        Add(RouteSupport.Limited, "Application Health",
+            "Reports actual runtime, route, action registry, database, configuration, recovery and telemetry checks. Privileged worker and signed file-integrity checks are not supported.",
+            "Application Health");
         Add(RouteSupport.Limited, "AI Center",
             "An opt-in NVIDIA-compatible provider and offline guidance are implemented. The provider is not granted action execution and requires explicit data-sharing consent.",
             "AI Assistant", "AI Provider Center");

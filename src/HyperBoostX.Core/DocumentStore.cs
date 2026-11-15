@@ -1,4 +1,5 @@
 using System.Text;
+using System.Text.Json;
 
 namespace HyperBoostX.Core;
 
@@ -20,5 +21,24 @@ public sealed class DocumentStore(Journal journal,IStateProtector protector)
     {
         using var gate=journal.Acquire();var result=update(Read(name,fallback));
         SafePaths.AtomicWrite(PathFor(name),protector.Protect(Encoding.UTF8.GetBytes(Json.Write(result))));return result;
+    }
+    public IReadOnlyList<string> InspectIntegrity()
+    {
+        var folder=SafePaths.Under(journal.Root,"Documents");
+        if(!Directory.Exists(folder))return [];
+        if((File.GetAttributes(folder)&FileAttributes.ReparsePoint)!=0)
+            throw new InvalidDataException("HBX-DOC-0002: Document directory is a reparse point.");
+        var documents=new List<string>();
+        foreach(var file in Directory.EnumerateFiles(folder,"*.hbx",SearchOption.TopDirectoryOnly))
+        {
+            if((File.GetAttributes(file)&FileAttributes.ReparsePoint)!=0)
+                throw new InvalidDataException("HBX-DOC-0003: A document is a reparse point.");
+            var name=Path.GetFileNameWithoutExtension(file);
+            var protectedBytes=File.ReadAllBytes(PathFor(name));
+            var plaintext=protector.Unprotect(protectedBytes);
+            using var document=JsonDocument.Parse(plaintext);
+            documents.Add(name);
+        }
+        return documents.AsReadOnly();
     }
 }

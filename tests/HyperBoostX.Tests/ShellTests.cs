@@ -1,5 +1,6 @@
 using System.IO;
 using System.Runtime.ExceptionServices;
+using System.Windows.Threading;
 using HyperBoostX.App;
 using HyperBoostX.Core;
 using HyperBoostX.Windows;
@@ -140,6 +141,63 @@ public sealed class ShellTests
         var reopened=new ShellViewModel(vm.Runtime);
         Assert.Equal("zh-CN",reopened.Language);
         Assert.Equal("语言",reopened.Localization["Language"]);
+    });
+    [Fact]public void VersionedSettingsDocumentsValidateBeforeImport()=>Run(vm=>
+    {
+        var valid=new UserSettingsDocument(1,"Light","Gaming","Advanced","en-US",true);
+        Assert.Equal(valid,ShellViewModel.ValidateSettingsDocument(valid));
+        var exported=ShellViewModel.SerializeSettingsDocument(valid);
+        Assert.Equal(valid,ShellViewModel.DeserializeSettingsDocument(exported));
+        Assert.DoesNotContain("credential",exported,StringComparison.OrdinalIgnoreCase);
+        Assert.Throws<HbxException>(()=>ShellViewModel.ValidateSettingsDocument(valid with{SchemaVersion=2}));
+        Assert.Throws<HbxException>(()=>ShellViewModel.ValidateSettingsDocument(valid with{Theme="Unknown"}));
+        Assert.Throws<HbxException>(()=>ShellViewModel.ValidateSettingsDocument(valid with{Language="ru-RU"}));
+        Assert.ThrowsAny<Exception>(()=>ShellViewModel.DeserializeSettingsDocument("{"));
+    });
+    [Fact]public void SafeTestCenterRunsAndPersistsHonestTimestampedResults()=>Run(vm=>
+    {
+        vm.Navigate("Test Center");
+        Assert.True(vm.IsTestCenter);Assert.False(vm.ScanCommand.CanExecute(null));Assert.True(vm.RunSafeTestsCommand.CanExecute(null));
+        vm.RunSafeTestsCommand.Execute(null);
+        var frame=new DispatcherFrame();var deadline=DateTime.UtcNow.AddSeconds(25);
+        var timer=new DispatcherTimer(DispatcherPriority.Background){Interval=TimeSpan.FromMilliseconds(20)};
+        timer.Tick+=(_,_)=>{if(!vm.Busy||DateTime.UtcNow>=deadline){frame.Continue=false;timer.Stop();}};
+        timer.Start();Dispatcher.PushFrame(frame);timer.Stop();
+        Assert.False(vm.Busy,"Safe Test Center did not finish before the deadline.");
+        var run=Assert.Single(vm.TestRuns);Assert.NotEmpty(run.Id);Assert.NotEqual(default,run.StartedAt);
+        Assert.Equal(run.Results.Count,vm.TestResults.Count);Assert.Equal(run.Results.Count,run.Results.Select(result=>result.TestId).Distinct(StringComparer.Ordinal).Count());
+        Assert.All(run.Results,result=>
+        {
+            Assert.Contains(result.Result,new[]{"PASS","FAIL","BLOCKED","SKIPPED","NOT RUN","UNSUPPORTED"});
+            Assert.NotEqual(default,result.StartedAt);Assert.True(result.DurationMilliseconds>=0);Assert.NotEmpty(result.Evidence);
+        });
+        Assert.Equal("PASS",run.Results.Single(result=>result.TestId=="ui.route-bindings").Result);
+        Assert.Equal("PASS",run.Results.Single(result=>result.TestId=="backend.diagnostics").Result);
+        Assert.Equal("PASS",run.Results.Single(result=>result.TestId=="permissions.current-user").Result);
+        Assert.Equal("PASS",run.Results.Single(result=>result.TestId=="database.integrity").Result);
+        Assert.Equal("PASS",run.Results.Single(result=>result.TestId=="configuration.integrity").Result);
+        Assert.Equal("PASS",run.Results.Single(result=>result.TestId=="recovery.journal").Result);
+        Assert.Equal("PASS",run.Results.Single(result=>result.TestId=="operations.background").Result);
+        Assert.Equal("PASS",run.Results.Single(result=>result.TestId=="errors.history").Result);
+        Assert.Equal("PASS",run.Results.Single(result=>result.TestId=="resources.process").Result);
+        Assert.Contains(run.Results.Single(result=>result.TestId=="backup.integrity").Result,new[]{"PASS","SKIPPED"});
+        Assert.Equal("UNSUPPORTED",run.Results.Single(result=>result.TestId=="privileged-worker.ipc").Result);
+        Assert.Equal("UNSUPPORTED",run.Results.Single(result=>result.TestId=="application.file-integrity").Result);
+        Assert.Equal("UNSUPPORTED",run.Results.Single(result=>result.TestId=="repair.safe-workflows").Result);
+        Assert.Equal("SKIPPED",run.Results.Single(result=>result.TestId=="ai.connection").Result);
+        Assert.Equal("SKIPPED",run.Results.Single(result=>result.TestId=="webhook.connection").Result);
+        Assert.Single(vm.Runtime.Documents.Read("test-history",new List<SafeTestRun>()));
+        Assert.Contains(vm.Runtime.Journal.Reports(),report=>report.Center=="Test Center");
+        vm.Navigate("Application Health");Assert.True(vm.IsTestCenter);
+    });
+    [Fact]public void CancelledSafeTestRunRecordsRemainingChecksAsNotRun()=>Run(vm=>
+    {
+        using var cancellation=new CancellationTokenSource();cancellation.Cancel();
+        var run=TestCenterRunner.RunAsync(vm.Runtime,cancellation.Token,()=>false).GetAwaiter().GetResult();
+        Assert.True(run.Cancelled);Assert.NotEmpty(run.Results);
+        Assert.All(run.Results,result=>Assert.Equal("NOT RUN",result.Result));
+        Assert.All(run.Results,result=>Assert.Equal("HBX-TEST-CANCELLED",result.ErrorCode));
+        Assert.Contains(vm.Runtime.Documents.Read("test-history",new List<SafeTestRun>()),saved=>saved.Id==run.Id);
     });
     [Fact]public void WebhookCannotBeEnabledBeforeAValidDestinationIsSaved()=>Run(vm=>
     {

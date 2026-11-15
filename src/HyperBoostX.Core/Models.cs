@@ -57,6 +57,14 @@ public interface IStateProtector
 }
 public sealed record Fact(string Name, string Value, string Source, string Quality = "Direct", string Availability = "Available");
 public sealed record Finding(string Title, string Evidence, string Recommendation, string Confidence, string? ActionId = null);
+public sealed record SafeTestResult(string TestId,string Name,string Result,DateTimeOffset StartedAt,long DurationMilliseconds,string Evidence,string? ErrorCode=null);
+public sealed record SafeTestRun(string Id,DateTimeOffset StartedAt,long DurationMilliseconds,IReadOnlyList<SafeTestResult> Results)
+{
+    public bool Cancelled{get;init;}
+    public string DisplayName=>$"{StartedAt.ToLocalTime():yyyy-MM-dd HH:mm:ss} · {Results.Count} checks";
+    public string Summary=>Results.Count(result=>result.Result=="PASS")+" PASS · "+Results.Count(result=>result.Result=="FAIL")+" FAIL · "+Results.Count(result=>result.Result=="BLOCKED")+" BLOCKED"+(Cancelled?" · CANCELLED":"");
+}
+public sealed record UserSettingsDocument(int SchemaVersion,string Theme,string Goal,string Mode,string Language,bool SidebarCollapsed);
 public sealed record DiagnosticReport(string Center, DateTimeOffset ObservedAt, IReadOnlyList<Fact> Facts, IReadOnlyList<Finding> Findings)
 {
     public string DisplayName=>$"{Center} · {ObservedAt.ToLocalTime():yyyy-MM-dd HH:mm:ss}";

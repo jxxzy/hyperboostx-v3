@@ -1,5 +1,13 @@
 param([string]$Executable,[string]$DataDirectory,[string]$OutputDirectory,[string]$NavigationCatalog=(Join-Path $PSScriptRoot '..\src\HyperBoostX.App\Assets\navigation.json'))
 $ErrorActionPreference='Stop'
+trap {
+ $failure=$_
+ if($other -and !$other.HasExited){Stop-Process -Id $other.Id -Force}
+ if($second -and !$second.HasExited){Stop-Process -Id $second.Id -Force}
+ if($p -and !$p.HasExited){Stop-Process -Id $p.Id -Force}
+ Write-Error -ErrorRecord $failure -ErrorAction Continue
+ throw $failure
+}
 Add-Type -AssemblyName UIAutomationClient
 Add-Type -AssemblyName UIAutomationTypes
 Add-Type -AssemblyName System.Windows.Forms
@@ -54,6 +62,69 @@ function Select-ComboOptionById([string]$AutomationId,[string]$OptionName){
  $expand.Collapse()
  Start-Sleep -Milliseconds 250
 }
+function Get-SelectedComboOptionById([string]$AutomationId){
+ $condition=New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::AutomationIdProperty,$AutomationId)
+ $control=$window.FindFirst([System.Windows.Automation.TreeScope]::Descendants,$condition)
+ $selection=$null
+ if(!$control -or !$control.TryGetCurrentPattern([System.Windows.Automation.SelectionPattern]::Pattern,[ref]$selection)){throw "Combo selection is unavailable: $AutomationId"}
+ $selected=$selection.Current.GetSelection()
+ if($selected.Count -ne 1){throw "Combo has no unique selected option: $AutomationId"}
+ return $selected[0].Current.Name
+}
+function Get-SettingsFileDialog([string]$AutomationId){
+ $deadline=[DateTime]::UtcNow.AddSeconds(10)
+ $dialog=$null
+ $windowCondition=New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ControlTypeProperty,[System.Windows.Automation.ControlType]::Window)
+ while([DateTime]::UtcNow -lt $deadline){
+  $dialogs=$window.FindAll([System.Windows.Automation.TreeScope]::Descendants,$windowCondition)
+  foreach($candidate in $dialogs){
+   if($candidate.Current.Name -match '(?i)(export|import|ekspor|impor).*(settings|pengaturan)'){
+    $dialog=$candidate;break
+   }
+  }
+  if($dialog){break};Start-Sleep -Milliseconds 100
+ }
+ if(!$dialog -or $dialog.Current.NativeWindowHandle -eq 0){throw "Settings file dialog did not open: $AutomationId"}
+ return $dialog
+}
+function Set-SettingsFileDialogPath([string]$AutomationId,[string]$Path){
+ Invoke-ControlById $AutomationId
+ $dialog=Get-SettingsFileDialog $AutomationId
+ [HbxDialogNative]::SetForegroundWindow([IntPtr]$dialog.Current.NativeWindowHandle) | Out-Null
+ Start-Sleep -Milliseconds 150
+ [System.Windows.Forms.SendKeys]::SendWait('%n')
+ [System.Windows.Forms.SendKeys]::SendWait('^a')
+ [System.Windows.Forms.SendKeys]::SendWait($Path)
+ [System.Windows.Forms.SendKeys]::SendWait('{ENTER}')
+}
+function Cancel-SettingsFileDialog([string]$AutomationId){
+ Invoke-ControlById $AutomationId
+ $dialog=Get-SettingsFileDialog $AutomationId
+ [HbxDialogNative]::SetForegroundWindow([IntPtr]$dialog.Current.NativeWindowHandle) | Out-Null
+ [System.Windows.Forms.SendKeys]::SendWait('{ESC}')
+ Start-Sleep -Milliseconds 300
+}
+function Invoke-SettingsConfirmation([bool]$Accept){
+ $expected=if($Accept){@('yes','ya')}else{@('no','tidak')}
+ $automationId=if($Accept){'6'}else{'7'}
+ $windowCondition=New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ControlTypeProperty,[System.Windows.Automation.ControlType]::Window)
+ $buttonCondition=New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::AutomationIdProperty,$automationId)
+ $deadline=[DateTime]::UtcNow.AddSeconds(10)
+ while([DateTime]::UtcNow -lt $deadline){
+  $dialogs=$window.FindAll([System.Windows.Automation.TreeScope]::Descendants,$windowCondition)
+  foreach($dialog in $dialogs){
+   $button=$dialog.FindFirst([System.Windows.Automation.TreeScope]::Descendants,$buttonCondition)
+   if($button -and $expected -contains $button.Current.Name.Trim().ToLowerInvariant()){
+    $handle=[IntPtr]$dialog.Current.NativeWindowHandle
+    if($handle -eq [IntPtr]::Zero){throw 'Settings confirmation dialog has no native handle.'}
+    [HbxDialogNative]::SendMessage($handle,0x0111,[IntPtr][int]$automationId,[IntPtr]::Zero) | Out-Null
+    return
+   }
+  }
+  Start-Sleep -Milliseconds 100
+ }
+ throw 'Settings confirmation dialog button was not found.'
+}
 $p=Start-Process -FilePath $Executable -ArgumentList @('--data-dir',('"'+$DataDirectory+'"')) -PassThru
 $root=[System.Windows.Automation.AutomationElement]::RootElement
 $pidCondition=New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ProcessIdProperty,$p.Id)
@@ -78,6 +149,7 @@ if(!$status){throw 'Main window status not found.'}
 $routes=Get-Content -LiteralPath $NavigationCatalog -Raw | ConvertFrom-Json
 if($routes.Count -ne 73){throw "Expected 73 reference routes, found $($routes.Count)."}
 $results=@()
+$settingsFlowEvidence=$null
 $searchCondition=New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::AutomationIdProperty,'SearchFeatures')
 $search=$window.FindFirst([System.Windows.Automation.TreeScope]::Descendants,$searchCondition)
 foreach($route in $routes){
@@ -155,6 +227,85 @@ foreach($route in $routes){
   if(!$detail -or $detail.Current.Name -notlike "*$term*"){throw "$page selected item details were not rendered."}
   $filterPattern.SetValue('')
  }
+ if($page -eq 'Test Center'){
+  Invoke-ControlById 'RunSafeTestsButton'
+  $deadline=[DateTime]::UtcNow.AddSeconds(30)
+  $rowCount=0
+  while([DateTime]::UtcNow -lt $deadline){
+   $rowCount=Get-GridRowCount 'TestResultsGrid'
+   if($rowCount -gt 0){break};Start-Sleep -Milliseconds 150
+  }
+  if($rowCount -le 0){throw 'Safe Test Center did not produce visible results.'}
+  $gridCondition=New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::AutomationIdProperty,'TestResultsGrid')
+  $grid=$window.FindFirst([System.Windows.Automation.TreeScope]::Descendants,$gridCondition)
+  if(!$grid -or !(Select-FirstGridRow $grid)){throw 'Safe Test Center results could not be selected.'}
+  $detailCondition=New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::AutomationIdProperty,'TestResultDetails')
+  $deadline=[DateTime]::UtcNow.AddSeconds(5)
+  $detail=$null
+  while([DateTime]::UtcNow -lt $deadline){
+   $detail=$window.FindFirst([System.Windows.Automation.TreeScope]::Descendants,$detailCondition)
+   if($detail -and $detail.Current.Name -like '*application.runtime*'){break};Start-Sleep -Milliseconds 100
+  }
+  if(!$detail -or $detail.Current.Name -notlike '*application.runtime*'){throw 'Safe Test Center timestamped result details were not rendered.'}
+ }
+ if($page -eq 'Settings'){
+  foreach($id in @('ExportSettingsButton','ImportSettingsButton','ResetSettingsButton')){
+   $controlCondition=New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::AutomationIdProperty,$id)
+   $control=$window.FindFirst([System.Windows.Automation.TreeScope]::Descendants,$controlCondition)
+   $invoke=$null
+   if(!$control -or !$control.Current.IsEnabled -or !$control.TryGetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern,[ref]$invoke)){throw "Settings workflow control is unavailable: $id"}
+  }
+  $settingsFile=Join-Path $OutputDirectory 'settings-roundtrip.json'
+  Set-SettingsFileDialogPath 'ExportSettingsButton' $settingsFile
+  $deadline=[DateTime]::UtcNow.AddSeconds(10)
+  while([DateTime]::UtcNow -lt $deadline -and !(Test-Path -LiteralPath $settingsFile)){Start-Sleep -Milliseconds 100}
+  if(!(Test-Path -LiteralPath $settingsFile)){throw 'Settings export did not create its selected file.'}
+  $exportedJson=Get-Content -LiteralPath $settingsFile -Raw
+  $exported=ConvertFrom-Json -InputObject $exportedJson
+  $expectedProperties=@('Goal','Language','Mode','SchemaVersion','SidebarCollapsed','Theme')
+  if(@($exported.PSObject.Properties.Name | Sort-Object) -join ',' -ne (@($expectedProperties | Sort-Object) -join ',')){throw 'Settings export contains an unexpected document shape.'}
+  if($exportedJson -match '(?i)credential|secret|token|password'){throw 'Settings export contains a credential-like field.'}
+  $settingsFlowEvidence=[ordered]@{
+   settingsExported=$true
+   exportedProperties=@($expectedProperties)
+   credentialLikeFieldsExcluded=$true
+   importFileDialogCancellationPreservedPreferences=$false
+   importWithApprovalRestoredExportedTheme=$false
+   resetDeclinePreservedPreferences=$false
+   resetApprovalRestoredDefaults=$false
+   defaultsPersistedAfterRestart=$false
+   singleInstanceSecondLaunchActivatedExisting=$false
+   distinctDataDirectoryRunsSeparateInstance=$false
+  }
+  Select-ComboOptionById 'ThemeSelection' 'Light'
+  Cancel-SettingsFileDialog 'ImportSettingsButton'
+  if((Get-SelectedComboOptionById 'ThemeSelection') -ne 'Light'){throw 'Canceling settings import changed the active preferences.'}
+  $settingsFlowEvidence.importFileDialogCancellationPreservedPreferences=$true
+  Set-SettingsFileDialogPath 'ImportSettingsButton' $settingsFile
+  Invoke-SettingsConfirmation $true
+  $deadline=[DateTime]::UtcNow.AddSeconds(10)
+  while([DateTime]::UtcNow -lt $deadline){
+   if((Get-SelectedComboOptionById 'ThemeSelection') -eq 'Dark'){break}
+   Start-Sleep -Milliseconds 100
+  }
+  if((Get-SelectedComboOptionById 'ThemeSelection') -ne 'Dark'){throw 'Settings import did not restore the exported theme.'}
+  $settingsFlowEvidence.importWithApprovalRestoredExportedTheme=$true
+  Select-ComboOptionById 'ThemeSelection' 'Light'
+  Invoke-ControlById 'ResetSettingsButton'
+  Invoke-SettingsConfirmation $false
+  if((Get-SelectedComboOptionById 'ThemeSelection') -ne 'Light'){throw 'Declining settings reset changed the active preferences.'}
+  $settingsFlowEvidence.resetDeclinePreservedPreferences=$true
+  Invoke-ControlById 'ResetSettingsButton'
+  Invoke-SettingsConfirmation $true
+  $deadline=[DateTime]::UtcNow.AddSeconds(10)
+  while([DateTime]::UtcNow -lt $deadline){
+   if((Get-SelectedComboOptionById 'ThemeSelection') -eq 'Dark'){break}
+   Start-Sleep -Milliseconds 100
+  }
+  if((Get-SelectedComboOptionById 'ThemeSelection') -ne 'Dark'){throw 'Confirmed settings reset did not restore defaults.'}
+  $settingsFlowEvidence.resetApprovalRestoredDefaults=$true
+  $search.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).SetValue('Settings')
+ }
  if($page -eq 'Dashboard'){$search.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).SetValue('')}
  Start-Sleep -Milliseconds 150
  if($page -in @('Dashboard','Game Boost Engine','Game Library','DNS & Latency')){
@@ -184,4 +335,63 @@ $results | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $OutputDirectory
 Save-WindowScreenshot (Join-Path $OutputDirectory 'settings.png')
 $window.GetCurrentPattern([System.Windows.Automation.WindowPattern]::Pattern).Close()
 if(!$p.WaitForExit(10000)){throw 'Application did not exit cleanly.'}
+$p=Start-Process -FilePath $Executable -ArgumentList @('--data-dir',('"'+$DataDirectory+'"')) -PassThru
+$pidCondition=New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ProcessIdProperty,$p.Id)
+$deadline=[DateTime]::UtcNow.AddSeconds(30)
+$window=$null
+while([DateTime]::UtcNow -lt $deadline){
+ $window=$root.FindFirst([System.Windows.Automation.TreeScope]::Children,$pidCondition)
+ if($window){break};Start-Sleep -Milliseconds 300
+}
+if(!$window){throw 'Application did not reopen with the isolated settings data.'}
+Start-Sleep -Milliseconds 700
+$okItems=$window.FindAll([System.Windows.Automation.TreeScope]::Descendants,$nameCondition)
+foreach($ok in $okItems){$invoke=$null;if($ok.TryGetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern,[ref]$invoke)){$invoke.Invoke();break};if($ok.Current.NativeWindowHandle -ne 0){[HbxDialogNative]::SendMessage([IntPtr]$ok.Current.NativeWindowHandle,0xF5,[IntPtr]::Zero,[IntPtr]::Zero) | Out-Null;break}}
+Start-Sleep -Seconds 2
+$windows=$root.FindAll([System.Windows.Automation.TreeScope]::Children,$pidCondition)
+foreach($candidate in $windows){if($candidate.Current.AutomationId -eq 'HyperBoostXMain'){$window=$candidate}}
+if((Get-SelectedComboOptionById 'ThemeSelection') -ne 'Dark'){throw 'Confirmed default preferences did not persist after application restart.'}
+$settingsFlowEvidence.defaultsPersistedAfterRestart=$true
+$windowPattern=$window.GetCurrentPattern([System.Windows.Automation.WindowPattern]::Pattern)
+$windowPattern.SetWindowVisualState([System.Windows.Automation.WindowVisualState]::Minimized)
+$second=Start-Process -FilePath $Executable -ArgumentList @('--data-dir',('"'+$DataDirectory+'"')) -PassThru
+if(!$second.WaitForExit(10000)){throw 'Second application launch did not exit after requesting activation.'}
+if($second.ExitCode -ne 0){throw "Second application launch failed with exit code $($second.ExitCode)."}
+$deadline=[DateTime]::UtcNow.AddSeconds(5)
+while([DateTime]::UtcNow -lt $deadline -and $windowPattern.Current.WindowVisualState -ne [System.Windows.Automation.WindowVisualState]::Normal){Start-Sleep -Milliseconds 100}
+if($windowPattern.Current.WindowVisualState -ne [System.Windows.Automation.WindowVisualState]::Normal){throw 'Second launch did not restore the existing application window.'}
+$settingsFlowEvidence.singleInstanceSecondLaunchActivatedExisting=$true
+$distinctDataDirectory=Join-Path $OutputDirectory 'distinct-instance-data'
+New-Item -ItemType Directory -Force -Path $distinctDataDirectory | Out-Null
+$other=Start-Process -FilePath $Executable -ArgumentList @('--data-dir',('"'+$distinctDataDirectory+'"')) -PassThru
+$otherPidCondition=New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ProcessIdProperty,$other.Id)
+Start-Sleep -Milliseconds 700
+$otherStartupWindows=$root.FindAll([System.Windows.Automation.TreeScope]::Children,$otherPidCondition)
+foreach($candidate in $otherStartupWindows){
+ $otherOkItems=$candidate.FindAll([System.Windows.Automation.TreeScope]::Descendants,$nameCondition)
+ foreach($ok in $otherOkItems){
+  $invoke=$null
+  if($ok.TryGetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern,[ref]$invoke)){$invoke.Invoke();break}
+  if($ok.Current.NativeWindowHandle -ne 0){[HbxDialogNative]::SendMessage([IntPtr]$ok.Current.NativeWindowHandle,0xF5,[IntPtr]::Zero,[IntPtr]::Zero) | Out-Null;break}
+ }
+}
+$deadline=[DateTime]::UtcNow.AddSeconds(30)
+$otherWindow=$null
+while([DateTime]::UtcNow -lt $deadline){
+ $otherWindows=$root.FindAll([System.Windows.Automation.TreeScope]::Children,$otherPidCondition)
+ foreach($candidate in $otherWindows){if($candidate.Current.AutomationId -eq 'HyperBoostXMain'){$otherWindow=$candidate;break}}
+ if($otherWindow){break}
+ Start-Sleep -Milliseconds 200
+}
+if(!$otherWindow -or $other.HasExited){throw 'A distinct isolated data directory did not start an independent application instance.'}
+Start-Sleep -Seconds 3
+Stop-Process -Id $other.Id -Force
+if(!$other.WaitForExit(10000)){throw 'Isolated independent-instance test process did not stop during test cleanup.'}
+if($p.HasExited){throw 'Closing the distinct-data instance also terminated the original application.'}
+$settingsFlowEvidence.distinctDataDirectoryRunsSeparateInstance=$true
+$settingsFlowEvidence | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath (Join-Path $OutputDirectory 'settings-workflow.json') -Encoding UTF8
+$window.GetCurrentPattern([System.Windows.Automation.WindowPattern]::Pattern).Close()
+if(!$p.WaitForExit(10000)){throw 'Restarted application did not exit cleanly.'}
+Write-Output 'Settings workflows passed: export/privacy, import cancel/approval, reset decline/approval, persistence after restart.'
+Write-Output 'Single-instance workflows passed: duplicate launch activated existing window; distinct data directory launched separately and was stopped by test cleanup.'
 Write-Output ('UI smoke passed: '+$results.Count+' reference routes; exit code '+$p.ExitCode)

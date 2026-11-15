@@ -59,6 +59,29 @@ public sealed class Journal
             """;
         cmd.ExecuteNonQuery();
     }
+    public string IntegrityCheck()
+    {
+        using var c=Open();using var cmd=c.CreateCommand();
+        cmd.CommandText="PRAGMA quick_check";
+        var result=cmd.ExecuteScalar()?.ToString();
+        if(!string.Equals(result,"ok",StringComparison.Ordinal))
+            throw new HbxException("HBX-DATA-0002: Database integrity check failed.");
+        return "ok";
+    }
+    public string? BackupIntegrityCheck()
+    {
+        var path=SafePaths.Under(Root,"hyperboostx.backup.db");
+        if(!File.Exists(path))return null;
+        using var c=new SqliteConnection(new SqliteConnectionStringBuilder
+        {
+            DataSource=SafePaths.Local(path),Mode=SqliteOpenMode.ReadOnly,Pooling=false,DefaultTimeout=5
+        }.ToString());
+        c.Open();using var cmd=c.CreateCommand();cmd.CommandText="PRAGMA quick_check";
+        var result=cmd.ExecuteScalar()?.ToString();
+        if(!string.Equals(result,"ok",StringComparison.Ordinal))
+            throw new HbxException("HBX-DATA-0005: Backup database integrity check failed.");
+        return result;
+    }
     public void Save(Change change)
     {
         if (!Guid.TryParseExact(change.Id,"N",out _)) throw new HbxException("HBX-DATA-0004: Invalid change ID.");
@@ -136,6 +159,19 @@ public sealed class Journal
         using var c = Open(); using var cmd = c.CreateCommand();
         cmd.CommandText = "INSERT INTO settings(key,value) VALUES($key,$value) ON CONFLICT(key) DO UPDATE SET value=excluded.value";
         cmd.Parameters.AddWithValue("$key",key); cmd.Parameters.AddWithValue("$value",value); cmd.ExecuteNonQuery();
+    }
+    public void SetSettings(IReadOnlyDictionary<string,string> settings)
+    {
+        using var c=Open();using var tx=c.BeginTransaction();
+        foreach(var (key,value) in settings)
+        {
+            if(string.IsNullOrWhiteSpace(key)||key.Length>64||value is null||value.Length>4096)
+                throw new HbxException("HBX-DATA-0006: Invalid settings batch.");
+            using var cmd=c.CreateCommand();cmd.Transaction=tx;
+            cmd.CommandText="INSERT INTO settings(key,value) VALUES($key,$value) ON CONFLICT(key) DO UPDATE SET value=excluded.value";
+            cmd.Parameters.AddWithValue("$key",key);cmd.Parameters.AddWithValue("$value",value);cmd.ExecuteNonQuery();
+        }
+        tx.Commit();
     }
     public void SaveReport(DiagnosticReport report)
     {

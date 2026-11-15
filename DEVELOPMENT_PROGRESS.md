@@ -2,6 +2,8 @@
 
 Updated: 2026-11-16 (Asia/Jakarta). Active requirements: `docs/MASTER_DEVELOPMENT_TASK.md`.
 
+Latest continuation: implemented and UI-smoke-verified per-user single-instance activation: a second launch against the same isolated data directory restores the existing minimized window, while a distinct data directory runs an independent instance. Added a narrow shutdown-race guard to activation dispatch. The supplied technical reference matrix is now checked into `docs/registry/technical-reference-matrix.json` and the canonical generator registers all 365 assignments across 73 menus and 158 distinct URLs (109 source-tagged web-confirmed; 49 candidate-direct-link). Nine unique URLs received limited source-level review, recorded in `docs/registry/technical-reference-validation.json`; two supplied Microsoft Learn URLs returned 404 and alternate official pages were identified. This does not establish API/license/platform compatibility; all 365 assignments remain unimplemented/unverified. Current matrix: 4,039 requirements, 4,023 mandatory items not verified. Stable remains blocked. The persistent ordered backlog is `docs/registry/development-backlog.json`.
+
 ## Objective and scope
 
 Migrate supported V1–V2.10 capabilities into working native V3 features, verify mutation/rollback, complete UI, test and package. No public deployment or destructive host testing is authorized. Stable is blocked until the full master gate is met. Unsupported hardware/permissions must be reported accurately.
@@ -32,7 +34,7 @@ Migrate supported V1–V2.10 capabilities into working native V3 features, verif
 - Embedded the reference `navigation.json` with all 73 routes, stable `FeatureId` values, complete route-to-native-surface bindings and explicit Implemented/Limited/Unsupported disclosures. A route only exposes registered native actions for its bound surface; unsupported routes cannot scan, apply or launch mapped Windows tools. Existing feature IDs remain the only mutation IDs.
 - Expanded `scripts/ui-smoke.ps1` to select all 73 reference routes through desktop UI Automation and verify each page heading actually changes. Latest run passed 73/73, and captured dark/light dashboard, compact sidebar, Game Boost Engine, Game Library and Settings states in `artifacts/ui-73-route-smoke-1182fead3a014658ad3112b1f98b5d37`.
 - `RenderTests` rendered every reference route and detected no WPF binding errors. `ShellTests` checks 73 unique route names/IDs, complete route mappings, command availability, and that every registered executable action is reachable from a native route.
-- `dotnet build HyperBoostX.sln -c Release --no-restore` succeeds with 0 warnings/errors. `dotnet test HyperBoostX.sln -c Release --no-restore` passes: 90 tests, 0 failures, including 73-route rendering and action binding coverage.
+- `dotnet build HyperBoostX.sln -c Release --no-restore` succeeds with 0 warnings/errors. Latest `dotnet test HyperBoostX.sln -c Release --no-restore` passes 103 tests, 0 failures, including 73-route rendering and action binding coverage.
 - `scripts/package.ps1` passed the 90-test gate and rebuilt self-contained win-x64 publish, NSIS installer and portable ZIP. UI Automation against the published `artifacts/publish/win-x64/HyperBoostX.exe` passed all 73 route selections and page-heading checks; evidence is in `artifacts/published-ui-73-smoke-76d51cf0f4f441108b3d14752c4fda38`. Both package SHA-256 values were independently checked against `dist/SHA256SUMS.txt`; portable contents include the desktop app and CLI. Installer signature status is `NotSigned`; it was not run.
 - Current-host CLI smoke: `hbx scan Processes --data-dir <isolated temp>` returned 141 sampled process rows and an explicit approximately 500 ms interval methodology; the isolated data directory was removed.
 
@@ -51,6 +53,7 @@ Migrate supported V1–V2.10 capabilities into working native V3 features, verif
 
 - The P0 elevated worker and authenticated, allowlisted IPC are not implemented. Do not expose a generic command runner or add elevated mutations until request validation, identity/consent, durable backups, verification, rollback, and isolated Windows tests are designed and exercised.
 - No disposable Windows VM is available in this session; privileged service/task/DNS mutation, crash/reboot recovery, installer lifecycle, hardware compatibility, and soak tests remain NOT RUN.
+- Next unblocked task: open the 149 technical-reference URLs not yet reviewed and complete API, license, Windows support, dependency and provider-limit checks across all 158 sources. See `docs/registry/development-backlog.json`.
 
 ## Outstanding
 

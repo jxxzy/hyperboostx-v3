@@ -2,7 +2,7 @@
 
 ## Canonical requirements and current source
 
-- `docs/MASTER_DEVELOPMENT_TASK.md` and the owner's supplied master-task addendum are the development contract.
+- `docs/MASTER_DEVELOPMENT_TASK.md` and `docs/MASTER_DEVELOPMENT_TASK_ADDENDUM.md` are the development contract.
 - Continue from the existing .NET/WPF native application. Do not reset the repository, discard owner changes, or replace working functionality with a prototype.
 - `src/` is the implementation source. `docs/registry/runtime.json` and `docs/registry/legacy-parity.json` are the canonical action and legacy inventories; update them only with evidence from actual handlers and tests.
 - All features remain free. Do not introduce Free/Pro/VIP tiers, paywalls, fabricated activation, or subscription locks.
@@ -18,7 +18,7 @@
 
 ## Verification and release policy
 
-- Read this file, `docs/MASTER_DEVELOPMENT_TASK.md`, `DEVELOPMENT_PROGRESS.md`, and `RELEASE_STATUS.md` before continuing work. Check `git status` first and preserve unrelated changes.
+- Read this file, both master-task documents, `DEVELOPMENT_PROGRESS.md`, and `RELEASE_STATUS.md` before continuing work. Check `git status` first and preserve unrelated changes.
 - Add focused tests for new behavior. Run the smallest relevant test/build, then the documented broader gate when needed. Do not weaken assertions or mark unrun tests as passed.
 - Test mutations only against isolated fixtures or a disposable Windows VM. Never run destructive or privileged experiments on the owner's host without explicit authorization.
 - Update `DEVELOPMENT_PROGRESS.md`, canonical registries, and user-facing limitation documentation when implementation status changes. Record exact commands and observed results.

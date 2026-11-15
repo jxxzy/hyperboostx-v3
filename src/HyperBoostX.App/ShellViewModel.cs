@@ -37,6 +37,8 @@ public sealed partial class ShellViewModel:INotifyPropertyChanged
     private StartupEntry? _selectedStartup;
     private Change? _selectedChange;
     private Handoff? _selectedHandoff;
+    private SafeTestRun? _selectedTestRun;
+    private SafeTestResult? _selectedTestResult;
     private string _theme;
     private string _goal;
     private string _mode;
@@ -54,6 +56,8 @@ public sealed partial class ShellViewModel:INotifyPropertyChanged
     public ObservableCollection<StartupEntry> StartupItems {get;}=[];
     public ObservableCollection<Change> History {get;}=[];
     public ObservableCollection<DiagnosticReport> Reports {get;}=[];
+    public ObservableCollection<SafeTestRun> TestRuns {get;}=[];
+    public ObservableCollection<SafeTestResult> TestResults {get;}=[];
     public DiagnosticReport? SelectedReport{get=>_report;set{if(value==null)return;Show(value);Notify();}}
     public ObservableCollection<Handoff> Tools {get;}=[];
     public LocalizationService Localization {get;}
@@ -144,6 +148,28 @@ public sealed partial class ShellViewModel:INotifyPropertyChanged
     public bool IsRestore=>SurfaceTitle=="Restore";
     public bool IsSettings=>SurfaceTitle=="Settings";
     public bool IsReports=>SurfaceTitle=="Reports";
+    public bool IsTestCenter=>SurfaceTitle is "Test Center" or "Application Health";
+    public SafeTestRun? SelectedTestRun
+    {
+        get=>_selectedTestRun;
+        set
+        {
+            if(_selectedTestRun==value)return;
+            _selectedTestRun=value;TestResults.Clear();
+            if(value is not null)foreach(var result in value.Results)TestResults.Add(result);
+            SelectedTestResult=TestResults.FirstOrDefault();
+            Notify();Notify(nameof(TestRunSummary));
+        }
+    }
+    public SafeTestResult? SelectedTestResult
+    {
+        get=>_selectedTestResult;
+        set{_selectedTestResult=value;Notify();Notify(nameof(TestResultDetails));}
+    }
+    public string TestRunSummary=>SelectedTestRun?.Summary??Localization["NoTestRuns"];
+    public string TestResultDetails=>SelectedTestResult is {} result
+        ?$"{result.TestId}\n{result.Name}\n{result.Result} · {result.StartedAt.ToLocalTime():G} · {result.DurationMilliseconds} ms\n{result.ErrorCode}\n{result.Evidence}"
+        :"";
     public bool IsDiagnostic=>Diagnostics.Centers.Contains(SurfaceTitle);
     public bool HasFindings=>Findings.Count>0;
     public string ObservationSummary=>(IsReports?_report:_pageReport) is {} report?$"{report.Center} · {report.Summary}":Localization["NoScanYet"];
@@ -159,6 +185,10 @@ public sealed partial class ShellViewModel:INotifyPropertyChanged
     public ICommand ResolveDnsCommand{get;}
     public ICommand OpenToolCommand{get;}
     public ICommand BackupCommand{get;}
+    public ICommand RunSafeTestsCommand{get;}
+    public ICommand ExportSettingsCommand{get;}
+    public ICommand ImportSettingsCommand{get;}
+    public ICommand ResetSettingsCommand{get;}
     public ICommand SmartScanCommand{get;}
     public ICommand OptimizeCommand{get;}
     public ICommand RestoreCommand{get;}
@@ -189,6 +219,15 @@ public sealed partial class ShellViewModel:INotifyPropertyChanged
         ResolveDnsCommand=new Command(()=>Run(async t=>{var report=await Diagnostics.ResolveDnsAsync(Host.Trim(),t);t.ThrowIfCancellationRequested();Runtime.Journal.SaveReport(report);Show(report);Status=Localization["DnsResultRecorded"];}),()=>!Busy&&IsNetwork);
         OpenToolCommand=new Command(()=>{try{if(SelectedHandoff!=null){Handoffs.Open(SelectedHandoff);Status="Alat Windows dibuka. Hasil perubahan di alat eksternal belum diverifikasi HyperBoostX.";}}catch(Exception e){Status=e.Message;}},()=>!Busy&&RouteBinding.Support!=RouteSupport.Unsupported&&SelectedHandoff!=null);
         BackupCommand=new Command(()=>Run(async _=>{await Task.Run(Runtime.Journal.Backup);Status="Backup database lokal selesai.";}),()=>!Busy);
+        ExportSettingsCommand=new Command(()=>Run(_=>ExportUserSettings()),()=>!Busy);
+        ImportSettingsCommand=new Command(()=>Run(ImportUserSettings),()=>!Busy);
+        ResetSettingsCommand=new Command(()=>Run(ResetUserSettings),()=>!Busy);
+        RunSafeTestsCommand=new Command(()=>Run(async token=>
+        {
+            var run=await TestCenterRunner.RunAsync(Runtime,token,()=>Busy);
+            RefreshTestHistory(run.Id);
+            Status=run.Summary;
+        }),()=>!Busy&&IsTestCenter);
         SmartScanCommand=new Command(()=>{Navigate("Smart Scan");Run(Scan);},()=>!Busy);
         OptimizeCommand=new Command(()=>Navigate("Optimize"),()=>!Busy);
         RestoreCommand=new Command(()=>Navigate("Restore"),()=>!Busy);
@@ -240,6 +279,7 @@ public sealed partial class ShellViewModel:INotifyPropertyChanged
         if(IsStartup){StartupItems.Clear();try{foreach(var s in Diagnostics.StartupEntries().Where(s=>s.CanDisable&&!s.Protected))StartupItems.Add(s);SelectedStartup=StartupItems.FirstOrDefault();}catch(Exception e){Status=e.Message;}}
         if(IsRestore)RefreshHistory();
         if(IsReports){Reports.Clear();foreach(var report in Runtime.Journal.Reports())Reports.Add(report);if(Reports.FirstOrDefault() is {} latest)SelectedReport=latest;else{_report=null;Notify(nameof(SelectedReport));}}
+        if(IsTestCenter)RefreshTestHistory();
         if(surface=="Knowledge Base")LoadKnowledge();
         if(surface=="Repair")
         {
@@ -250,7 +290,7 @@ public sealed partial class ShellViewModel:INotifyPropertyChanged
         if(surface is "Knowledge Base" or "Repair")Show(new DiagnosticReport(surface,DateTimeOffset.UtcNow,Facts.ToArray(),[]));
         LoadLegacyPage();
         Notify(nameof(ObservationSummary));
-        foreach(var name in new[]{nameof(Title),nameof(Subtitle),nameof(Breadcrumb),nameof(SurfaceTitle),nameof(RouteBinding),nameof(RouteStatus),nameof(RouteDetail),nameof(FeatureId),nameof(RouteFeatures),nameof(IsRouteLimited),nameof(IsDashboard),nameof(HasActions),nameof(HasTools),nameof(IsPower),nameof(IsStartup),nameof(IsNetwork),nameof(IsRestore),nameof(IsSettings),nameof(IsReports),nameof(IsDiagnostic),nameof(HasFindings)})Notify(name);
+        foreach(var name in new[]{nameof(Title),nameof(Subtitle),nameof(Breadcrumb),nameof(SurfaceTitle),nameof(RouteBinding),nameof(RouteStatus),nameof(RouteDetail),nameof(FeatureId),nameof(RouteFeatures),nameof(IsRouteLimited),nameof(IsDashboard),nameof(HasActions),nameof(HasTools),nameof(IsPower),nameof(IsStartup),nameof(IsNetwork),nameof(IsRestore),nameof(IsSettings),nameof(IsReports),nameof(IsTestCenter),nameof(IsDiagnostic),nameof(HasFindings)})Notify(name);
         CommandManager.InvalidateRequerySuggested();
     }
     private bool MatchesFact(object item)
@@ -283,6 +323,20 @@ public sealed partial class ShellViewModel:INotifyPropertyChanged
             ["Unknown is valid","Unavailable berarti provider tidak menyediakan nilai. Itu tidak berarti suhu 0°C atau kesehatan 100%."],
             ["Measured improvement","Bandingkan beban, driver, resolusi, dan versi metode yang sama. Perbedaan satu tes tidak membuktikan sebab akibat."]];
         foreach(var a in articles)Facts.Add(new(a[0],a[1],"Local KB v1 · reviewed 2026-09-29 · Windows 10/11 · verify availability in Windows/vendor UI","Guidance"));
+    }
+    private void RefreshTestHistory(string? selectedId=null)
+    {
+        try
+        {
+            var runs=Runtime.Documents.Read("test-history",new List<SafeTestRun>());
+            TestRuns.Clear();foreach(var run in runs.OrderByDescending(run=>run.StartedAt))TestRuns.Add(run);
+            SelectedTestRun=TestRuns.FirstOrDefault(run=>run.Id==selectedId)??TestRuns.FirstOrDefault();
+        }
+        catch(Exception exception) when(exception is IOException or UnauthorizedAccessException or System.Security.Cryptography.CryptographicException or System.Text.Json.JsonException or InvalidDataException or HbxException)
+        {
+            TestRuns.Clear();TestResults.Clear();SelectedTestRun=null;
+            Status=$"Test history could not be read: {ReportExport.Redact(exception.Message)}";
+        }
     }
     private async Task Scan(CancellationToken token)
     {
@@ -328,6 +382,72 @@ public sealed partial class ShellViewModel:INotifyPropertyChanged
         if(dialog.ShowDialog()!=true)return;
         try{var text=dialog.FilterIndex switch{2=>ReportExport.Markdown(_report),3=>ReportExport.Csv(_report),4=>ReportExport.Html(_report),_=>Json.Write(ReportExport.Sanitize(_report))};File.WriteAllText(dialog.FileName,text,new UTF8Encoding(false));Status="Laporan diekspor: "+dialog.FileName;}
         catch(Exception e){Status="Ekspor gagal: "+e.Message;}
+    }
+    public static UserSettingsDocument ValidateSettingsDocument(UserSettingsDocument settings)
+    {
+        if(settings.SchemaVersion!=1)throw new HbxException("HBX-CONFIG-0001: Unsupported settings schema version.");
+        if(settings.Theme is not ("Dark" or "Light")||
+           settings.Goal is not ("Everyday" or "Gaming" or "Streaming" or "Music Production" or "Video Editing" or "Battery Life" or "Troubleshooting")||
+           settings.Mode is not ("Beginner" or "Advanced" or "Expert")||
+           !LocalizationService.Languages.Any(language=>string.Equals(language.Code,settings.Language,StringComparison.OrdinalIgnoreCase)))
+            throw new HbxException("HBX-CONFIG-0002: Settings document contains an unsupported value.");
+        return settings;
+    }
+    public static string SerializeSettingsDocument(UserSettingsDocument settings)=>Json.Write(ValidateSettingsDocument(settings));
+    public static UserSettingsDocument DeserializeSettingsDocument(string json)=>ValidateSettingsDocument(Json.Read<UserSettingsDocument>(json));
+    private UserSettingsDocument CurrentSettings()=>new(1,Theme,Goal,Mode,Language,SidebarCollapsed);
+    private Task ExportUserSettings()
+    {
+        var dialog=new SaveFileDialog{Title=Localization["ExportSettings"],FileName="HyperBoostX-settings-v1.json",Filter="HyperBoostX settings|*.json",AddExtension=true};
+        if(dialog.ShowDialog()!=true)return Task.CompletedTask;
+        File.WriteAllText(dialog.FileName,SerializeSettingsDocument(CurrentSettings()),new UTF8Encoding(false));
+        Status=Localization["SettingsExportedStatus"];
+        return Task.CompletedTask;
+    }
+    private Task ImportUserSettings(CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        var dialog=new OpenFileDialog{Title=Localization["ImportSettings"],Filter="HyperBoostX settings|*.json",CheckFileExists=true};
+        if(dialog.ShowDialog()!=true)return Task.CompletedTask;
+        if(new FileInfo(dialog.FileName).Length>1024*1024)throw new HbxException("HBX-CONFIG-0003: Settings file exceeds 1 MiB.");
+        var imported=DeserializeSettingsDocument(File.ReadAllText(dialog.FileName));
+        var current=CurrentSettings();
+        var diff=$"{Localization["Appearance"]}: {current.Theme} → {imported.Theme}\n{Localization["YourGoal"]}: {current.Goal} → {imported.Goal}\n{Localization["DetailLevelSafety"]}: {current.Mode} → {imported.Mode}\n{Localization["Language"]}: {current.Language} → {imported.Language}\n{Localization["SidebarPreference"]}: {current.SidebarCollapsed} → {imported.SidebarCollapsed}";
+        if(!Confirm($"{Localization["SettingsImportConfirmation"]}\n\n{diff}\n\n{Localization["SettingsDataScope"]}",Localization["ImportSettings"]))return Task.CompletedTask;
+        ApplySettingsDocument(imported);
+        Status=Localization["SettingsImportedStatus"];
+        return Task.CompletedTask;
+    }
+    private Task ResetUserSettings(CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        if(!Confirm(Localization["SettingsResetConfirmation"],Localization["ResetPreferences"]))return Task.CompletedTask;
+        ApplySettingsDocument(new UserSettingsDocument(1,"Dark","Everyday","Beginner","id-ID",false),true);
+        System.Windows.Application.Current?.Dispatcher.BeginInvoke(new Action(()=>Navigate("Dashboard")));
+        Status=Localization["SettingsResetStatus"];
+        return Task.CompletedTask;
+    }
+    private void ApplySettingsDocument(UserSettingsDocument settings,bool resetNavigation=false)
+    {
+        var values=new Dictionary<string,string>
+        {
+            ["theme"]=settings.Theme,["goal"]=settings.Goal,["mode"]=settings.Mode,
+            ["language"]=settings.Language,["sidebar-collapsed"]=settings.SidebarCollapsed.ToString()
+        };
+        if(resetNavigation)
+        {
+            values["last-page"]="Dashboard";
+            values["last-feature"]=AllNavigation[0].FeatureId;
+        }
+        Runtime.Journal.SetSettings(values);
+        var wasReady=string.Equals(_status,Localization["ReadyStatus"],StringComparison.Ordinal);
+        _theme=settings.Theme;App.SetTheme(_theme);Notify(nameof(Theme));
+        _goal=settings.Goal;Notify(nameof(Goal));
+        _mode=settings.Mode;Notify(nameof(Mode));Notify(nameof(Expert));
+        Localization.SetLanguage(settings.Language);_language=Localization.Language;Notify(nameof(Language));
+        if(wasReady)Status=Localization["ReadyStatus"];
+        _sidebarCollapsed=settings.SidebarCollapsed;Notify(nameof(SidebarCollapsed));Notify(nameof(SidebarWidth));
+        CommandManager.InvalidateRequerySuggested();
     }
     private void Support()
     {

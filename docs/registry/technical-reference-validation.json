@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "reviewedAt": "2026-11-16",
+  "scope": "Source retrieval and relevance notes only. This ledger does not establish product API compatibility, license acceptance, Windows compatibility, dependency approval, or runtime verification.",
+  "records": [
+    {
+      "sourceUrl": "https://learn.microsoft.com/en-us/powershell/module/defender/get-mpcomputerstatus",
+      "finalUrl": "https://learn.microsoft.com/en-us/powershell/module/defender/get-mpcomputerstatus?view=windowsserver2025-ps",
+      "title": "Get-MpComputerStatus (Defender)",
+      "result": "OPENED_WITH_REDIRECT",
+      "evidence": "Microsoft Learn page opened. Syntax is Get-MpComputerStatus with optional CimSession, ThrottleLimit, and AsJob parameters. The page identifies the Defender PowerShell module and Windows Server 2025 documentation moniker. Read-only status reporting is relevant; actual Defender/module availability must be detected at runtime."
+    },
+    {
+      "sourceUrl": "https://learn.microsoft.com/en-us/windows/win32/winevt/windows-event-log",
+      "finalUrl": "https://learn.microsoft.com/en-us/windows/win32/wes/windows-event-log",
+      "title": "Windows Event Log - Win32 apps",
+      "result": "SOURCE_URL_404_ALTERNATE_OPENED",
+      "evidence": "The supplied URL returned 404. The Microsoft Learn /wes/ page opened and states that Windows Event Log supports event providers/consumers and is included beginning with Windows Vista and Windows Server 2008. A specific event API and access requirements still need selection and review."
+    },
+    {
+      "sourceUrl": "https://learn.microsoft.com/en-us/windows/win32/setupapi/setupapi",
+      "finalUrl": "https://learn.microsoft.com/en-us/windows/win32/api/setupapi/",
+      "title": "Setupapi.h header - Win32 apps",
+      "result": "SOURCE_URL_404_ALTERNATE_OPENED",
+      "evidence": "The supplied URL returned 404. The Microsoft Learn setupapi.h header page opened and indexes SetupAPI functions. It is a broad API catalog; a concrete present-device enumeration API, version requirements, and ownership model have not yet been selected."
+    },
+    {
+      "sourceUrl": "https://learn.microsoft.com/en-us/windows/security/application-security/application-control/user-account-control/how-it-works",
+      "finalUrl": "https://learn.microsoft.com/en-us/windows/security/application-security/application-control/user-account-control/how-it-works",
+      "title": "How User Account Control works",
+      "result": "OPENED",
+      "evidence": "Microsoft Learn page opened. It describes standard and administrator tokens and states that applications requiring an administrator token must request user consent. This supports a no-UAC-bypass policy; it is not an implementation API."
+    },
+    {
+      "sourceUrl": "https://www.itl.nist.gov/div898/handbook/",
+      "finalUrl": "https://www.itl.nist.gov/div898/handbook/",
+      "title": "NIST/SEMATECH Engineering Statistics Handbook",
+      "result": "FRAMES_ENTRY_POINT",
+      "evidence": "The supplied entry point returned a frameset compatibility notice. The direct EDA chapter at https://www.itl.nist.gov/div898/handbook/eda/eda.htm opened and describes exploratory data analysis. This is statistical guidance, not a benchmark API or a prescribed scoring rubric."
+    },
+    {
+      "sourceUrl": "https://learn.microsoft.com/en-us/dotnet/api/system.windows.forms.notifyicon?view=net-8.0",
+      "finalUrl": "https://learn.microsoft.com/en-us/dotnet/api/system.windows.forms.notifyicon?view=windowsdesktop-11.0",
+      "title": "NotifyIcon Class (System.Windows.Forms)",
+      "result": "OPENED_WITH_VERSION_FALLBACK",
+      "evidence": "Microsoft Learn redirected the net-8.0 query to the windowsdesktop-11.0 view with a net-8.0 fallback and lists a windowsdesktop-8.0 moniker. The page identifies System.Windows.Forms.dll and the NotifyIcon class. This confirms documentation coverage, not runtime tray behavior on every supported Windows build."
+    },
+    {
+      "sourceUrl": "https://build.nvidia.com/",
+      "finalUrl": "https://build.nvidia.com/",
+      "title": "NVIDIA API Catalog",
+      "result": "OPENED",
+      "evidence": "The catalog page opened and lists currently presented inference endpoints and models. It does not by itself establish a stable endpoint, model availability, API contract, pricing, data retention, or license for any selected model."
+    },
+    {
+      "sourceUrl": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-configuration-service-provider",
+      "finalUrl": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-configuration-service-provider",
+      "title": "Policy CSP",
+      "result": "OPENED",
+      "evidence": "Microsoft Learn page opened and describes user/device MDM policy configuration and read-only result paths for Windows client management. This is enterprise policy infrastructure, not an unrestricted per-user optimization API; individual policy scope and support must be evaluated."
+    },
+    {
+      "sourceUrl": "https://learn.microsoft.com/en-us/windows-hardware/customize/power-settings/configure-processor-power-management-options",
+      "finalUrl": "https://learn.microsoft.com/en-us/windows-hardware/customize/power-settings/configure-processor-power-management-options",
+      "title": "Processor power management options",
+      "result": "OPENED",
+      "evidence": "Microsoft Learn page opened and describes Windows 10 processor power management policy and OEM/provisioning-package customization. It does not establish that runtime changes are safe or supported for arbitrary PCs; no mutation is authorized by this source."
+    }
+  ]
+}

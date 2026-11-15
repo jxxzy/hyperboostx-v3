@@ -117,6 +117,25 @@ public sealed class EngineTests:IDisposable
         File.WriteAllBytes(Path.Combine(_root,"hyperboostx.db"),Encoding.UTF8.GetBytes("corrupt database"));
         var recovered=Store;Assert.Contains("recovered",recovered.RecoveryNotice);Assert.Equal(c.Id,recovered.History().Single().Id);
     }
+    [Fact]public void DatabaseAndEncryptedDocumentsExposeReadOnlyIntegrityChecks()
+    {
+        var journal=Store;var documents=new DocumentStore(journal,new TestProtector());
+        Assert.Equal("ok",journal.IntegrityCheck());Assert.Null(journal.BackupIntegrityCheck());
+        documents.Update("health-check",new Dictionary<string,string>(),values=>new(){["state"]="valid"});
+        Assert.Equal("health-check",Assert.Single(documents.InspectIntegrity()));
+        journal.Backup();Assert.Equal("ok",journal.BackupIntegrityCheck());
+    }
+    [Fact]public void SettingsBatchWritesAreAtomic()
+    {
+        var journal=Store;
+        Assert.Throws<HbxException>(()=>journal.SetSettings(new Dictionary<string,string>
+        {
+            ["theme"]="Light",["invalid"]=new string('x',4097)
+        }));
+        Assert.Equal("Dark",journal.GetSetting("theme","Dark"));
+        journal.SetSettings(new Dictionary<string,string>{["theme"]="Light",["language"]="en-US"});
+        Assert.Equal("Light",journal.GetSetting("theme"));Assert.Equal("en-US",journal.GetSetting("language"));
+    }
     [Fact]public async Task ActualWindowsRegistryRoundTripUsesEncryptedRecovery()
     {
         var path=@"Software\HyperBoostX\TestLab\"+Guid.NewGuid().ToString("N");
