@@ -243,8 +243,8 @@ public static class FeatureRouteCatalog
         Add(RouteSupport.Unsupported, "Settings",
             "Opt-in scheduling, trigger evaluation and rule conflict handling are not implemented.",
             "Scheduled Automation", "Task & Rule System");
-        Add(RouteSupport.Unsupported, "Benchmark Lab",
-            "Controlled multi-configuration research trials are not implemented.",
+        Add(RouteSupport.Implemented, "Benchmark Lab",
+            "Records repeat A/B/C/D trials with explicit workload, metric, unit and notes in encrypted local storage, then calculates per-variant means and deltas against A without claiming causation or simulating unmeasured hardware.",
             "Research Mode");
         Add(RouteSupport.Unsupported, "License Center",
             "Plugin execution, isolation and trust revocation are not implemented.",

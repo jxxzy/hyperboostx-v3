@@ -663,6 +663,7 @@ def main():
         ("storage.drive-diagnostics", "Drive media, health, TRIM and maintenance-policy inspection", "ui.storage.drive-optimization", "MainWindow observation grid and Windows-tool handoff", "ScanCommand / DriveDiagnostics.ScanAsync", "MSFT_PhysicalDisk, MSFT_Volume, ScheduledDefrag, fsutil read-only query and dfrgui handoff", "IntegrationProviderTests drive diagnostics test; ShellTests drive route binding; published UI smoke", "IMPLEMENTED_VERIFIED"),
         ("security.lcd-performance-guard", "Configurable LCD utility overhead guard with cooling exclusions", "ui.privacy-security.lcd-performance-guard", "MainWindow LCD guard policy and observations", "ScanCommand / LcdPerformanceDetection.ScanAsync", "Two-sample Windows process CPU and working-set measurement with explicit vendor signatures", "IntegrationProviderTests LCD signature/live-process/gaming-gate tests; ShellTests route binding; published UI smoke", "IMPLEMENTED_VERIFIED"),
         ("gaming.stutter-analysis", "Imported frametime spike and optional telemetry correlation analysis", "ui.gaming.stutter-analyzer", "BenchmarkPanel frametime import and observation grid", "ImportFrametimeCommand / FrameTimeAnalysis.AnalyzeCsv", "Bounded user-selected CSV with calculated FPS lows, percentiles, spikes and Pearson correlations", "EngineTests frametime analysis tests; ShellTests route binding; published UI smoke", "IMPLEMENTED_VERIFIED"),
+        ("reports.research-mode", "Persisted A/B/C/D repeat-trial experiment analysis", "ui.reports-tests.research-mode", "BenchmarkPanel Research Mode editor/history", "AddResearchTrialCommand / AnalyzeResearchCommand / ResearchExperiments", "DPAPI-protected local trial history with per-variant means and A-baseline deltas", "EngineTests research validation/report tests; ShellTests route binding; published UI smoke", "IMPLEMENTED_VERIFIED"),
     ]
     implementation_commands = {
         "configuration.schema-validation": "ImportSettingsCommand",
@@ -680,6 +681,7 @@ def main():
         "storage.drive-diagnostics": "ScanCommand / OpenToolCommand",
         "security.lcd-performance-guard": "ScanCommand",
         "gaming.stutter-analysis": "ImportFrametimeCommand",
+        "reports.research-mode": "AddResearchTrialCommand / AnalyzeResearchCommand",
     }
     for item_id, title, feature_id, component, handler, provider, test, status in implementation_records:
         verification = (
@@ -981,6 +983,27 @@ def main():
                 "verification": "Calculates FPS lows, frametime percentiles, documented spikes and Pearson correlations; imported evidence is not represented as live capture.",
                 "test": "EngineTests frametime analysis validation; ShellTests.StutterAnalyzerIsImplementedWithARealFrametimeImportCommand; scripts/ui-smoke.ps1",
                 "evidence": "Full suite passed 170/170; deterministic 1,000-row fixture verified lows/spikes/correlation and invalid inputs; published UI smoke imported a 100-row CSV, rendered calculated Average FPS, and passed 73/73 routes.",
+                "status": "IMPLEMENTED_VERIFIED",
+            })
+
+    research_ids = {
+        "proto.route.ui.reports-tests.research-mode",
+        "proto.subfeature.ui.reports-tests.research-mode.001-a-windows-default",
+        "proto.subfeature.ui.reports-tests.research-mode.002-b-hyperboostx",
+        "proto.subfeature.ui.reports-tests.research-mode.003-c-ssd-upgrade",
+        "proto.subfeature.ui.reports-tests.research-mode.004-d-ram-upgrade",
+        "proto.subfeature.ui.reports-tests.research-mode.005-run-history",
+    }
+    for record in records:
+        if record["requirementId"] in research_ids:
+            record.update({
+                "uiComponent": "BenchmarkPanel Research Mode trial editor and encrypted history",
+                "command": "AddResearchTrialCommand / AnalyzeResearchCommand",
+                "backendHandler": "ResearchExperiments.Add / ResearchExperiments.Report",
+                "provider": "User-recorded A/B/C/D repeat trials in DPAPI-protected local DocumentStore",
+                "verification": "Validated finite metrics, bounded notes/history, repeat-trial means and deltas against measured A baseline; no hardware simulation or causation claim.",
+                "test": "EngineTests ResearchTrials tests; ShellTests.ResearchModeIsImplementedWithPersistedTrialCommands; scripts/ui-smoke.ps1",
+                "evidence": "Full suite passed 174/174; core test persisted A/A/C repeats and verified mean/delta; published UI smoke saved a variant A trial, analyzed it, rendered results, and passed 73/73 routes.",
                 "status": "IMPLEMENTED_VERIFIED",
             })
 

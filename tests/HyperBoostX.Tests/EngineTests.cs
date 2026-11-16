@@ -22,6 +22,17 @@ public sealed class EngineTests:IDisposable
         Assert.Throws<HbxException>(()=>FrameTimeAnalysis.AnalyzeCsv("other\n1\n2","missing.csv"));
         Assert.Throws<HbxException>(()=>FrameTimeAnalysis.AnalyzeCsv("frametime_ms\n10\n11","short.csv"));
     }
+    [Fact]public void ResearchTrialsPersistRepeatVariantsAndCalculateDeltaAgainstA()
+    {
+        var research=new ResearchExperiments(new DocumentStore(Store,new TestProtector()));
+        research.Add("Storage upgrade","Level load","A","Load time",10,"seconds","baseline");research.Add("Storage upgrade","Level load","A","Load time",12,"seconds","repeat");research.Add("Storage upgrade","Level load","C","Load time",7,"seconds","SSD");
+        Assert.Equal(3,research.History().Count);var report=research.Report("Storage upgrade");Assert.Contains(report.Facts,f=>f.Name=="Load time · variant A"&&f.Value.Contains("n=2",StringComparison.Ordinal));Assert.Contains(report.Facts,f=>f.Name=="Load time · variant C"&&f.Value.Contains("Δ vs A -4",StringComparison.Ordinal));
+    }
+    [Fact]public void ResearchTrialsRejectInvalidVariantsAndNonFiniteValues()
+    {
+        var research=new ResearchExperiments(new DocumentStore(Store,new TestProtector()));
+        Assert.Throws<HbxException>(()=>research.Add("Experiment","Workload","E","FPS",1,"FPS",""));Assert.Throws<HbxException>(()=>research.Add("Experiment","Workload","A","FPS",double.NaN,"FPS",""));
+    }
     private readonly string _root=Path.Combine(Path.GetTempPath(),"HyperBoostX-tests",Guid.NewGuid().ToString("N"));
     private readonly FakeAction _action=new();
     private Journal Store=>new(_root,new TestProtector());

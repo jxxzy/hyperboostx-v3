@@ -31,6 +31,11 @@ public sealed class ShellTests
     {
         vm.Navigate("Stutter Analyzer");Assert.Equal(RouteSupport.Implemented,vm.RouteBinding.Support);Assert.True(vm.IsBenchmark);Assert.True(vm.IsStutterAnalyzer);Assert.True(vm.ImportFrametimeCommand.CanExecute(null));
     });
+    [Fact]public void ResearchModeIsImplementedWithPersistedTrialCommands()=>Run(vm=>
+    {
+        vm.Navigate("Research Mode");Assert.Equal(RouteSupport.Implemented,vm.RouteBinding.Support);Assert.True(vm.IsResearchMode);Assert.True(vm.AddResearchTrialCommand.CanExecute(null));Assert.False(vm.AnalyzeResearchCommand.CanExecute(null));
+        vm.ResearchWorkload="Fixture";vm.ResearchValue="100";vm.AddResearchTrialCommand.Execute(null);
+    });
     [Fact]public void AppLoadOptimizerRouteIsImplementedAndRequiresASelectedExecutable()=>Run(vm=>
     {
         vm.Navigate("App Load Optimizer");

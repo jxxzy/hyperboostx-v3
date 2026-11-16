@@ -172,3 +172,10 @@ Run `dotnet test HyperBoostX.sln -c Release` after feature tests and use the iso
 - App Load Optimizer now covers app inventory, confirmed launch timing, initial resource sampling, and persisted history. Full suite passed 171/171.
 - Published UI smoke rendered inventory rows, launched and measured the packaged short-lived worker fixture, and passed 73/73 routes. Evidence: `artifacts/ui-app-inventory-smoke-e3e18fe8a34f49838eebc03d48212536`.
 - Traceability moved App Load route/inventory from partial to implemented-verified: 71 `IMPLEMENTED_VERIFIED`, 5 `PARTIAL_VERIFIED`, and 3,979 mandatory requirements not verified.
+
+## Continuation (2026-11-16) — Research Mode implemented
+
+- Added encrypted local A/B/C/D repeat-trial storage with validated experiment/workload/metric/unit/value/notes fields and a 2,000-trial bound.
+- Experiment reports calculate means and sample counts per variant and deltas against measured variant A. SSD/RAM variants are never simulated; users must record actual measurements, and reports explicitly reject causal conclusions without controlled methodology.
+- Core persistence/report validation and route tests bring the suite to 174/174. Packaged UI smoke saved a variant A trial, waited for analysis availability, rendered the summary, and passed 73/73 routes. Evidence: `artifacts/ui-research-smoke-7fd53e99464041c1a84329c1188b6af2`.
+- Traceability contains 4,051 requirements, 78 `IMPLEMENTED_VERIFIED`, 5 `PARTIAL_VERIFIED`, and 3,973 mandatory requirements not verified.

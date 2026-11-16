@@ -37,6 +37,12 @@ function Get-GridRowCount([string]$AutomationId){
  if(!$grid -or !$grid.TryGetCurrentPattern([System.Windows.Automation.GridPattern]::Pattern,[ref]$pattern)){return 0}
  return $pattern.Current.RowCount
 }
+function Set-ValueById([string]$AutomationId,[string]$Value){
+ $condition=New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::AutomationIdProperty,$AutomationId)
+ $control=$window.FindFirst([System.Windows.Automation.TreeScope]::Descendants,$condition);$pattern=$null
+ if(!$control -or !$control.TryGetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern,[ref]$pattern)){throw "Control value is unavailable: $AutomationId"}
+ $pattern.SetValue($Value)
+}
 function Select-FirstGridRow([System.Windows.Automation.AutomationElement]$Grid){
  $condition=New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ControlTypeProperty,[System.Windows.Automation.ControlType]::DataItem)
  $rows=$Grid.FindAll([System.Windows.Automation.TreeScope]::Descendants,$condition)
@@ -256,6 +262,17 @@ foreach($route in $routes){
   $fpsCondition=New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty,'Average FPS')
   while([DateTime]::UtcNow -lt $deadline){$fpsResult=$window.FindFirst([System.Windows.Automation.TreeScope]::Descendants,$fpsCondition);if($fpsResult){break};Start-Sleep -Milliseconds 150}
   if(!$fpsResult){throw 'Stutter Analyzer did not render calculated Average FPS.'}
+ }
+ if($page -eq 'Research Mode'){
+  Set-ValueById 'ResearchExperiment' 'UI smoke experiment';Set-ValueById 'ResearchWorkload' 'Fixed workload';Set-ValueById 'ResearchMetric' 'Average FPS';Set-ValueById 'ResearchValue' '100';Set-ValueById 'ResearchUnit' 'FPS'
+  Invoke-ControlById 'SaveResearchTrialButton'
+  $analyzeCondition=New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::AutomationIdProperty,'AnalyzeResearchButton')
+  $deadline=[DateTime]::UtcNow.AddSeconds(10);$analyzeControl=$null
+  while([DateTime]::UtcNow -lt $deadline){$analyzeControl=$window.FindFirst([System.Windows.Automation.TreeScope]::Descendants,$analyzeCondition);if($analyzeControl -and $analyzeControl.Current.IsEnabled){break};Start-Sleep -Milliseconds 100}
+  if(!$analyzeControl -or !$analyzeControl.Current.IsEnabled){throw 'Research Mode did not enable analysis after saving a trial.'}
+  Invoke-ControlById 'AnalyzeResearchButton';$deadline=[DateTime]::UtcNow.AddSeconds(20);$researchRows=0
+  while([DateTime]::UtcNow -lt $deadline){$researchRows=Get-GridRowCount 'ObservationFacts';if($researchRows -gt 0){break};Start-Sleep -Milliseconds 150}
+  if($researchRows -le 0){throw 'Research Mode did not render the saved variant summary.'}
  }
  if($page -in @('Windows Services','Scheduled Tasks')){
   Invoke-ControlById 'ScanButton'

@@ -13,6 +13,7 @@ public sealed partial class ShellViewModel
     public bool IsGameLibrary=>SurfaceTitle=="Game Library";
     public bool IsBenchmark=>SurfaceTitle=="Benchmark Lab";
     public bool IsStutterAnalyzer=>Title=="Stutter Analyzer";
+    public bool IsResearchMode=>Title=="Research Mode";
     public bool IsCleanup=>SurfaceTitle=="Cleanup";
     public ObservableCollection<CleanupCandidate> CleanupItems {get;}=[];
     private CleanupCandidate? _selectedCleanup;
@@ -20,6 +21,7 @@ public sealed partial class ShellViewModel
     public ICommand ScanCleanupCommand{get;private set;}=null!;
     public ObservableCollection<GameEntry> Games {get;}=[];
     public ObservableCollection<BenchmarkEntry> BenchmarkHistory {get;}=[];
+    public ObservableCollection<ResearchTrial> ResearchHistory {get;}=[];
     private GameEntry? _selectedGame;
     public GameEntry? SelectedGame
     {
@@ -37,6 +39,14 @@ public sealed partial class ShellViewModel
     public string BenchmarkLow{get;set;}="";
     public string BenchmarkFrametime{get;set;}="";
     public string BenchmarkNotes{get;set;}="";
+    public string ResearchExperiment{get;set;}="Experiment 1";
+    public string ResearchWorkload{get;set;}="";
+    public string ResearchVariant{get;set;}="A";
+    public string ResearchMetric{get;set;}="Average FPS";
+    public string ResearchValue{get;set;}="";
+    public string ResearchUnit{get;set;}="FPS";
+    public string ResearchNotes{get;set;}="";
+    public string[] ResearchVariants{get;}=["A","B","C","D"];
     private BenchmarkEntry? _selectedBenchmark,_baselineBenchmark;
     public BenchmarkEntry? SelectedBenchmark{get=>_selectedBenchmark;set{_selectedBenchmark=value;Notify();if(value!=null)Show(Benchmarks.Report(value));CommandManager.InvalidateRequerySuggested();}}
     public BenchmarkEntry? BaselineBenchmark{get=>_baselineBenchmark;set{_baselineBenchmark=value;Notify();CommandManager.InvalidateRequerySuggested();}}
@@ -54,6 +64,8 @@ public sealed partial class ShellViewModel
     public ICommand CpuBenchmarkCommand{get;private set;}=null!;
     public ICommand StorageBenchmarkCommand{get;private set;}=null!;
     public ICommand ImportFrametimeCommand{get;private set;}=null!;
+    public ICommand AddResearchTrialCommand{get;private set;}=null!;
+    public ICommand AnalyzeResearchCommand{get;private set;}=null!;
     private void InitializeLegacyFeatures()
     {
         CpuBenchmarkCommand=new Command(()=>Run(async t=>{var report=await LocalBenchmarks.CpuAsync(t);Runtime.Journal.SaveReport(report);Show(report);Status="Pengukuran SHA-256 CPU selesai; hasil tersimpan di Reports.";}),()=>!Busy);
@@ -64,6 +76,8 @@ public sealed partial class ShellViewModel
             if(dialog.ShowDialog()==true){var info=new FileInfo(dialog.FileName);if(info.Length>64L*1024*1024)throw new HbxException("Frametime CSV maximum size is 64 MiB.");var report=FrameTimeAnalysis.AnalyzeCsv(File.ReadAllText(dialog.FileName),Path.GetFileName(dialog.FileName));Runtime.Journal.SaveReport(report);Show(report);Status="Frametime capture analyzed and stored in Reports.";}
             return Task.CompletedTask;
         }),()=>!Busy&&IsStutterAnalyzer);
+        AddResearchTrialCommand=new Command(()=>Run(_=>{var trial=Runtime.Research.Add(ResearchExperiment,ResearchWorkload,ResearchVariant,ResearchMetric,ParseNumber(ResearchValue),ResearchUnit,ResearchNotes);RefreshResearch();Status=$"Research trial {trial.Variant} saved locally.";return Task.CompletedTask;}),()=>!Busy&&IsResearchMode);
+        AnalyzeResearchCommand=new Command(()=>Run(_=>{var report=Runtime.Research.Report(ResearchExperiment);Runtime.Journal.SaveReport(report);Show(report);Status="A/B/C/D experiment summary calculated from recorded trials.";return Task.CompletedTask;}),()=>!Busy&&IsResearchMode&&ResearchHistory.Any(t=>string.Equals(t.Experiment,ResearchExperiment,StringComparison.OrdinalIgnoreCase)));
         ScanCleanupCommand=new Command(()=>Run(async t=>
         {
             var scan=await Task.Run(()=>Runtime.Cleanup.Scan(t),t);CleanupItems.Clear();foreach(var file in scan.Items)CleanupItems.Add(file);SelectedCleanup=CleanupItems.FirstOrDefault();
@@ -102,6 +116,7 @@ public sealed partial class ShellViewModel
             RefreshGames();Notify(nameof(GamingSessionStatus));Notify(nameof(HasGamingSession));
         }
         if(IsBenchmark)RefreshBenchmarks();
+        if(IsResearchMode)RefreshResearch();
         if(IsNotifications)RefreshNotifications();
         Notify(nameof(IsAiCenter));Notify(nameof(IsNotifications));Notify(nameof(IsIntegration));
         if(SurfaceTitle=="License Center")Show(new DiagnosticReport("License Center",DateTimeOffset.UtcNow,
@@ -110,7 +125,7 @@ public sealed partial class ShellViewModel
              new("Cloud sync","Not implemented; local data is not uploaded automatically.","Application policy"),
              new("Protected storage","Game profiles, benchmarks, reports and recovery metadata use Windows DPAPI for this user. Quarantine preserves file bytes locally.","Storage implementation"),
              new("Release status","Development — full master release gates are not yet met.","Release policy")],[]));
-        Notify(nameof(IsGameLibrary));Notify(nameof(IsBenchmark));Notify(nameof(IsStutterAnalyzer));Notify(nameof(IsCleanup));
+        Notify(nameof(IsGameLibrary));Notify(nameof(IsBenchmark));Notify(nameof(IsStutterAnalyzer));Notify(nameof(IsResearchMode));Notify(nameof(IsCleanup));
     }
     private void RefreshGames(string? selectedId=null)
     {
@@ -156,6 +171,7 @@ public sealed partial class ShellViewModel
         var baselineId=BaselineBenchmark?.Id;BenchmarkHistory.Clear();foreach(var entry in Runtime.Benchmarks.History())BenchmarkHistory.Add(entry);
         SelectedBenchmark=BenchmarkHistory.FirstOrDefault(b=>b.Id==selectedId)??BenchmarkHistory.FirstOrDefault();BaselineBenchmark=BenchmarkHistory.FirstOrDefault(b=>b.Id==baselineId)??BenchmarkHistory.Skip(1).FirstOrDefault();
     }
+    private void RefreshResearch(){ResearchHistory.Clear();foreach(var trial in Runtime.Research.History())ResearchHistory.Add(trial);CommandManager.InvalidateRequerySuggested();}
     private void ExportGameLibrary()
     {
         if(!Confirm("Export berisi nama game, profil, dan path executable lengkap yang dapat mengungkap lokasi file pengguna. Simpan hanya di lokasi tepercaya.","Export game library"))return;
