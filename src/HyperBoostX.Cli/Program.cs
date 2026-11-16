@@ -60,7 +60,7 @@ try
         case "rollback" when arguments.Count==3&&arguments[2]=="--yes":
             var result=await runtime.Engine.RollbackAsync(arguments[1],true,cts.Token);Console.WriteLine(Json.Write(result));return result.Status=="RolledBack"?0:2;
         case "backup":runtime.Journal.Backup();Console.WriteLine("Database backup completed.");break;
-        case "self-check":Console.WriteLine(Json.Write(new{Database="Integrity checked",Recovery=runtime.Journal.RecoveryNotice,Changes=runtime.Journal.History().Count,Pending=runtime.Journal.History().Count(c=>c.Status is "Applying" or "RecoveryRequired" or "RollingBack" or "IntentPersisted"),MutationPolicy=Runtime.EnvironmentBlock()??"Registered changes allowed with preview and consent",Release="Development; Stable gates pending"}));break;
+        case "self-check":Console.WriteLine(Json.Write(new{Database="Integrity checked",Recovery=runtime.Journal.RecoveryNotice,Changes=runtime.Journal.History().Count,Pending=runtime.Journal.History().Count(c=>c.NeedsRecovery),MutationPolicy=Runtime.EnvironmentBlock()??"Registered changes allowed with preview and consent",Release="Development; Stable gates pending"}));break;
         case "report" when arguments.Count==2:
             var r=await runtime.Diagnostics.ScanAsync("Smart Scan",cts.Token);await File.WriteAllTextAsync(arguments[1],Json.Write(ReportExport.Sanitize(r)),cts.Token);Console.WriteLine("Redacted report saved.");break;
         default:throw new ArgumentException("Unsupported command or missing arguments. Run hbx --help.");

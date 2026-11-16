@@ -103,7 +103,7 @@ public static class TestCenterRunner
         await Add("recovery.journal","Recovery journal",_ =>
         {
             var history=runtime.Journal.History();
-            var pending=history.Count(change=>change.Status is "Applying" or "IntentPersisted" or "RecoveryRequired" or "RollingBack");
+            var pending=history.Count(change=>change.NeedsRecovery);
             var notice=runtime.Journal.RecoveryNotice;
             if(!string.IsNullOrWhiteSpace(notice)||pending>0)
                 return Task.FromResult(new Check("BLOCKED",$"{pending} pending operation(s). {ReportExport.Redact(notice)}","HBX-RECOVERY-PENDING"));
@@ -125,8 +125,15 @@ public static class TestCenterRunner
                 ?new Check("SKIPPED","No local database backup exists; create one from Settings before validating it.")
                 :new Check("PASS",$"Read-only SQLite quick_check: {result}."));
         });
-        await Add("privileged-worker.ipc","Privileged worker and IPC",_ =>
-            Task.FromResult(new Check("UNSUPPORTED","This build has no privileged worker or authenticated IPC endpoint; no elevated operation was attempted.")));
+        await Add("privileged-worker.ipc","Privileged worker and IPC",async cancellation =>
+        {
+            var workerPath=Path.Combine(AppContext.BaseDirectory,"HyperBoostX.Worker.exe");
+            if(!File.Exists(workerPath))return new Check("UNSUPPORTED","The packaged worker executable is missing; no process was started.","HBX-WORKER-MISSING");
+            await using var worker=await PrivilegedWorkerClient.StartAsync(workerPath,false,cancellation);
+            var response=await worker.SendAsync("worker.health","","{}",cancellation);
+            if(!response.Success||response.Code!="HBX-WORKER-HEALTH")return new Check("FAIL",$"Authenticated worker health returned {response.Code}.",response.Code);
+            return new Check("PASS",$"Separate worker process {worker.ProcessId} completed peer-bound ECDH and authenticated health IPC, then accepted secure shutdown. This safe check did not request elevation or mutate Windows.");
+        });
         await Add("application.file-integrity","Application file integrity",_ =>
             Task.FromResult(new Check("UNSUPPORTED","No signed file-integrity manifest is installed; runtime trust is not asserted.")));
         await Add("ai.connection","AI provider connection",_ =>

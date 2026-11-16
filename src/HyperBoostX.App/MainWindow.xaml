@@ -231,6 +231,49 @@
       <Button Content="{Binding Localization[ScanOldTemporaryFiles]}" Command="{Binding ScanCleanupCommand}" HorizontalAlignment="Left" Margin="0,0,0,12"/>
       <DataGrid ItemsSource="{Binding CleanupItems}" SelectedItem="{Binding SelectedCleanup}" Height="220" AutomationProperties.Name="{Binding Localization[CleanupCandidates]}"><DataGrid.Columns><DataGridTextColumn Header="Temporary file" Binding="{Binding Path}" Width="*"/><DataGridTextColumn Header="Size" Binding="{Binding Size}" Width="110"/><DataGridTextColumn Header="Modified" Binding="{Binding LastModified}" Width="160"/></DataGrid.Columns></DataGrid>
      </StackPanel>
+     <StackPanel Visibility="{Binding IsFileAnalysis,Converter={StaticResource BoolVisibility}}" Margin="0,0,0,16">
+      <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="16" Margin="0,0,0,14">
+       <StackPanel>
+        <TextBlock Text="Analisis folder lokal" FontSize="16" FontWeight="SemiBold"/>
+        <TextBlock Text="Pilih folder yang ingin diperiksa. HyperBoostX membaca metadata dan SHA-256 hanya untuk kandidat berukuran sama. File tidak dipindah, diubah, atau dihapus." Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,5,0,12"/>
+        <DockPanel>
+         <Button DockPanel.Dock="Right" Content="Pilih folder" Command="{Binding SelectFileAnalysisFolderCommand}" AutomationProperties.AutomationId="SelectFileAnalysisFolderButton" Margin="8,0,0,0"/>
+         <TextBox Text="{Binding FileAnalysisRoot,UpdateSourceTrigger=PropertyChanged}" AutomationProperties.AutomationId="FileAnalysisRoot"/>
+        </DockPanel>
+        <WrapPanel Margin="0,10,0,0">
+         <TextBlock Text="Batas file besar (MiB)" VerticalAlignment="Center" Foreground="{DynamicResource MutedBrush}" Margin="0,0,8,0"/>
+         <TextBox Text="{Binding MinimumLargeFileMiB,UpdateSourceTrigger=PropertyChanged}" Width="100" AutomationProperties.AutomationId="LargeFileThreshold"/>
+         <Button Content="Mulai analisis" Command="{Binding RunFileAnalysisCommand}" Background="{DynamicResource AccentBrush}" Foreground="{DynamicResource AccentForegroundBrush}" BorderBrush="{DynamicResource AccentBrush}" AutomationProperties.AutomationId="RunFileAnalysisButton"/>
+        </WrapPanel>
+        <TextBlock Text="{Binding FileAnalysisStatus}" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,10,0,0" AutomationProperties.AutomationId="FileAnalysisStatus"/>
+       </StackPanel>
+      </Border>
+      <TextBlock Text="Grup duplikat terverifikasi" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,7"/>
+      <DataGrid ItemsSource="{Binding DuplicateGroups}" Height="210" AutomationProperties.AutomationId="DuplicateGroupsGrid" Margin="0,0,0,14"><DataGrid.Columns><DataGridTextColumn Header="Ukuran" Binding="{Binding SizeDisplay}" Width="100"/><DataGridTextColumn Header="Jumlah" Binding="{Binding Files.Count}" Width="80"/><DataGridTextColumn Header="Potensi hemat" Binding="{Binding PotentialDuplicateSizeDisplay}" Width="120"/><DataGridTextColumn Header="Lokasi file" Binding="{Binding PathsDisplay}" Width="*"/></DataGrid.Columns></DataGrid>
+      <TextBlock Text="File besar" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,7"/>
+      <DataGrid ItemsSource="{Binding LargeFiles}" Height="210" AutomationProperties.AutomationId="LargeFilesGrid" Margin="0,0,0,14"><DataGrid.Columns><DataGridTextColumn Header="Ukuran" Binding="{Binding SizeDisplay}" Width="110"/><DataGridTextColumn Header="Terakhir diubah" Binding="{Binding LastWriteTimeDisplay}" Width="180"/><DataGridTextColumn Header="Lokasi" Binding="{Binding Path}" Width="*"/></DataGrid.Columns></DataGrid>
+      <ItemsControl ItemsSource="{Binding FileAnalysisIssues}"><ItemsControl.ItemTemplate><DataTemplate><TextBlock Text="{Binding ErrorCode}" ToolTip="{Binding Message}" Foreground="{DynamicResource WarningBrush}"/></DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
+     </StackPanel>
+     <StackPanel Visibility="{Binding IsAppLoadOptimizer,Converter={StaticResource BoolVisibility}}" Margin="0,0,0,16">
+      <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="16">
+       <StackPanel>
+        <TextBlock Text="Ukur peluncuran aplikasi" FontSize="16" FontWeight="SemiBold"/>
+        <TextBlock Text="Pilih executable lokal. Setelah konfirmasi, HyperBoostX meluncurkannya tanpa argumen lalu mengukur pembuatan proses, sinyal GUI siap menerima input (jika tersedia), dan resource awal. Aplikasi tidak ditutup atau diubah." Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,5,0,12"/>
+        <DockPanel>
+         <Button DockPanel.Dock="Right" Content="Pilih aplikasi" Command="{Binding SelectAppLoadExecutableCommand}" AutomationProperties.AutomationId="SelectAppLoadExecutableButton" Margin="8,0,0,0"/>
+         <TextBox Text="{Binding AppLoadExecutable,UpdateSourceTrigger=PropertyChanged}" AutomationProperties.AutomationId="AppLoadExecutable"/>
+        </DockPanel>
+        <Button Content="Mulai pengukuran" Command="{Binding MeasureAppLoadCommand}" Background="{DynamicResource AccentBrush}" Foreground="{DynamicResource AccentForegroundBrush}" BorderBrush="{DynamicResource AccentBrush}" HorizontalAlignment="Left" Margin="0,10,0,0" AutomationProperties.AutomationId="MeasureAppLoadButton"/>
+       </StackPanel>
+      </Border>
+     </StackPanel>
+     <Border Visibility="{Binding IsLcdGuard,Converter={StaticResource BoolVisibility}}" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="16" Margin="0,0,0,16">
+      <StackPanel>
+       <TextBlock Text="LCD utility monitor policy" FontSize="16" FontWeight="SemiBold"/>
+       <TextBlock Text="Set alert thresholds, then use Scan. HyperBoostX only measures known utility processes; it never stops cooling, fan, pump, security, or vendor-control software." Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,5,0,10"/>
+       <WrapPanel><TextBlock Text="CPU threshold (%)" VerticalAlignment="Center"/><TextBox Text="{Binding LcdCpuThreshold,UpdateSourceTrigger=PropertyChanged}" Width="80" AutomationProperties.AutomationId="LcdCpuThreshold"/><TextBlock Text="Memory threshold (MiB)" VerticalAlignment="Center" Margin="12,0,0,0"/><TextBox Text="{Binding LcdMemoryThresholdMiB,UpdateSourceTrigger=PropertyChanged}" Width="90" AutomationProperties.AutomationId="LcdMemoryThreshold"/><CheckBox Content="Alert only during HyperBoostX gaming sessions" IsChecked="{Binding LcdGamingOnly}" VerticalAlignment="Center" Margin="12,0,0,0" AutomationProperties.AutomationId="LcdGamingOnly"/></WrapPanel>
+      </StackPanel>
+     </Border>
      <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="18" Margin="0,0,0,16" Visibility="{Binding HasActions,Converter={StaticResource BoolVisibility}}">
       <StackPanel>
        <TextBlock Text="{Binding Localization[ControlledChanges]}" FontSize="11" Foreground="{DynamicResource AccentBrush}" FontWeight="Bold" Margin="0,0,0,12"/>

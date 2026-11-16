@@ -629,7 +629,7 @@ def main():
             status="SOURCE_MISSING",
         ))
 
-    evidence = "dotnet test HyperBoostX.sln -c Release --no-restore: Passed 103/103"
+    evidence = "dotnet test HyperBoostX.sln -c Release --no-restore: Passed 149/149"
     implementation_records = [
         ("test-center.route-bindings", "Test Center route binding", "ui.command-center.test-center", "TestCenterPanel", "FeatureRouteCatalog.All / BindingFor", "Embedded 73-route catalog", "ShellTests.SafeTestCenterRunsAndPersistsHonestTimestampedResults; RenderTests.AllPagesRenderWithoutBindingErrors", "IMPLEMENTED_VERIFIED"),
         ("test-center.database-integrity", "Read-only application database check", "ui.command-center.test-center", "TestCenterPanel", "TestCenterRunner.RunAsync / Journal.IntegrityCheck", "SQLite PRAGMA quick_check", "ShellTests.SafeTestCenterRunsAndPersistsHonestTimestampedResults; EngineTests.DatabaseAndEncryptedDocumentsExposeReadOnlyIntegrityChecks", "IMPLEMENTED_VERIFIED"),
@@ -644,7 +644,7 @@ def main():
         ("application-health.error-history", "Application error and notification history", "ui.command-center.application-health", "TestCenterPanel", "TestCenterRunner.RunAsync / Notifications.History", "Encrypted local notification store", "ShellTests.SafeTestCenterRunsAndPersistsHonestTimestampedResults", "IMPLEMENTED_VERIFIED"),
         ("application-health.resource-usage", "Application resource consumption", "ui.command-center.application-health", "TestCenterPanel", "TestCenterRunner.RunAsync / Process resource counters", "Current process working set, private bytes and cumulative CPU time", "ShellTests.SafeTestCenterRunsAndPersistsHonestTimestampedResults", "IMPLEMENTED_VERIFIED"),
         ("application-health.safe-repair", "Safe application repair workflow", "ui.command-center.application-health", "TestCenterPanel", "No handler", "Unsupported: no automated application repair handler", "Test Center reports UNSUPPORTED; no repair attempted.", "UNSUPPORTED"),
-        ("application-health.privileged-worker", "Privileged worker and IPC health", "ui.command-center.application-health", "TestCenterPanel", "No handler", "Unsupported: no privileged worker or authenticated IPC endpoint", "Test Center reports UNSUPPORTED; no elevated operation attempted.", "UNSUPPORTED"),
+        ("application-health.privileged-worker", "Privileged worker and IPC health", "ui.command-center.application-health", "TestCenterPanel", "PrivilegedWorkerClient / HyperBoostX.Worker", "Separate worker, SID/PID/session-bound named pipe, ECDH P-256 and HMAC-SHA256", "WorkerProcessTests; ShellTests.SafeTestCenterRunsAndPersistsHonestTimestampedResults; published UI smoke Test Center", "PARTIAL_VERIFIED"),
         ("application-health.file-integrity", "Signed application file integrity", "ui.command-center.application-health", "TestCenterPanel", "No handler", "Unsupported: no signed integrity manifest", "Test Center reports UNSUPPORTED; no trust asserted.", "UNSUPPORTED"),
         ("test-center.ai-consent", "AI connection test consent gate", "ui.command-center.test-center", "IntegrationsPanel", "IntegrationsViewModel.TestAiCommand", "Configured AI provider, explicit consent", "Automatic test is SKIPPED; provider connection test remains explicit.", "SKIPPED"),
         ("test-center.webhook-consent", "Webhook connection test consent gate", "ui.command-center.test-center", "IntegrationsPanel", "IntegrationsViewModel.TestWebhookCommand", "Configured HTTPS webhook, explicit consent", "Automatic test is SKIPPED; no network request made.", "SKIPPED"),
@@ -652,12 +652,32 @@ def main():
         ("configuration.transactional-update", "Atomic settings batch persistence", "ui.tools-settings.settings", "MainWindow Settings panel", "Journal.SetSettings", "SQLite transaction", "EngineTests.SettingsBatchWritesAreAtomic", "IMPLEMENTED_VERIFIED"),
         ("configuration.settings-import-export", "Settings import and export with privacy scope", "ui.tools-settings.settings", "MainWindow Settings panel", "ImportSettingsCommand / ExportSettingsCommand / ShellViewModel.ImportUserSettings / ExportUserSettings", "User-selected JSON files and local SQLite settings", "ShellTests.VersionedSettingsDocumentsValidateBeforeImport; scripts/ui-smoke.ps1: actual export shape/privacy, import dialog cancellation, approved import, and restart persistence verified with isolated data", "IMPLEMENTED_VERIFIED"),
         ("configuration.reset-defaults", "Consent-based preference reset", "ui.tools-settings.settings", "MainWindow Settings panel", "ResetSettingsCommand / ShellViewModel.ResetUserSettings", "Local SQLite preferences; rollback and Windows state retained", "scripts/ui-smoke.ps1: reset decline preserved changed preference; approved reset restored defaults and persisted after restart with isolated data", "IMPLEMENTED_VERIFIED"),
+        ("storage.file-analysis.folder-selection", "User-selected local folder", "ui.storage.duplicate-large-files", "MainWindow file-analysis panel", "SelectFileAnalysisFolderCommand / FileAnalysisRoot", "Microsoft.Win32.OpenFolderDialog and validated local path", "ShellTests.DuplicateAndLargeFileRouteRunsRealReadOnlyAnalysis; published UI smoke FileAnalysisRoot", "IMPLEMENTED_VERIFIED"),
+        ("storage.file-analysis.duplicates", "SHA-256 duplicate grouping", "ui.storage.duplicate-large-files", "DuplicateGroupsGrid", "RunFileAnalysisCommand / FileAnalysis.ScanAsync", "Size pre-grouping and SHA256.HashDataAsync", "FileAnalysisTests.FindsContentDuplicatesAndLargeFilesWithoutChangingFiles; published UI smoke DuplicateGroupsGrid", "IMPLEMENTED_VERIFIED"),
+        ("storage.file-analysis.large-files", "Configurable large-file inventory", "ui.storage.duplicate-large-files", "LargeFilesGrid", "RunFileAnalysisCommand / FileAnalysis.ScanAsync", "Local file metadata with configurable MiB threshold", "FileAnalysisTests.LargeFileThresholdIsAppliedWithoutHashingUniqueFiles; published UI smoke LargeFilesGrid", "IMPLEMENTED_VERIFIED"),
+        ("storage.file-analysis.coverage", "Bounded explicit scan coverage", "ui.storage.duplicate-large-files", "FileAnalysisStatus", "FileAnalysis.ScanAsync", "100,000-file and 2 GiB hash-read bounds; reparse-point skipping", "FileAnalysisTests cancellation, budget and path validation coverage", "PARTIAL_VERIFIED"),
+        ("hardware.rgb-software-detection", "RGB controller software and overhead detection", "ui.hardware.rgb-software-detector", "MainWindow observations", "ScanCommand / VendorSoftwareDetection.ScanRgbAsync", "Processes, Win32_Service and uninstall registry; two-sample CPU and working-set measurement", "IntegrationProviderTests RGB signature, inventory and live-process measurement tests; published UI smoke", "IMPLEMENTED_VERIFIED"),
+        ("gaming.overlay-conflict-detection", "Overlay-capable software and resource correlation", "ui.gaming.overlay-conflict-detector", "MainWindow observations", "ScanCommand / OverlaySoftwareDetection.ScanAsync", "Processes and uninstall registry; two-sample CPU, working set and combined observed load", "IntegrationProviderTests overlay signatures and live-process measurement; published UI smoke", "IMPLEMENTED_VERIFIED"),
+        ("windows.app-load-measurement", "Confirmed local application launch measurement", "ui.windows.app-load-optimizer", "MainWindow App Load panel", "MeasureAppLoadCommand / ApplicationLaunchMeasurement.MeasureAsync", "Windows Process APIs: process creation, input-idle signal and resource counters", "IntegrationProviderTests App Load validation and real launch test; ShellTests route binding; published UI smoke", "IMPLEMENTED_VERIFIED"),
+        ("windows.boot-diagnostics", "Boot history, startup degradation and service dependency analysis", "ui.windows.boot-optimizer", "MainWindow observation grid", "ScanCommand / BootDiagnostics.ScanAsync", "Windows Diagnostics-Performance Event 100 and 101–110 plus Win32_Service.Dependencies", "IntegrationProviderTests boot diagnostics test; ShellTests boot route binding; published UI smoke", "IMPLEMENTED_VERIFIED"),
+        ("storage.drive-diagnostics", "Drive media, health, TRIM and maintenance-policy inspection", "ui.storage.drive-optimization", "MainWindow observation grid and Windows-tool handoff", "ScanCommand / DriveDiagnostics.ScanAsync", "MSFT_PhysicalDisk, MSFT_Volume, ScheduledDefrag, fsutil read-only query and dfrgui handoff", "IntegrationProviderTests drive diagnostics test; ShellTests drive route binding; published UI smoke", "IMPLEMENTED_VERIFIED"),
+        ("security.lcd-performance-guard", "Configurable LCD utility overhead guard with cooling exclusions", "ui.privacy-security.lcd-performance-guard", "MainWindow LCD guard policy and observations", "ScanCommand / LcdPerformanceDetection.ScanAsync", "Two-sample Windows process CPU and working-set measurement with explicit vendor signatures", "IntegrationProviderTests LCD signature/live-process/gaming-gate tests; ShellTests route binding; published UI smoke", "IMPLEMENTED_VERIFIED"),
     ]
     implementation_commands = {
         "configuration.schema-validation": "ImportSettingsCommand",
         "configuration.transactional-update": "ImportSettingsCommand / ResetSettingsCommand",
         "configuration.settings-import-export": "ExportSettingsCommand / ImportSettingsCommand",
         "configuration.reset-defaults": "ResetSettingsCommand",
+        "storage.file-analysis.folder-selection": "SelectFileAnalysisFolderCommand",
+        "storage.file-analysis.duplicates": "RunFileAnalysisCommand",
+        "storage.file-analysis.large-files": "RunFileAnalysisCommand",
+        "storage.file-analysis.coverage": "RunFileAnalysisCommand / CancelCommand",
+        "hardware.rgb-software-detection": "ScanCommand",
+        "gaming.overlay-conflict-detection": "ScanCommand",
+        "windows.app-load-measurement": "SelectAppLoadExecutableCommand / MeasureAppLoadCommand",
+        "windows.boot-diagnostics": "ScanCommand",
+        "storage.drive-diagnostics": "ScanCommand / OpenToolCommand",
+        "security.lcd-performance-guard": "ScanCommand",
     }
     for item_id, title, feature_id, component, handler, provider, test, status in implementation_records:
         verification = (
@@ -790,6 +810,155 @@ def main():
                     "Cross-user, endpoint-squatting, and IPC denial tests require a disposable Windows environment."
                 ),
                 "status": "UNSUPPORTED",
+            })
+
+    file_analysis_evidence = (
+        "dotnet test HyperBoostX.sln -c Release --no-restore: Passed 132/132; published self-contained UI smoke "
+        "selected a local fixture, rendered one verified duplicate group and two large files, preserved both SHA-256 hashes, "
+        "and passed all 73 routes."
+    )
+    file_analysis_overrides = {
+        "proto.route.ui.storage.duplicate-large-files": "IMPLEMENTED_VERIFIED",
+        "proto.subfeature.ui.storage.duplicate-large-files.001-folder-selection": "IMPLEMENTED_VERIFIED",
+        "proto.subfeature.ui.storage.duplicate-large-files.002-duplicate-groups": "IMPLEMENTED_VERIFIED",
+        "proto.subfeature.ui.storage.duplicate-large-files.003-large-files": "IMPLEMENTED_VERIFIED",
+        "proto.subfeature.ui.storage.duplicate-large-files.004-exclusions": "PARTIAL_VERIFIED",
+    }
+    for record in records:
+        if record["requirementId"] in file_analysis_overrides:
+            record.update({
+                "uiComponent": "MainWindow file-analysis panel",
+                "command": "SelectFileAnalysisFolderCommand / RunFileAnalysisCommand",
+                "backendHandler": "ShellViewModel.RunFileAnalysis / FileAnalysis.ScanAsync",
+                "provider": "Local filesystem metadata and SHA-256; reparse points skipped; no mutation",
+                "verification": "User-selected bounded read-only scan with explicit complete/truncated/cancelled/skipped status.",
+                "test": "FileAnalysisTests; ShellTests.DuplicateAndLargeFileRouteRunsRealReadOnlyAnalysis; scripts/ui-smoke.ps1",
+                "evidence": file_analysis_evidence,
+                "status": file_analysis_overrides[record["requirementId"]],
+            })
+
+    rgb_ids = {
+        "proto.route.ui.hardware.rgb-software-detector",
+        "proto.subfeature.ui.hardware.rgb-software-detector.001-signalrgb",
+        "proto.subfeature.ui.hardware.rgb-software-detector.002-mystic-light",
+        "proto.subfeature.ui.hardware.rgb-software-detector.003-openrgb",
+        "proto.subfeature.ui.hardware.rgb-software-detector.004-icue",
+        "proto.subfeature.ui.hardware.rgb-software-detector.005-armoury-crate",
+    }
+    for record in records:
+        if record["requirementId"] in rgb_ids:
+            record.update({
+                "uiComponent": "MainWindow observation grid",
+                "command": "ScanCommand",
+                "backendHandler": "VendorSoftwareDetection.ScanRgbAsync",
+                "provider": "Running processes, Win32_Service and uninstall registry with explicit vendor signatures",
+                "verification": "Read-only detection plus interval CPU and working-set measurement for running RGB controller processes.",
+                "test": "IntegrationProviderTests RGB tests; ShellTests.RgbDetectorRouteIsImplementedAndScannable; scripts/ui-smoke.ps1",
+                "evidence": "Full suite passed 141/141; live OpenRGB-named process fixture produced measured interval CPU and working-set evidence; published UI smoke rendered RGB observations.",
+                "status": "IMPLEMENTED_VERIFIED",
+            })
+
+    overlay_ids = {
+        "proto.route.ui.gaming.overlay-conflict-detector",
+        "proto.subfeature.ui.gaming.overlay-conflict-detector.001-discord",
+        "proto.subfeature.ui.gaming.overlay-conflict-detector.002-steam",
+        "proto.subfeature.ui.gaming.overlay-conflict-detector.003-nvidia",
+        "proto.subfeature.ui.gaming.overlay-conflict-detector.004-amd",
+        "proto.subfeature.ui.gaming.overlay-conflict-detector.005-rtss",
+        "proto.subfeature.ui.gaming.overlay-conflict-detector.006-xbox-game-bar",
+    }
+    for record in records:
+        if record["requirementId"] in overlay_ids:
+            record.update({
+                "uiComponent": "MainWindow observation grid",
+                "command": "ScanCommand",
+                "backendHandler": "OverlaySoftwareDetection.ScanAsync",
+                "provider": "Running processes and uninstall registry with explicit overlay-provider signatures",
+                "verification": "Read-only inventory plus interval CPU, working set and combined load; presence is explicitly not treated as proof that an overlay is enabled.",
+                "test": "IntegrationProviderTests overlay tests; ShellTests.OverlayDetectorRouteIsImplementedAndScannable; scripts/ui-smoke.ps1",
+                "evidence": "Full suite passed 149/149; live Discord-named process fixture produced measured interval CPU and working-set evidence; published UI smoke rendered overlay observations.",
+                "status": "IMPLEMENTED_VERIFIED",
+            })
+
+    app_load_statuses = {
+        "proto.route.ui.windows.app-load-optimizer": "PARTIAL_VERIFIED",
+        "proto.subfeature.ui.windows.app-load-optimizer.001-app-inventory": "PARTIAL_VERIFIED",
+        "proto.subfeature.ui.windows.app-load-optimizer.002-launch-timing": "IMPLEMENTED_VERIFIED",
+        "proto.subfeature.ui.windows.app-load-optimizer.003-background-load": "IMPLEMENTED_VERIFIED",
+        "proto.subfeature.ui.windows.app-load-optimizer.004-history": "IMPLEMENTED_VERIFIED",
+    }
+    for record in records:
+        if record["requirementId"] in app_load_statuses:
+            record.update({
+                "uiComponent": "MainWindow App Load measurement panel and observation grid",
+                "command": "SelectAppLoadExecutableCommand / MeasureAppLoadCommand",
+                "backendHandler": "ShellViewModel.RunAppLoadMeasurement / ApplicationLaunchMeasurement.MeasureAsync",
+                "provider": "User-selected local executable and Windows Process APIs; no command-line arguments or process termination",
+                "verification": "Explicit launch confirmation; measured process creation, GUI input-idle when exposed, initial memory/CPU, and locally persisted report.",
+                "test": "IntegrationProviderTests App Load tests; ShellTests.AppLoadOptimizerRouteIsImplementedAndRequiresASelectedExecutable; scripts/ui-smoke.ps1",
+                "evidence": "Full suite passed 156/156; real executable launch returned direct process evidence; published UI smoke launched the packaged worker fixture through the App Load UI and rendered measured process-creation evidence while passing 73/73 routes.",
+                "status": app_load_statuses[record["requirementId"]],
+            })
+
+    boot_ids = {
+        "proto.route.ui.windows.boot-optimizer",
+        "proto.subfeature.ui.windows.boot-optimizer.001-boot-events",
+        "proto.subfeature.ui.windows.boot-optimizer.002-startup-impact",
+        "proto.subfeature.ui.windows.boot-optimizer.003-service-dependencies",
+        "proto.subfeature.ui.windows.boot-optimizer.004-boot-history",
+    }
+    for record in records:
+        if record["requirementId"] in boot_ids:
+            record.update({
+                "uiComponent": "MainWindow observation and finding grids",
+                "command": "ScanCommand",
+                "backendHandler": "BootDiagnostics.ScanAsync",
+                "provider": "Windows Diagnostics-Performance Event 100 and 101–110; Win32_Service.Dependencies",
+                "verification": "Bounded read-only history, degradation and dependency inventory with explicit unavailable results; no boot/service/task mutation.",
+                "test": "IntegrationProviderTests.BootDiagnosticsReturnsHistoryImpactAndDependencyEvidenceOrExplicitAvailability; ShellTests.BootOptimizerExposesTheReadOnlyStartupDiagnosticInsteadOfAnUnavailableRoute; scripts/ui-smoke.ps1",
+                "evidence": "Full suite passed 158/158; current-host provider returned direct or explicit unavailable evidence; published UI smoke invoked Boot Optimizer, rendered observations, and passed 73/73 routes.",
+                "status": "IMPLEMENTED_VERIFIED",
+            })
+
+    drive_ids = {
+        "proto.route.ui.storage.drive-optimization",
+        "proto.subfeature.ui.storage.drive-optimization.001-media-type",
+        "proto.subfeature.ui.storage.drive-optimization.002-trim",
+        "proto.subfeature.ui.storage.drive-optimization.003-optimize-drives",
+        "proto.subfeature.ui.storage.drive-optimization.004-schedule",
+        "proto.subfeature.ui.storage.drive-optimization.005-health",
+    }
+    for record in records:
+        if record["requirementId"] in drive_ids:
+            record.update({
+                "uiComponent": "MainWindow observation grid and Windows-tool handoff",
+                "command": "ScanCommand / OpenToolCommand",
+                "backendHandler": "DriveDiagnostics.ScanAsync / Handoffs.Open",
+                "provider": "MSFT_PhysicalDisk, MSFT_Volume, MSFT_ScheduledTask, fsutil policy query and Windows dfrgui",
+                "verification": "Read-only media/volume/health/TRIM/schedule evidence plus explicit user-invoked Windows Optimize Drives handoff; no automatic maintenance.",
+                "test": "IntegrationProviderTests.DriveDiagnosticsReturnsMediaVolumeScheduleAndTrimEvidenceWithoutMutation; ShellTests.DriveOptimizationExposesReadOnlyDiagnosticsAndWindowsOptimizeDrivesHandoff; scripts/ui-smoke.ps1",
+                "evidence": "Full suite passed 160/160; providers returned direct or explicit unavailable evidence; published UI smoke invoked Drive Optimization, rendered results, and passed 73/73 routes.",
+                "status": "IMPLEMENTED_VERIFIED",
+            })
+
+    lcd_guard_ids = {
+        "proto.route.ui.privacy-security.lcd-performance-guard",
+        "proto.subfeature.ui.privacy-security.lcd-performance-guard.001-monitor-only",
+        "proto.subfeature.ui.privacy-security.lcd-performance-guard.002-gaming-guard",
+        "proto.subfeature.ui.privacy-security.lcd-performance-guard.003-thresholds",
+        "proto.subfeature.ui.privacy-security.lcd-performance-guard.004-fan-and-pump-exclusions",
+    }
+    for record in records:
+        if record["requirementId"] in lcd_guard_ids:
+            record.update({
+                "uiComponent": "MainWindow LCD guard policy panel, observations and findings",
+                "command": "ScanCommand",
+                "backendHandler": "LcdPerformanceDetection.ScanAsync",
+                "provider": "Explicit vendor process signatures with 500 ms normalized CPU and working-set samples",
+                "verification": "Configurable thresholds and gaming-session alert gating; cooling/fan/pump utilities are explicitly protected and no process is stopped.",
+                "test": "IntegrationProviderTests LCD signature and live-process tests; ShellTests.LcdPerformanceGuardIsImplementedWithConfigurableSafeThresholds; scripts/ui-smoke.ps1",
+                "evidence": "Full suite passed 167/167; real AIDA64-named process fixture produced measured evidence and gaming alert gating; published UI smoke invoked the guard and passed 73/73 routes.",
+                "status": "IMPLEMENTED_VERIFIED",
             })
 
     ids = [record["requirementId"] for record in records]

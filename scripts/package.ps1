@@ -19,6 +19,9 @@ try {
  if($LASTEXITCODE -ne 0){throw 'Desktop publish failed.'}
  & dotnet publish src/HyperBoostX.Cli/HyperBoostX.Cli.csproj -c Release -r win-x64 --self-contained true -p:DebugType=None -p:DebugSymbols=false -o $publish
  if($LASTEXITCODE -ne 0){throw 'CLI publish failed.'}
+ & dotnet publish src/HyperBoostX.Worker/HyperBoostX.Worker.csproj -c Release -r win-x64 --self-contained true -p:DebugType=None -p:DebugSymbols=false -o $publish
+ if($LASTEXITCODE -ne 0){throw 'Privileged worker publish failed.'}
+ if(!(Test-Path -LiteralPath (Join-Path $publish 'HyperBoostX.Worker.exe'))){throw 'Published worker executable is missing.'}
  Copy-Item -LiteralPath README.md,RELEASE_STATUS.md,PRIVACY.md,THIRD_PARTY_NOTICES.md -Destination $publish
  New-Item -ItemType Directory -Force -Path (Join-Path $publish 'docs') | Out-Null
  Copy-Item -LiteralPath docs/AUDIT_FIX_2026-11-16.md -Destination (Join-Path $publish 'docs')

@@ -45,6 +45,13 @@ public sealed partial class ShellViewModel:INotifyPropertyChanged
     private string _language;
     private string _host="1.1.1.1";
     private string _detail="";
+    private string _fileAnalysisRoot="";
+    private long _minimumLargeFileMiB=100;
+    private string _fileAnalysisProgress="Pilih folder lokal untuk dianalisis. Tidak ada file yang diubah.";
+    private string _appLoadExecutable="";
+    private double _lcdCpuThreshold=2;
+    private long _lcdMemoryThresholdMiB=300;
+    private bool _lcdGamingOnly=true;
     public static IReadOnlyList<Navigation> AllNavigation {get;}=FeatureRouteCatalog.All;
     public ObservableCollection<Navigation> Navigation {get;}=new(AllNavigation);
     public ICollectionView NavigationView {get;}
@@ -58,6 +65,9 @@ public sealed partial class ShellViewModel:INotifyPropertyChanged
     public ObservableCollection<DiagnosticReport> Reports {get;}=[];
     public ObservableCollection<SafeTestRun> TestRuns {get;}=[];
     public ObservableCollection<SafeTestResult> TestResults {get;}=[];
+    public ObservableCollection<DuplicateFileGroup> DuplicateGroups {get;}=[];
+    public ObservableCollection<FileAnalysisEntry> LargeFiles {get;}=[];
+    public ObservableCollection<FileAnalysisIssue> FileAnalysisIssues {get;}=[];
     public DiagnosticReport? SelectedReport{get=>_report;set{if(value==null)return;Show(value);Notify();}}
     public ObservableCollection<Handoff> Tools {get;}=[];
     public LocalizationService Localization {get;}
@@ -143,12 +153,22 @@ public sealed partial class ShellViewModel:INotifyPropertyChanged
     public bool HasActions=>Actions.Count>0;
     public bool HasTools=>Tools.Count>0;
     public bool IsPower=>SurfaceTitle=="Power";
-    public bool IsStartup=>SurfaceTitle=="Startup";
+    public bool IsStartup=>SurfaceTitle=="Startup"&&Title!="Boot Optimizer";
     public bool IsNetwork=>SurfaceTitle=="Network"&&RouteBinding.Support!=RouteSupport.Unsupported;
     public bool IsRestore=>SurfaceTitle=="Restore";
     public bool IsSettings=>SurfaceTitle=="Settings";
     public bool IsReports=>SurfaceTitle=="Reports";
     public bool IsTestCenter=>SurfaceTitle is "Test Center" or "Application Health";
+    public bool IsFileAnalysis=>Title=="Duplicate & Large Files";
+    public bool IsAppLoadOptimizer=>Title=="App Load Optimizer";
+    public bool IsLcdGuard=>Title=="LCD Performance Guard";
+    public double LcdCpuThreshold{get=>_lcdCpuThreshold;set{_lcdCpuThreshold=Math.Clamp(value,0,100);Notify();}}
+    public long LcdMemoryThresholdMiB{get=>_lcdMemoryThresholdMiB;set{_lcdMemoryThresholdMiB=Math.Clamp(value,1,1_048_576);Notify();}}
+    public bool LcdGamingOnly{get=>_lcdGamingOnly;set{_lcdGamingOnly=value;Notify();}}
+    public string FileAnalysisRoot{get=>_fileAnalysisRoot;set{_fileAnalysisRoot=value??"";Notify();CommandManager.InvalidateRequerySuggested();}}
+    public long MinimumLargeFileMiB{get=>_minimumLargeFileMiB;set{_minimumLargeFileMiB=Math.Clamp(value,1,1_048_576);Notify();}}
+    public string FileAnalysisStatus{get=>_fileAnalysisProgress;private set{_fileAnalysisProgress=value;Notify();}}
+    public string AppLoadExecutable{get=>_appLoadExecutable;set{_appLoadExecutable=value??"";Notify();CommandManager.InvalidateRequerySuggested();}}
     public SafeTestRun? SelectedTestRun
     {
         get=>_selectedTestRun;
@@ -196,6 +216,10 @@ public sealed partial class ShellViewModel:INotifyPropertyChanged
     public ICommand NotificationsCommand{get;}
     public ICommand HelpCommand{get;}
     public ICommand AboutCommand{get;}
+    public ICommand SelectFileAnalysisFolderCommand{get;}
+    public ICommand RunFileAnalysisCommand{get;}
+    public ICommand SelectAppLoadExecutableCommand{get;}
+    public ICommand MeasureAppLoadCommand{get;}
     public ShellViewModel(Runtime runtime)
     {
         Runtime=runtime;_theme=runtime.Journal.GetSetting("theme","Dark");_goal=runtime.Journal.GetSetting("goal","Everyday");_mode=runtime.Journal.GetSetting("mode","Beginner");
@@ -235,6 +259,10 @@ public sealed partial class ShellViewModel:INotifyPropertyChanged
         NotificationsCommand=new Command(()=>Navigate("Notifications"),()=>!Busy);
         HelpCommand=new Command(()=>Navigate("Knowledge Base"),()=>!Busy);
         AboutCommand=new Command(()=>Navigate("License Center"),()=>!Busy);
+        SelectFileAnalysisFolderCommand=new Command(SelectFileAnalysisFolder,()=>!Busy&&IsFileAnalysis);
+        RunFileAnalysisCommand=new Command(()=>Run(RunFileAnalysis),()=>!Busy&&IsFileAnalysis&&Directory.Exists(FileAnalysisRoot));
+        SelectAppLoadExecutableCommand=new Command(SelectAppLoadExecutable,()=>!Busy&&IsAppLoadOptimizer);
+        MeasureAppLoadCommand=new Command(ConfirmAndMeasureAppLoad,()=>!Busy&&IsAppLoadOptimizer&&File.Exists(AppLoadExecutable));
         InitializeLegacyFeatures();
         InitializeIntegrations();
         _selected=AllNavigation.FirstOrDefault(page=>page.FeatureId==runtime.Journal.GetSetting("last-feature"))??
@@ -249,7 +277,7 @@ public sealed partial class ShellViewModel:INotifyPropertyChanged
             Runtime.Journal.SetSetting("onboarding","complete");
         }
         await Execute(Scan);
-        var incomplete=Runtime.Journal.History().Count(c=>c.Status is "Applying" or "IntentPersisted" or "RecoveryRequired" or "RollingBack");
+        var incomplete=Runtime.Journal.History().Count(c=>c.NeedsRecovery);
         if(incomplete>0)Status=$"{incomplete} operasi belum selesai ditemukan. Buka Restore untuk memeriksa atau memulihkan.";
         if(Runtime.GamingSessions.Active)Status="Sesi gaming sebelumnya belum dipulihkan. Buka Game Library > Restore session.";
     }
@@ -271,7 +299,7 @@ public sealed partial class ShellViewModel:INotifyPropertyChanged
     {
         FactFilter="";SelectedFact=null;_pageReport=null;Facts.Clear();Findings.Clear();Actions.Clear();Tools.Clear();Detail="";
         var surface=SurfaceTitle;
-        foreach(var action in Runtime.Engine.Actions.Where(a=>a.Center==surface))Actions.Add(action);SelectedAction=Actions.FirstOrDefault();
+        if(Title!="Boot Optimizer")foreach(var action in Runtime.Engine.Actions.Where(a=>a.Center==surface))Actions.Add(action);SelectedAction=Actions.FirstOrDefault();
         if(RouteBinding.Support!=RouteSupport.Unsupported)
             foreach(var tool in Handoffs.For(surface))Tools.Add(tool);
         SelectedHandoff=Tools.FirstOrDefault();
@@ -290,8 +318,49 @@ public sealed partial class ShellViewModel:INotifyPropertyChanged
         if(surface is "Knowledge Base" or "Repair")Show(new DiagnosticReport(surface,DateTimeOffset.UtcNow,Facts.ToArray(),[]));
         LoadLegacyPage();
         Notify(nameof(ObservationSummary));
-        foreach(var name in new[]{nameof(Title),nameof(Subtitle),nameof(Breadcrumb),nameof(SurfaceTitle),nameof(RouteBinding),nameof(RouteStatus),nameof(RouteDetail),nameof(FeatureId),nameof(RouteFeatures),nameof(IsRouteLimited),nameof(IsDashboard),nameof(HasActions),nameof(HasTools),nameof(IsPower),nameof(IsStartup),nameof(IsNetwork),nameof(IsRestore),nameof(IsSettings),nameof(IsReports),nameof(IsTestCenter),nameof(IsDiagnostic),nameof(HasFindings)})Notify(name);
+        foreach(var name in new[]{nameof(Title),nameof(Subtitle),nameof(Breadcrumb),nameof(SurfaceTitle),nameof(RouteBinding),nameof(RouteStatus),nameof(RouteDetail),nameof(FeatureId),nameof(RouteFeatures),nameof(IsRouteLimited),nameof(IsDashboard),nameof(HasActions),nameof(HasTools),nameof(IsPower),nameof(IsStartup),nameof(IsNetwork),nameof(IsRestore),nameof(IsSettings),nameof(IsReports),nameof(IsTestCenter),nameof(IsFileAnalysis),nameof(IsAppLoadOptimizer),nameof(IsLcdGuard),nameof(IsDiagnostic),nameof(HasFindings)})Notify(name);
         CommandManager.InvalidateRequerySuggested();
+    }
+    private void SelectFileAnalysisFolder()
+    {
+        var dialog=new OpenFolderDialog{Title="Pilih folder lokal untuk pencarian duplikat dan file besar",Multiselect=false};
+        if(dialog.ShowDialog()==true)FileAnalysisRoot=dialog.FolderName;
+    }
+    public async Task RunFileAnalysis(CancellationToken token)
+    {
+        DuplicateGroups.Clear();LargeFiles.Clear();FileAnalysisIssues.Clear();
+        var progress=new Progress<FileAnalysisProgress>(value=>FileAnalysisStatus=$"{value.FilesExamined:N0} file diperiksa · {FileAnalysisFormatting.Size(value.BytesHashed)} di-hash"+(string.IsNullOrWhiteSpace(value.CurrentPath)?"":$" · {value.CurrentPath}"));
+        var threshold=checked(MinimumLargeFileMiB*1024L*1024L);
+        var result=await FileAnalysis.ScanAsync(FileAnalysisRoot,threshold,progress,token);
+        foreach(var group in result.Duplicates)DuplicateGroups.Add(group);
+        foreach(var file in result.LargeFiles)LargeFiles.Add(file);
+        foreach(var issue in result.Issues)FileAnalysisIssues.Add(issue);
+        FileAnalysisStatus=$"Selesai: {result.FilesExamined:N0} file, {result.Duplicates.Count:N0} grup duplikat, {result.LargeFiles.Count:N0} file besar, potensi duplikat {FileAnalysisFormatting.Size(result.Duplicates.Sum(group=>group.PotentialDuplicateBytes))}. "+
+            (result.CoverageComplete?"Cakupan lengkap.":$"Cakupan tidak lengkap: skipped={result.Skipped}, truncated={result.Truncated}, cancelled={result.Cancelled}.");
+        Status="Analisis file selesai. Tidak ada file yang diubah atau dihapus.";
+    }
+    private void SelectAppLoadExecutable()
+    {
+        var dialog=new OpenFileDialog{Title="Pilih aplikasi yang akan diluncurkan dan diukur",Filter="Windows executable (*.exe)|*.exe",CheckFileExists=true,Multiselect=false};
+        if(dialog.ShowDialog()==true)AppLoadExecutable=dialog.FileName;
+    }
+    private void ConfirmAndMeasureAppLoad()
+    {
+        string executable;
+        try{executable=ApplicationLaunchMeasurement.ValidateExecutable(AppLoadExecutable);}
+        catch(Exception exception) when(exception is HbxException or IOException or UnauthorizedAccessException or ArgumentException){Status=exception.Message;return;}
+        if(!Confirm($"HyperBoostX akan meluncurkan aplikasi berikut tanpa argumen:\n\n{executable}\n\nAplikasi tidak akan ditutup atau diubah oleh HyperBoostX. Simpan pekerjaan bila aplikasi tersebut mungkin membuka instance baru.\n\nLanjutkan pengukuran?","Konfirmasi peluncuran aplikasi"))return;
+        Run(token=>RunAppLoadMeasurement(executable,token));
+    }
+    public async Task RunAppLoadMeasurement(string executable,CancellationToken token)
+    {
+        Status="Meluncurkan aplikasi dan mengukur kesiapan awal…";
+        var result=await ApplicationLaunchMeasurement.MeasureAsync(executable,token);
+        var report=ApplicationLaunchMeasurement.ToReport(result);
+        Runtime.Journal.SaveReport(report);Show(report);
+        Status=result.ExitedDuringMeasurement
+            ?$"Pengukuran selesai: {Path.GetFileName(executable)} keluar selama pengambilan sampel."
+            :$"Pengukuran selesai. {Path.GetFileName(executable)} tetap berjalan dan tidak diubah HyperBoostX.";
     }
     private bool MatchesFact(object item)
     {
@@ -341,7 +410,7 @@ public sealed partial class ShellViewModel:INotifyPropertyChanged
     private async Task Scan(CancellationToken token)
     {
         var center=SurfaceTitle;Status=$"Membaca {Title}…";
-        var report=await Runtime.Diagnostics.ScanAsync(center,token);token.ThrowIfCancellationRequested();Runtime.Journal.SaveReport(report);
+        var report=Title switch{"RGB Software Detector"=>await VendorSoftwareDetection.ScanRgbAsync(token),"Overlay Conflict Detector"=>await OverlaySoftwareDetection.ScanAsync(token),"Boot Optimizer"=>await BootDiagnostics.ScanAsync(token),"Drive Optimization"=>await DriveDiagnostics.ScanAsync(token),"LCD Performance Guard"=>await LcdPerformanceDetection.ScanAsync(LcdCpuThreshold,LcdMemoryThresholdMiB,LcdGamingOnly,Runtime.GamingSessions.Active,token),_=>await Runtime.Diagnostics.ScanAsync(center,token)};token.ThrowIfCancellationRequested();Runtime.Journal.SaveReport(report);
         if(SurfaceTitle==center){Show(report);RefreshTargets();}Status=$"{Title}: {report.Facts.Count} observasi terbaca. Tidak ada konfigurasi Windows yang diubah.";
     }
     private void Show(DiagnosticReport report)

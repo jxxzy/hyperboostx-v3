@@ -165,7 +165,7 @@ public static class FeatureRouteCatalog
             "The page provides safe guidance and Windows recovery handoffs; elevated SFC/DISM execution is not implemented.",
             "Repair & Troubleshooting");
         Add(RouteSupport.Limited, "Storage",
-            "Volumes and available capacity are inspected. Duplicate discovery and drive optimization controls are not implemented.",
+            "Volumes and available capacity are inspected. Duplicate and large-file analysis is available on its dedicated route; drive optimization controls are not implemented.",
             "Storage Center");
         Add(RouteSupport.Limited, "Cleanup",
             "Bounded old temporary files can be quarantined and restored. Quarantine does not free disk space and does not cover the preview's broader cleanup scope.",
@@ -207,32 +207,38 @@ public static class FeatureRouteCatalog
         Add(RouteSupport.Unsupported, "Benchmark Lab",
             "No supported frame-time provider is integrated; this route does not capture FPS, 1% lows, or frame-time data.",
             "Stutter Analyzer");
-        Add(RouteSupport.Unsupported, "Gaming",
-            "There is no verified overlay inventory or overhead measurement provider in this build.",
+        Add(RouteSupport.Implemented, "Gaming",
+            "Inventories supported overlay-capable software and measures interval CPU plus working-set memory for running processes. Presence does not prove an overlay is enabled; no application is stopped or reconfigured.",
             "Overlay Conflict Detector");
+        Add(RouteSupport.Implemented, "Devices",
+            "Enumerates supported RGB controller signatures from running processes, Windows services and installed-application records. It reports possible controller conflicts and never stops or reconfigures vendor software.",
+            "RGB Software Detector");
         Add(RouteSupport.Unsupported, "Devices",
-            "Vendor RGB applications and services are not enumerated or modified by this build.",
-            "RGB Software Detector", "MSI Safe Optimizer");
-        Add(RouteSupport.Unsupported, "Hardware",
-            "Read-only Windows boot-event duration is shown on Startup when available. Boot optimization and comparable application launch-time measurements are not implemented.",
-            "Boot Optimizer", "App Load Optimizer");
+            "MSI hardware-specific tuning and cooling controls require validated MSI hardware/provider support and are not modified by this build.",
+            "MSI Safe Optimizer");
+        Add(RouteSupport.Implemented, "Startup",
+            "Reads up to ten Windows Diagnostics-Performance Event 100 boot records, Event 101–110 startup degradation evidence, and automatic-service dependencies when available. This analysis route does not change boot, service, or task configuration.",
+            "Boot Optimizer");
+        Add(RouteSupport.Implemented, "Windows",
+            "Launches a user-selected local executable after explicit confirmation and records process-creation time, GUI input-idle time when exposed, and an initial resource sample. It never closes or reconfigures the launched application.",
+            "App Load Optimizer");
         Add(RouteSupport.Limited, "Windows",
             "Read-only service inventory is available; service status changes and dependency-aware mutations are not implemented.",
             "Windows Services");
         Add(RouteSupport.Limited, "Windows",
             "Read-only scheduled task inventory is available when the Windows provider responds; startup-trigger attribution and task modification are not implemented.",
             "Scheduled Tasks");
-        Add(RouteSupport.Unsupported, "Storage",
-            "User-selected duplicate discovery and large-file analysis are not implemented.",
+        Add(RouteSupport.Implemented, "Storage",
+            "Scans a user-selected local folder, groups duplicates by size and SHA-256 content, lists files above a configurable threshold, reports incomplete coverage explicitly, skips reparse points, and never deletes files.",
             "Duplicate & Large Files");
-        Add(RouteSupport.Unsupported, "Storage",
-            "Media-aware TRIM/defragmentation scheduling and maintenance actions are not implemented.",
+        Add(RouteSupport.Implemented, "Storage",
+            "Inventories physical media, volumes, health, TRIM delete-notification policy, and the Windows ScheduledDefrag task using read-only providers. Windows Optimize Drives is available as an explicit external handoff; HyperBoostX does not start maintenance automatically.",
             "Drive Optimization");
         Add(RouteSupport.Unsupported, "Network",
             "Network profile and DNS mutation workflows are not implemented.",
             "Network Profiles");
-        Add(RouteSupport.Unsupported, "Security",
-            "No LCD utility monitoring provider exists. Cooling or security controls are never disabled.",
+        Add(RouteSupport.Implemented, "Security",
+            "Measures supported LCD/sensor utility process CPU and memory against user-configured thresholds. Gaming-only alert gating is available, and processes that may control cooling, fans, or pumps are explicitly protected; no process is stopped.",
             "LCD Performance Guard");
         Add(RouteSupport.Unsupported, "Settings",
             "Opt-in scheduling, trigger evaluation and rule conflict handling are not implemented.",

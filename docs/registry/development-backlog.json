@@ -77,18 +77,19 @@
         "Authenticated allowlisted IPC design",
         "Durable mutation recovery and rollback design"
       ],
-      "implementationStatus": "UNSUPPORTED",
-      "verificationStatus": "BLOCKED",
-      "remainingWork": "Design and implement a restricted privileged broker with authenticated IPC, per-action request validation, consent, durable recovery, verification, rollback, and denial handling.",
+      "implementationStatus": "PARTIAL_VERIFIED",
+      "verificationStatus": "PARTIAL",
+      "remainingWork": "The separate restricted worker, peer-bound ECDH bootstrap, authenticated allowlisted IPC, bounded framing, health, and shutdown are implemented and verified without elevation. Add user-consented UAC launch integration, protected audit persistence, and narrowly typed mutation handlers connected to the durable ActionEngine lifecycle; verify denial, crash, timeout, rollback, and cross-elevation attacks in disposable Windows images.",
       "blockingConditions": [
         "No isolated disposable Windows environment is available for privileged mutation, access-denial, crash, and rollback testing.",
         "Do not add a generic elevated command runner or execute privileged mutations on the user's host."
       ],
       "evidence": [
-        "Test Center reports privileged worker and IPC as UNSUPPORTED; no elevated operation was attempted.",
-        "docs/SECURITY_THREAT_MODEL.md documents the verified asInvoker/in-process baseline, current limitations, threat scenarios, least-privilege worker contract, and isolated verification matrix. The worker and authenticated IPC remain unimplemented."
+        "Full test suite passed 131/131, including separate worker process health/shutdown, PID/session/SID peer verification, ECDH session-key agreement, replay/tamper rejection, bounded framing, authenticated response binding, and production-client cleanup.",
+        "Published self-contained UI smoke passed 73/73 routes and Test Center using the packaged worker; installer and portable artifacts contain HyperBoostX.Worker.exe and their SHA-256 values match dist/SHA256SUMS.txt.",
+        "Worker allowlist currently contains only worker.health and worker.shutdown. No UAC prompt, elevated action, or Windows mutation was performed; worker signature remains NotSigned."
       ],
-      "nextExecutableTask": "Provision an isolated disposable Windows environment. Only then implement and test one narrowly scoped reversible broker action; do not use the user's host."
+      "nextExecutableTask": "Integrate explicit user-consented runas launch and protected audit persistence, then provision a disposable Windows environment to test cross-elevation identity/ACL behavior and one narrowly scoped reversible mutation; do not run mutation tests on the user's host."
     },
     {
       "requirementId": "implementation.application-health.safe-repair",

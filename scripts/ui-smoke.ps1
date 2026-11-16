@@ -152,6 +152,13 @@ $results=@()
 $settingsFlowEvidence=$null
 $searchCondition=New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::AutomationIdProperty,'SearchFeatures')
 $search=$window.FindFirst([System.Windows.Automation.TreeScope]::Descendants,$searchCondition)
+$fileAnalysisFixture=Join-Path $OutputDirectory 'file-analysis-fixture'
+New-Item -ItemType Directory -Force -Path $fileAnalysisFixture | Out-Null
+$fileAnalysisBytes=New-Object byte[] (1024*1024)
+$fileAnalysisRng=[System.Security.Cryptography.RandomNumberGenerator]::Create()
+try{$fileAnalysisRng.GetBytes($fileAnalysisBytes)}finally{$fileAnalysisRng.Dispose()}
+[IO.File]::WriteAllBytes((Join-Path $fileAnalysisFixture 'duplicate-a.bin'),$fileAnalysisBytes)
+[IO.File]::WriteAllBytes((Join-Path $fileAnalysisFixture 'duplicate-b.bin'),$fileAnalysisBytes)
 foreach($route in $routes){
  $page=$route.name
  $search.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).SetValue($page)
@@ -184,6 +191,58 @@ foreach($route in $routes){
    if($resolved){break};Start-Sleep -Milliseconds 100
   }
   if(!$resolved){throw 'DNS command did not report a successful localhost resolution.'}
+ }
+ if($page -eq 'Duplicate & Large Files'){
+  $rootCondition=New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::AutomationIdProperty,'FileAnalysisRoot')
+  $rootControl=$window.FindFirst([System.Windows.Automation.TreeScope]::Descendants,$rootCondition);$rootPattern=$null
+  if(!$rootControl -or !$rootControl.TryGetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern,[ref]$rootPattern)){throw 'File analysis root input is unavailable.'}
+  $thresholdCondition=New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::AutomationIdProperty,'LargeFileThreshold')
+  $thresholdControl=$window.FindFirst([System.Windows.Automation.TreeScope]::Descendants,$thresholdCondition);$thresholdPattern=$null
+  if(!$thresholdControl -or !$thresholdControl.TryGetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern,[ref]$thresholdPattern)){throw 'Large file threshold input is unavailable.'}
+  $rootPattern.SetValue($fileAnalysisFixture);$thresholdPattern.SetValue('1');Invoke-ControlById 'RunFileAnalysisButton'
+  $deadline=[DateTime]::UtcNow.AddSeconds(30);$duplicateRows=0;$largeRows=0
+  while([DateTime]::UtcNow -lt $deadline){$duplicateRows=Get-GridRowCount 'DuplicateGroupsGrid';$largeRows=Get-GridRowCount 'LargeFilesGrid';if($duplicateRows -gt 0 -and $largeRows -eq 2){break};Start-Sleep -Milliseconds 150}
+  if($duplicateRows -le 0 -or $largeRows -ne 2){throw "File analysis did not render expected duplicate/large-file rows: duplicate=$duplicateRows large=$largeRows"}
+  if((Get-FileHash (Join-Path $fileAnalysisFixture 'duplicate-a.bin')).Hash -ne (Get-FileHash (Join-Path $fileAnalysisFixture 'duplicate-b.bin')).Hash){throw 'File analysis fixture changed during the read-only scan.'}
+ }
+ if($page -eq 'App Load Optimizer'){
+  $pathCondition=New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::AutomationIdProperty,'AppLoadExecutable')
+  $pathControl=$window.FindFirst([System.Windows.Automation.TreeScope]::Descendants,$pathCondition);$pathPattern=$null
+  if(!$pathControl -or !$pathControl.TryGetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern,[ref]$pathPattern)){throw 'App Load executable input is unavailable.'}
+  $measurementTarget=Join-Path (Split-Path -Parent $Executable) 'HyperBoostX.Worker.exe'
+  if(!(Test-Path -LiteralPath $measurementTarget)){throw 'Packaged worker fixture for App Load measurement is missing.'}
+  $pathPattern.SetValue($measurementTarget)
+  Invoke-ControlById 'MeasureAppLoadButton'
+  Invoke-SettingsConfirmation $true
+  $deadline=[DateTime]::UtcNow.AddSeconds(20);$measured=$null
+  $measuredCondition=New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty,'Process created')
+  while([DateTime]::UtcNow -lt $deadline){$measured=$window.FindFirst([System.Windows.Automation.TreeScope]::Descendants,$measuredCondition);if($measured){break};Start-Sleep -Milliseconds 150}
+  if(!$measured){throw 'App Load measurement did not render a measured process-creation result.'}
+ }
+ if($page -eq 'RGB Software Detector'){
+  Invoke-ControlById 'ScanButton';$deadline=[DateTime]::UtcNow.AddSeconds(30);$rgbRows=0
+  while([DateTime]::UtcNow -lt $deadline){$rgbRows=Get-GridRowCount 'ObservationFacts';if($rgbRows -gt 0){break};Start-Sleep -Milliseconds 150}
+  if($rgbRows -le 0){throw 'RGB Software Detector returned no visible observation or explicit no-match result.'}
+ }
+ if($page -eq 'Overlay Conflict Detector'){
+  Invoke-ControlById 'ScanButton';$deadline=[DateTime]::UtcNow.AddSeconds(30);$overlayRows=0
+  while([DateTime]::UtcNow -lt $deadline){$overlayRows=Get-GridRowCount 'ObservationFacts';if($overlayRows -gt 0){break};Start-Sleep -Milliseconds 150}
+  if($overlayRows -le 0){throw 'Overlay Conflict Detector returned no visible observation or explicit no-match result.'}
+ }
+ if($page -eq 'Boot Optimizer'){
+  Invoke-ControlById 'ScanButton';$deadline=[DateTime]::UtcNow.AddSeconds(30);$bootRows=0
+  while([DateTime]::UtcNow -lt $deadline){$bootRows=Get-GridRowCount 'ObservationFacts';if($bootRows -gt 0){break};Start-Sleep -Milliseconds 150}
+  if($bootRows -le 0){throw 'Boot Optimizer returned no boot-history or explicit provider result.'}
+ }
+ if($page -eq 'Drive Optimization'){
+  Invoke-ControlById 'ScanButton';$deadline=[DateTime]::UtcNow.AddSeconds(30);$driveRows=0
+  while([DateTime]::UtcNow -lt $deadline){$driveRows=Get-GridRowCount 'ObservationFacts';if($driveRows -gt 0){break};Start-Sleep -Milliseconds 150}
+  if($driveRows -le 0){throw 'Drive Optimization returned no storage-policy or explicit provider result.'}
+ }
+ if($page -eq 'LCD Performance Guard'){
+  Invoke-ControlById 'ScanButton';$deadline=[DateTime]::UtcNow.AddSeconds(30);$lcdRows=0
+  while([DateTime]::UtcNow -lt $deadline){$lcdRows=Get-GridRowCount 'ObservationFacts';if($lcdRows -gt 0){break};Start-Sleep -Milliseconds 150}
+  if($lcdRows -le 0){throw 'LCD Performance Guard returned no policy or process observation.'}
  }
  if($page -in @('Windows Services','Scheduled Tasks')){
   Invoke-ControlById 'ScanButton'

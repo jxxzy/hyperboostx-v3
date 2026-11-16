@@ -64,3 +64,97 @@ Historical 606-action mapping to verified handler/test equivalence; implementati
 Use isolated local fixtures for mutations. Real user power/startup/cleanup settings must not be changed by tests. Computer Use runtime is unavailable in this session; WPF offscreen rendering and component tests are available. Record interactive UI, reboot, hardware matrix, installer lifecycle, live credentials/provider tests as NOT RUN until actually performed.
 
 Run `dotnet test HyperBoostX.sln -c Release` after feature tests and use the isolated UI smoke for WPF navigation/rendering. Continue implementation; update this checkpoint before context handoff. Do not label these additions Stable from compilation alone.
+
+## Continuation (2026-11-16) — bounded duplicate hashing
+- Added a 2 GiB cumulative hash-read budget to duplicate scanning. Scans stop hashing when the budget would be exceeded and mark the result truncated, so coverage is not reported complete; large-file listing remains available.
+- Focused verification: dotnet test tests/HyperBoostX.Tests/HyperBoostX.Tests.csproj -c Release --no-restore passed 112/112.
+- Remaining limitation: a dedicated boundary test with sparse large fixtures was not added. Stable Release remains blocked by the outstanding items recorded in RELEASE_STATUS.md; this change does not establish production readiness.
+
+## Continuation (2026-11-16) — testable scan bound and privileged protocol foundation
+
+- Made the 2 GiB duplicate hash-read ceiling testable through an internal overload and added boundary/invalid-budget coverage. A scan stops before exceeding its budget, reports `Truncated`, and cannot report complete coverage.
+- Added a versioned privileged-request envelope and validator foundation. It enforces a 256-bit secret, HMAC-SHA256 authentication, request/action/target/body bounds, exact SID and session binding, a two-minute timestamp window, 256-bit nonces, action-specific payload validation, and replay rejection. Unknown action IDs are denied; the protocol contains no command line, executable, or script field. Null/malformed fields, weak signing secrets, and exceptions from action validators fail closed.
+- Verification: `dotnet test tests/HyperBoostX.Tests/HyperBoostX.Tests.csproj -c Release --no-restore --disable-build-servers -p:UseSharedCompilation=false -m:1` passed 119/119. The first ordinary test invocation was blocked by an IDE/build-process lock on a temporary WPF NuGet props file; the isolated build-server run passed.
+- This is protocol validation only. Named-pipe transport, Windows pipe ACLs, connected-client token/SID/session verification, UAC launch, worker lifecycle, secret handoff, shutdown, action handlers, and disposable-VM security/integration tests remain unimplemented. No elevated process or Windows mutation was executed.
+
+## Continuation (2026-11-16) — bounded IPC framing and Windows client identity
+
+- Added a 16 KiB length-prefixed JSON frame codec. It reads exact frames, rejects zero/oversized/truncated frames, uses case-sensitive fields, rejects unknown fields, limits JSON depth, and never allocates from an unvalidated frame length.
+- Added Windows named-pipe client identity inspection using the documented `GetNamedPipeClientProcessId`, `GetNamedPipeClientSessionId`, and client impersonation APIs. A local integration test verifies the connected process ID, Windows session, SID, and account name.
+- Added an explicit protected pipe factory for the cross-elevation design. Its DACL is inheritance-protected and grants read/write only to the initiating user's SID; local integration verifies the authorized SID can connect. The official Microsoft `System.IO.Pipes.AccessControl` 5.0.0 package is locked as the ACL provider. `PipeOptions.CurrentUserOnly` remains suitable for same-elevation tests but is intentionally not used for the future cross-elevation endpoint because Windows also checks elevation level.
+- Verification: focused suite passed 123/123 after correcting an initially invalid extra handle-right parameter. No UAC prompt, elevated process, or system mutation was run. Worker launch, two-way PID handshake, secret transfer, request dispatch, timeout/shutdown, audit integration, and disposable-VM negative tests remain outstanding.
+- Dependency advisory check: `dotnet list HyperBoostX.sln package --vulnerable --include-transitive` reported no vulnerable packages for Core, Windows, App, CLI, or Tests using the NuGet.org advisory source.
+
+## Continuation (2026-11-16) — authenticated one-request broker endpoint
+
+- Added authenticated response envelopes with a separate HMAC domain, request-ID and request-nonce binding, fixed-time tag validation, strict framing, and tamper rejection.
+- Added a one-request Windows pipe endpoint that verifies the connected PID, session, and SID against its authorized launch context before reading a request. It validates authentication, replay, allowlist, and action payload before dispatch; rejected requests never reach the handler.
+- Dispatch has a bounded timeout, bounded result code/message/body, fail-closed invalid-result handling, and generic external errors that do not expose handler exception details. Responses are signed even for authentication or dispatch failures so the desktop can distinguish the expected worker from a spoofed responder.
+- Same-elevation integration tests exercise accepted dispatch, tampered-request denial with zero dispatch calls, authenticated response binding/framing, and exception-detail suppression. Focused suite passed 127/127. The endpoint has no production mutation handlers and is not launched elevated; cross-elevation handshake and VM attack tests remain outstanding.
+
+## Continuation (2026-11-16) — peer-bound ephemeral secret bootstrap
+
+- Added server-process/session inspection for the desktop side and a two-way ECDH P-256 bootstrap. The worker side first verifies the desktop PID, SID, and session; the desktop side verifies the server PID and session before either accepts the peer key.
+- The derived 256-bit key is domain-separated and bound to the random pipe name plus both ephemeral public keys. Shared ECDH material is zeroed after derivation. No secret is placed in command-line arguments, environment variables, or files.
+- Local Windows integration proves both verified peers derive the same nonzero key and that an unexpected client or server PID is rejected before key exchange. Focused suite passed 129/129. The elevated executable/launch path and cross-elevation VM validation are still absent; this test uses two ends owned by the current non-elevated test process.
+
+## Continuation (2026-11-16) — separate worker lifecycle and packaged artifacts
+
+- Added `HyperBoostX.Worker`, a separate bounded process with strict launch arguments, same-user SID enforcement, 30-second connect/idle timeouts, a maximum of 64 requests, ECDH bootstrap, authenticated health, and authenticated shutdown. Its current allowlist contains only `worker.health` and `worker.shutdown`; it has no generic execution surface and no Windows mutation handler.
+- Added `PrivilegedWorkerClient` with packaged-path validation, optional `runas`, explicit UAC-cancellation reporting, process-exit detection, PID/session-bound bootstrap, serialized signed requests, authenticated response validation, secure shutdown, session-key zeroing, and owned-process cleanup.
+- The in-app Test Center now launches the packaged worker without elevation, performs authenticated health IPC, and shuts it down. Tests cover the lower-level separate process lifecycle and the production client lifecycle. Full suite passed 131/131.
+- Updated `scripts/package.ps1` to publish the worker self-contained beside the desktop and CLI and fail if its executable is absent. Rebuilt installer and portable artifacts. `HyperBoostX.Worker.exe` is present in publish and portable ZIP; both dist artifact hashes independently match `SHA256SUMS.txt`.
+- Current artifacts: installer 50,711,571 bytes; portable ZIP 71,671,653 bytes. Worker signature is accurately `NotSigned`. No installer execution, UAC prompt, elevated handler, or cross-elevation VM test was performed.
+- Published self-contained UI smoke passed all 73 routes, Test Center execution, settings export/import/reset persistence, duplicate-instance activation, distinct-data-directory isolation, and clean exit code 0. Evidence directory: `artifacts/ui-worker-smoke-e6d096957c1e40b0be6269e04152c9eb`.
+
+## Continuation (2026-11-16) — Duplicate & Large Files fully wired
+
+- Replaced the route's obsolete `Unsupported` binding with an implemented native workflow. Users can select a local folder, configure the large-file threshold, run/cancel a bounded scan, inspect SHA-256-confirmed duplicate groups, review potential duplicate bytes, list large files, and see skipped/error coverage. The UI provides no deletion action; files remain unchanged.
+- Added route-level integration coverage with two 1 MiB identical files. Full suite passed 132/132 and verifies one duplicate group, two large-file rows, complete coverage, and unchanged content.
+- Rebuilt self-contained app, worker, CLI, NSIS installer, portable ZIP, and checksums. Published UI smoke exercised the actual file-analysis controls, rendered one duplicate group and two large files, verified fixture hashes remained equal, passed all 73 routes, settings and single-instance workflows, and exited cleanly. Evidence: `artifacts/ui-file-analysis-smoke-0f2dca689122457ab146921e0a91265d`.
+- Regenerated canonical traceability: 4,043 requirements, 24 `IMPLEMENTED_VERIFIED`, 5 `PARTIAL_VERIFIED`, and 4,019 mandatory requirements not yet verified. Folder selection, duplicate grouping, and large-file inventory prototype requirements are now evidence-backed; exclusions remain partial pending explicit reparse-point integration evidence.
+
+## Continuation (2026-11-16) — RGB Software Detector implemented
+
+- Replaced the RGB route's `Unsupported` binding with a read-only native provider. It recognizes explicit signatures for SignalRGB, MSI Mystic Light/Center, OpenRGB, Corsair iCUE, ASUS Armoury Crate/Aura, Razer Synapse/Chroma, Logitech G HUB, GIGABYTE RGB Fusion, ASRock Polychrome, NZXT CAM, and Cooler Master MasterPlus across running processes, `Win32_Service`, and uninstall records.
+- Running controller processes receive a real 500 ms two-sample normalized CPU measurement plus working-set memory. Multiple active controllers produce an evidence-based overlap finding; no process, service, lighting, cooling, or vendor configuration is changed.
+- Tests use a real temporary OpenRGB-named process and verify measured CPU/memory evidence, known/unknown classification, provider fallback, route binding and scan availability. Full suite passed 141/141 without warnings.
+- Rebuilt installer/portable/checksums. Published UI smoke invoked RGB scan, required visible observations, exercised Duplicate & Large Files, Test Center, settings and single-instance workflows, passed all 73 routes and exited cleanly. Evidence: `artifacts/ui-rgb-smoke-1d6ddf1b1f544c1d83e75a8e418f77f2`.
+- Regenerated traceability: 4,044 requirements; 31 `IMPLEMENTED_VERIFIED`; 5 `PARTIAL_VERIFIED`; 4,013 mandatory requirements remain unverified. The RGB route and its five prototype controller entries now have handler/test/evidence mappings.
+
+## Continuation (2026-11-16) — Overlay Conflict Detector implemented
+
+- Replaced the overlay route's `Unsupported` binding with a read-only native provider for Discord, Steam, NVIDIA, AMD, RTSS/RivaTuner/MSI Afterburner, Xbox Game Bar, OBS, Overwolf, Medal, and SteelSeries GG/Moments signatures.
+- Running overlay-capable processes receive a real 500 ms normalized CPU sample and working-set measurement. The route reports aggregate observed load and overlapping providers while explicitly stating that process presence does not prove an overlay is enabled or caused a performance change. No process or overlay setting is changed.
+- Tests launch a real temporary Discord-named process and select its exact PID while preserving any real user Discord processes. Signature coverage includes all six prototype providers. Full suite passed 149/149.
+- Rebuilt installer/portable/checksums. Published UI smoke invoked both RGB and Overlay scans, exercised file analysis, Test Center, settings and single-instance workflows, passed 73/73 routes and exited cleanly. Evidence: `artifacts/ui-overlay-smoke-732ccc56bb2d403ab9dcdde4f5f9dc93`.
+- Traceability now contains 4,045 requirements, 39 `IMPLEMENTED_VERIFIED`, 5 `PARTIAL_VERIFIED`, and 4,006 mandatory requirements not verified.
+
+## Continuation (2026-11-16) — App Load Optimizer operational
+
+- Replaced the route's unavailable placeholder with a native launch-measurement workflow. It accepts only an existing absolute local `.exe`, launches it without arguments after explicit confirmation, records process-creation time, records GUI input-idle time only when Windows exposes that signal, and samples initial working set, private memory, and cumulative CPU time.
+- HyperBoostX never closes or reconfigures the launched process. Early process exit and missing GUI readiness are reported explicitly instead of being converted into a fabricated timing result. Each result is retained in the local report history.
+- Validation tests cover blank, relative, missing, network, and non-executable paths. A real local executable is launched in the provider test. The full suite passed 156/156.
+- Rebuilt the self-contained app, worker, CLI, installer, portable ZIP, and checksum manifest. Published UI Automation selected the packaged worker as a safe short-lived fixture, approved the launch dialog, required a visible measured process-creation result, and passed all 73 routes. Evidence: `artifacts/ui-app-load-smoke-f34509d98de246d5949adb5a0f624388`.
+- Traceability contains 4,046 requirements, 43 `IMPLEMENTED_VERIFIED`, 7 `PARTIAL_VERIFIED`, and 4,003 mandatory requirements not verified. App inventory remains partial because the current production workflow measures a user-selected executable rather than claiming a complete installed-app catalog.
+
+## Continuation (2026-11-16) — Boot Optimizer evidence-backed analysis
+
+- Replaced the unavailable boot placeholder with a bounded native provider for up to ten Diagnostics-Performance Event 100 boot-history records, up to fifty Event 101–110 startup degradation records, and up to 200 automatic-service dependency records from `Win32_Service.Dependencies`.
+- Results distinguish missing logs, denied providers, and unavailable fields. Findings are created only from recorded degradation of at least one second and explicitly avoid causal claims. No service, task, boot setting, or Windows state is changed.
+- Full suite passed 158/158. Rebuilt installer and portable artifacts; UI Automation invoked the Boot scan, required visible results, and passed 73/73 routes. Evidence: `artifacts/ui-boot-smoke-48ea6a86567444539073ed470374c202`.
+- Traceability now contains 4,047 requirements, 49 `IMPLEMENTED_VERIFIED`, 7 `PARTIAL_VERIFIED`, and 3,998 mandatory requirements not verified. Stable remains blocked by the remaining registry and release gates.
+
+## Continuation (2026-11-16) — Drive Optimization operational
+
+- Implemented bounded read-only inspection of `MSFT_PhysicalDisk`, `MSFT_Volume`, the Windows `ScheduledDefrag` task, and `fsutil behavior query DisableDeleteNotify`. Media type, volume data, health, operational state, TRIM policy, and schedule are shown as direct observations or explicit unavailable results.
+- Added an explicit allowlisted handoff to Windows Optimize Drives (`dfrgui.exe`). HyperBoostX does not automatically run defrag, retrim, or storage mutation, avoiding SSD/HDD policy guesses and hidden disk work.
+- Full suite passed 160/160. Rebuilt installer/portable/checksums and published UI smoke invoked the Drive route, rendered observations, passed 73/73 routes, settings, worker, and single-instance flows. Evidence: `artifacts/ui-drive-smoke-5a3c7f2dad5f4b9a8fcf0e81f6ace5a7`.
+- Traceability contains 4,048 requirements, 56 `IMPLEMENTED_VERIFIED`, 7 `PARTIAL_VERIFIED`, and 3,992 mandatory requirements not verified.
+
+## Continuation (2026-11-16) — LCD Performance Guard implemented
+
+- Added explicit signatures for Corsair iCUE, NZXT CAM/Kraken, Lian Li L-Connect, Thermaltake TT RGB Plus, ASUS Armoury Crate, MSI Center, AIDA64 SensorPanel, HWiNFO, and Logitech G HUB display utilities.
+- The guard performs a real 500 ms normalized CPU and working-set sample, supports configurable CPU/memory thresholds, and can gate alerts to active HyperBoostX gaming sessions. Cooling/fan/pump-capable utilities are explicitly marked protected; the app never stops or reconfigures any detected process.
+- A real temporary AIDA64-named process verifies measurement and gaming alert gating. Full suite passed 167/167. Rebuilt release artifacts and UI smoke invoked the route and passed 73/73 routes. Evidence: `artifacts/ui-lcd-smoke-d5bebed15f7b4bdc945f5ddb56892ebf`.
+- Traceability contains 4,049 requirements, 62 `IMPLEMENTED_VERIFIED`, 7 `PARTIAL_VERIFIED`, and 3,987 mandatory requirements not verified.

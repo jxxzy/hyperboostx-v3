@@ -63,6 +63,30 @@ public sealed class EngineTests:IDisposable
         _action.ThrowAfterApply=true;var e=Engine();var p=await e.PreviewAsync("test","",default);
         var c=await e.ApplyAsync(p.Token,true,null,default);Assert.Equal("FailedRestored",c.Status);Assert.Equal("0",_action.State.Value);
     }
+    [Fact]public async Task CancellationDuringApplyRestoresDurablyAndPropagates()
+    {
+        using var cts=new CancellationTokenSource();_action.CancelSource=cts;_action.CancelAfterWriteValue="1";
+        var e=Engine();var p=await e.PreviewAsync("test","",default);
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(()=>e.ApplyAsync(p.Token,true,null,cts.Token));
+        var saved=Assert.Single(Store.History());
+        Assert.Equal("CancelledRestored",saved.Status);Assert.False(saved.NeedsRecovery);Assert.Equal("0",_action.State.Value);
+    }
+    [Fact]public async Task CancellationDuringRollbackIsVisibleAndRetryable()
+    {
+        var e=Engine();var preview=await e.PreviewAsync("test","",default);var applied=await e.ApplyAsync(preview.Token,true,null,default);
+        using var cts=new CancellationTokenSource();cts.Cancel();
+        var cancelled=await e.RollbackAsync(applied.Id,true,cts.Token);
+        Assert.Equal("RollbackCancelled",cancelled.Status);Assert.True(cancelled.NeedsRecovery);Assert.Equal("1",_action.State.Value);
+        var retried=await e.RollbackAsync(applied.Id,true,default);
+        Assert.Equal("RolledBack",retried.Status);Assert.False(retried.NeedsRecovery);Assert.Equal("0",_action.State.Value);
+    }
+    [Fact]public async Task CancellationAfterRollbackWriteStillVerifiesRestoredState()
+    {
+        var e=Engine();var preview=await e.PreviewAsync("test","",default);var applied=await e.ApplyAsync(preview.Token,true,null,default);
+        using var cts=new CancellationTokenSource();_action.CancelSource=cts;_action.CancelAfterWriteValue="0";
+        var rolledBack=await e.RollbackAsync(applied.Id,true,cts.Token);
+        Assert.Equal("RolledBack",rolledBack.Status);Assert.Equal("0",rolledBack.Observed?.Value);Assert.False(rolledBack.NeedsRecovery);
+    }
     [Fact]public async Task CrashIntentCanBeRestoredByNewEngine()
     {
         var c=new Change{ActionId="test",Before=new(true,"Int","0"),Desired=new(true,"Int","1"),Owner="test-owner",Status="Applying"};Store.Save(c);_action.State=c.Desired;
@@ -212,10 +236,17 @@ public sealed class EngineTests:IDisposable
     private sealed class FakeAction:ISystemAction
     {
         public State State=new(true,"Int","0");public int Writes;public bool IgnoreWrite;public bool ThrowAfterApply;
+        public CancellationTokenSource? CancelSource;public string? CancelAfterWriteValue;
         public ActionInfo Info=>new("test","Test","Test","Test","Test","Low","None","Test");
         public void Validate(string target){if(target!="")throw new HbxException("invalid target");}
         public Task<State> ReadAsync(string target,CancellationToken token)=>Task.FromResult(State);
         public State Desired(string target,State before)=>new(true,"Int","1");
-        public Task WriteAsync(string target,State state,CancellationToken token){Writes++;if(!IgnoreWrite)State=state;if(ThrowAfterApply&&state.Value=="1")throw new IOException("Injected failure after OS write");return Task.CompletedTask;}
+        public Task WriteAsync(string target,State state,CancellationToken token)
+        {
+            token.ThrowIfCancellationRequested();Writes++;if(!IgnoreWrite)State=state;
+            if(CancelAfterWriteValue==state.Value){CancelSource?.Cancel();token.ThrowIfCancellationRequested();}
+            if(ThrowAfterApply&&state.Value=="1")throw new IOException("Injected failure after OS write");
+            return Task.CompletedTask;
+        }
     }
 }

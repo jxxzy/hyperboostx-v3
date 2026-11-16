@@ -1,4 +1,5 @@
 using System.IO;
+using System.Diagnostics;
 using System.Net;
 using System.Net.Http;
 using System.Net.Http.Headers;
@@ -12,10 +13,122 @@ namespace HyperBoostX.Tests;
 public sealed class IntegrationProviderTests:IDisposable
 {
     private readonly string _root=Path.Combine(Path.GetTempPath(),"HyperBoostX-tests",Guid.NewGuid().ToString("N"));
+    public IntegrationProviderTests()=>Directory.CreateDirectory(_root);
     private DocumentStore Store=>new(new Journal(_root,new WindowsProtector()),new WindowsProtector());
     private sealed class Handler(Func<HttpRequestMessage,Task<HttpResponseMessage>> respond):HttpMessageHandler
     {public int Calls;protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request,CancellationToken token){Calls++;return respond(request);}}
     private static HttpResponseMessage Response(string text,HttpStatusCode status=HttpStatusCode.OK)=>new(status){Content=new StringContent(text,Encoding.UTF8,"application/json")};
+    [Fact]public async Task BootDiagnosticsReturnsHistoryImpactAndDependencyEvidenceOrExplicitAvailability()
+    {
+        var report=await BootDiagnostics.ScanAsync(default);
+        Assert.Equal("Boot Optimizer",report.Center);Assert.NotEmpty(report.Facts);
+        Assert.Contains(report.Facts,fact=>fact.Name.StartsWith("Boot history",StringComparison.Ordinal));
+        Assert.Contains(report.Facts,fact=>fact.Name.StartsWith("Startup ",StringComparison.Ordinal));
+        Assert.Contains(report.Facts,fact=>fact.Name.Contains("service dependencies",StringComparison.OrdinalIgnoreCase));
+        Assert.All(report.Facts,fact=>Assert.Contains(fact.Availability,new[]{"Available","Unavailable"}));
+    }
+    [Fact]public async Task DriveDiagnosticsReturnsMediaVolumeScheduleAndTrimEvidenceWithoutMutation()
+    {
+        var report=await DriveDiagnostics.ScanAsync(default);
+        Assert.Equal("Drive Optimization",report.Center);Assert.NotEmpty(report.Facts);
+        Assert.Contains(report.Facts,fact=>fact.Name.StartsWith("Physical disk",StringComparison.Ordinal));
+        Assert.Contains(report.Facts,fact=>fact.Name.StartsWith("Volume",StringComparison.Ordinal));
+        Assert.Contains(report.Facts,fact=>fact.Name.StartsWith("Optimize schedule",StringComparison.Ordinal));
+        Assert.Contains(report.Facts,fact=>fact.Name=="TRIM delete notification");
+        Assert.All(report.Facts,fact=>Assert.Contains(fact.Availability,new[]{"Available","Unavailable"}));
+    }
+    [Theory]
+    [InlineData("iCUE.exe",true)]
+    [InlineData("NZXT CAM",true)]
+    [InlineData("L-Connect 3",true)]
+    [InlineData("AIDA64",false)]
+    [InlineData("HWiNFO64",false)]
+    public void LcdUtilitySignaturesIdentifyCoolingCriticalExclusions(string name,bool coolingCritical)=>Assert.Equal(coolingCritical,LcdPerformanceDetection.Classify(name)?.CoolingCritical);
+
+    [Fact]public async Task LcdGuardMeasuresARealUtilityNamedProcessAndHonorsGamingAlertGate()
+    {
+        var executable=Path.Combine(_root,"AIDA64.exe");File.Copy(Path.Combine(Environment.SystemDirectory,"ping.exe"),executable);
+        using var process=Process.Start(new ProcessStartInfo(executable,"127.0.0.1 -n 4"){UseShellExecute=false,CreateNoWindow=true})!;
+        try
+        {
+            var inactive=await LcdPerformanceDetection.ScanAsync(0,1,true,false,default);
+            Assert.Contains(inactive.Facts,fact=>fact.Name=="SensorPanel"&&fact.Value.Contains($"PID {process.Id}",StringComparison.Ordinal));Assert.Empty(inactive.Findings);
+            var active=await LcdPerformanceDetection.ScanAsync(0,1,true,true,default);
+            Assert.Contains(active.Findings,finding=>finding.Title.Contains("SensorPanel",StringComparison.Ordinal));
+        }
+        finally{if(!process.HasExited)process.Kill(true);await process.WaitForExitAsync();}
+    }
+    [Theory]
+    [InlineData("")]
+    [InlineData("relative.exe")]
+    [InlineData(@"C:\missing-hyperboostx-fixture.exe")]
+    [InlineData(@"\\server\share\application.exe")]
+    [InlineData(@"C:\Windows\not-an-executable.txt")]
+    public void AppLaunchMeasurementRejectsInvalidOrNonLocalExecutables(string path)=>Assert.ThrowsAny<Exception>(()=>ApplicationLaunchMeasurement.ValidateExecutable(path));
+
+    [Fact]public async Task AppLaunchMeasurementStartsARealExecutableAndReportsOnlyObservedReadiness()
+    {
+        var executable=Path.Combine(_root,"launch-fixture.exe");File.Copy(Path.Combine(Environment.SystemDirectory,"where.exe"),executable);
+        var result=await ApplicationLaunchMeasurement.MeasureAsync(executable,default);
+        Assert.Equal(executable,result.ExecutablePath,StringComparer.OrdinalIgnoreCase);Assert.True(result.ProcessId>0);Assert.True(result.ProcessCreatedMilliseconds>=0);
+        var report=ApplicationLaunchMeasurement.ToReport(result);
+        Assert.Equal("App Load Optimizer",report.Center);Assert.Contains(report.Facts,fact=>fact.Name=="Process created"&&fact.Quality=="Measured");
+        var readiness=Assert.Single(report.Facts,fact=>fact.Name=="Window input ready");
+        if(result.InputIdleMilliseconds is null){Assert.Equal("Unavailable",readiness.Value);Assert.Equal("Unavailable",readiness.Availability);}
+        else{Assert.EndsWith(" ms",readiness.Value);Assert.Equal("Available",readiness.Availability);}
+    }
+    [Theory]
+    [InlineData("iCUE.exe","Corsair")]
+    [InlineData("LightingService","ASUS")]
+    [InlineData("MSI Center SDK","MSI")]
+    [InlineData("Razer Synapse Service","Razer")]
+    [InlineData("OpenRGB","OpenRGB")]
+    public void RgbVendorSignaturesClassifyKnownSoftware(string value,string vendor)=>Assert.Equal(vendor,VendorSoftwareDetection.ClassifyRgb(value)?.Vendor);
+
+    [Fact]public void RgbVendorSignaturesDoNotGuessUnknownSoftware()=>Assert.Null(VendorSoftwareDetection.ClassifyRgb("ordinary-unrelated-application"));
+
+    [Fact]public async Task RgbInventoryReturnsDirectObservationsOrExplicitProviderIssues()
+    {
+        var report=await VendorSoftwareDetection.ScanRgbAsync(default);
+        Assert.Equal("RGB Software Detector",report.Center);Assert.NotEmpty(report.Facts);
+        Assert.All(report.Facts,fact=>Assert.Contains(fact.Availability,new[]{"Available","Unavailable"}));
+    }
+
+    [Fact]public async Task RgbInventoryMeasuresRunningControllerCpuAndMemory()
+    {
+        var executable=Path.Combine(_root,"OpenRGB.exe");File.Copy(Path.Combine(Environment.SystemDirectory,"ping.exe"),executable);
+        using var process=Process.Start(new ProcessStartInfo(executable,"127.0.0.1 -n 4"){UseShellExecute=false,CreateNoWindow=true})!;
+        try
+        {
+            var report=await VendorSoftwareDetection.ScanRgbAsync(default);
+            var fact=Assert.Single(report.Facts,item=>item.Name=="OpenRGB"&&item.Source.StartsWith("Running process",StringComparison.Ordinal));
+            Assert.Contains("interval CPU",fact.Value);Assert.Contains("working set",fact.Value);Assert.Equal("Available",fact.Availability);
+        }
+        finally{if(!process.HasExited)process.Kill(true);await process.WaitForExitAsync();}
+    }
+
+    [Theory]
+    [InlineData("Discord.exe","Discord")]
+    [InlineData("gameoverlayui64","Valve")]
+    [InlineData("NVIDIA Share","NVIDIA")]
+    [InlineData("RadeonSoftware","AMD")]
+    [InlineData("RTSS","RivaTuner")]
+    [InlineData("GameBarFTServer","Microsoft")]
+    public void OverlaySignaturesClassifyPrototypeProviders(string value,string vendor)=>Assert.Equal(vendor,OverlaySoftwareDetection.Classify(value)?.Vendor);
+
+    [Fact]public async Task OverlayInventoryMeasuresRunningProcessAndCombinedLoad()
+    {
+        var executable=Path.Combine(_root,"Discord.exe");File.Copy(Path.Combine(Environment.SystemDirectory,"ping.exe"),executable);
+        using var process=Process.Start(new ProcessStartInfo(executable,"127.0.0.1 -n 4"){UseShellExecute=false,CreateNoWindow=true})!;
+        try
+        {
+            var report=await OverlaySoftwareDetection.ScanAsync(default);
+            var fact=Assert.Single(report.Facts,item=>item.Name=="Discord Overlay"&&item.Source.StartsWith("Process",StringComparison.Ordinal)&&item.Value.Contains($"PID {process.Id}",StringComparison.Ordinal));
+            Assert.Contains("interval CPU",fact.Value);Assert.Contains("working set",fact.Value);
+            Assert.Contains(report.Facts,item=>item.Name=="Combined observed process load"&&item.Quality=="Measured");
+        }
+        finally{if(!process.HasExited)process.Kill(true);await process.WaitForExitAsync();}
+    }
     [Fact]public async Task ModelsComeFromProviderAndCredentialIsOnlyInHeader()
     {
         var handler=new Handler(request=>

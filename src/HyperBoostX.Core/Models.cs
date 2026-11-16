@@ -48,7 +48,8 @@ public sealed record Change
     public string Message { get; init; } = "";
     public string Owner { get; init; } = "";
     public string WindowsVersion { get; init; } = Environment.OSVersion.VersionString;
-    public bool Recoverable => Status is "Verified" or "Applying" or "IntentPersisted" or "RecoveryRequired" or "ConflictDetected" or "RollbackFailed" or "RollingBack";
+    public bool Recoverable => Status is "Verified" or "Applying" or "IntentPersisted" or "RecoveryRequired" or "ConflictDetected" or "RollbackFailed" or "RollingBack" or "RollbackCancelled";
+    public bool NeedsRecovery => Status is "Applying" or "IntentPersisted" or "RecoveryRequired" or "ConflictDetected" or "RollbackFailed" or "RollingBack" or "RollbackCancelled";
 }
 public interface IStateProtector
 {

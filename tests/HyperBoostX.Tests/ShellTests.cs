@@ -10,6 +10,41 @@ namespace HyperBoostX.Tests;
 
 public sealed class ShellTests
 {
+    [Fact]public void BootOptimizerExposesTheReadOnlyStartupDiagnosticInsteadOfAnUnavailableRoute()=>Run(vm=>
+    {
+        vm.Navigate("Boot Optimizer");
+        Assert.Equal(RouteSupport.Implemented,vm.RouteBinding.Support);Assert.Equal("Startup",vm.SurfaceTitle);
+        Assert.False(vm.IsStartup);Assert.True(vm.ScanCommand.CanExecute(null));Assert.False(vm.ApplyCommand.CanExecute(null));Assert.Empty(vm.Actions);
+    });
+    [Fact]public void DriveOptimizationExposesReadOnlyDiagnosticsAndWindowsOptimizeDrivesHandoff()=>Run(vm=>
+    {
+        vm.Navigate("Drive Optimization");Assert.Equal(RouteSupport.Implemented,vm.RouteBinding.Support);
+        Assert.Equal("Storage",vm.SurfaceTitle);Assert.True(vm.ScanCommand.CanExecute(null));
+        Assert.Contains(vm.Tools,tool=>tool.Name=="Optimize Drives");
+    });
+    [Fact]public void LcdPerformanceGuardIsImplementedWithConfigurableSafeThresholds()=>Run(vm=>
+    {
+        vm.Navigate("LCD Performance Guard");Assert.Equal(RouteSupport.Implemented,vm.RouteBinding.Support);Assert.True(vm.IsLcdGuard);Assert.True(vm.ScanCommand.CanExecute(null));
+        vm.LcdCpuThreshold=150;vm.LcdMemoryThresholdMiB=0;Assert.Equal(100,vm.LcdCpuThreshold);Assert.Equal(1,vm.LcdMemoryThresholdMiB);
+    });
+    [Fact]public void AppLoadOptimizerRouteIsImplementedAndRequiresASelectedExecutable()=>Run(vm=>
+    {
+        vm.Navigate("App Load Optimizer");
+        Assert.Equal(RouteSupport.Implemented,vm.RouteBinding.Support);Assert.True(vm.IsAppLoadOptimizer);
+        Assert.False(vm.MeasureAppLoadCommand.CanExecute(null));
+        vm.AppLoadExecutable=Path.Combine(Environment.SystemDirectory,"where.exe");
+        Assert.True(vm.MeasureAppLoadCommand.CanExecute(null));
+    });
+    [Fact]public void RgbDetectorRouteIsImplementedAndScannable()=>Run(vm=>
+    {
+        vm.Navigate("RGB Software Detector");
+        Assert.Equal(RouteSupport.Implemented,vm.RouteBinding.Support);Assert.True(vm.IsDiagnostic);Assert.True(vm.ScanCommand.CanExecute(null));
+    });
+    [Fact]public void OverlayDetectorRouteIsImplementedAndScannable()=>Run(vm=>
+    {
+        vm.Navigate("Overlay Conflict Detector");
+        Assert.Equal(RouteSupport.Implemented,vm.RouteBinding.Support);Assert.True(vm.IsDiagnostic);Assert.True(vm.ScanCommand.CanExecute(null));
+    });
     private static void AssertWmiProviderObserved(DiagnosticReport report,string provider)
     {
         var facts=report.Facts.Where(f=>f.Source.Contains(provider,StringComparison.Ordinal)).ToArray();
@@ -181,7 +216,8 @@ public sealed class ShellTests
         Assert.Equal("PASS",run.Results.Single(result=>result.TestId=="errors.history").Result);
         Assert.Equal("PASS",run.Results.Single(result=>result.TestId=="resources.process").Result);
         Assert.Contains(run.Results.Single(result=>result.TestId=="backup.integrity").Result,new[]{"PASS","SKIPPED"});
-        Assert.Equal("UNSUPPORTED",run.Results.Single(result=>result.TestId=="privileged-worker.ipc").Result);
+        var workerResult=run.Results.Single(result=>result.TestId=="privileged-worker.ipc");
+        Assert.True(workerResult.Result=="PASS",workerResult.Evidence);
         Assert.Equal("UNSUPPORTED",run.Results.Single(result=>result.TestId=="application.file-integrity").Result);
         Assert.Equal("UNSUPPORTED",run.Results.Single(result=>result.TestId=="repair.safe-workflows").Result);
         Assert.Equal("SKIPPED",run.Results.Single(result=>result.TestId=="ai.connection").Result);
@@ -198,6 +234,23 @@ public sealed class ShellTests
         Assert.All(run.Results,result=>Assert.Equal("NOT RUN",result.Result));
         Assert.All(run.Results,result=>Assert.Equal("HBX-TEST-CANCELLED",result.ErrorCode));
         Assert.Contains(vm.Runtime.Documents.Read("test-history",new List<SafeTestRun>()),saved=>saved.Id==run.Id);
+    });
+
+    [Fact]public void DuplicateAndLargeFileRouteRunsRealReadOnlyAnalysis()=>Run(vm=>
+    {
+        var root=Path.Combine(Path.GetTempPath(),"HyperBoostX-shell-files",Guid.NewGuid().ToString("N"));Directory.CreateDirectory(root);
+        try
+        {
+            var bytes=new byte[1024*1024];Random.Shared.NextBytes(bytes);
+            File.WriteAllBytes(Path.Combine(root,"first.bin"),bytes);File.WriteAllBytes(Path.Combine(root,"second.bin"),bytes);
+            vm.Navigate("Duplicate & Large Files");Assert.Equal(RouteSupport.Implemented,vm.RouteBinding.Support);Assert.True(vm.IsFileAnalysis);
+            vm.FileAnalysisRoot=root;vm.MinimumLargeFileMiB=1;
+            var task=vm.RunFileAnalysis(default);var frame=new DispatcherFrame();var timer=new DispatcherTimer(DispatcherPriority.Background){Interval=TimeSpan.FromMilliseconds(20)};
+            timer.Tick+=(_,_)=>{if(task.IsCompleted){frame.Continue=false;timer.Stop();}};timer.Start();Dispatcher.PushFrame(frame);task.GetAwaiter().GetResult();
+            Assert.Single(vm.DuplicateGroups);Assert.Equal(2,vm.LargeFiles.Count);Assert.Empty(vm.FileAnalysisIssues);Assert.Contains("Cakupan lengkap",vm.FileAnalysisStatus);
+            Assert.Equal(bytes,File.ReadAllBytes(Path.Combine(root,"first.bin")));
+        }
+        finally{if(Directory.Exists(root))Directory.Delete(root,true);}
     });
     [Fact]public void WebhookCannotBeEnabledBeforeAValidDestinationIsSaved()=>Run(vm=>
     {

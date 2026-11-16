@@ -68,10 +68,21 @@ public sealed class ActionEngine
                     await action.WriteAsync(c.Target,c.Before,CancellationToken.None);
                     actual=await action.ReadAsync(c.Target,CancellationToken.None);
                 }
-                c=c with{Status=actual==c.Before?"FailedRestored":"RecoveryRequired",Observed=actual,CompletedAt=DateTimeOffset.UtcNow,Message=e.Message};
+                var cancelled=e is OperationCanceledException;
+                c=c with
+                {
+                    Status=actual==c.Before?(cancelled?"CancelledRestored":"FailedRestored"):"RecoveryRequired",
+                    Observed=actual,
+                    CompletedAt=DateTimeOffset.UtcNow,
+                    Message=cancelled
+                        ?actual==c.Before?"Operation cancelled; the original state was restored and verified.":"Operation cancelled; recovery is required because the original state could not be verified."
+                        :e.Message
+                };
             }
             catch(Exception restoreError) { c=c with{Status="RecoveryRequired",Message=$"{e.Message} Recovery: {restoreError.Message}"}; }
-            _journal.Save(c);return c;
+            _journal.Save(c);
+            if(e is OperationCanceledException)throw;
+            return c;
         }
     }
     public async Task<Change> RollbackAsync(string id,bool consent,CancellationToken token)
@@ -94,6 +105,21 @@ public sealed class ActionEngine
             if(current!=c.Before) await action.WriteAsync(c.Target,c.Before,token);
             var actual=await action.ReadAsync(c.Target,CancellationToken.None);
             c=c with{Status=actual==c.Before?"RolledBack":"RollbackFailed",Observed=actual,CompletedAt=DateTimeOffset.UtcNow,Message=actual==c.Before?"Original state read back and verified.":"Original state could not be verified."};
+        }
+        catch(OperationCanceledException e)
+        {
+            State? actual=null;Exception? readError=null;
+            try{actual=await action.ReadAsync(c.Target,CancellationToken.None);}
+            catch(Exception exception){readError=exception;}
+            if(readError is not null)
+                c=c with{Status="RecoveryRequired",Message=$"Rollback was cancelled and the resulting state could not be read: {readError.Message}"};
+            else if(actual==c.Before)
+                c=c with{Status="RolledBack",Observed=actual,CompletedAt=DateTimeOffset.UtcNow,Message="Rollback completed and verified as cancellation was requested."};
+            else if(actual==c.Desired)
+                c=c with{Status="RollbackCancelled",Observed=actual,Message=$"Rollback cancelled before the original state was restored. Retry recovery. {e.Message}"};
+            else
+                c=c with{Status="ConflictDetected",Observed=actual,Message="The state changed during rollback. Current state was preserved; inspect before retrying."};
+            _journal.Save(c);return c;
         }
         catch(Exception e){c=c with{Status="RollbackFailed",Message=e.Message};}
         _journal.Save(c);return c;

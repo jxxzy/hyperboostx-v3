@@ -8,7 +8,7 @@ public static class Handoffs
 {
     private static readonly Dictionary<string,Handoff[]> Map=new()
     {
-        ["Storage"]=[new("Windows Storage Settings","ms-settings:storagesense"),new("Disk Cleanup","cleanmgr.exe")],
+        ["Storage"]=[new("Windows Storage Settings","ms-settings:storagesense"),new("Optimize Drives","dfrgui.exe"),new("Disk Cleanup","cleanmgr.exe")],
         ["Gaming"]=[new("Windows Game Mode","ms-settings:gaming-gamemode"),new("Game captures","ms-settings:gaming-gamedvr"),new("Graphics preference","ms-settings:display-advancedgraphics")],
         ["GPU"]=[new("Graphics preference","ms-settings:display-advancedgraphics"),new("Display settings","ms-settings:display")],
         ["Network"]=[new("Network settings","ms-settings:network-status"),new("Advanced network settings","ms-settings:network-advancedsettings")],
