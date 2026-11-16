@@ -27,6 +27,10 @@ public sealed class ShellTests
         vm.Navigate("LCD Performance Guard");Assert.Equal(RouteSupport.Implemented,vm.RouteBinding.Support);Assert.True(vm.IsLcdGuard);Assert.True(vm.ScanCommand.CanExecute(null));
         vm.LcdCpuThreshold=150;vm.LcdMemoryThresholdMiB=0;Assert.Equal(100,vm.LcdCpuThreshold);Assert.Equal(1,vm.LcdMemoryThresholdMiB);
     });
+    [Fact]public void StutterAnalyzerIsImplementedWithARealFrametimeImportCommand()=>Run(vm=>
+    {
+        vm.Navigate("Stutter Analyzer");Assert.Equal(RouteSupport.Implemented,vm.RouteBinding.Support);Assert.True(vm.IsBenchmark);Assert.True(vm.IsStutterAnalyzer);Assert.True(vm.ImportFrametimeCommand.CanExecute(null));
+    });
     [Fact]public void AppLoadOptimizerRouteIsImplementedAndRequiresASelectedExecutable()=>Run(vm=>
     {
         vm.Navigate("App Load Optimizer");

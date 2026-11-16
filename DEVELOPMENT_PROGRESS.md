@@ -158,3 +158,10 @@ Run `dotnet test HyperBoostX.sln -c Release` after feature tests and use the iso
 - The guard performs a real 500 ms normalized CPU and working-set sample, supports configurable CPU/memory thresholds, and can gate alerts to active HyperBoostX gaming sessions. Cooling/fan/pump-capable utilities are explicitly marked protected; the app never stops or reconfigures any detected process.
 - A real temporary AIDA64-named process verifies measurement and gaming alert gating. Full suite passed 167/167. Rebuilt release artifacts and UI smoke invoked the route and passed 73/73 routes. Evidence: `artifacts/ui-lcd-smoke-d5bebed15f7b4bdc945f5ddb56892ebf`.
 - Traceability contains 4,049 requirements, 62 `IMPLEMENTED_VERIFIED`, 7 `PARTIAL_VERIFIED`, and 3,987 mandatory requirements not verified.
+
+## Continuation (2026-11-16) — Stutter Analyzer implemented
+
+- Added a bounded frametime CSV analyzer accepting up to 500,000 samples and 64 MiB. It validates `frametime_ms` plus optional CPU, GPU, disk-I/O, and temperature columns before producing any result.
+- Calculates average FPS, 1%/0.1% lows, mean/median/P95/P99/P99.9 frametime, documented spike counts, and Pearson correlations for optional paired telemetry. Imported captures are explicitly distinguished from live capture and correlations are not presented as causation.
+- Deterministic parser tests and route tests raised the suite to 170/170. Published UI smoke imported a 100-row fixture through the native file dialog, required calculated Average FPS, and passed 73/73 routes. Evidence: `artifacts/ui-stutter-smoke-5829efa663dc4ec2a0a2a8b34b692009`.
+- Traceability contains 4,050 requirements, 69 `IMPLEMENTED_VERIFIED`, 7 `PARTIAL_VERIFIED`, and 3,981 mandatory requirements not verified.

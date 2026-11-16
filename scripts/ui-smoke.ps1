@@ -78,7 +78,7 @@ function Get-SettingsFileDialog([string]$AutomationId){
  while([DateTime]::UtcNow -lt $deadline){
   $dialogs=$window.FindAll([System.Windows.Automation.TreeScope]::Descendants,$windowCondition)
   foreach($candidate in $dialogs){
-   if($candidate.Current.Name -match '(?i)(export|import|ekspor|impor).*(settings|pengaturan)'){
+   if($candidate.Current.Name -match '(?i)(export|import|ekspor|impor).*(settings|pengaturan|frametime)'){
     $dialog=$candidate;break
    }
   }
@@ -153,6 +153,8 @@ $settingsFlowEvidence=$null
 $searchCondition=New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::AutomationIdProperty,'SearchFeatures')
 $search=$window.FindFirst([System.Windows.Automation.TreeScope]::Descendants,$searchCondition)
 $fileAnalysisFixture=Join-Path $OutputDirectory 'file-analysis-fixture'
+$frametimeFixture=Join-Path $OutputDirectory 'frametime-fixture.csv'
+@('frametime_ms,cpu,gpu,disk_io,temperature')+@(1..100|ForEach-Object{if($_ -gt 95){'45,80,95,8,78'}else{'12,35,55,1,65'}})|Set-Content -LiteralPath $frametimeFixture -Encoding ASCII
 New-Item -ItemType Directory -Force -Path $fileAnalysisFixture | Out-Null
 $fileAnalysisBytes=New-Object byte[] (1024*1024)
 $fileAnalysisRng=[System.Security.Cryptography.RandomNumberGenerator]::Create()
@@ -243,6 +245,13 @@ foreach($route in $routes){
   Invoke-ControlById 'ScanButton';$deadline=[DateTime]::UtcNow.AddSeconds(30);$lcdRows=0
   while([DateTime]::UtcNow -lt $deadline){$lcdRows=Get-GridRowCount 'ObservationFacts';if($lcdRows -gt 0){break};Start-Sleep -Milliseconds 150}
   if($lcdRows -le 0){throw 'LCD Performance Guard returned no policy or process observation.'}
+ }
+ if($page -eq 'Stutter Analyzer'){
+  Set-SettingsFileDialogPath 'ImportFrametimeButton' $frametimeFixture
+  $deadline=[DateTime]::UtcNow.AddSeconds(20);$fpsResult=$null
+  $fpsCondition=New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty,'Average FPS')
+  while([DateTime]::UtcNow -lt $deadline){$fpsResult=$window.FindFirst([System.Windows.Automation.TreeScope]::Descendants,$fpsCondition);if($fpsResult){break};Start-Sleep -Milliseconds 150}
+  if(!$fpsResult){throw 'Stutter Analyzer did not render calculated Average FPS.'}
  }
  if($page -in @('Windows Services','Scheduled Tasks')){
   Invoke-ControlById 'ScanButton'

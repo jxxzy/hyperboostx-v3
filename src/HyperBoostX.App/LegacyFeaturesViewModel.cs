@@ -12,6 +12,7 @@ public sealed partial class ShellViewModel
 {
     public bool IsGameLibrary=>SurfaceTitle=="Game Library";
     public bool IsBenchmark=>SurfaceTitle=="Benchmark Lab";
+    public bool IsStutterAnalyzer=>Title=="Stutter Analyzer";
     public bool IsCleanup=>SurfaceTitle=="Cleanup";
     public ObservableCollection<CleanupCandidate> CleanupItems {get;}=[];
     private CleanupCandidate? _selectedCleanup;
@@ -52,10 +53,17 @@ public sealed partial class ShellViewModel
     public ICommand CompareBenchmarksCommand{get;private set;}=null!;
     public ICommand CpuBenchmarkCommand{get;private set;}=null!;
     public ICommand StorageBenchmarkCommand{get;private set;}=null!;
+    public ICommand ImportFrametimeCommand{get;private set;}=null!;
     private void InitializeLegacyFeatures()
     {
         CpuBenchmarkCommand=new Command(()=>Run(async t=>{var report=await LocalBenchmarks.CpuAsync(t);Runtime.Journal.SaveReport(report);Show(report);Status="Pengukuran SHA-256 CPU selesai; hasil tersimpan di Reports.";}),()=>!Busy);
         StorageBenchmarkCommand=new Command(()=>Run(async t=>{if(!Confirm("Uji menulis file sementara 64 MiB di lokasi data aplikasi, membaca kembali, lalu menghapus file tes sendiri. Hasil baca mencakup cache Windows. Lanjutkan?","Storage benchmark"))return;var report=await LocalBenchmarks.StorageAsync(Runtime.Journal.Root,t);Runtime.Journal.SaveReport(report);Show(report);Status="Pengukuran storage selesai; file tes sudah dibersihkan.";}),()=>!Busy);
+        ImportFrametimeCommand=new Command(()=>Run(_=>
+        {
+            var dialog=new OpenFileDialog{Filter="Frametime CSV|*.csv",Title="Import frametime capture"};
+            if(dialog.ShowDialog()==true){var info=new FileInfo(dialog.FileName);if(info.Length>64L*1024*1024)throw new HbxException("Frametime CSV maximum size is 64 MiB.");var report=FrameTimeAnalysis.AnalyzeCsv(File.ReadAllText(dialog.FileName),Path.GetFileName(dialog.FileName));Runtime.Journal.SaveReport(report);Show(report);Status="Frametime capture analyzed and stored in Reports.";}
+            return Task.CompletedTask;
+        }),()=>!Busy&&IsStutterAnalyzer);
         ScanCleanupCommand=new Command(()=>Run(async t=>
         {
             var scan=await Task.Run(()=>Runtime.Cleanup.Scan(t),t);CleanupItems.Clear();foreach(var file in scan.Items)CleanupItems.Add(file);SelectedCleanup=CleanupItems.FirstOrDefault();
@@ -102,7 +110,7 @@ public sealed partial class ShellViewModel
              new("Cloud sync","Not implemented; local data is not uploaded automatically.","Application policy"),
              new("Protected storage","Game profiles, benchmarks, reports and recovery metadata use Windows DPAPI for this user. Quarantine preserves file bytes locally.","Storage implementation"),
              new("Release status","Development — full master release gates are not yet met.","Release policy")],[]));
-        Notify(nameof(IsGameLibrary));Notify(nameof(IsBenchmark));Notify(nameof(IsCleanup));
+        Notify(nameof(IsGameLibrary));Notify(nameof(IsBenchmark));Notify(nameof(IsStutterAnalyzer));Notify(nameof(IsCleanup));
     }
     private void RefreshGames(string? selectedId=null)
     {

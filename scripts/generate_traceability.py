@@ -662,6 +662,7 @@ def main():
         ("windows.boot-diagnostics", "Boot history, startup degradation and service dependency analysis", "ui.windows.boot-optimizer", "MainWindow observation grid", "ScanCommand / BootDiagnostics.ScanAsync", "Windows Diagnostics-Performance Event 100 and 101–110 plus Win32_Service.Dependencies", "IntegrationProviderTests boot diagnostics test; ShellTests boot route binding; published UI smoke", "IMPLEMENTED_VERIFIED"),
         ("storage.drive-diagnostics", "Drive media, health, TRIM and maintenance-policy inspection", "ui.storage.drive-optimization", "MainWindow observation grid and Windows-tool handoff", "ScanCommand / DriveDiagnostics.ScanAsync", "MSFT_PhysicalDisk, MSFT_Volume, ScheduledDefrag, fsutil read-only query and dfrgui handoff", "IntegrationProviderTests drive diagnostics test; ShellTests drive route binding; published UI smoke", "IMPLEMENTED_VERIFIED"),
         ("security.lcd-performance-guard", "Configurable LCD utility overhead guard with cooling exclusions", "ui.privacy-security.lcd-performance-guard", "MainWindow LCD guard policy and observations", "ScanCommand / LcdPerformanceDetection.ScanAsync", "Two-sample Windows process CPU and working-set measurement with explicit vendor signatures", "IntegrationProviderTests LCD signature/live-process/gaming-gate tests; ShellTests route binding; published UI smoke", "IMPLEMENTED_VERIFIED"),
+        ("gaming.stutter-analysis", "Imported frametime spike and optional telemetry correlation analysis", "ui.gaming.stutter-analyzer", "BenchmarkPanel frametime import and observation grid", "ImportFrametimeCommand / FrameTimeAnalysis.AnalyzeCsv", "Bounded user-selected CSV with calculated FPS lows, percentiles, spikes and Pearson correlations", "EngineTests frametime analysis tests; ShellTests route binding; published UI smoke", "IMPLEMENTED_VERIFIED"),
     ]
     implementation_commands = {
         "configuration.schema-validation": "ImportSettingsCommand",
@@ -678,6 +679,7 @@ def main():
         "windows.boot-diagnostics": "ScanCommand",
         "storage.drive-diagnostics": "ScanCommand / OpenToolCommand",
         "security.lcd-performance-guard": "ScanCommand",
+        "gaming.stutter-analysis": "ImportFrametimeCommand",
     }
     for item_id, title, feature_id, component, handler, provider, test, status in implementation_records:
         verification = (
@@ -958,6 +960,27 @@ def main():
                 "verification": "Configurable thresholds and gaming-session alert gating; cooling/fan/pump utilities are explicitly protected and no process is stopped.",
                 "test": "IntegrationProviderTests LCD signature and live-process tests; ShellTests.LcdPerformanceGuardIsImplementedWithConfigurableSafeThresholds; scripts/ui-smoke.ps1",
                 "evidence": "Full suite passed 167/167; real AIDA64-named process fixture produced measured evidence and gaming alert gating; published UI smoke invoked the guard and passed 73/73 routes.",
+                "status": "IMPLEMENTED_VERIFIED",
+            })
+
+    stutter_ids = {
+        "proto.route.ui.gaming.stutter-analyzer",
+        "proto.subfeature.ui.gaming.stutter-analyzer.001-frame-time-spikes",
+        "proto.subfeature.ui.gaming.stutter-analyzer.002-gpu-correlation",
+        "proto.subfeature.ui.gaming.stutter-analyzer.003-cpu-load",
+        "proto.subfeature.ui.gaming.stutter-analyzer.004-disk-i-o",
+        "proto.subfeature.ui.gaming.stutter-analyzer.005-thermal-data",
+    }
+    for record in records:
+        if record["requirementId"] in stutter_ids:
+            record.update({
+                "uiComponent": "BenchmarkPanel frametime import plus shared observation/finding grids",
+                "command": "ImportFrametimeCommand",
+                "backendHandler": "FrameTimeAnalysis.AnalyzeCsv",
+                "provider": "Bounded user-selected CSV: frametime_ms and optional cpu/gpu/disk_io/temperature columns",
+                "verification": "Calculates FPS lows, frametime percentiles, documented spikes and Pearson correlations; imported evidence is not represented as live capture.",
+                "test": "EngineTests frametime analysis validation; ShellTests.StutterAnalyzerIsImplementedWithARealFrametimeImportCommand; scripts/ui-smoke.ps1",
+                "evidence": "Full suite passed 170/170; deterministic 1,000-row fixture verified lows/spikes/correlation and invalid inputs; published UI smoke imported a 100-row CSV, rendered calculated Average FPS, and passed 73/73 routes.",
                 "status": "IMPLEMENTED_VERIFIED",
             })
 

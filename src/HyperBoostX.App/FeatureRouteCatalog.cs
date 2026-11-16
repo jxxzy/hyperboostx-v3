@@ -204,8 +204,8 @@ public static class FeatureRouteCatalog
             "An optional redacted Discord webhook can be stored locally and enabled with consent. It is not a general chat or event-stream integration.",
             "Discord Webhook");
 
-        Add(RouteSupport.Unsupported, "Benchmark Lab",
-            "No supported frame-time provider is integrated; this route does not capture FPS, 1% lows, or frame-time data.",
+        Add(RouteSupport.Implemented, "Benchmark Lab",
+            "Imports bounded frametime CSV captures, calculates average FPS, 1% and 0.1% lows, percentiles and spike counts, and correlates optional CPU, GPU, disk and thermal columns. Imported data is never represented as live capture.",
             "Stutter Analyzer");
         Add(RouteSupport.Implemented, "Gaming",
             "Inventories supported overlay-capable software and measures interval CPU plus working-set memory for running processes. Presence does not prove an overlay is enabled; no application is stopped or reconfigured.",

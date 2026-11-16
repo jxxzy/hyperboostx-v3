@@ -8,6 +8,20 @@ namespace HyperBoostX.Tests;
 
 public sealed class EngineTests:IDisposable
 {
+    [Fact]public void FrametimeCsvCalculatesLowsSpikesAndOptionalCorrelations()
+    {
+        var rows=new List<string>{"frametime_ms,cpu,gpu,disk_io,temperature"};
+        for(var i=0;i<1000;i++){var frame=i>=990?50:10+(i%5);rows.Add($"{frame},{20+frame},{40+frame},1,{60+frame/10d}");}
+        var report=FrameTimeAnalysis.AnalyzeCsv(string.Join("\n",rows),"fixture.csv");
+        Assert.Equal("Stutter Analyzer",report.Center);Assert.Contains(report.Facts,f=>f.Name=="Average FPS");Assert.Contains(report.Facts,f=>f.Name=="1% low FPS");Assert.Contains(report.Facts,f=>f.Name=="0.1% low FPS");
+        Assert.Contains(report.Facts,f=>f.Name=="Frame-time spikes"&&f.Value.StartsWith("10 ",StringComparison.Ordinal));Assert.Contains(report.Facts,f=>f.Name=="CPU load correlation"&&f.Availability=="Available");Assert.NotEmpty(report.Findings);
+    }
+    [Fact]public void FrametimeCsvRejectsMissingInvalidOrInsufficientSamples()
+    {
+        Assert.Throws<HbxException>(()=>FrameTimeAnalysis.AnalyzeCsv("","empty.csv"));
+        Assert.Throws<HbxException>(()=>FrameTimeAnalysis.AnalyzeCsv("other\n1\n2","missing.csv"));
+        Assert.Throws<HbxException>(()=>FrameTimeAnalysis.AnalyzeCsv("frametime_ms\n10\n11","short.csv"));
+    }
     private readonly string _root=Path.Combine(Path.GetTempPath(),"HyperBoostX-tests",Guid.NewGuid().ToString("N"));
     private readonly FakeAction _action=new();
     private Journal Store=>new(_root,new TestProtector());
