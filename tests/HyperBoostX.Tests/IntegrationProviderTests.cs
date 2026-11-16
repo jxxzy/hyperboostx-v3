@@ -77,6 +77,13 @@ public sealed class IntegrationProviderTests:IDisposable
         if(result.InputIdleMilliseconds is null){Assert.Equal("Unavailable",readiness.Value);Assert.Equal("Unavailable",readiness.Availability);}
         else{Assert.EndsWith(" ms",readiness.Value);Assert.Equal("Available",readiness.Availability);}
     }
+    [Fact]public async Task InstalledApplicationInventoryIsBoundedAndReportsCoverage()
+    {
+        var report=await InstalledApplicationDetection.ScanAsync(default);
+        Assert.Equal("App Load Optimizer",report.Center);Assert.NotEmpty(report.Facts);
+        var coverage=Assert.Single(report.Facts,fact=>fact.Name=="Inventory coverage");Assert.Contains("records",coverage.Value,StringComparison.OrdinalIgnoreCase);
+        Assert.True(report.Facts.Count<=2001);Assert.All(report.Facts,fact=>Assert.Contains(fact.Availability,new[]{"Available","Unavailable"}));
+    }
     [Theory]
     [InlineData("iCUE.exe","Corsair")]
     [InlineData("LightingService","ASUS")]

@@ -220,7 +220,7 @@ public static class FeatureRouteCatalog
             "Reads up to ten Windows Diagnostics-Performance Event 100 boot records, Event 101–110 startup degradation evidence, and automatic-service dependencies when available. This analysis route does not change boot, service, or task configuration.",
             "Boot Optimizer");
         Add(RouteSupport.Implemented, "Windows",
-            "Launches a user-selected local executable after explicit confirmation and records process-creation time, GUI input-idle time when exposed, and an initial resource sample. It never closes or reconfigures the launched application.",
+            "Inventories installed applications from bounded Windows registry providers. It launches a user-selected local executable after explicit confirmation and records process-creation time, GUI input-idle time when exposed, an initial resource sample, and local report history. It never closes or reconfigures the launched application.",
             "App Load Optimizer");
         Add(RouteSupport.Limited, "Windows",
             "Read-only service inventory is available; service status changes and dependency-aware mutations are not implemented.",

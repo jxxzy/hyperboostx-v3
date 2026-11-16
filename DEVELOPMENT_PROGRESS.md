@@ -165,3 +165,10 @@ Run `dotnet test HyperBoostX.sln -c Release` after feature tests and use the iso
 - Calculates average FPS, 1%/0.1% lows, mean/median/P95/P99/P99.9 frametime, documented spike counts, and Pearson correlations for optional paired telemetry. Imported captures are explicitly distinguished from live capture and correlations are not presented as causation.
 - Deterministic parser tests and route tests raised the suite to 170/170. Published UI smoke imported a 100-row fixture through the native file dialog, required calculated Average FPS, and passed 73/73 routes. Evidence: `artifacts/ui-stutter-smoke-5829efa663dc4ec2a0a2a8b34b692009`.
 - Traceability contains 4,050 requirements, 69 `IMPLEMENTED_VERIFIED`, 7 `PARTIAL_VERIFIED`, and 3,981 mandatory requirements not verified.
+
+## Continuation (2026-11-16) — App Load inventory completed
+
+- Added a bounded installed-application inventory across current-user/local-machine and 32/64-bit uninstall registry views. Records are deduplicated by name/version/publisher, capped at 2,000, and expose explicit truncation/provider availability.
+- App Load Optimizer now covers app inventory, confirmed launch timing, initial resource sampling, and persisted history. Full suite passed 171/171.
+- Published UI smoke rendered inventory rows, launched and measured the packaged short-lived worker fixture, and passed 73/73 routes. Evidence: `artifacts/ui-app-inventory-smoke-e3e18fe8a34f49838eebc03d48212536`.
+- Traceability moved App Load route/inventory from partial to implemented-verified: 71 `IMPLEMENTED_VERIFIED`, 5 `PARTIAL_VERIFIED`, and 3,979 mandatory requirements not verified.

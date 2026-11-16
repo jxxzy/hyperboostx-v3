@@ -883,8 +883,8 @@ def main():
             })
 
     app_load_statuses = {
-        "proto.route.ui.windows.app-load-optimizer": "PARTIAL_VERIFIED",
-        "proto.subfeature.ui.windows.app-load-optimizer.001-app-inventory": "PARTIAL_VERIFIED",
+        "proto.route.ui.windows.app-load-optimizer": "IMPLEMENTED_VERIFIED",
+        "proto.subfeature.ui.windows.app-load-optimizer.001-app-inventory": "IMPLEMENTED_VERIFIED",
         "proto.subfeature.ui.windows.app-load-optimizer.002-launch-timing": "IMPLEMENTED_VERIFIED",
         "proto.subfeature.ui.windows.app-load-optimizer.003-background-load": "IMPLEMENTED_VERIFIED",
         "proto.subfeature.ui.windows.app-load-optimizer.004-history": "IMPLEMENTED_VERIFIED",
@@ -894,11 +894,11 @@ def main():
             record.update({
                 "uiComponent": "MainWindow App Load measurement panel and observation grid",
                 "command": "SelectAppLoadExecutableCommand / MeasureAppLoadCommand",
-                "backendHandler": "ShellViewModel.RunAppLoadMeasurement / ApplicationLaunchMeasurement.MeasureAsync",
-                "provider": "User-selected local executable and Windows Process APIs; no command-line arguments or process termination",
-                "verification": "Explicit launch confirmation; measured process creation, GUI input-idle when exposed, initial memory/CPU, and locally persisted report.",
-                "test": "IntegrationProviderTests App Load tests; ShellTests.AppLoadOptimizerRouteIsImplementedAndRequiresASelectedExecutable; scripts/ui-smoke.ps1",
-                "evidence": "Full suite passed 156/156; real executable launch returned direct process evidence; published UI smoke launched the packaged worker fixture through the App Load UI and rendered measured process-creation evidence while passing 73/73 routes.",
+                "backendHandler": "InstalledApplicationDetection.ScanAsync / ShellViewModel.RunAppLoadMeasurement / ApplicationLaunchMeasurement.MeasureAsync",
+                "provider": "Bounded uninstall-registry inventory plus user-selected local executable and Windows Process APIs; no command-line arguments or process termination",
+                "verification": "Bounded installed-app inventory, explicit launch confirmation, measured process creation, GUI input-idle when exposed, initial memory/CPU, and locally persisted report.",
+                "test": "IntegrationProviderTests App Load inventory/launch tests; ShellTests.AppLoadOptimizerRouteIsImplementedAndRequiresASelectedExecutable; scripts/ui-smoke.ps1",
+                "evidence": "Inventory and launch provider tests plus published UI smoke exercise the installed-app coverage result and a real packaged executable measurement.",
                 "status": app_load_statuses[record["requirementId"]],
             })
 

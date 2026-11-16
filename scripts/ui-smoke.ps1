@@ -208,6 +208,10 @@ foreach($route in $routes){
   if((Get-FileHash (Join-Path $fileAnalysisFixture 'duplicate-a.bin')).Hash -ne (Get-FileHash (Join-Path $fileAnalysisFixture 'duplicate-b.bin')).Hash){throw 'File analysis fixture changed during the read-only scan.'}
  }
  if($page -eq 'App Load Optimizer'){
+  Invoke-ControlById 'ScanButton'
+  $deadline=[DateTime]::UtcNow.AddSeconds(30);$inventoryRows=0
+  while([DateTime]::UtcNow -lt $deadline){$inventoryRows=Get-GridRowCount 'ObservationFacts';if($inventoryRows -gt 0){break};Start-Sleep -Milliseconds 150}
+  if($inventoryRows -le 0){throw 'App Load installed-application inventory did not render results.'}
   $pathCondition=New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::AutomationIdProperty,'AppLoadExecutable')
   $pathControl=$window.FindFirst([System.Windows.Automation.TreeScope]::Descendants,$pathCondition);$pathPattern=$null
   if(!$pathControl -or !$pathControl.TryGetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern,[ref]$pathPattern)){throw 'App Load executable input is unavailable.'}
