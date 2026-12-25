@@ -5,7 +5,7 @@
     "assignments": 365,
     "distinct_reference_entries": 158,
     "web_confirmed_distinct": 109,
-    "source": "https://github.com/NEXORAID-ID/hyperboostx-v3-prototype/blob/main/navigation.json"
+    "source": "https://github.com/jxxzy/hyperboostx-v3-prototype/blob/main/navigation.json"
   },
   "verification_note": "candidate-direct-link sources must be individually opened and verified before implementing; no Windows execution performed",
   "menus": [
