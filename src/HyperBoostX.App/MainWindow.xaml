@@ -306,6 +306,7 @@
        <TextBlock Text="{Binding Localization[DebloatExclusionsIntro]}" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,5,0,10"/>
        <WrapPanel Margin="0,0,0,8">
         <Button Content="Scan &amp; classify installed apps" Command="{Binding LoadClassifiedAppsCommand}" Background="{DynamicResource AccentBrush}" Foreground="{DynamicResource AccentForegroundBrush}" BorderBrush="{DynamicResource AccentBrush}" AutomationProperties.AutomationId="LoadClassifiedAppsButton"/>
+        <Button Content="Preview uninstall info" Command="{Binding PreviewSelectedAppUninstallCommand}" AutomationProperties.AutomationId="PreviewAppUninstallButton"/>
         <Button Content="Exclude selected app" Command="{Binding ExcludeSelectedAppCommand}" AutomationProperties.AutomationId="ExcludeSelectedAppButton"/>
        </WrapPanel>
        <DataGrid ItemsSource="{Binding ClassifiedApps}" SelectedItem="{Binding SelectedClassifiedApp}" Height="160" Margin="0,0,0,10" AutomationProperties.Name="Classified installed applications" AutomationProperties.AutomationId="ClassifiedAppsGrid">
@@ -416,6 +417,7 @@
         <TextBox Text="{Binding NewSnapshotName,UpdateSourceTrigger=PropertyChanged}" Width="240" AutomationProperties.Name="Snapshot name" AutomationProperties.AutomationId="SnapshotNameInput"/>
         <Button Content="Create snapshot" Command="{Binding CreateSnapshotCommand}" Background="{DynamicResource AccentBrush}" Foreground="{DynamicResource AccentForegroundBrush}" BorderBrush="{DynamicResource AccentBrush}" AutomationProperties.AutomationId="CreateSnapshotButton"/>
         <Button Content="Compare vs live state" Command="{Binding CompareSnapshotCommand}" AutomationProperties.AutomationId="CompareSnapshotButton"/>
+        <Button Content="Inspect Windows restore points" Command="{Binding ScanWindowsRestorePointsCommand}" AutomationProperties.AutomationId="ScanRestorePointsButton"/>
         <Button Content="Delete snapshot" Command="{Binding DeleteSnapshotCommand}"/>
        </WrapPanel>
        <ListBox ItemsSource="{Binding Snapshots}" SelectedItem="{Binding SelectedSnapshot}" MaxHeight="130" AutomationProperties.AutomationId="SnapshotsList"/>

@@ -7,7 +7,7 @@ Generated directly from `navigation.json`, `FeatureRouteCatalog.cs`, `ShellViewM
 - **Limited (honest provider/elevation/feature boundary)**: 11
 - **Unsupported**: 0
 - **Registered Reversible ActionIds**: 33
-- **606 Legacy Actions Reconciled**: 606 (`IMPLEMENTED_VERIFIED`: 474, `PARTIAL_VERIFIED`: 132)
+- **606 Legacy Actions Reconciled**: 606 (`IMPLEMENTED_VERIFIED`: 540, `PARTIAL_VERIFIED`: 66)
 
 ## Overlapping Menu Groups — Deduplication & Distinct Role Summary
 

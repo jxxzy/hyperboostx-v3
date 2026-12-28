@@ -431,6 +431,14 @@ public sealed class MasterFeatureAcceptanceTests
         Assert.Equal(2, classified.Count);
         Assert.True(classified.Single(a => a.Name.Contains("Visual C++", StringComparison.Ordinal)).EssentialProtected);
         Assert.True(classified.Single(a => a.Name == "Sample Game Launcher").Excluded);
+
+        var optFeatures = await SystemManagementProviders.ScanWindowsOptionalFeaturesAsync(CancellationToken.None);
+        Assert.Equal("Windows Optional Features", optFeatures.Center);
+        Assert.NotEmpty(optFeatures.Facts);
+
+        var restorePts = await SystemManagementProviders.ScanWindowsRestorePointsAsync(CancellationToken.None);
+        Assert.Equal("Windows Restore Points", restorePts.Center);
+        Assert.NotEmpty(restorePts.Facts);
     }
 
     private static void WriteZipEntry(ZipArchive zip, string path, string content)

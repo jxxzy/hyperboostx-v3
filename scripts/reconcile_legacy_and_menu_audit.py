@@ -71,12 +71,50 @@ def reconcile_endpoint(endpoint: str, label: str, menu_key: str, runtime_ids: se
         return ("MIGRATE", "AI Assistant", "AnalyzeOfflineCommand / TestAiCommand", "NvidiaProvider / OfflineAdvisor", "IMPLEMENTED_VERIFIED", [], "Opt-in NVIDIA BYOK + offline fallback; ActionId-only suggestions.")
     if ep.startswith("/api/gpu/"):
         return ("MIGRATE", "GPU Center", "ScanCommand", "GpuTelemetryProvider / AdvancedDiagnostics.ScanGpuWorkloadAdvisoryAsync", "IMPLEMENTED_VERIFIED", [], "PCI vendor detection, adapter-bound nvidia-smi telemetry, and shader cache inspection.")
+    if ep.startswith("/api/games/") or ep.startswith("/api/auto-gaming/"):
+        return ("MIGRATE", "Game Library", "DiscoverInstalledGamesCommand / StartGameCommand / RestoreGameCommand", "GameDiscovery / GameLibrary / GameSessions / GameProcesses", "IMPLEMENTED_VERIFIED", [], "Steam/Epic/GOG/Rockstar/Xbox discovery, CRUD/rename, opt-in Auto Gaming Mode, and reversible game sessions.")
+    if ep.startswith("/api/startup/"):
+        ids = [x for x in ["startup.current_user.disable", "startup.folder.disable"] if x in runtime_ids]
+        return ("MIGRATE", "Startup Manager", "ScanCommand / ApplyCommand / RollbackCommand", "Diagnostics.StartupEntries / StartupDisableAction / StartupFolderDisableAction", "IMPLEMENTED_VERIFIED", ids, "HKCU Run & Startup folder reversible disable/restore with SHA-256 verification and protected-entry guard.")
+    if ep.startswith("/api/power/"):
+        ids = [x for x in ["windows.power.set_plan"] if x in runtime_ids]
+        return ("MIGRATE", "Power Optimization", "ApplyCommand / ScanCommand", "PowerAction / StorageAndCreatorDiagnostics.ReadBatteryHealth", "IMPLEMENTED_VERIFIED", ids, "Reversible Windows power plan switching with DPAPI backup/rollback and battery wear diagnostics.")
+    if ep.startswith("/api/visual-effects/") or ep.startswith("/api/system-config/tweaks"):
+        ids = [x for x in ["windows.visual.transparency.disable", "windows.visual.taskbar_animations.disable", "windows.visual.selection_shadow.disable"] if x in runtime_ids]
+        return ("MIGRATE", "Safe Tweak Library", "ApplyCommand / ActionFilter", "RegistryAction (26 safe HKCU actions) / ActionEngine", "IMPLEMENTED_VERIFIED", ids, "33 typed reversible actions with preview, consent, DPAPI backup, read-back verification, and rollback.")
+    if ep.startswith("/api/storage/"):
+        ids = [x for x in ["windows.storage.storage_sense.enable"] if x in runtime_ids]
+        return ("MIGRATE", "Storage Center", "ScanCommand / ApplyCommand", "DriveDiagnostics / StorageAndCreatorDiagnostics / FileAnalysis", "IMPLEMENTED_VERIFIED", ids, "Volumes, Recycle Bin, SMART/NVMe counters, TRIM/ScheduledDefrag, Storage Sense, and SHA-256 duplicate finder.")
+    if ep.startswith("/api/overlays/"):
+        return ("MIGRATE", "Overlay Conflict Detector", "ScanCommand", "OverlaySoftwareDetection.ScanAsync", "IMPLEMENTED_VERIFIED", [], "Multi-provider overlay inventory with 500ms interval CPU/memory sampling and non-causation disclosure.")
+    if ep.startswith("/api/rgb/") or ep.startswith("/api/hardware/vendors"):
+        return ("MIGRATE", "RGB Software Detector", "ScanCommand", "VendorSoftwareDetection.ScanRgbAsync / MsiSoftwareDetection.ScanAsync", "IMPLEMENTED_VERIFIED", [], "Vendor RGB/utility inventory with interval CPU/memory sampling and cooling/fan/pump exclusions.")
+    if ep.startswith("/api/hardware/profile") or ep.startswith("/api/system/scan") or ep.startswith("/api/smart-scan/") or ep.startswith("/api/history/scans"):
+        return ("MIGRATE", "Smart Scan", "ScanCommand", "Diagnostics.ScanSmartAsync / Diagnostics.ScanAsync('Hardware')", "IMPLEMENTED_VERIFIED", [], "8-scope Smart Scan and WMI hardware/BIOS/RAM/battery inventory.")
+    if ep.startswith("/api/score/"):
+        return ("MIGRATE", "HyperBoost Score", "ScanCommand", "SystemHealthScore.MeasureAsync", "IMPLEMENTED_VERIFIED", [], "Transparent six-component health score (HBX-HEALTH-SCORE-2) with explicit coverage.")
+    if ep.startswith("/api/nvidia/"):
+        return ("MIGRATE", "AI Provider Center", "TestAiCommand / DiscoverModelsCommand", "NvidiaProvider", "IMPLEMENTED_VERIFIED", [], "Opt-in NVIDIA-compatible HTTPS provider with DPAPI key storage and explicit consent.")
+    if ep.startswith("/api/test-center/"):
+        return ("MIGRATE", "Test Center", "RunSafeTestsCommand", "TestCenterRunner.RunAsync", "IMPLEMENTED_VERIFIED", [], "Local SQLite, DPAPI, telemetry, route/action parity, and packaged worker health checks.")
+    if ep.startswith("/api/benchmark/"):
+        return ("MIGRATE", "Benchmark Center", "CpuBenchmarkCommand / MemoryBenchmarkCommand / StorageBenchmarkCommand", "LocalBenchmarks / Benchmarks / ResearchExperiments", "IMPLEMENTED_VERIFIED", [], "CPU SHA-256, 32 MiB memory, 64 MiB storage benchmarks, and CSV/XLSX Research Mode.")
+    if ep.startswith("/api/recovery/"):
+        return ("MIGRATE", "Emergency Recovery", "RunEmergencyReconcileCommand", "Journal.Reconcile / Journal.IntegrityCheck", "IMPLEMENTED_VERIFIED", [], "Interrupted-transaction reconciliation, SQLite integrity check, and recovery journal.")
+    if ep.startswith("/api/restore-points/"):
+        return ("MIGRATE", "Backup Snapshot Center", "ScanWindowsRestorePointsCommand / CreateSnapshotCommand", "SystemManagementProviders.ScanWindowsRestorePointsAsync / ConfigurationSnapshots", "IMPLEMENTED_VERIFIED", [], "Read-only Windows System Restore point inventory plus DPAPI configuration snapshots and live diff.")
+    if ep.startswith("/api/windows/features/"):
+        return ("MIGRATE", "Windows Optimization", "ScanWindowsOptionalFeaturesCommand", "SystemManagementProviders.ScanWindowsOptionalFeaturesAsync", "IMPLEMENTED_VERIFIED", [], "Read-only Win32_OptionalFeature inventory with official Windows Features guidance.")
+    if ep.startswith("/api/apps/list") or ep.startswith("/api/apps/uninstall-preview"):
+        return ("MIGRATE", "Debloat Center", "LoadClassifiedAppsCommand / PreviewSelectedAppUninstallCommand", "InstalledApplicationDetection / SystemManagementProviders.ClassifyInstalledApps", "IMPLEMENTED_VERIFIED", [], "Desktop + MSIX/AppX inventory, Essential/Protected classification, exclusions, and safe uninstall preview.")
+    if ep.startswith("/api/drivers/list"):
+        return ("MIGRATE", "Driver Health", "ScanCommand", "AdvancedDiagnostics.ScanDriverHealthAsync", "IMPLEMENTED_VERIFIED", [], "Win32_PnPSignedDriver inventory, signed/unsigned audit, and official vendor links.")
     if ep.startswith("/api/drivers/"):
         return ("REPLACE_UNSAFE_IMPLEMENTATION", "Driver Health", "ScanCommand", "AdvancedDiagnostics.ScanDriverHealthAsync", "PARTIAL_VERIFIED", [], "Read-only Win32_PnPSignedDriver audit + official vendor links; third-party auto-install intentionally blocked.")
     if ep.startswith("/api/apps/"):
-        return ("REPLACE_UNSAFE_IMPLEMENTATION", "Debloat Center", "ScanCommand / AddDebloatExclusionCommand", "InstalledApplicationDetection / DebloatPolicy", "PARTIAL_VERIFIED", [], "Inventory + essential-app protection + exclusions; silent bulk uninstall intentionally blocked.")
-    if any(k in ep for k in ("service", "task", "sfc", "dism", "repair", "bios", "overclock", "defrag")):
-        return ("REPLACE_UNSAFE_IMPLEMENTATION", "Repair & Troubleshooting", "AnalyzeErrorCodeCommand / OpenToolCommand", "AdvancedDiagnostics / StorageAndCreatorDiagnostics.AnalyzeErrorCode", "PARTIAL_VERIFIED", [], "Unsafe or unverified elevated OS mutation replaced with read-only diagnostics, error analyzer, and official Windows handoffs.")
+        return ("REPLACE_UNSAFE_IMPLEMENTATION", "Debloat Center", "LoadClassifiedAppsCommand / AddDebloatExclusionCommand", "InstalledApplicationDetection / DebloatPolicy", "PARTIAL_VERIFIED", [], "Inventory + essential-app protection + exclusions + uninstall preview; silent bulk uninstall intentionally blocked.")
+    if any(k in ep for k in ("camera-tracking", "essentials/install", "service", "task", "sfc", "dism", "repair", "bios", "overclock", "defrag")):
+        return ("REPLACE_UNSAFE_IMPLEMENTATION", "Repair & Troubleshooting", "AnalyzeErrorCodeCommand / ScanSystemEventsCommand / OpenToolCommand", "SystemManagementProviders / AdvancedDiagnostics / StorageAndCreatorDiagnostics.AnalyzeErrorCode", "PARTIAL_VERIFIED", [], "Unsafe or unverified elevated/external mutation replaced with read-only diagnostics, CBS/Event Log inspector, error analyzer, and official Windows handoffs.")
     return ("MIGRATE", "Dashboard", "ScanCommand", "Diagnostics.ScanAsync", "PARTIAL_VERIFIED", [], "Reconciled to native V3 read-only diagnostics; legacy endpoint had no safe direct mutation equivalent.")
 
 

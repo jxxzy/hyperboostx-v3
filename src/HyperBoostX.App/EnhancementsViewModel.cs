@@ -192,6 +192,9 @@ public sealed partial class ShellViewModel
     public ICommand ScanSystemEventsCommand { get; private set; } = null!;
     public ICommand RunTrustAuditCommand { get; private set; } = null!;
     public ICommand ExportFrametimeTemplateCommand { get; private set; } = null!;
+    public ICommand PreviewSelectedAppUninstallCommand { get; private set; } = null!;
+    public ICommand ScanWindowsRestorePointsCommand { get; private set; } = null!;
+    public ICommand ScanWindowsOptionalFeaturesCommand { get; private set; } = null!;
 
     private void InitializeEnhancements()
     {
@@ -475,6 +478,34 @@ public sealed partial class ShellViewModel
             Status = "Frametime CSV template exported to " + dialog.FileName;
             return Task.CompletedTask;
         }), () => !Busy && IsBenchmark);
+
+        PreviewSelectedAppUninstallCommand = new Command(() =>
+        {
+            if (SelectedClassifiedApp is not {} app) return;
+            var guidance = app.EssentialProtected
+                ? "BLOCKED: Essential Windows/driver/security/anti-cheat component. Do not uninstall."
+                : app.Excluded
+                    ? "EXCLUDED: Protected by your local exclusion list. Remove from exclusions first if you intend to uninstall via Windows Settings."
+                    : "OPTIONAL: Review dependencies, then uninstall safely via Windows Settings > Apps > Installed apps (no silent raw registry command is executed).";
+            Detail = $"Application: {app.Name}\nPublisher: {app.Publisher}\nVersion: {app.Version}\nScope: {app.Scope}\nClassification: {app.Classification}\n\n{guidance}";
+            Status = $"Uninstall preview shown for '{app.Name}' (read-only safety review).";
+        }, () => !Busy && IsDebloat && SelectedClassifiedApp is not null);
+
+        ScanWindowsRestorePointsCommand = new Command(() => Run(async token =>
+        {
+            var report = await SystemManagementProviders.ScanWindowsRestorePointsAsync(token);
+            Runtime.Journal.SaveReport(report);
+            Show(report);
+            Status = "Windows System Restore point inspection completed (read-only).";
+        }), () => !Busy && IsSnapshotCenter);
+
+        ScanWindowsOptionalFeaturesCommand = new Command(() => Run(async token =>
+        {
+            var report = await SystemManagementProviders.ScanWindowsOptionalFeaturesAsync(token);
+            Runtime.Journal.SaveReport(report);
+            Show(report);
+            Status = "Windows Optional Features inspection completed (read-only).";
+        }), () => !Busy);
     }
 
     private void ApplyServiceFilter()

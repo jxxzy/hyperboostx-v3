@@ -306,4 +306,55 @@ public static class SystemManagementProviders
         }
         return list.OrderBy(a => a.Name, StringComparer.OrdinalIgnoreCase).ToArray();
     }
+
+    public static Task<DiagnosticReport> ScanWindowsOptionalFeaturesAsync(CancellationToken token) => Task.Run(() =>
+    {
+        var facts = new List<Fact>();
+        try
+        {
+            using var searcher = new ManagementObjectSearcher(@"root\cimv2", "SELECT Name,Caption,InstallState FROM Win32_OptionalFeature");
+            using var rows = searcher.Get();
+            var enabled = 0; var disabled = 0;
+            foreach (ManagementObject row in rows)
+                using (row)
+                {
+                    token.ThrowIfCancellationRequested();
+                    var stateNum = Convert.ToInt32(row["InstallState"] ?? 0);
+                    var stateLabel = stateNum switch { 1 => "Enabled", 2 => "Disabled", 3 => "Absent", _ => "Unknown" };
+                    if (stateNum == 1) enabled++; else disabled++;
+                    if (facts.Count < 150)
+                        facts.Add(new($"Feature · {row["Caption"] ?? row["Name"]}", $"{row["Name"]} · {stateLabel}", "Win32_OptionalFeature", "Direct", "Available"));
+                }
+            facts.Insert(0, new("Windows Optional Features summary", $"{enabled + disabled} features · {enabled} Enabled · {disabled} Disabled/Absent (read-only; use Windows Features to modify)", "Win32_OptionalFeature", "Calculated", "Available"));
+        }
+        catch (Exception e) when (e is ManagementException or UnauthorizedAccessException or COMException)
+        {
+            facts.Add(new("Windows Optional Features", "Unavailable: " + e.GetType().Name, "Win32_OptionalFeature", "Unavailable", "Unavailable"));
+        }
+        return new DiagnosticReport("Windows Optional Features", DateTimeOffset.UtcNow, facts, []);
+    }, token);
+
+    public static Task<DiagnosticReport> ScanWindowsRestorePointsAsync(CancellationToken token) => Task.Run(() =>
+    {
+        var facts = new List<Fact>();
+        try
+        {
+            using var searcher = new ManagementObjectSearcher(@"root\default", "SELECT SequenceNumber,Description,CreationTime,RestorePointType FROM SystemRestore");
+            using var rows = searcher.Get();
+            var count = 0;
+            foreach (ManagementObject row in rows)
+                using (row)
+                {
+                    token.ThrowIfCancellationRequested();
+                    count++;
+                    facts.Add(new($"Restore Point #{row["SequenceNumber"]}", $"{row["Description"]} · Created {row["CreationTime"]}", "root\\default SystemRestore", "Direct", "Available"));
+                }
+            facts.Insert(0, new("Windows System Restore points", count == 0 ? "0 Windows System Restore points reported (separate from HyperBoostX DPAPI snapshots)" : $"{count} Windows System Restore point(s) reported (read-only)", "root\\default SystemRestore", "Direct", "Available"));
+        }
+        catch (Exception e) when (e is ManagementException or UnauthorizedAccessException or COMException)
+        {
+            facts.Add(new("Windows System Restore points", "Unavailable (requires Administrator privileges or System Protection enabled): " + e.GetType().Name, "root\\default SystemRestore", "Unavailable", "Unavailable"));
+        }
+        return new DiagnosticReport("Windows Restore Points", DateTimeOffset.UtcNow, facts, []);
+    }, token);
 }
