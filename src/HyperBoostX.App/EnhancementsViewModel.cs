@@ -1,0 +1,524 @@
+using System.Collections.ObjectModel;
+using System.IO;
+using System.Windows.Input;
+using HyperBoostX.Core;
+using HyperBoostX.Windows;
+
+namespace HyperBoostX.App;
+
+public sealed partial class ShellViewModel
+{
+    private bool _isCommandPaletteOpen;
+    private string _commandPaletteQuery = "";
+    private Navigation? _selectedPaletteRoute;
+    private PerformanceProfileSpec? _selectedProfile;
+    private SafeProcessOption? _selectedSafeProcess;
+    private string _selectedPriorityClass = "Normal";
+    private DiscoveredGame? _selectedDiscoveredGame;
+    private DiagnosticReport? _compareBaselineReport;
+    private DiagnosticReport? _compareCurrentReport;
+    private string _newDebloatExclusion = "";
+    private string? _selectedDebloatExclusion;
+    private string _reportSearch = "";
+    private string _errorCodeInput = "";
+    private string _gameSearch = "";
+    private string _renameGameName = "";
+    private string _selectedAffinityPreset = "All Cores";
+    private StartupFolderItem? _selectedStartupFolderItem;
+    private string _newSnapshotName = "Baseline Snapshot";
+    private ConfigSnapshot? _selectedSnapshot;
+    private bool _autoGamingModeEnabled;
+
+    public bool IsProfilesPanel => Title is "One Click Boost" or "Performance Profiles";
+    public bool IsProcesses => SurfaceTitle == "Processes";
+    public bool IsBeforeAfterReport => Title == "Before / After Report";
+    public bool IsDebloat => Title == "Debloat Center";
+    public bool IsRepair => SurfaceTitle == "Repair";
+    public bool IsSnapshotCenter => Title == "Backup Snapshot Center";
+    public bool IsEmergencyRecovery => Title == "Emergency Recovery";
+    public bool IsAutoGamingMode => Title == "Auto Gaming Mode";
+    public bool IsCreatorRoute => SurfaceTitle == "Creator";
+
+    public IReadOnlyList<string> AllowedAffinityPresets => ProcessAffinityAction.AllowedPresets;
+    public string SelectedAffinityPreset { get => _selectedAffinityPreset; set { _selectedAffinityPreset = ProcessAffinityAction.AllowedPresets.Contains(value, StringComparer.Ordinal) ? value : "All Cores"; Notify(); } }
+    public ObservableCollection<StartupFolderItem> StartupFolderItems { get; } = [];
+    public StartupFolderItem? SelectedStartupFolderItem { get => _selectedStartupFolderItem; set { _selectedStartupFolderItem = value; Notify(); CommandManager.InvalidateRequerySuggested(); } }
+    public ObservableCollection<ConfigSnapshot> Snapshots { get; } = [];
+    public ConfigSnapshot? SelectedSnapshot { get => _selectedSnapshot; set { _selectedSnapshot = value; Notify(); CommandManager.InvalidateRequerySuggested(); } }
+    public string NewSnapshotName { get => _newSnapshotName; set { _newSnapshotName = value ?? ""; Notify(); CommandManager.InvalidateRequerySuggested(); } }
+    public bool AutoGamingModeEnabled
+    {
+        get => _autoGamingModeEnabled;
+        set
+        {
+            if (_autoGamingModeEnabled == value) return;
+            _autoGamingModeEnabled = value;
+            Runtime.Journal.SetSetting("auto-gaming-mode", value.ToString());
+            Notify();
+            Status = value
+                ? "Auto Gaming Mode opt-in enabled. HyperBoostX will monitor registered direct game executables while open."
+                : "Auto Gaming Mode disabled.";
+        }
+    }
+
+    public string ReportSearch
+    {
+        get => _reportSearch;
+        set { _reportSearch = value ?? ""; Notify(); RefreshFilteredReports(); }
+    }
+    public string ErrorCodeInput
+    {
+        get => _errorCodeInput;
+        set { _errorCodeInput = value ?? ""; Notify(); CommandManager.InvalidateRequerySuggested(); }
+    }
+    public string GameSearch
+    {
+        get => _gameSearch;
+        set { _gameSearch = value ?? ""; Notify(); RefreshFilteredGames(); }
+    }
+    public string RenameGameName
+    {
+        get => _renameGameName;
+        set { _renameGameName = value ?? ""; Notify(); CommandManager.InvalidateRequerySuggested(); }
+    }
+
+    public bool IsCommandPaletteOpen
+    {
+        get => _isCommandPaletteOpen;
+        set
+        {
+            if (_isCommandPaletteOpen == value) return;
+            _isCommandPaletteOpen = value;
+            if (value) RefreshCommandPalette();
+            Notify();
+        }
+    }
+    public string CommandPaletteQuery
+    {
+        get => _commandPaletteQuery;
+        set { _commandPaletteQuery = value ?? ""; Notify(); RefreshCommandPalette(); }
+    }
+    public ObservableCollection<Navigation> CommandPaletteResults { get; } = new(AllNavigation.Take(15));
+    public Navigation? SelectedPaletteRoute { get => _selectedPaletteRoute; set { _selectedPaletteRoute = value; Notify(); } }
+
+    public ObservableCollection<PerformanceProfileSpec> AvailableProfiles { get; } = [];
+    public PerformanceProfileSpec? SelectedProfile
+    {
+        get => _selectedProfile;
+        set { _selectedProfile = value; Notify(); Notify(nameof(SelectedProfileSummary)); CommandManager.InvalidateRequerySuggested(); }
+    }
+    public string SelectedProfileSummary => SelectedProfile is {} p
+        ? $"{p.Description}\nActions: {string.Join(", ", p.ActionIds)}"
+        : Localization["SelectChangeToReview"];
+
+    public ObservableCollection<SafeProcessOption> SafeProcesses { get; } = [];
+    public SafeProcessOption? SelectedSafeProcess { get => _selectedSafeProcess; set { _selectedSafeProcess = value; Notify(); CommandManager.InvalidateRequerySuggested(); } }
+    public IReadOnlyList<string> AllowedPriorities => ProcessPriorityAction.AllowedPriorities;
+    public string SelectedPriorityClass { get => _selectedPriorityClass; set { _selectedPriorityClass = ProcessPriorityAction.AllowedPriorities.Contains(value, StringComparer.Ordinal) ? value : "Normal"; Notify(); } }
+
+    public ObservableCollection<DiscoveredGame> DiscoveredGames { get; } = [];
+    public DiscoveredGame? SelectedDiscoveredGame { get => _selectedDiscoveredGame; set { _selectedDiscoveredGame = value; Notify(); CommandManager.InvalidateRequerySuggested(); } }
+
+    public DiagnosticReport? CompareBaselineReport { get => _compareBaselineReport; set { _compareBaselineReport = value; Notify(); CommandManager.InvalidateRequerySuggested(); } }
+    public DiagnosticReport? CompareCurrentReport { get => _compareCurrentReport; set { _compareCurrentReport = value; Notify(); CommandManager.InvalidateRequerySuggested(); } }
+
+    public ObservableCollection<string> DebloatExclusions { get; } = [];
+    public string NewDebloatExclusion { get => _newDebloatExclusion; set { _newDebloatExclusion = value ?? ""; Notify(); CommandManager.InvalidateRequerySuggested(); } }
+    public string? SelectedDebloatExclusion { get => _selectedDebloatExclusion; set { _selectedDebloatExclusion = value; Notify(); CommandManager.InvalidateRequerySuggested(); } }
+
+    public ICommand OpenCommandPaletteCommand { get; private set; } = null!;
+    public ICommand CloseCommandPaletteCommand { get; private set; } = null!;
+    public ICommand ExecuteCommandPaletteSelectionCommand { get; private set; } = null!;
+    public ICommand PreviewAndApplyProfileCommand { get; private set; } = null!;
+    public ICommand DuplicateProfileCommand { get; private set; } = null!;
+    public ICommand DeleteCustomProfileCommand { get; private set; } = null!;
+    public ICommand ExportProfilesCommand { get; private set; } = null!;
+    public ICommand ImportProfilesCommand { get; private set; } = null!;
+    public ICommand RollbackSessionCommand { get; private set; } = null!;
+    public ICommand RefreshSafeProcessesCommand { get; private set; } = null!;
+    public ICommand DiscoverInstalledGamesCommand { get; private set; } = null!;
+    public ICommand AddDiscoveredGameCommand { get; private set; } = null!;
+    public ICommand BenchmarkDnsCommand { get; private set; } = null!;
+    public ICommand MemoryBenchmarkCommand { get; private set; } = null!;
+    public ICommand CompareReportsCommand { get; private set; } = null!;
+    public ICommand AddDebloatExclusionCommand { get; private set; } = null!;
+    public ICommand RemoveDebloatExclusionCommand { get; private set; } = null!;
+    public ICommand PreviewRedactedReportCommand { get; private set; } = null!;
+    public ICommand AnalyzeErrorCodeCommand { get; private set; } = null!;
+    public ICommand RenameGameCommand { get; private set; } = null!;
+    public ICommand CreateSnapshotCommand { get; private set; } = null!;
+    public ICommand CompareSnapshotCommand { get; private set; } = null!;
+    public ICommand DeleteSnapshotCommand { get; private set; } = null!;
+    public ICommand RunEmergencyReconcileCommand { get; private set; } = null!;
+    public ICommand ExportActionLogCommand { get; private set; } = null!;
+    public ICommand ExportCreatorProfileCommand { get; private set; } = null!;
+
+    private void InitializeEnhancements()
+    {
+        OpenCommandPaletteCommand = new Command(() => { CommandPaletteQuery = ""; IsCommandPaletteOpen = true; }, () => !Busy);
+        CloseCommandPaletteCommand = new Command(() => IsCommandPaletteOpen = false);
+        ExecuteCommandPaletteSelectionCommand = new Command(() =>
+        {
+            if (SelectedPaletteRoute is {} route)
+            {
+                IsCommandPaletteOpen = false;
+                Selected = route;
+            }
+        }, () => !Busy && SelectedPaletteRoute is not null);
+
+        PreviewAndApplyProfileCommand = new Command(() => Run(ApplySelectedProfileAsync), () => !Busy && IsProfilesPanel && SelectedProfile is not null);
+        DuplicateProfileCommand = new Command(() => Run(_ =>
+        {
+            if (SelectedProfile is not {} profile) return Task.CompletedTask;
+            var created = Runtime.Profiles.Duplicate(profile.Id, Runtime.Engine.Actions);
+            RefreshProfilesList(created.Id);
+            Status = $"Created custom profile '{created.Name}'.";
+            return Task.CompletedTask;
+        }), () => !Busy && IsProfilesPanel && SelectedProfile is not null);
+        DeleteCustomProfileCommand = new Command(() => Run(_ =>
+        {
+            if (SelectedProfile is not { BuiltIn: false } profile) return Task.CompletedTask;
+            if (!Confirm($"Delete custom profile '{profile.Name}'?", "Delete custom profile")) return Task.CompletedTask;
+            Runtime.Profiles.RemoveCustom(profile.Id);
+            RefreshProfilesList();
+            Status = $"Deleted custom profile '{profile.Name}'.";
+            return Task.CompletedTask;
+        }), () => !Busy && IsProfilesPanel && SelectedProfile is { BuiltIn: false });
+        ExportProfilesCommand = new Command(() => Run(_ =>
+        {
+            var dialog = new Microsoft.Win32.SaveFileDialog { Filter = "JSON|*.json", FileName = "HyperBoostX-profiles.json" };
+            if (dialog.ShowDialog() != true) return Task.CompletedTask;
+            File.WriteAllText(dialog.FileName, Runtime.Profiles.ExportCustomJson(SelectedProfile?.Id));
+            Status = "Performance profile exported to " + dialog.FileName;
+            return Task.CompletedTask;
+        }), () => !Busy && IsProfilesPanel && SelectedProfile is not null);
+        ImportProfilesCommand = new Command(() => Run(_ =>
+        {
+            var dialog = new Microsoft.Win32.OpenFileDialog { Filter = "HyperBoostX profiles|*.json", Title = "Import performance profiles" };
+            if (dialog.ShowDialog() != true) return Task.CompletedTask;
+            var count = Runtime.Profiles.ImportCustomJson(File.ReadAllText(dialog.FileName), Runtime.Engine.Actions);
+            RefreshProfilesList();
+            Status = $"Imported {count} validated custom profile(s).";
+            return Task.CompletedTask;
+        }), () => !Busy && IsProfilesPanel);
+        RollbackSessionCommand = new Command(() => Run(RollbackSelectedSessionAsync), () => !Busy && IsRestore && SelectedChange is { Recoverable: true } && !string.IsNullOrWhiteSpace(SelectedChange.Session));
+        RefreshSafeProcessesCommand = new Command(() => Run(async token =>
+        {
+            var items = await Task.Run(ProcessPriorityAction.ListSafeTargets, token);
+            SafeProcesses.Clear();
+            foreach (var item in items) SafeProcesses.Add(item);
+            SelectedSafeProcess = SafeProcesses.FirstOrDefault();
+            Status = $"{SafeProcesses.Count} non-protected current-session process(es) listed. System/security/anti-cheat/cooling processes are excluded.";
+        }), () => !Busy && IsProcesses);
+
+        DiscoverInstalledGamesCommand = new Command(() => Run(async token =>
+        {
+            var (games, report) = await GameDiscovery.DiscoverAsync(token);
+            DiscoveredGames.Clear();
+            foreach (var g in games) DiscoveredGames.Add(g);
+            SelectedDiscoveredGame = DiscoveredGames.FirstOrDefault();
+            Runtime.Journal.SaveReport(report);
+            Show(report);
+            Status = $"Game discovery completed: {games.Count} installed title(s) found across Steam, Epic, GOG, Rockstar, and Xbox.";
+        }), () => !Busy && IsGameLibrary);
+
+        AddDiscoveredGameCommand = new Command(() => Run(_ =>
+        {
+            if (SelectedDiscoveredGame is not {} item) return Task.CompletedTask;
+            if (string.IsNullOrWhiteSpace(item.Executable) || !File.Exists(item.Executable))
+                throw new HbxException("HBX-GAME-0001: Executable was not detected automatically for this title. Use 'Add executable' to select the direct game .exe.");
+            var added = Runtime.Games.Add(item.Name, item.Executable);
+            RefreshGames(added.Id);
+            Status = $"Added {added.Name} to Game Library.";
+            return Task.CompletedTask;
+        }), () => !Busy && IsGameLibrary && SelectedDiscoveredGame is not null && !HasGamingSession);
+
+        BenchmarkDnsCommand = new Command(() => Run(async token =>
+        {
+            var report = await DnsBenchmark.RunAsync(Host.Trim(), token);
+            token.ThrowIfCancellationRequested();
+            Runtime.Journal.SaveReport(report);
+            Show(report);
+            Status = "DNS benchmark completed. No Windows DNS settings were changed.";
+        }), () => !Busy && IsNetwork);
+
+        MemoryBenchmarkCommand = new Command(() => Run(async token =>
+        {
+            var report = await LocalBenchmarks.MemoryAsync(token);
+            Runtime.Journal.SaveReport(report);
+            Show(report);
+            Status = "Memory copy throughput benchmark completed and saved to Reports.";
+        }), () => !Busy);
+
+        CompareReportsCommand = new Command(() => Run(_ =>
+        {
+            if (CompareBaselineReport is null || CompareCurrentReport is null) return Task.CompletedTask;
+            var diff = ReportExport.Compare(CompareBaselineReport, CompareCurrentReport);
+            Runtime.Journal.SaveReport(diff);
+            Show(diff);
+            Status = "Before / After report comparison generated.";
+            return Task.CompletedTask;
+        }), () => !Busy && IsBeforeAfterReport && CompareBaselineReport is not null && CompareCurrentReport is not null);
+
+        AddDebloatExclusionCommand = new Command(() => Run(_ =>
+        {
+            Runtime.Debloat.AddExclusion(NewDebloatExclusion);
+            NewDebloatExclusion = "";
+            RefreshDebloatExclusions();
+            Status = "Application exclusion saved locally.";
+            return Task.CompletedTask;
+        }), () => !Busy && IsDebloat && !string.IsNullOrWhiteSpace(NewDebloatExclusion));
+
+        RemoveDebloatExclusionCommand = new Command(() => Run(_ =>
+        {
+            if (SelectedDebloatExclusion is not {} item) return Task.CompletedTask;
+            Runtime.Debloat.RemoveExclusion(item);
+            RefreshDebloatExclusions();
+            Status = "Application exclusion removed.";
+            return Task.CompletedTask;
+        }), () => !Busy && IsDebloat && SelectedDebloatExclusion is not null);
+
+        PreviewRedactedReportCommand = new Command(() =>
+        {
+            if (_report is null) return;
+            Detail = Json.Write(ReportExport.Sanitize(_report));
+            Status = "Privacy-redacted export preview generated below. Sensitive user paths/tokens are stripped.";
+        }, () => !Busy && _report is not null);
+
+        AnalyzeErrorCodeCommand = new Command(() => Run(_ =>
+        {
+            var report = StorageAndCreatorDiagnostics.AnalyzeErrorCode(ErrorCodeInput);
+            Runtime.Journal.SaveReport(report);
+            Show(report);
+            Status = $"Error code '{ErrorCodeInput.Trim()}' analyzed (read-only guidance).";
+            return Task.CompletedTask;
+        }), () => !Busy && IsRepair && !string.IsNullOrWhiteSpace(ErrorCodeInput));
+
+        RenameGameCommand = new Command(() => Run(_ =>
+        {
+            if (SelectedGame is not {} game) return Task.CompletedTask;
+            Runtime.Games.Rename(game.Id, RenameGameName);
+            RenameGameName = "";
+            RefreshGames(game.Id);
+            Status = "Game display name updated.";
+            return Task.CompletedTask;
+        }), () => !Busy && IsGameLibrary && SelectedGame is not null && !string.IsNullOrWhiteSpace(RenameGameName) && !HasGamingSession);
+
+        _autoGamingModeEnabled = bool.TryParse(Runtime.Journal.GetSetting("auto-gaming-mode"), out var agm) && agm;
+
+        CreateSnapshotCommand = new Command(() => Run(async token =>
+        {
+            var states = await Task.Run(() => CaptureLiveConfigStatesAsync(token), token);
+            var snap = Runtime.Snapshots.Save(NewSnapshotName, states);
+            RefreshSnapshots(snap.Id);
+            Status = $"Encrypted configuration snapshot '{snap.Name}' saved ({snap.CapturedStates.Count} setting(s)).";
+        }), () => !Busy && IsSnapshotCenter && !string.IsNullOrWhiteSpace(NewSnapshotName));
+
+        CompareSnapshotCommand = new Command(() => Run(async token =>
+        {
+            if (SelectedSnapshot is not {} snap) return;
+            var live = await Task.Run(() => CaptureLiveConfigStatesAsync(token), token);
+            var report = ConfigurationSnapshots.Diff(snap, live);
+            Runtime.Journal.SaveReport(report);
+            Show(report);
+            Status = $"Compared snapshot '{snap.Name}' against live Windows state.";
+        }), () => !Busy && IsSnapshotCenter && SelectedSnapshot is not null);
+
+        DeleteSnapshotCommand = new Command(() => Run(_ =>
+        {
+            if (SelectedSnapshot is not {} snap) return Task.CompletedTask;
+            if (!Confirm($"Delete snapshot '{snap.Name}'?", "Delete snapshot")) return Task.CompletedTask;
+            Runtime.Snapshots.Remove(snap.Id);
+            RefreshSnapshots();
+            Status = $"Snapshot '{snap.Name}' deleted.";
+            return Task.CompletedTask;
+        }), () => !Busy && IsSnapshotCenter && SelectedSnapshot is not null);
+
+        RunEmergencyReconcileCommand = new Command(() => Run(async token =>
+        {
+            var report = await Task.Run(() =>
+            {
+                token.ThrowIfCancellationRequested();
+                Runtime.Journal.Reconcile();
+                var integrity = Runtime.Journal.IntegrityCheck();
+                var history = Runtime.Journal.History(10000);
+                var pending = history.Count(c => c.NeedsRecovery);
+                var recoverable = history.Count(c => c.Recoverable);
+                return new DiagnosticReport("Emergency Recovery", DateTimeOffset.UtcNow,
+                [
+                    new("SQLite integrity check", integrity, "PRAGMA quick_check", "Direct", "Available"),
+                    new("Journal reconciliation", "Completed", "Journal.Reconcile()", "Direct", "Available"),
+                    new("Pending / RecoveryRequired items", pending.ToString(), "SQLite action journal", "Direct", "Available"),
+                    new("Recoverable managed changes", recoverable.ToString(), "SQLite action journal", "Direct", "Available"),
+                    new("Recovery CLI", "hbx.exe history / hbx.exe rollback", "Packaged alongside desktop app", "Guidance", "Available")
+                ], []);
+            }, token);
+            Runtime.Journal.SaveReport(report);
+            Show(report);
+            RefreshHistory();
+            Status = "Emergency recovery reconciliation and SQLite integrity check completed.";
+        }), () => !Busy && IsEmergencyRecovery);
+
+        ExportActionLogCommand = new Command(() => Run(_ =>
+        {
+            var dialog = new Microsoft.Win32.SaveFileDialog { Filter = "JSON|*.json", FileName = $"HyperBoostX-action-log-{DateTime.Now:yyyyMMdd-HHmmss}.json" };
+            if (dialog.ShowDialog() != true) return Task.CompletedTask;
+            var entries = Runtime.Journal.History(10000);
+            File.WriteAllText(dialog.FileName, Json.Write(new { SchemaVersion = 1, ExportedAtUtc = DateTimeOffset.UtcNow, Count = entries.Count, Changes = entries }));
+            Status = $"Exported {entries.Count} action journal record(s) to {dialog.FileName}";
+            return Task.CompletedTask;
+        }), () => !Busy && IsRestore);
+
+        ExportCreatorProfileCommand = new Command(() => Run(async token =>
+        {
+            var dialog = new Microsoft.Win32.SaveFileDialog { Filter = "JSON|*.json", FileName = $"HyperBoostX-creator-profile-{DateTime.Now:yyyyMMdd-HHmmss}.json" };
+            if (dialog.ShowDialog() != true) return;
+            var facts = await Task.Run(() => StorageAndCreatorDiagnostics.ReadCreatorCapabilities(token), token);
+            File.WriteAllText(dialog.FileName, Json.Write(new { SchemaVersion = 1, ExportedAtUtc = DateTimeOffset.UtcNow, Surface = Title, Capabilities = facts }));
+            Status = $"Creator & streaming capability profile exported to {dialog.FileName}";
+        }), () => !Busy && IsCreatorRoute);
+    }
+
+    private async Task<Dictionary<string, string>> CaptureLiveConfigStatesAsync(CancellationToken token)
+    {
+        var states = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var action in RegistryAction.CreateAll().Where(a => a.Info.Id.EndsWith(".disable", StringComparison.Ordinal)))
+        {
+            token.ThrowIfCancellationRequested();
+            try { states[action.Info.Name] = (await action.ReadAsync("", token)).ToString(); }
+            catch { states[action.Info.Name] = "Unavailable"; }
+        }
+        try { states["Active Power Plan"] = PowerAction.Current(); } catch { states["Active Power Plan"] = "Unavailable"; }
+        try { states["HKCU Startup Entries"] = Diagnostics.StartupEntries().Count.ToString(); } catch { states["HKCU Startup Entries"] = "Unavailable"; }
+        return states;
+    }
+
+    private void RefreshSnapshots(string? selectedId = null)
+    {
+        selectedId ??= SelectedSnapshot?.Id;
+        Snapshots.Clear();
+        foreach (var s in Runtime.Snapshots.List()) Snapshots.Add(s);
+        SelectedSnapshot = Snapshots.FirstOrDefault(s => s.Id == selectedId) ?? Snapshots.FirstOrDefault();
+    }
+
+    private void RefreshFilteredReports()
+    {
+        var query = _reportSearch.Trim();
+        var current = _report;
+        Reports.Clear();
+        foreach (var r in Runtime.Journal.Reports().Where(r => query.Length == 0 || r.Center.Contains(query, StringComparison.OrdinalIgnoreCase) || r.DisplayName.Contains(query, StringComparison.OrdinalIgnoreCase)))
+            Reports.Add(r);
+        if (current is not null && Reports.Contains(current)) SelectedReport = current;
+        else if (Reports.FirstOrDefault() is {} first) SelectedReport = first;
+    }
+
+    private void RefreshFilteredGames()
+    {
+        var query = _gameSearch.Trim();
+        var selectedId = SelectedGame?.Id;
+        Games.Clear();
+        foreach (var g in Runtime.Games.List().Where(g => query.Length == 0 || g.Name.Contains(query, StringComparison.OrdinalIgnoreCase) || g.Executable.Contains(query, StringComparison.OrdinalIgnoreCase)))
+            Games.Add(g);
+        SelectedGame = Games.FirstOrDefault(g => g.Id == selectedId) ?? Games.FirstOrDefault();
+    }
+
+    private void RefreshCommandPalette()
+    {
+        var query = _commandPaletteQuery.Trim();
+        var matches = query.Length == 0
+            ? AllNavigation.Take(20)
+            : AllNavigation.Where(n => (n.Name + " " + n.Group + " " + n.Aliases).Contains(query, StringComparison.OrdinalIgnoreCase)).Take(25);
+        CommandPaletteResults.Clear();
+        foreach (var item in matches) CommandPaletteResults.Add(item);
+        SelectedPaletteRoute = CommandPaletteResults.FirstOrDefault();
+    }
+
+    private void RefreshProfilesList(string? selectedId = null)
+    {
+        selectedId ??= SelectedProfile?.Id;
+        AvailableProfiles.Clear();
+        foreach (var profile in Runtime.Profiles.All()) AvailableProfiles.Add(profile);
+        SelectedProfile = AvailableProfiles.FirstOrDefault(p => p.Id == selectedId) ?? AvailableProfiles.FirstOrDefault();
+    }
+
+    private void LoadEnhancementsPage()
+    {
+        if (IsProfilesPanel) RefreshProfilesList();
+        if (IsProcesses)
+        {
+            SafeProcesses.Clear();
+            try
+            {
+                foreach (var item in ProcessPriorityAction.ListSafeTargets()) SafeProcesses.Add(item);
+                SelectedSafeProcess = SafeProcesses.FirstOrDefault();
+            }
+            catch (Exception e) { Status = ReportExport.Redact(e.Message); }
+        }
+        if (IsBeforeAfterReport)
+        {
+            Reports.Clear();
+            foreach (var r in Runtime.Journal.Reports()) Reports.Add(r);
+            CompareCurrentReport = Reports.FirstOrDefault();
+            CompareBaselineReport = Reports.Skip(1).FirstOrDefault() ?? CompareCurrentReport;
+        }
+        if (IsDebloat) RefreshDebloatExclusions();
+        if (IsStartup)
+        {
+            StartupFolderItems.Clear();
+            foreach (var item in Runtime.StartupFolder.ListItems().Where(i => !i.Protected)) StartupFolderItems.Add(item);
+            SelectedStartupFolderItem = StartupFolderItems.FirstOrDefault();
+        }
+        if (IsSnapshotCenter) RefreshSnapshots();
+        foreach (var name in new[] { nameof(IsProfilesPanel), nameof(IsProcesses), nameof(IsBeforeAfterReport), nameof(IsDebloat), nameof(IsSnapshotCenter), nameof(IsEmergencyRecovery), nameof(IsAutoGamingMode), nameof(IsCreatorRoute), nameof(SelectedProfileSummary) }) Notify(name);
+    }
+
+    private void RefreshDebloatExclusions()
+    {
+        DebloatExclusions.Clear();
+        foreach (var item in Runtime.Debloat.Exclusions()) DebloatExclusions.Add(item);
+        SelectedDebloatExclusion = DebloatExclusions.FirstOrDefault();
+    }
+
+    private async Task ApplySelectedProfileAsync(CancellationToken token)
+    {
+        if (SelectedProfile is not {} profile) return;
+        var summary = await Task.Run(() => PerformanceProfiles.PreviewAsync(profile, Runtime.Engine, token), token);
+        if (summary.Conflicts.Count > 0) throw new HbxException(string.Join("\n", summary.Conflicts));
+        if (summary.Previews.Count == 0)
+        {
+            Status = "No compatible changes available for this profile: " + string.Join("; ", summary.SkippedReasons);
+            return;
+        }
+        var lines = summary.Previews.Select(p => $"• {p.ActionId}: {p.Before} → {p.Desired}");
+        var skipped = summary.SkippedReasons.Count == 0 ? "" : "\n\nSkipped (unavailable/blocked):\n" + string.Join("\n", summary.SkippedReasons.Select(r => "• " + r));
+        if (!Confirm($"Profile: {profile.Name}\n{profile.Description}\n\nPlanned changes ({summary.Previews.Count}):\n{string.Join("\n", lines)}{skipped}\n\nEvery change is backed up with DPAPI and can be rolled back together from Restore. No FPS gain is promised.\n\nApprove and apply this batch?", "Preview performance profile"))
+            return;
+        var result = await Task.Run(() => Runtime.Engine.ApplyBatchAsync(summary.Previews, true, null, token), token);
+        Status = result.Summary;
+        Detail = Json.Write(result);
+        RefreshHistory();
+    }
+
+    private async Task RollbackSelectedSessionAsync(CancellationToken token)
+    {
+        if (SelectedChange is not {} change || string.IsNullOrWhiteSpace(change.Session)) return;
+        var count = History.Count(c => c.Session == change.Session && c.Recoverable);
+        if (!Confirm($"Roll back all {count} recoverable change(s) in batch session {change.Session}?\n\nExternal modifications are preserved and flagged as ConflictDetected.", "Confirm batch session rollback"))
+            return;
+        var result = await Task.Run(() => Runtime.Engine.RollbackSessionAsync(change.Session, true, token), token);
+        Status = result.Summary;
+        Detail = Json.Write(result);
+        RefreshHistory();
+    }
+
+    public void ApplyResponsiveWidth(double width)
+    {
+        var compact = width > 0 && width < 900;
+        if (compact && !_sidebarCollapsed)
+        {
+            _sidebarCollapsed = true;
+            Notify(nameof(SidebarCollapsed));
+            Notify(nameof(SidebarWidth));
+        }
+    }
+}

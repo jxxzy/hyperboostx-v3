@@ -1,4 +1,4 @@
-﻿{
+{
   "SchemaVersion": 1,
   "ActionRegistryVersion": 1,
   "Actions": [
@@ -8,10 +8,11 @@
       "Center": "Optimize",
       "Description": "Turn off Windows transparency. This changes appearance; an FPS gain is not promised.",
       "Scope": "Current user",
-      "Risk": "Low \u00B7 reversible",
+      "Risk": "Low · reversible",
       "Restart": "Sign out or restart affected app if needed",
       "Source": "Windows HKCU Registry",
-      "Reversible": true
+      "Reversible": true,
+      "RequiresElevation": false
     },
     {
       "Id": "windows.visual.transparency.enable",
@@ -19,32 +20,107 @@
       "Center": "Optimize",
       "Description": "Enable Windows transparency for this user.",
       "Scope": "Current user",
-      "Risk": "Low \u00B7 reversible",
+      "Risk": "Low · reversible",
       "Restart": "Sign out or restart affected app if needed",
       "Source": "Windows HKCU Registry",
-      "Reversible": true
+      "Reversible": true,
+      "RequiresElevation": false
+    },
+    {
+      "Id": "windows.visual.taskbar_animations.disable",
+      "Name": "Disable taskbar animations",
+      "Center": "Optimize",
+      "Description": "Disable taskbar hover and movement animations for this user. Visual preference only; FPS gain is not promised.",
+      "Scope": "Current user",
+      "Risk": "Low · reversible",
+      "Restart": "Sign out or restart affected app if needed",
+      "Source": "Windows HKCU Registry",
+      "Reversible": true,
+      "RequiresElevation": false
+    },
+    {
+      "Id": "windows.visual.taskbar_animations.enable",
+      "Name": "Enable taskbar animations",
+      "Center": "Optimize",
+      "Description": "Enable taskbar animations for this user.",
+      "Scope": "Current user",
+      "Risk": "Low · reversible",
+      "Restart": "Sign out or restart affected app if needed",
+      "Source": "Windows HKCU Registry",
+      "Reversible": true,
+      "RequiresElevation": false
     },
     {
       "Id": "gaming.capture.disable",
       "Name": "Disable game capture preference",
       "Center": "Gaming",
-      "Description": "Disable the current user\u0027s game capture preference. Other capture applications remain independent. Restart the game to evaluate behavior.",
+      "Description": "Disable the current user's game capture preference. Other capture applications remain independent. Restart the game to evaluate behavior.",
       "Scope": "Current user",
-      "Risk": "Low \u00B7 reversible",
+      "Risk": "Low · reversible",
       "Restart": "Sign out or restart affected app if needed",
       "Source": "Windows HKCU Registry",
-      "Reversible": true
+      "Reversible": true,
+      "RequiresElevation": false
     },
     {
       "Id": "gaming.capture.enable",
       "Name": "Enable game capture preference",
       "Center": "Gaming",
-      "Description": "Enable the current user\u0027s Windows game capture preference.",
+      "Description": "Enable the current user's Windows game capture preference.",
       "Scope": "Current user",
-      "Risk": "Low \u00B7 reversible",
+      "Risk": "Low · reversible",
       "Restart": "Sign out or restart affected app if needed",
       "Source": "Windows HKCU Registry",
-      "Reversible": true
+      "Reversible": true,
+      "RequiresElevation": false
+    },
+    {
+      "Id": "windows.gamemode.enable",
+      "Name": "Enable Windows Game Mode",
+      "Center": "Gaming",
+      "Description": "Enable Windows Game Mode preference for this user. Actual frame-time effect depends on the game and hardware.",
+      "Scope": "Current user",
+      "Risk": "Low · reversible",
+      "Restart": "Sign out or restart affected app if needed",
+      "Source": "Windows HKCU Registry",
+      "Reversible": true,
+      "RequiresElevation": false
+    },
+    {
+      "Id": "windows.gamemode.disable",
+      "Name": "Disable Windows Game Mode",
+      "Center": "Gaming",
+      "Description": "Disable Windows Game Mode preference for this user.",
+      "Scope": "Current user",
+      "Risk": "Low · reversible",
+      "Restart": "Sign out or restart affected app if needed",
+      "Source": "Windows HKCU Registry",
+      "Reversible": true,
+      "RequiresElevation": false
+    },
+    {
+      "Id": "windows.privacy.advertising_id.disable",
+      "Name": "Disable Windows advertising ID",
+      "Center": "Security",
+      "Description": "Disable the per-user Windows advertising ID preference. Does not weaken Defender, Firewall, or Windows Update.",
+      "Scope": "Current user",
+      "Risk": "Low · reversible",
+      "Restart": "Sign out or restart affected app if needed",
+      "Source": "Windows HKCU Registry",
+      "Reversible": true,
+      "RequiresElevation": false
+    },
+    {
+      "Id": "windows.privacy.advertising_id.enable",
+      "Name": "Enable Windows advertising ID",
+      "Center": "Security",
+      "Description": "Re-enable the per-user Windows advertising ID preference.",
+      "Scope": "Current user",
+      "Risk": "Low · reversible",
+      "Restart": "Sign out or restart affected app if needed",
+      "Source": "Windows HKCU Registry",
+      "Reversible": true,
+      "RequiresElevation": false
     },
     {
       "Id": "windows.power.set_plan",
@@ -52,10 +128,11 @@
       "Center": "Power",
       "Description": "Select an existing Windows power plan. Higher performance plans can increase heat and battery use. OEM software may override this setting.",
       "Scope": "Current user / PC power policy",
-      "Risk": "Medium \u00B7 reversible",
+      "Risk": "Medium · reversible",
       "Restart": "No restart",
       "Source": "PowrProf API",
-      "Reversible": true
+      "Reversible": true,
+      "RequiresElevation": false
     },
     {
       "Id": "startup.current_user.disable",
@@ -63,10 +140,11 @@
       "Center": "Startup",
       "Description": "Remove the selected HKCU Run value after backing up its exact command and type. Restore is blocked if another program recreates it differently.",
       "Scope": "Current user",
-      "Risk": "Medium \u00B7 reversible",
+      "Risk": "Medium · reversible",
       "Restart": "Next sign-in",
       "Source": "HKCU Run",
-      "Reversible": true
+      "Reversible": true,
+      "RequiresElevation": false
     },
     {
       "Id": "storage.temp.quarantine",
@@ -74,10 +152,251 @@
       "Center": "Cleanup",
       "Description": "Move one selected .tmp file older than 7 days into local recovery quarantine. Contents are preserved, not erased. Restore verifies SHA-256 and never overwrites a new file. Quarantine does not reclaim disk space until separately managed.",
       "Scope": "Current user's temporary folder",
-      "Risk": "Moderate \u00B7 reversible",
+      "Risk": "Moderate · reversible",
       "Restart": "None",
       "Source": "Native filesystem + SHA-256",
-      "Reversible": true
+      "Reversible": true,
+      "RequiresElevation": false
+    },
+    {
+      "Id": "network.dns.set_profile",
+      "Name": "Set adapter DNS profile",
+      "Center": "Network",
+      "Description": "Set an explicitly selected adapter to automatic DNS or a compiled public-resolver preset. This does not promise lower latency and may affect name resolution.",
+      "Scope": "Selected PC network adapter",
+      "Risk": "Medium · reversible",
+      "Restart": "Reconnect the adapter if applications retain cached results",
+      "Source": "Win32_NetworkAdapterConfiguration WMI",
+      "Reversible": true,
+      "RequiresElevation": true
+    },
+    {
+      "Id": "process.priority.set",
+      "Name": "Set safe process priority",
+      "Center": "Processes",
+      "Description": "Adjust CPU scheduling priority (BelowNormal, Normal, or AboveNormal) for a selected non-protected current-session process. Validated by PID, process start time, and session ID. RealTime priority and system/security/anti-cheat/cooling processes are blocked.",
+      "Scope": "Selected current-session process (runtime only)",
+      "Risk": "Medium · reversible",
+      "Restart": "Applies until process exits or is restored",
+      "Source": "Windows Process API (PriorityClass)",
+      "Reversible": true,
+      "RequiresElevation": false
+    },
+    {
+      "Id": "windows.privacy.tailored_experiences.disable",
+      "Name": "Disable Windows tailored experiences",
+      "Center": "Security",
+      "Description": "Disable per-user tailored tips and recommendations based on diagnostic data. Does not weaken Windows security.",
+      "Scope": "Current user",
+      "Risk": "Low · reversible",
+      "Restart": "Sign out or restart affected app if needed",
+      "Source": "Windows HKCU Registry",
+      "Reversible": true,
+      "RequiresElevation": false
+    },
+    {
+      "Id": "windows.privacy.tailored_experiences.enable",
+      "Name": "Enable Windows tailored experiences",
+      "Center": "Security",
+      "Description": "Re-enable per-user Windows tailored experiences.",
+      "Scope": "Current user",
+      "Risk": "Low · reversible",
+      "Restart": "Sign out or restart affected app if needed",
+      "Source": "Windows HKCU Registry",
+      "Reversible": true,
+      "RequiresElevation": false
+    },
+    {
+      "Id": "windows.privacy.app_launch_tracking.disable",
+      "Name": "Disable Start app launch tracking",
+      "Center": "Security",
+      "Description": "Disable tracking of app launches to improve Start and search results for this user.",
+      "Scope": "Current user",
+      "Risk": "Low · reversible",
+      "Restart": "Sign out or restart affected app if needed",
+      "Source": "Windows HKCU Registry",
+      "Reversible": true,
+      "RequiresElevation": false
+    },
+    {
+      "Id": "windows.privacy.app_launch_tracking.enable",
+      "Name": "Enable Start app launch tracking",
+      "Center": "Security",
+      "Description": "Re-enable Start app launch tracking for this user.",
+      "Scope": "Current user",
+      "Risk": "Low · reversible",
+      "Restart": "Sign out or restart affected app if needed",
+      "Source": "Windows HKCU Registry",
+      "Reversible": true,
+      "RequiresElevation": false
+    },
+    {
+      "Id": "windows.privacy.online_speech.disable",
+      "Name": "Disable online speech recognition",
+      "Center": "Security",
+      "Description": "Disable per-user cloud-based online speech recognition preference.",
+      "Scope": "Current user",
+      "Risk": "Low · reversible",
+      "Restart": "Sign out or restart affected app if needed",
+      "Source": "Windows HKCU Registry",
+      "Reversible": true,
+      "RequiresElevation": false
+    },
+    {
+      "Id": "windows.privacy.online_speech.enable",
+      "Name": "Enable online speech recognition",
+      "Center": "Security",
+      "Description": "Re-enable per-user cloud-based online speech recognition preference.",
+      "Scope": "Current user",
+      "Risk": "Low · reversible",
+      "Restart": "Sign out or restart affected app if needed",
+      "Source": "Windows HKCU Registry",
+      "Reversible": true,
+      "RequiresElevation": false
+    },
+    {
+      "Id": "windows.notifications.tips.disable",
+      "Name": "Disable Windows tips & suggestions",
+      "Center": "Optimize",
+      "Description": "Disable Windows tips, tricks, and suggestions notifications for this user. Preference only; no FPS gain is promised.",
+      "Scope": "Current user",
+      "Risk": "Low · reversible",
+      "Restart": "Sign out or restart affected app if needed",
+      "Source": "Windows HKCU Registry",
+      "Reversible": true,
+      "RequiresElevation": false
+    },
+    {
+      "Id": "windows.notifications.tips.enable",
+      "Name": "Enable Windows tips & suggestions",
+      "Center": "Optimize",
+      "Description": "Re-enable Windows tips and suggestions notifications for this user.",
+      "Scope": "Current user",
+      "Risk": "Low · reversible",
+      "Restart": "Sign out or restart affected app if needed",
+      "Source": "Windows HKCU Registry",
+      "Reversible": true,
+      "RequiresElevation": false
+    },
+    {
+      "Id": "windows.gaming.gamebar_tips.disable",
+      "Name": "Disable Game Bar startup tips",
+      "Center": "Gaming",
+      "Description": "Hide the Windows Game Bar startup tips banner for this user. Does not remove Game Bar.",
+      "Scope": "Current user",
+      "Risk": "Low · reversible",
+      "Restart": "Sign out or restart affected app if needed",
+      "Source": "Windows HKCU Registry",
+      "Reversible": true,
+      "RequiresElevation": false
+    },
+    {
+      "Id": "windows.gaming.gamebar_tips.enable",
+      "Name": "Enable Game Bar startup tips",
+      "Center": "Gaming",
+      "Description": "Re-enable the Windows Game Bar startup tips banner for this user.",
+      "Scope": "Current user",
+      "Risk": "Low · reversible",
+      "Restart": "Sign out or restart affected app if needed",
+      "Source": "Windows HKCU Registry",
+      "Reversible": true,
+      "RequiresElevation": false
+    },
+    {
+      "Id": "windows.storage.storage_sense.enable",
+      "Name": "Enable Windows Storage Sense",
+      "Center": "Storage",
+      "Description": "Enable Windows Storage Sense per-user policy so Windows manages temporary storage according to your Windows Settings.",
+      "Scope": "Current user",
+      "Risk": "Low · reversible",
+      "Restart": "Sign out or restart affected app if needed",
+      "Source": "Windows HKCU Registry",
+      "Reversible": true,
+      "RequiresElevation": false
+    },
+    {
+      "Id": "windows.storage.storage_sense.disable",
+      "Name": "Disable Windows Storage Sense",
+      "Center": "Storage",
+      "Description": "Disable Windows Storage Sense per-user policy.",
+      "Scope": "Current user",
+      "Risk": "Low · reversible",
+      "Restart": "Sign out or restart affected app if needed",
+      "Source": "Windows HKCU Registry",
+      "Reversible": true,
+      "RequiresElevation": false
+    },
+    {
+      "Id": "process.affinity.set",
+      "Name": "Set safe process CPU affinity",
+      "Center": "Processes",
+      "Description": "Adjust logical-processor affinity mask for a selected non-protected current-session process. Validated by PID, start time, and session ID. System, security, anti-cheat, and cooling processes are blocked.",
+      "Scope": "Selected current-session process (runtime only)",
+      "Risk": "Medium · reversible",
+      "Restart": "Applies until process exits or is restored",
+      "Source": "Windows Process API (ProcessorAffinity)",
+      "Reversible": true,
+      "RequiresElevation": false
+    },
+    {
+      "Id": "startup.folder.disable",
+      "Name": "Disable selected Startup folder item",
+      "Center": "Startup",
+      "Description": "Move one selected non-protected file from the current user's Windows Startup folder into local recovery quarantine with SHA-256 verification. Restore returns the exact file without overwriting new files.",
+      "Scope": "Current user Startup folder",
+      "Risk": "Medium · reversible",
+      "Restart": "Next sign-in",
+      "Source": "User Startup folder + SHA-256",
+      "Reversible": true,
+      "RequiresElevation": false
+    },
+    {
+      "Id": "windows.visual.selection_shadow.disable",
+      "Name": "Disable translucent selection rectangle",
+      "Center": "Optimize",
+      "Description": "Disable translucent File Explorer selection rectangle for this user. Visual preference only; no FPS gain is promised.",
+      "Scope": "Current user",
+      "Risk": "Low · reversible",
+      "Restart": "Sign out or restart affected app if needed",
+      "Source": "Windows HKCU Registry",
+      "Reversible": true,
+      "RequiresElevation": false
+    },
+    {
+      "Id": "windows.visual.selection_shadow.enable",
+      "Name": "Enable translucent selection rectangle",
+      "Center": "Optimize",
+      "Description": "Re-enable translucent File Explorer selection rectangle for this user.",
+      "Scope": "Current user",
+      "Risk": "Low · reversible",
+      "Restart": "Sign out or restart affected app if needed",
+      "Source": "Windows HKCU Registry",
+      "Reversible": true,
+      "RequiresElevation": false
+    },
+    {
+      "Id": "windows.explorer.sync_notifications.disable",
+      "Name": "Disable File Explorer sync provider notifications",
+      "Center": "Optimize",
+      "Description": "Disable promotional sync provider banners inside File Explorer for this user. Does not disable OneDrive sync.",
+      "Scope": "Current user",
+      "Risk": "Low · reversible",
+      "Restart": "Sign out or restart affected app if needed",
+      "Source": "Windows HKCU Registry",
+      "Reversible": true,
+      "RequiresElevation": false
+    },
+    {
+      "Id": "windows.explorer.sync_notifications.enable",
+      "Name": "Enable File Explorer sync provider notifications",
+      "Center": "Optimize",
+      "Description": "Re-enable File Explorer sync provider notifications for this user.",
+      "Scope": "Current user",
+      "Risk": "Low · reversible",
+      "Restart": "Sign out or restart affected app if needed",
+      "Source": "Windows HKCU Registry",
+      "Reversible": true,
+      "RequiresElevation": false
     }
   ],
   "DiagnosticCenters": [
@@ -156,6 +475,10 @@
         {
           "Name": "Windows Storage Settings",
           "Destination": "ms-settings:storagesense"
+        },
+        {
+          "Name": "Optimize Drives",
+          "Destination": "dfrgui.exe"
         },
         {
           "Name": "Disk Cleanup",

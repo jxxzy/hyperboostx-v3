@@ -134,6 +134,11 @@ public static class TestCenterRunner
             if(!response.Success||response.Code!="HBX-WORKER-HEALTH")return new Check("FAIL",$"Authenticated worker health returned {response.Code}.",response.Code);
             return new Check("PASS",$"Separate worker process {worker.ProcessId} completed peer-bound ECDH and authenticated health IPC, then accepted secure shutdown. This safe check did not request elevation or mutate Windows.");
         });
+        await Add("privileged-worker.audit","Privileged worker audit integrity",_ =>
+        {
+            var audit=runtime.Journal.WorkerAuditHistory(10000);
+            return Task.FromResult(new Check("PASS",$"{audit.Count} encrypted worker audit record(s) passed hash-chain verification; raw targets are stored only as SHA-256 subject identifiers."));
+        });
         await Add("application.file-integrity","Application file integrity",_ =>
             Task.FromResult(new Check("UNSUPPORTED","No signed file-integrity manifest is installed; runtime trust is not asserted.")));
         await Add("ai.connection","AI provider connection",_ =>

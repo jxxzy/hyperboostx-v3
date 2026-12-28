@@ -179,3 +179,72 @@ Run `dotnet test HyperBoostX.sln -c Release` after feature tests and use the iso
 - Experiment reports calculate means and sample counts per variant and deltas against measured variant A. SSD/RAM variants are never simulated; users must record actual measurements, and reports explicitly reject causal conclusions without controlled methodology.
 - Core persistence/report validation and route tests bring the suite to 174/174. Packaged UI smoke saved a variant A trial, waited for analysis availability, rendered the summary, and passed 73/73 routes. Evidence: `artifacts/ui-research-smoke-7fd53e99464041c1a84329c1188b6af2`.
 - Traceability contains 4,051 requirements, 78 `IMPLEMENTED_VERIFIED`, 5 `PARTIAL_VERIFIED`, and 3,973 mandatory requirements not verified.
+
+## Continuation (2026-11-16) — safe automation and MSI analysis
+
+- Implemented opt-in in-app automation with allowlisted `SmartScan`, read-only `CleanupScan`, and local `Reminder` actions. Rules start paused, support validated intervals/conditions/cooldowns, pause/remove/emergency-stop, and retain encrypted execution history. Arbitrary commands/scripts and unattended mutations are structurally rejected.
+- Implemented MSI Safe Optimizer inventory for MSI Center, Mystic Light, LEDKeeper and Dragon Center signatures across processes, services and installed applications. It measures running-process CPU/memory, reports service dependencies, and enforces cooling/fan/pump/thermal exclusions without stopping anything.
+- Full suite passed 187/187. Published UI smoke created/enabled/emergency-stopped an automation rule, invoked MSI analysis, and passed 73/73 routes. Evidence: `artifacts/ui-automation-smoke-ce5ea22273c8403a8ec497715716e441` and `artifacts/ui-msi-smoke-b61d344fee7e46029922b8c00edb8132`.
+- Traceability contains 4,052 requirements, 96 `IMPLEMENTED_VERIFIED`, 5 `PARTIAL_VERIFIED`, and 3,956 mandatory requirements not verified. Changes remain uncommitted per owner instruction pending final audit readiness.
+
+## Continuation (2026-11-16) — local trust review and network profile diagnostics
+
+- Extended installed-application discovery with bounded current-user MSIX/AppX package inventory and deduplication alongside the existing registry providers.
+- Implemented a non-executing Update Center inspector with SHA-256, file version, Authenticode certificate, and WinVerifyTrust evidence. It never downloads, executes, installs, or replaces a package.
+- Implemented a fail-closed Plugin Manager reviewer with strict `plugin.json` parsing, app-version compatibility, permission allowlisting, hash/trust evidence, traversal/reparse/size bounds, and no assembly loading.
+- Implemented measured Balanced/Gaming network profile previews using adapter, IP, DHCP/DNS, Windows network-profile, and optional gateway latency evidence. No DNS, QoS, MTU, offload, or registry mutation is performed.
+- Full suite passed 199/199. Packaged UI smoke passed 73/73 routes for trust review and Network Profiles. Evidence: `artifacts/ui-trust-smoke-969949270aa947619111f8e5fb5de983` and `artifacts/ui-network-profiles-smoke-1e22b4d72816437ea504466851726663`.
+- Current package hashes: setup `B5DFCD695F036C1E15C4F18B9C37FCD9A0FCBEF7D4749F0BA3A8827C9E5025C6`; portable `9BA6BFE6CF481C0CC48EEBE497BA1C498ED1C4F54BAA5141793D5545A7FF3638`.
+- Traceability currently contains 4,052 requirements: 111 `IMPLEMENTED_VERIFIED`, 5 `PARTIAL_VERIFIED`, 58 `UI_BOUND_NOT_FEATURE_VERIFIED`, and 3,941 mandatory requirements not verified. Stable remains blocked; changes remain uncommitted pending owner audit readiness.
+
+## Continuation (2026-11-16) — official prototype audit and six-component health score
+
+- Exercised the official hosted prototype in Google Chrome through Playwright: all 73 navigation routes, dark/light themes, Splash, Installer Wizard, Update Wizard, four onboarding steps, Action Review, and Command Palette. The reconciled count is 73 routes plus three distribution surfaces = 76. Evidence contains 152 screenshots under the latest `artifacts/prototype-audit-*` directory.
+- Added reproducible audit tooling and canonical outputs: `PROTOTYPE_INTERACTION_AUDIT.md`, `PROTOTYPE_FEATURE_INVENTORY.json`, `PROTOTYPE_TO_PRODUCTION_MATRIX.csv`, `PROTOTYPE_SCREENSHOT_MANIFEST.json`, `VISUAL_PARITY_REPORT.md`, and `FUNCTIONAL_PARITY_REPORT.md`.
+- Exact metadata mapping is 73/73. Native functional classification is now 24 Implemented, 49 Limited, 0 Unsupported, and 0 missing; the reports explicitly keep those 49 Limited routes as release blockers.
+- Upgraded HyperBoost Score from a partial three-input calculation to HBX-HEALTH-SCORE-2: measured CPU and memory headroom, network sampling readiness, Windows GPU/driver readiness, system-volume free-space readiness, and bounded 24-hour System error-event reliability. Missing providers are excluded and coverage remains explicit.
+- Focused live-provider verification passed, and the full suite passed 205/205. No package commit, push, or Stable claim was made; owner audit remains required.
+
+## Continuation (2026-11-16) — rebuilt candidate and native UI gate
+
+- Rebuilt the self-contained desktop app, CLI, worker, NSIS installer, and portable archive after the health-score changes. The packaging test run passed 205/205.
+- Hardened the native Settings smoke workflow to interact with the standard Windows file dialog and Yes/No confirmation as distinct controls instead of relying on timing-sensitive keystrokes or an unverified popup command.
+- The latest published executable passed all 73 native navigation routes, settings export/privacy, import cancellation and approval, reset decline and approval, persistence after restart, same-data single-instance activation, and distinct-data instance isolation. Evidence: `artifacts/ui-final-smoke-0c33357a121a429f8357a856572ddd07`.
+- Security Health is now classified independently as implemented because its complete five-item reference scope is backed by real read-only Windows providers; Privacy Center remains Limited. Full suite: 206/206. Route parity: 25 Implemented, 48 Limited, 0 Unsupported.
+- Candidate hashes are setup `FD7A7DA5A56A1AC2154921CA13BA0966D562423C4C1DD1516DCBDFE698800CFB` and portable `606FDD8E2B3D0664A6CD2E131660FC5C2636B9C9894A991F35C9B583E1F56745`. The installer remains `NotSigned`; Stable remains blocked by the documented functional, signing, installer-lifecycle, hardware-matrix, and long-run gates.
+- Privileged Worker now exposes only typed `action.preview`, `action.apply`, `action.verify`, and `action.rollback` operations over authenticated IPC. These reuse the production ActionEngine lifecycle (allowlisted IDs, validation, durable journal, state recheck, explicit approval, read-back verification, and rollback) and reject unknown fields or generic command payloads. Fixture tests cover success, approval denial, stale-preview denial, verification, rollback, and injection-shaped payload rejection; the real worker process test confirms an unregistered action is denied. Full suite: 209/209. No privileged Windows mutation was executed on the owner host.
+- Packaging was rebuilt after the worker integration. Current SHA-256: setup `1675116013FC80B0CED931396A3071B27D23576B65E77FF16EE222223550B859`; portable `377029D42B7D24CFC022E2D3D4B5B155DC96D4F9619BDA9008F39FA8E5599770`. Authenticode remains `NotSigned`, so this is an audit candidate, not a Stable release.
+
+## Continuation (2026-12-27) — Batch profiles, 15 actions, real GPU/game/DNS/memory providers, responsive UI, SBOM & installer lifecycle smoke
+
+- Fixed two real host-exposed defects: `DnsProfileAction.Adapters()` now intersects with `Win32_NetworkAdapterConfiguration WHERE IPEnabled=TRUE` (eliminating `HBX-DNS-0002` on non-IP adapters), and `Diagnostics.StartupEntries()` now handles per-hive `SecurityException`/`UnauthorizedAccessException` gracefully.
+- Expanded the registered reversible action catalog from 8 to **15** typed ActionIds: added `windows.gamemode.enable/disable`, `windows.visual.taskbar_animations.enable/disable`, `windows.privacy.advertising_id.enable/disable`, and `process.priority.set` (with PID + process start-time + Windows session validation and `SafetyGuard.ProtectedProcess` protection).
+- Added `ActionEngine.ApplyBatchAsync` (with partial-failure compensation) and `ActionEngine.RollbackSessionAsync`, plus `PerformanceProfiles` (12 built-in profiles + encrypted custom profiles + conflict detection) wired to **One Click Boost** and **Performance Profiles**.
+- Added real read-only providers: `GpuTelemetryProvider` (NVIDIA/AMD/Intel PCI vendor detection, live `nvidia-smi` utilization/VRAM/clock/temperature when available with explicit `Unavailable` fallback, shader cache size inspection), `GameDiscovery` (Steam/Epic/GOG/Rockstar/Xbox), `DnsBenchmark` (RFC-1035 UDP/53 probes across Cloudflare/Google/Quad9 + system resolver), `StorageAndCreatorDiagnostics` (`SHQueryRecycleBinW`, `MSFT_StorageReliabilityCounter`, OBS/Streamlabs, derived NVENC/AMF/Quick Sync runtime presence, read-only mic/webcam consent store, `Win32_BIOS`, WMI battery wear), `LocalBenchmarks.MemoryAsync` (`HBX-MEM-1`), Research Mode median/P95/standard deviation, Automation conflict detection + `MemoryPressureAlert`/`ThermalAlert`, `DebloatPolicy` exclusions, and `ReportExport.Compare` (**Before / After Report**).
+- Upgraded WPF UI with Command Palette (`Ctrl+P`), live Dashboard readiness ring & GPU card, configurable Memory Guard threshold (60–98%), responsive layout (`MinWidth=340`, auto-collapsing sidebar below 900 px, wrapping KPI cards), and 100% key parity across all 6 language packs (`id-ID`, `en-US`, `es-ES`, `pt-BR`, `ja-JP`, `zh-CN`).
+- Verification:
+  - `dotnet list HyperBoostX.sln package --vulnerable --include-transitive`: **0 vulnerable packages** across all 6 projects.
+  - `dotnet test HyperBoostX.sln -c Release --no-restore`: **230/230 PASSED** (0 failed, 0 skipped), including 73-route + 5-viewport (`360x800`, `390x844`, `768x1024`, `1366x768`, `1920x1080`) WPF rendering with zero binding errors.
+  - `python scripts/generate_sbom.py`: generated CycloneDX 1.5 `dist/SBOM.cdx.json` (15 NuGet components).
+  - `scripts/package.ps1`: rebuilt self-contained `HyperBoostX.exe`, `HyperBoostX.Worker.exe`, `hbx.exe`, `dist/HyperBoostX-v3-Setup-x64.exe` (`62D871F6B7D1696D24E3BCC516836218634EEE6FDAA960FE101C5A10E50EE45B`), and `dist/HyperBoostX-v3-Portable-x64.zip` (`E36188D1D17DCA9A3B94A7091F6B7F74FDC038DC473FB4D7C585F20FFFABDB8F`).
+  - `scripts/installer-smoke.ps1`: **5/5 PASS** (Fresh install, Same-version repair, Uninstall quoting, Installed 73/73 UI smoke + Settings + Single-instance, Silent uninstall preserving unrelated file & recovery DB).
+  - Portable ZIP smoke: extracted and verified `HyperBoostX.exe`, `HyperBoostX.Worker.exe`, `hbx.exe`, live `scan GPU` (RTX 3090 Ti via `nvidia-smi`), `benchmark memory` (`14,793.5 MiB/s`), and `dns-benchmark`.
+  - `python scripts/validate_stable_gate.py`: fails honestly with 118 `IMPLEMENTED_VERIFIED` and 3,934 unverified mandatory items remaining. Authenticode remains `NotSigned`; disposable-VM elevated/reboot/hardware/soak gates remain `BLOCKED_EXTERNAL`.
+
+## Continuation (2026-12-28) — 27 reversible actions, Smart Scan scopes, Custom Profile CRUD/Import/Export, Research CSV/XLSX actual dataset & verified packaging
+
+- Expanded `RegistryActions.cs` and `docs/registry/runtime.json` from 15 to **27** typed reversible ActionIds: added `windows.privacy.tailored_experiences.disable/enable`, `windows.privacy.app_launch_tracking.disable/enable`, `windows.privacy.online_speech.disable/enable`, `windows.notifications.tips.disable/enable`, `windows.gaming.gamebar_tips.disable/enable`, and `windows.storage.storage_sense.enable/disable`.
+- Added **Smart Scan Scope Selector** (`Full`, `Quick`, `Gaming`, `Hardware`, `Privacy`, `Drivers`, `Storage`, `Network`) in `Diagnostics.ScanSmartAsync`, `ShellViewModel`, and `MainWindow.xaml`.
+- Added **Custom Performance Profile Duplicate, Delete, Export JSON, and Import JSON** (`PerformanceProfiles.Duplicate`, `ExportCustomJson`, `ImportCustomJson`) wired into `EnhancementsViewModel` and `MainWindow.xaml`, plus **Action Search/Filter** (`ActionFilter` / `ActionsView`) on Controlled Changes.
+- Upgraded `ResearchExperiments.cs` and `BenchmarkPanel.xaml` with native **CSV and XLSX actual dataset import** (zero external NuGet dependencies via `ZipArchive` + `XDocument`), `ACTUAL USER MEASUREMENT` provenance tagging, repeat-run preservation with duplicate skipping, strict missing-value & empty-template rejection, hardware/OS metadata preservation, and **CSV/JSON round-trip export**. (Note: `HyperBoostX_Dataset_Aktual.xlsx` / `.csv` were not present in the workspace.)
+- Added 6 new localized keys across all 6 language packs (`en-US`, `id-ID`, `es-ES`, `pt-BR`, `ja-JP`, `zh-CN` — 182 keys each, 100% parity).
+- Hardened `scripts/ui-smoke.ps1` `Invoke-ControlById` to wait up to 10s for control `IsEnabled` before invoking.
+- Updated `scripts/generate_traceability.py` with verified native mappings for Dashboard, Smart Scan scopes, One Click Boost, HyperBoost Score, Performance Profiles, DNS & Latency, and Security Health: **161 `IMPLEMENTED_VERIFIED`**, 3,891 mandatory remaining.
+- Verification:
+  - `dotnet list HyperBoostX.sln package --vulnerable --include-transitive`: **0 vulnerable packages** across all 6 projects.
+  - `dotnet test HyperBoostX.sln -c Release --no-restore --verbosity minimal`: **236/236 PASSED** (0 failed, 0 skipped).
+  - `python scripts/generate_sbom.py`: `dist/SBOM.cdx.json` (`F41B4C4C2091FF7B4419768C824560625A147899D65C96A0F9807EBC3B51C3FD`).
+  - `scripts/package.ps1`: rebuilt `dist/HyperBoostX-v3-Setup-x64.exe` (`7DE66F3C628AD299D121D48DFB90581B8D4F8E28893A57B54E3127560ED8D101`, `NotSigned`) and `dist/HyperBoostX-v3-Portable-x64.zip` (`361EDC2F334FAAC09CB2C215F4D4FF4884CD560E24E78D88FAA081D32F313A28`, `NotSigned`).
+  - `scripts/installer-smoke.ps1`: **5/5 PASS** (Fresh install, Same-version repair, Uninstall registration quoting, Installed 73/73 UI smoke + Settings + Single-instance, Silent uninstall preserving unrelated files & recovery DB).
+  - Portable ZIP smoke: extracted and verified `HyperBoostX.exe`, `HyperBoostX.Worker.exe`, `hbx.exe`, `self-check`, and live `scan GPU` (`NVIDIA GeForce RTX 3090 Ti`).
+  - `python scripts/validate_stable_gate.py`: fails honestly with 161 `IMPLEMENTED_VERIFIED` and 3,891 unverified mandatory items remaining. Verdict remains `RELEASE CANDIDATE — BLOCKED BY EXTERNAL REQUIREMENT`.

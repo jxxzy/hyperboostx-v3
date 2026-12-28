@@ -15,16 +15,21 @@ try
             hbx registry                  Runtime feature and handoff inventory
             hbx reports                   Saved local reports (may contain private data)
             hbx ping <host>               Six ICMP probes; saves a local report
+            hbx dns-benchmark [host]      Read-only UDP DNS benchmark (Cloudflare/Google/Quad9/System)
             hbx telemetry                 Two live samples of CPU/RAM/network
             hbx benchmark cpu             Three-second SHA-256 throughput test
+            hbx benchmark memory          Two-second 32 MiB sequential memory copy test
             hbx benchmark storage --yes   64 MiB scratch-file write/read test
             hbx games                     Local registered games
+            hbx games-discover            Read-only Steam/Epic/GOG/Rockstar/Xbox game discovery
+            hbx profiles                  Registered safe performance profiles
             hbx gaming-session            Current gaming session state
             hbx gaming-restore --yes      Restore a pending gaming session
             hbx cleanup-scan              Read-only old-temp candidate scan
             hbx history                   Recent changes (contains local state; do not share raw)
             hbx verify <change-id>         Read current state without changing it
             hbx rollback <change-id> --yes Restore after drift validation
+            hbx rollback-session <id> --yes Roll back all recoverable changes in a batch session
             hbx backup                    Back up local SQLite database
             hbx self-check                Check database and recovery state
             hbx report <output.json>      Export redacted system report
@@ -44,6 +49,9 @@ try
         case "history":Console.WriteLine(Json.Write(runtime.Journal.History()));break;
         case "reports":Console.WriteLine(Json.Write(runtime.Journal.Reports()));break;
         case "games":Console.WriteLine(Json.Write(runtime.Games.List()));break;
+        case "games-discover":
+            var (_,discoveryReport)=await GameDiscovery.DiscoverAsync(cts.Token);runtime.Journal.SaveReport(discoveryReport);Console.WriteLine(Json.Write(discoveryReport));break;
+        case "profiles":Console.WriteLine(Json.Write(runtime.Profiles.All()));break;
         case "gaming-session":Console.WriteLine(Json.Write(runtime.GamingSessions.Current));break;
         case "gaming-restore" when arguments.Count==2&&arguments[1]=="--yes":
             var restored=await runtime.GamingSessions.RestoreAsync(true,cts.Token);Console.WriteLine(Json.Write(restored));return restored.Status=="Restored"?0:2;
@@ -52,13 +60,19 @@ try
             var telemetry=new Telemetry();telemetry.Sample();await Task.Delay(1000,cts.Token);Console.WriteLine(Json.Write(telemetry.Sample()));break;
         case "benchmark" when arguments.Count==2&&arguments[1]=="cpu":
             var cpu=await LocalBenchmarks.CpuAsync(cts.Token);runtime.Journal.SaveReport(cpu);Console.WriteLine(Json.Write(cpu));break;
+        case "benchmark" when arguments.Count==2&&arguments[1]=="memory":
+            var mem=await LocalBenchmarks.MemoryAsync(cts.Token);runtime.Journal.SaveReport(mem);Console.WriteLine(Json.Write(mem));break;
         case "benchmark" when arguments.Count==3&&arguments[1]=="storage"&&arguments[2]=="--yes":
             var disk=await LocalBenchmarks.StorageAsync(runtime.Journal.Root,cts.Token);runtime.Journal.SaveReport(disk);Console.WriteLine(Json.Write(disk));break;
         case "ping" when arguments.Count==2:
             var ping=await Diagnostics.PingAsync(arguments[1].Trim(),cts.Token);runtime.Journal.SaveReport(ping);Console.WriteLine(Json.Write(ping));break;
+        case "dns-benchmark":
+            var dnsBench=await DnsBenchmark.RunAsync(arguments.Count>1?arguments[1].Trim():"example.com",cts.Token);runtime.Journal.SaveReport(dnsBench);Console.WriteLine(Json.Write(dnsBench));break;
         case "verify" when arguments.Count==2:Console.WriteLine(Json.Write(await runtime.Engine.VerifyAsync(arguments[1],cts.Token)));break;
         case "rollback" when arguments.Count==3&&arguments[2]=="--yes":
             var result=await runtime.Engine.RollbackAsync(arguments[1],true,cts.Token);Console.WriteLine(Json.Write(result));return result.Status=="RolledBack"?0:2;
+        case "rollback-session" when arguments.Count==3&&arguments[2]=="--yes":
+            var batchRollback=await runtime.Engine.RollbackSessionAsync(arguments[1],true,cts.Token);Console.WriteLine(Json.Write(batchRollback));return batchRollback.Failed==0&&batchRollback.Conflicts==0?0:2;
         case "backup":runtime.Journal.Backup();Console.WriteLine("Database backup completed.");break;
         case "self-check":Console.WriteLine(Json.Write(new{Database="Integrity checked",Recovery=runtime.Journal.RecoveryNotice,Changes=runtime.Journal.History().Count,Pending=runtime.Journal.History().Count(c=>c.NeedsRecovery),MutationPolicy=Runtime.EnvironmentBlock()??"Registered changes allowed with preview and consent",Release="Development; Stable gates pending"}));break;
         case "report" when arguments.Count==2:

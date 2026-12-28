@@ -10,6 +10,21 @@ namespace HyperBoostX.Tests;
 
 public sealed class ShellTests
 {
+    [Fact]
+    public void SecurityHealthIsImplementedAsReadOnlyProtectionEvidence()
+    {
+        var binding=FeatureRouteCatalog.BindingFor("Security Health");
+        Assert.Equal(RouteSupport.Implemented,binding.Support);
+        Assert.Contains("Defender",binding.Detail,StringComparison.Ordinal);
+        Assert.Contains("never weakens",binding.Detail,StringComparison.Ordinal);
+        var privacy=FeatureRouteCatalog.BindingFor("Privacy Center");
+        Assert.Equal(RouteSupport.Implemented,privacy.Support);
+        Assert.Contains("Advertising ID",privacy.Detail,StringComparison.Ordinal);
+        Assert.Contains("without weakening Windows security",privacy.Detail,StringComparison.Ordinal);
+    }
+
+    [Fact]public void HyperBoostScoreProvidesMeasuredSixComponentScan()=>Run(vm=>{vm.Navigate("HyperBoost Score");Assert.Equal(RouteSupport.Implemented,vm.RouteBinding.Support);Assert.True(vm.ScanCommand.CanExecute(null));Assert.Contains("six-component",vm.RouteBinding.Detail);});
+
     [Fact]public void BootOptimizerExposesTheReadOnlyStartupDiagnosticInsteadOfAnUnavailableRoute()=>Run(vm=>
     {
         vm.Navigate("Boot Optimizer");
@@ -36,6 +51,24 @@ public sealed class ShellTests
         vm.Navigate("Research Mode");Assert.Equal(RouteSupport.Implemented,vm.RouteBinding.Support);Assert.True(vm.IsResearchMode);Assert.True(vm.AddResearchTrialCommand.CanExecute(null));Assert.False(vm.AnalyzeResearchCommand.CanExecute(null));
         vm.ResearchWorkload="Fixture";vm.ResearchValue="100";vm.AddResearchTrialCommand.Execute(null);
     });
+    [Theory][InlineData("Scheduled Automation")][InlineData("Task & Rule System")]
+    public void AutomationRoutesExposeOnlyOptInAllowlistedRules(string route)=>Run(vm=>
+    {
+        vm.Navigate(route);Assert.Equal(RouteSupport.Implemented,vm.RouteBinding.Support);Assert.True(vm.IsAutomation);Assert.True(vm.AddAutomationRuleCommand.CanExecute(null));Assert.All(vm.AutomationActions,action=>Assert.Contains(action,AutomationRules.ApprovedActions));
+    });
+    [Fact]public void UpdateCenterIsImplementedWithNonExecutingInspectionCommands()=>Run(vm=>
+    {
+        vm.Navigate("Update Center");Assert.Equal(RouteSupport.Implemented,vm.RouteBinding.Support);Assert.True(vm.IsUpdateCenter);Assert.True(vm.InspectCurrentPackageCommand.CanExecute(null));Assert.False(vm.InspectUpdatePackageCommand.CanExecute(null));
+        vm.UpdatePackagePath=Path.Combine(Environment.SystemDirectory,"where.exe");Assert.True(vm.InspectUpdatePackageCommand.CanExecute(null));
+    });
+    [Fact]public void PluginManagerIsImplementedAsFailClosedManifestReview()=>Run(vm=>
+    {
+        vm.Navigate("Plugin Manager");Assert.Equal(RouteSupport.Implemented,vm.RouteBinding.Support);Assert.True(vm.IsPluginManager);Assert.True(vm.ReviewPluginsCommand.CanExecute(null));Assert.EndsWith("Plugins",vm.PluginDirectory,StringComparison.OrdinalIgnoreCase);
+    });
+    [Fact]public void NetworkProfilesIsImplementedAsMeasuredPreviewWithoutHiddenMutation()=>Run(vm=>
+    {
+        vm.Navigate("Network Profiles");Assert.Equal(RouteSupport.Implemented,vm.RouteBinding.Support);Assert.True(vm.IsNetworkProfiles);Assert.True(vm.IsNetwork);Assert.True(vm.ScanCommand.CanExecute(null));Assert.Equal("Balanced",vm.NetworkProfileMode);
+    });
     [Fact]public void AppLoadOptimizerRouteIsImplementedAndRequiresASelectedExecutable()=>Run(vm=>
     {
         vm.Navigate("App Load Optimizer");
@@ -48,6 +81,10 @@ public sealed class ShellTests
     {
         vm.Navigate("RGB Software Detector");
         Assert.Equal(RouteSupport.Implemented,vm.RouteBinding.Support);Assert.True(vm.IsDiagnostic);Assert.True(vm.ScanCommand.CanExecute(null));
+    });
+    [Fact]public void MsiSafeOptimizerRouteIsImplementedAndScannable()=>Run(vm=>
+    {
+        vm.Navigate("MSI Safe Optimizer");Assert.Equal(RouteSupport.Implemented,vm.RouteBinding.Support);Assert.True(vm.IsDiagnostic);Assert.True(vm.ScanCommand.CanExecute(null));
     });
     [Fact]public void OverlayDetectorRouteIsImplementedAndScannable()=>Run(vm=>
     {
@@ -227,6 +264,7 @@ public sealed class ShellTests
         Assert.Contains(run.Results.Single(result=>result.TestId=="backup.integrity").Result,new[]{"PASS","SKIPPED"});
         var workerResult=run.Results.Single(result=>result.TestId=="privileged-worker.ipc");
         Assert.True(workerResult.Result=="PASS",workerResult.Evidence);
+        Assert.Equal("PASS",run.Results.Single(result=>result.TestId=="privileged-worker.audit").Result);
         Assert.Equal("UNSUPPORTED",run.Results.Single(result=>result.TestId=="application.file-integrity").Result);
         Assert.Equal("UNSUPPORTED",run.Results.Single(result=>result.TestId=="repair.safe-workflows").Result);
         Assert.Equal("SKIPPED",run.Results.Single(result=>result.TestId=="ai.connection").Result);

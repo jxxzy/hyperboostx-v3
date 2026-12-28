@@ -79,17 +79,18 @@
       ],
       "implementationStatus": "PARTIAL_VERIFIED",
       "verificationStatus": "PARTIAL",
-      "remainingWork": "The separate restricted worker, peer-bound ECDH bootstrap, authenticated allowlisted IPC, bounded framing, health, and shutdown are implemented and verified without elevation. Add user-consented UAC launch integration, protected audit persistence, and narrowly typed mutation handlers connected to the durable ActionEngine lifecycle; verify denial, crash, timeout, rollback, and cross-elevation attacks in disposable Windows images.",
+      "remainingWork": "The separate restricted worker, peer-bound ECDH bootstrap, authenticated allowlisted IPC, bounded framing, typed preview/apply/verify/rollback dispatch, durable ActionEngine integration, and encrypted hash-chained worker audit persistence are implemented. Add explicit UI integration for user-consented UAC launch and verify denial, crash, timeout, rollback, audit tampering, and cross-elevation attacks in disposable Windows images.",
       "blockingConditions": [
         "No isolated disposable Windows environment is available for privileged mutation, access-denial, crash, and rollback testing.",
         "Do not add a generic elevated command runner or execute privileged mutations on the user's host."
       ],
       "evidence": [
-        "Full test suite passed 131/131, including separate worker process health/shutdown, PID/session/SID peer verification, ECDH session-key agreement, replay/tamper rejection, bounded framing, authenticated response binding, and production-client cleanup.",
+        "Full test suite passed 210/210, including separate worker process health/shutdown, PID/session/SID peer verification, ECDH session-key agreement, replay/tamper rejection, bounded framing, authenticated response binding, typed payload rejection, production-client cleanup, fixture-backed action approval/state-recheck/read-back/rollback, and worker audit chain verification.",
         "Published self-contained UI smoke passed 73/73 routes and Test Center using the packaged worker; installer and portable artifacts contain HyperBoostX.Worker.exe and their SHA-256 values match dist/SHA256SUMS.txt.",
-        "Worker allowlist currently contains only worker.health and worker.shutdown. No UAC prompt, elevated action, or Windows mutation was performed; worker signature remains NotSigned."
+        "Worker allowlist contains health/shutdown plus narrowly typed action.preview/action.apply/action.verify/action.rollback contracts; no generic command or registry endpoint exists. Accepted dispatch decisions persist an encrypted SHA-256-linked audit record containing only a hashed subject identifier.",
+        "No UAC prompt, elevated action, or Windows mutation was performed on the owner host; worker signature remains NotSigned."
       ],
-      "nextExecutableTask": "Integrate explicit user-consented runas launch and protected audit persistence, then provision a disposable Windows environment to test cross-elevation identity/ACL behavior and one narrowly scoped reversible mutation; do not run mutation tests on the user's host."
+      "nextExecutableTask": "Integrate explicit user-consented runas launch from the native action-review UI, then provision a disposable Windows environment to test cross-elevation identity/ACL behavior and one narrowly scoped reversible mutation; do not run mutation tests on the user's host."
     },
     {
       "requirementId": "implementation.application-health.safe-repair",
@@ -116,18 +117,18 @@
       "dependencies": [
         "Published executable and installer payload"
       ],
-      "implementationStatus": "NOT_STARTED",
-      "verificationStatus": "NOT RUN",
-      "remainingWork": "Exercise fresh install, upgrade, repair, uninstall, data retention, and interrupted install recovery on disposable Windows images; verify installer signatures when an authorized certificate exists.",
+      "implementationStatus": "PARTIAL_VERIFIED",
+      "verificationStatus": "PARTIAL",
+      "remainingWork": "Exercise cross-version upgrade from prior release schemas, interrupted install power-loss recovery, and multi-image Windows matrix on disposable Windows VMs; verify Authenticode signatures once an authorized code-signing certificate is provisioned.",
       "blockingConditions": [
-        "No disposable Windows VM is available.",
-        "Installer is unsigned; no signing certificate or release authorization is available."
+        "No disposable Windows VM is available for destructive/interrupted install and multi-OS matrix testing.",
+        "Installer is unsigned (NotSigned); no code-signing certificate or public release authorization is available."
       ],
       "evidence": [
-        "Self-contained win-x64 executable, installer, portable ZIP, and SHA-256 manifest built; UI smoke passed against the published executable.",
-        "Installer was not run and is not signed."
+        "scripts/installer-smoke.ps1 passed 5/5 on 2026-12-27: Fresh silent install (exit 0), Same-version silent repair (exit 0), UninstallString quoting, Installed UI Automation (73/73 routes + Settings + Single-instance, exit 0), and Silent uninstall preserving unrelated user file and SQLite/DPAPI recovery data (artifacts/installer-smoke.json).",
+        "dist/HyperBoostX-v3-Setup-x64.exe (SHA-256 62D871F6B7D1696D24E3BCC516836218634EEE6FDAA960FE101C5A10E50EE45B) and dist/HyperBoostX-v3-Portable-x64.zip (SHA-256 E36188D1D17DCA9A3B94A7091F6B7F74FDC038DC473FB4D7C585F20FFFABDB8F) remain NotSigned."
       ],
-      "nextExecutableTask": "Provision disposable Windows test images and run the documented non-production installer lifecycle matrix."
+      "nextExecutableTask": "Provision a production code-signing certificate and disposable Windows VM images for cross-version upgrade and interrupted-install recovery."
     }
   ]
 }

@@ -23,9 +23,11 @@ Paket portable: ekstrak `dist/HyperBoostX-v3-Portable-x64.zip`, lalu buka `Hyper
 - Search fitur/intent, tema dark/light, tujuan penggunaan, detail Expert, pemulihan posisi jendela, rendering software untuk kompatibilitas.
 - Handoff ke alat Windows resmi. Handoff diberi label sebagai pembukaan alat eksternal, bukan hasil perubahan yang diverifikasi HyperBoostX.
 
-Lihat [RELEASE_STATUS.md](RELEASE_STATUS.md) untuk batas implementasi. Fitur dan benchmark yang tidak tersedia tidak diberi angka buatan.
+Lihat [RELEASE_STATUS.md](RELEASE_STATUS.md) dan [FINAL_ACCEPTANCE.md](docs/FINAL_ACCEPTANCE.md) untuk batas implementasi dan bukti verifikasi terbaru. Fitur dan benchmark yang tidak tersedia tidak diberi angka buatan.
 
-Perbaikan dan bukti pemeriksaan terbaru: [Audit 16 November 2026](docs/AUDIT_FIX_2026-11-16.md). Reports kini dapat membuka kembali 100 laporan tersimpan; CLI juga menyediakan `ping <host>` dan `reports`.
+Panduan instalasi: [INSTALL_GUIDE.md](docs/INSTALL_GUIDE.md) · Troubleshooting & recovery: [TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md) · Perubahan rilis: [CHANGELOG.md](CHANGELOG.md) · SBOM: `dist/SBOM.cdx.json`.
+
+Perbaikan dan bukti pemeriksaan sebelumnya: [Audit 16 November 2026](docs/AUDIT_FIX_2026-11-16.md). Build terbaru mencakup 15 aksi terdaftar dengan preview/DPAPI backup/rollback (termasuk profil batch & prioritas proses aman), pembacaan GPU NVIDIA `nvidia-smi` bila tersedia, penemuan game Steam/Epic/GOG/Rockstar/Xbox, benchmark memori & DNS UDP/53, perbandingan laporan Before/After, Command Palette (`Ctrl+P`), dan tata letak responsif 6 bahasa.
 
 ## Data dan recovery
 

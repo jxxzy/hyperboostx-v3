@@ -19,6 +19,8 @@ public sealed class WorkerProcessTests
         var response=await client.SendAsync("worker.health","","{}",default);
         Assert.True(response.Success);Assert.Equal("HBX-WORKER-HEALTH",response.Code);
         using var body=JsonDocument.Parse(response.Body);Assert.Equal(client.ProcessId,body.RootElement.GetProperty("ProcessId").GetInt32());
+        var denied=await client.SendAsync("action.preview","","{\"ActionId\":\"fixture\",\"Target\":\"\",\"Command\":\"whoami\"}",default);
+        Assert.False(denied.Success);Assert.Equal("HBX-IPC-PAYLOAD",denied.Code);
     }
 
     [Fact]public async Task SeparateWorkerAuthenticatesHealthAndShutsDownCleanly()

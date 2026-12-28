@@ -16,7 +16,34 @@ namespace HyperBoostX.Windows;
 public sealed class Diagnostics
 {
     public static readonly string[] Centers=["Dashboard","Smart Scan","Optimize","Gaming","Processes","Hardware","GPU","Storage","Network","Startup","Apps","Devices","Security","Windows","Power","Creator","Reliability"];
+    public static readonly string[] SmartScanScopes=["Full","Quick","Gaming","Hardware","Privacy","Drivers","Storage","Network"];
     private static readonly SemaphoreSlim WmiGate=new(2);
+    public async Task<DiagnosticReport> ScanSmartAsync(string scope,CancellationToken token)
+    {
+        var normalized=SmartScanScopes.Contains(scope,StringComparer.Ordinal)?scope:"Full";
+        if(normalized=="Full")return await ScanAsync("Smart Scan",token);
+        var targets=normalized switch
+        {
+            "Quick"=>new[]{"Dashboard"},
+            "Gaming"=>new[]{"Gaming","GPU"},
+            "Hardware"=>new[]{"Hardware","GPU","Power"},
+            "Privacy"=>new[]{"Security","Windows"},
+            "Drivers"=>new[]{"Devices","GPU"},
+            "Storage"=>new[]{"Storage"},
+            "Network"=>new[]{"Network"},
+            _=>new[]{"Smart Scan"}
+        };
+        var facts=new List<Fact>{new("Smart Scan scope",normalized,"User-selected scope","Direct","Available")};
+        var findings=new List<Finding>();
+        foreach(var target in targets)
+        {
+            token.ThrowIfCancellationRequested();
+            var sub=await ScanAsync(target,token);
+            foreach(var fact in sub.Facts)facts.Add(fact with { Name=$"[{target}] {fact.Name}" });
+            findings.AddRange(sub.Findings);
+        }
+        return new($"Smart Scan · {normalized}",DateTimeOffset.UtcNow,facts,findings);
+    }
     public Task<DiagnosticReport> ScanAsync(string center,CancellationToken token)=>Task.Run(async()=>
     {
         var facts=new List<Fact>();var findings=new List<Finding>();
@@ -83,18 +110,40 @@ public sealed class Diagnostics
                 await Query(@"root\cimv2","SELECT Manufacturer,Model,TotalPhysicalMemory,PCSystemType FROM Win32_ComputerSystem","Model","Manufacturer","TotalPhysicalMemory","PCSystemType");
                 await Query(@"root\cimv2","SELECT Name,NumberOfCores,NumberOfLogicalProcessors,CurrentClockSpeed,MaxClockSpeed,LoadPercentage FROM Win32_Processor","Name","NumberOfCores","NumberOfLogicalProcessors","CurrentClockSpeed","MaxClockSpeed","LoadPercentage");
                 await Query(@"root\cimv2","SELECT Manufacturer,Product FROM Win32_BaseBoard","Product","Manufacturer");
+                await Query(@"root\cimv2","SELECT Manufacturer,SMBIOSBIOSVersion,ReleaseDate FROM Win32_BIOS","SMBIOSBIOSVersion","Manufacturer","ReleaseDate");
                 await Query(@"root\cimv2","SELECT DeviceLocator,Capacity,Speed,ConfiguredClockSpeed,Manufacturer FROM Win32_PhysicalMemory","DeviceLocator","Capacity","Speed","ConfiguredClockSpeed","Manufacturer");
-                Memory(facts);Add("CPU temperature",null,"No validated temperature provider");
+                Memory(facts);Add("CPU temperature",null,"No validated CPU temperature provider");
+                facts.AddRange(StorageAndCreatorDiagnostics.ReadBatteryHealth());
                 break;
             case "GPU":
                 await Query(@"root\cimv2","SELECT Name,DriverVersion,DriverDate,VideoProcessor,CurrentHorizontalResolution,CurrentVerticalResolution,CurrentRefreshRate,ConfigManagerErrorCode FROM Win32_VideoController","Name","DriverVersion","DriverDate","VideoProcessor","CurrentHorizontalResolution","CurrentVerticalResolution","CurrentRefreshRate","ConfigManagerErrorCode");
-                Add("VRAM",null,"Win32_VideoController.AdapterRAM is not reliable for modern VRAM sizes");
-                Add("GPU temperature / power",null,"No validated vendor sensor provider");
+                foreach(var adapter in GpuTelemetryProvider.DetectAdapters())
+                    Add($"GPU vendor · {adapter.Name}",$"{adapter.Vendor} · Driver {adapter.Driver} · Status {adapter.Status}","Win32_VideoController + PCI Vendor ID");
+                var nvSensors=await GpuTelemetryProvider.ReadNvidiaSensorsAsync(token);
+                if(nvSensors.Count>0)
+                {
+                    foreach(var s in nvSensors)
+                    {
+                        facts.Add(new($"{s.Name} · GPU utilization",s.UtilizationPercent is {} u?$"{u:F0}%":"Unavailable",s.Provider,s.UtilizationPercent is null?"Unavailable":"Measured",s.UtilizationPercent is null?"Unavailable":"Available"));
+                        facts.Add(new($"{s.Name} · VRAM",s.VramUsedMiB is {} used&&s.VramTotalMiB is {} tot?$"{used:F0} / {tot:F0} MiB":"Unavailable",s.Provider,s.VramUsedMiB is null?"Unavailable":"Measured",s.VramUsedMiB is null?"Unavailable":"Available"));
+                        facts.Add(new($"{s.Name} · GPU clock",s.ClockMHz is {} clk?$"{clk:F0} MHz":"Unavailable",s.Provider,s.ClockMHz is null?"Unavailable":"Measured",s.ClockMHz is null?"Unavailable":"Available"));
+                        facts.Add(new($"{s.Name} · GPU temperature",s.TemperatureC is {} temp?$"{temp:F0} °C":"Unavailable",s.Provider,s.TemperatureC is null?"Unavailable":"Measured",s.TemperatureC is null?"Unavailable":"Available"));
+                    }
+                }
+                else
+                {
+                    Add("VRAM",null,"Win32_VideoController.AdapterRAM is not reliable for modern VRAM sizes and no validated vendor sensor CLI responded");
+                    Add("GPU temperature / power",null,"No validated vendor sensor provider");
+                }
+                facts.AddRange(GpuTelemetryProvider.ScanShaderCaches(token));
+                facts.AddRange(StorageAndCreatorDiagnostics.VendorDriverLinks());
                 break;
             case "Storage":
                 Drives(facts,findings);
+                facts.Add(StorageAndCreatorDiagnostics.QueryRecycleBin());
                 await Query(@"root\cimv2","SELECT Model,Size,InterfaceType,MediaType,Status FROM Win32_DiskDrive","Model","Size","InterfaceType","MediaType","Status");
                 await Query(@"root\Microsoft\Windows\Storage","SELECT FriendlyName,MediaType,BusType,HealthStatus,OperationalStatus,Size FROM MSFT_PhysicalDisk","FriendlyName","MediaType","BusType","HealthStatus","OperationalStatus","Size");
+                facts.AddRange(StorageAndCreatorDiagnostics.ReadStorageReliability(token));
                 Add("Health interpretation","Provider health codes describe reported device status, not a full SMART/NVMe diagnostic.","Methodology");
                 break;
             case "Processes":
@@ -160,27 +209,31 @@ public sealed class Diagnostics
                 break;
             case "Devices":
                 await Query(@"root\cimv2","SELECT DeviceName,DriverVersion,DriverDate,DriverProviderName,InfName,IsSigned FROM Win32_PnPSignedDriver","DeviceName","DriverVersion","DriverDate","DriverProviderName","InfName","IsSigned");
-                await Query(@"root\cimv2","SELECT Name,ConfigManagerErrorCode FROM Win32_PnPEntity WHERE ConfigManagerErrorCode <> 0","Name","ConfigManagerErrorCode");break;
+                await Query(@"root\cimv2","SELECT Name,ConfigManagerErrorCode FROM Win32_PnPEntity WHERE ConfigManagerErrorCode <> 0","Name","ConfigManagerErrorCode");
+                facts.AddRange(StorageAndCreatorDiagnostics.VendorDriverLinks());break;
             case "Security":
                 await Query(@"root\Microsoft\Windows\Defender","SELECT AMServiceEnabled,AntivirusEnabled,AntispywareEnabled,RealTimeProtectionEnabled,AntivirusSignatureLastUpdated,QuickScanEndTime FROM MSFT_MpComputerStatus","AMServiceEnabled","AntivirusEnabled","AntispywareEnabled","RealTimeProtectionEnabled","AntivirusSignatureLastUpdated","QuickScanEndTime");
                 await Query(@"root\cimv2\Security\MicrosoftTpm","SELECT ManufacturerIdTxt,IsEnabled_InitialValue,IsActivated_InitialValue,SpecVersion FROM Win32_Tpm","ManufacturerIdTxt","IsEnabled_InitialValue","IsActivated_InitialValue","SpecVersion");
                 RegistryFact(facts,Registry.LocalMachine,@"SYSTEM\CurrentControlSet\Control\SecureBoot\State","UEFISecureBootEnabled","Secure Boot (1 enabled)");
                 RegistryFact(facts,Registry.LocalMachine,@"SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System","EnableLUA","UAC (1 enabled)");
-                Firewall(facts);PendingReboot(facts,findings);break;
+                RegistryFact(facts,Registry.CurrentUser,@"Software\Microsoft\Windows\CurrentVersion\AdvertisingInfo","Enabled","Windows Advertising ID (0 disabled)");
+                Firewall(facts);facts.AddRange(StorageAndCreatorDiagnostics.ReadBitLockerStatus(token));PendingReboot(facts,findings);break;
             case "Windows":
                 await Query(@"root\cimv2","SELECT Caption,Version,BuildNumber,OSArchitecture,LastBootUpTime FROM Win32_OperatingSystem","Caption","Version","BuildNumber","OSArchitecture","LastBootUpTime");
+                await Query(@"root\cimv2","SELECT Name,DisplayName,State,StartMode FROM Win32_Service WHERE Name='WSearch' OR Name='wuauserv'","Name","DisplayName","State","StartMode");
                 await Query(@"root\cimv2","SELECT Name,DisplayName,State,StartMode FROM Win32_Service","Name","DisplayName","State","StartMode");
                 await Query(@"root\Microsoft\Windows\TaskScheduler","SELECT TaskName,TaskPath,State,Enabled FROM MSFT_ScheduledTask","TaskName","TaskPath","State","Enabled");
                 await Query(@"root\cimv2","SELECT HotFixID,Description,InstalledOn FROM Win32_QuickFixEngineering","HotFixID","Description","InstalledOn");
                 PendingReboot(facts,findings);break;
             case "Power":
                 Power(facts);await Query(@"root\cimv2","SELECT Name,BatteryStatus,EstimatedChargeRemaining,EstimatedRunTime FROM Win32_Battery","Name","BatteryStatus","EstimatedChargeRemaining","EstimatedRunTime");
-                Add("Battery health",null,"Charge percentage is not battery wear");break;
+                facts.AddRange(StorageAndCreatorDiagnostics.ReadBatteryHealth());break;
             case "Creator":
                 RunningApps(facts,["obs","fl64","fl studio","ableton","rekordbox","premiere","afterfx","resolve","blender","reaper","voicemeeter"]);
+                facts.AddRange(StorageAndCreatorDiagnostics.ReadCreatorCapabilities(token));
                 await Query(@"root\cimv2","SELECT Name,Status,Manufacturer FROM Win32_SoundDevice","Name","Status","Manufacturer");
                 await Query(@"root\cimv2","SELECT Name,Status,ConfigManagerErrorCode FROM Win32_PnPEntity WHERE PNPClass='Camera' OR PNPClass='Image'","Name","Status","ConfigManagerErrorCode");
-                Memory(facts);Drives(facts,findings);Add("Camera / microphone","No capture device is opened by this scan.","Privacy");Add("Encoder / DPC latency",null,"No validated encoder or ETW session provider");break;
+                Memory(facts);Drives(facts,findings);Add("Camera / microphone","No capture device is opened by this scan.","Privacy");Add("DPC latency",null,"No validated ETW kernel session provider");break;
             case "Reliability":
                 Events(facts,token);break;
             default:throw new HbxException("HBX-SCAN-0001: Unknown diagnostic center.");
@@ -288,9 +341,13 @@ public sealed class Diagnostics
         var entries=new List<StartupEntry>();
         foreach(var hive in new[]{RegistryHive.CurrentUser,RegistryHive.LocalMachine})foreach(var path in new[]{StartupDisableAction.RunPath,StartupDisableAction.RunPath+"Once"})
         {
-            using var b=RegistryKey.OpenBaseKey(hive,RegistryView.Registry64);using var key=b.OpenSubKey(path);if(key==null)continue;
-            foreach(var name in key.GetValueNames())
-            {var command=key.GetValue(name,null,RegistryValueOptions.DoNotExpandEnvironmentNames)?.ToString()??"Unavailable";entries.Add(new(name,command,hive==RegistryHive.CurrentUser?"Current user":"Entire PC",$"{hive}\\{path}",SafetyGuard.ProtectedStartup(name,command),hive==RegistryHive.CurrentUser&&path==StartupDisableAction.RunPath&&key.GetValueKind(name) is RegistryValueKind.String or RegistryValueKind.ExpandString&&StartupDisableAction.ValidName(name)));}
+            try
+            {
+                using var b=RegistryKey.OpenBaseKey(hive,RegistryView.Registry64);using var key=b.OpenSubKey(path);if(key==null)continue;
+                foreach(var name in key.GetValueNames())
+                {var command=key.GetValue(name,null,RegistryValueOptions.DoNotExpandEnvironmentNames)?.ToString()??"Unavailable";entries.Add(new(name,command,hive==RegistryHive.CurrentUser?"Current user":"Entire PC",$"{hive}\\{path}",SafetyGuard.ProtectedStartup(name,command),hive==RegistryHive.CurrentUser&&path==StartupDisableAction.RunPath&&key.GetValueKind(name) is RegistryValueKind.String or RegistryValueKind.ExpandString&&StartupDisableAction.ValidName(name)));}
+            }
+            catch(Exception exception) when(exception is SecurityException or UnauthorizedAccessException or IOException){}
         }
         return entries;
     }

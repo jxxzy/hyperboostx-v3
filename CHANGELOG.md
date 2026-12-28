@@ -1,0 +1,40 @@
+# Changelog — HyperBoostX V3
+
+## 3.0.0-rc2 (2026-12-28)
+
+### Added
+- **27 Registered Safe Reversible Actions** (`docs/registry/runtime.json` 100% parity): added `windows.privacy.tailored_experiences.disable/enable`, `windows.privacy.app_launch_tracking.disable/enable`, `windows.privacy.online_speech.disable/enable`, `windows.notifications.tips.disable/enable`, `windows.gaming.gamebar_tips.disable/enable`, and `windows.storage.storage_sense.enable/disable`.
+- **Smart Scan Scope Selector**: Choose between `Full`, `Quick`, `Gaming`, `Hardware`, `Privacy`, `Drivers`, `Storage`, and `Network` read-only diagnostic scopes directly in Smart Scan.
+- **Custom Performance Profile CRUD & JSON Round-Trip**: Duplicate built-in or custom profiles, delete custom profiles, export profiles to JSON, and import validated profile JSON with contradiction checking.
+- **Research Mode Actual Dataset Importer/Exporter (CSV & XLSX)**: Native `.csv` and `.xlsx` (`ZipArchive` + `XDocument`) import with preview, `ACTUAL USER MEASUREMENT` provenance tagging, repeat-run preservation, duplicate skipping, missing-value & empty-template rejection, hardware/OS metadata retention, and CSV/JSON round-trip export.
+- **Controlled Changes Action Filter**: Live search/filter box for registered actions alongside 182-key parity across all 6 localization packs (`en-US`, `id-ID`, `es-ES`, `pt-BR`, `ja-JP`, `zh-CN`).
+
+### Fixed
+- **UI Automation Smoke Reliability (`scripts/ui-smoke.ps1`)**: `Invoke-ControlById` now waits up to 10 seconds for `IsEnabled` before invoking, eliminating transient `ElementNotEnabledException` races during route transitions.
+
+## 3.0.0-rc (2026-12-27)
+
+### Added
+- **Batch Performance Profiles & One Click Boost**: 12 built-in profiles (`Safe Boost`, `Balanced`, `Maximum Safe Performance`, `Gaming`, `Competitive Gaming`, `Streaming`, `Content Creation`, `Office`, `Low Specification PC`, `Laptop Battery`, `Quiet Mode`, `Windows Default Restore`) plus encrypted custom profiles, conflict detection, batch preview/consent, partial-failure compensation, and full batch session rollback (`RollbackSessionAsync`).
+- **Expanded Safe Reversible Action Catalog (15 typed ActionIds)**:
+  - `windows.gamemode.enable` / `windows.gamemode.disable`
+  - `windows.visual.taskbar_animations.enable` / `windows.visual.taskbar_animations.disable`
+  - `windows.privacy.advertising_id.enable` / `windows.privacy.advertising_id.disable`
+  - `process.priority.set` (reversible current-session non-protected process priority with PID, start-time, and session-ID validation plus Safety Guard process protection)
+- **GPU Telemetry & Shader Cache Diagnostics**: Explicit NVIDIA/AMD/Intel PCI vendor detection, read-only `nvidia-smi` live telemetry (utilization, VRAM, clock, temperature) when available, explicit `Unavailable` status when absent, read-only shader cache size inspection, and official vendor driver links.
+- **Installed Game Discovery & Session Reports**: Read-only game discovery across Steam (`libraryfolders.vdf` / `appmanifest_*.acf`), Epic Games (`Manifests\*.item`), GOG Galaxy, Rockstar Games, and Xbox (`XboxGames`), plus verified launch identity and automatic Game Session Reports with short-launcher warnings.
+- **DNS Benchmark (UDP/53 RFC-1035)**: Read-only multi-probe DNS latency benchmark comparing Cloudflare (`1.1.1.1`), Google (`8.8.8.8`), Quad9 (`9.9.9.9`), and Windows system resolver without mutating network settings.
+- **Storage, Hardware & Creator Diagnostics**: Win32 `SHQueryRecycleBinW` inspection, `MSFT_StorageReliabilityCounter` SMART/NVMe counters when exposed, OBS/Streamlabs detection, derived NVENC/AMF/Quick Sync runtime presence, read-only microphone/webcam privacy consent-store inspection, read-only `Win32_BIOS`, and WMI battery wear health.
+- **Benchmarks & Research Analytics**: Bounded 2-second 32 MiB memory copy throughput benchmark (`HBX-MEM-1`), Research Mode median / P95 / standard deviation (`σ`) calculations, and side-by-side Before / After Report comparison (`ReportExport.Compare`).
+- **Automation & Debloat Guardrails**: Automation rule conflict detection, read-only `MemoryPressureAlert` and `ThermalAlert` rules, Debloat essential-app protection, and encrypted user exclusions.
+- **UI/UX & Localization**: Command Palette (`Ctrl+P`), live Dashboard readiness ring and GPU card, configurable Memory Guard threshold (60–98%), responsive WPF layout tested across `360x800`, `390x844`, `768x1024`, `1366x768`, and `1920x1080`, and 100% key parity across all 6 language packs (`id-ID`, `en-US`, `es-ES`, `pt-BR`, `ja-JP`, `zh-CN`).
+- **Supply Chain**: CycloneDX 1.5 SBOM (`dist/SBOM.cdx.json`), zero vulnerable NuGet dependencies, and updated SHA-256 checksums.
+
+### Fixed
+- **DnsProfileAction.Adapters()**: Filtered network adapter options to IP-enabled adapters (`Win32_NetworkAdapterConfiguration WHERE IPEnabled=TRUE`) so disconnected/non-IP adapters no longer trigger `HBX-DNS-0002` when read.
+- **Diagnostics.StartupEntries()**: Hardened registry hive enumeration against `SecurityException`/`UnauthorizedAccessException` so restricted environments degrade cleanly instead of throwing.
+
+### Known External Blockers (Not Claimed Resolved)
+- **Authenticode Code Signing**: Executables and installer remain `NotSigned` (no production code-signing certificate is installed on this build host; Windows SmartScreen will display an unrecognized publisher warning until signed).
+- **Disposable Windows VM Qualification**: Privileged cross-elevation UAC/ACL attack tests, reboot/power-loss interruption tests, multi-hardware matrix tests, and 24–72 hour soak tests require a disposable Windows VM and were not run on the owner's primary host.
+- **Full 4,052-Item Stable Gate**: Legacy 606-action parity and 365 external reference compatibility validations remain open in `docs/registry/requirement-traceability.json`.

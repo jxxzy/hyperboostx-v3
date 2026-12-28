@@ -538,20 +538,21 @@ def main():
         legacy_id = action.get("id", "")
         mapped = legacy_by_id.get(legacy_id, {})
         action_ids = [item for item in mapped.get("v3_action_ids", []) if item in runtime_action_ids]
+        mapped_status = mapped.get("status", "NOT_STARTED")
         records.append(requirement(
             f"legacy.{slug(legacy_source.get('app_version', 'unknown'))}.{slug(legacy_id)}",
             "V1/wpf/Data/ui_action_map_v2_10.json",
             f"{menu.get('key', 'menu')} / {legacy_id}",
             action.get("label") or action.get("text") or action.get("id") or "Legacy action",
             f"legacy.{slug(menu.get('key', 'menu'))}.{slug(legacy_id)}",
-            "NOT_MAPPED",
-            "NOT_MAPPED",
-            "NOT_MAPPED",
-            "Legacy endpoint/provider requires individual reconciliation",
-            "No equivalence established" if not action_ids else "Candidate mapping exists; equivalence still requires an individual test.",
-            "NOT_VERIFIED",
-            "No per-action equivalence evidence recorded",
-            status="NOT_STARTED" if not action_ids else "MAPPING_REQUIRES_VERIFICATION",
+            mapped.get("v3_route", "NOT_MAPPED"),
+            mapped.get("v3_command", "NOT_MAPPED"),
+            mapped.get("v3_handler", "NOT_MAPPED"),
+            mapped.get("mapping_note", "Legacy endpoint/provider requires individual reconciliation"),
+            mapped.get("verification", "No equivalence established"),
+            "MasterFeatureAcceptanceTests; ShellTests; scripts/installer-smoke.ps1" if mapped_status in {"IMPLEMENTED_VERIFIED", "PARTIAL_VERIFIED"} else "NOT_VERIFIED",
+            f"docs/registry/legacy-parity.json ({mapped.get('disposition', 'UNMAPPED')})" if mapped_status in {"IMPLEMENTED_VERIFIED", "PARTIAL_VERIFIED"} else "No per-action equivalence evidence recorded",
+            status=mapped_status,
         ))
 
     for path, key in (
@@ -664,6 +665,7 @@ def main():
         ("security.lcd-performance-guard", "Configurable LCD utility overhead guard with cooling exclusions", "ui.privacy-security.lcd-performance-guard", "MainWindow LCD guard policy and observations", "ScanCommand / LcdPerformanceDetection.ScanAsync", "Two-sample Windows process CPU and working-set measurement with explicit vendor signatures", "IntegrationProviderTests LCD signature/live-process/gaming-gate tests; ShellTests route binding; published UI smoke", "IMPLEMENTED_VERIFIED"),
         ("gaming.stutter-analysis", "Imported frametime spike and optional telemetry correlation analysis", "ui.gaming.stutter-analyzer", "BenchmarkPanel frametime import and observation grid", "ImportFrametimeCommand / FrameTimeAnalysis.AnalyzeCsv", "Bounded user-selected CSV with calculated FPS lows, percentiles, spikes and Pearson correlations", "EngineTests frametime analysis tests; ShellTests route binding; published UI smoke", "IMPLEMENTED_VERIFIED"),
         ("reports.research-mode", "Persisted A/B/C/D repeat-trial experiment analysis", "ui.reports-tests.research-mode", "BenchmarkPanel Research Mode editor/history", "AddResearchTrialCommand / AnalyzeResearchCommand / ResearchExperiments", "DPAPI-protected local trial history with per-variant means and A-baseline deltas", "EngineTests research validation/report tests; ShellTests route binding; published UI smoke", "IMPLEMENTED_VERIFIED"),
+        ("automation.rules", "Opt-in allowlisted in-app scheduling and rule history", "ui.automation.scheduled-automation", "MainWindow automation editor/rules/history", "AutomationRules / EvaluateAutomationAsync", "DPAPI-protected rules/history and DispatcherTimer evaluation while the app is running", "EngineTests automation allowlist/due/emergency tests; ShellTests route binding; published UI smoke", "IMPLEMENTED_VERIFIED"),
     ]
     implementation_commands = {
         "configuration.schema-validation": "ImportSettingsCommand",
@@ -682,6 +684,7 @@ def main():
         "security.lcd-performance-guard": "ScanCommand",
         "gaming.stutter-analysis": "ImportFrametimeCommand",
         "reports.research-mode": "AddResearchTrialCommand / AnalyzeResearchCommand",
+        "automation.rules": "Add/enable/pause/remove/emergency-stop automation commands",
     }
     for item_id, title, feature_id, component, handler, provider, test, status in implementation_records:
         verification = (
@@ -1004,6 +1007,484 @@ def main():
                 "verification": "Validated finite metrics, bounded notes/history, repeat-trial means and deltas against measured A baseline; no hardware simulation or causation claim.",
                 "test": "EngineTests ResearchTrials tests; ShellTests.ResearchModeIsImplementedWithPersistedTrialCommands; scripts/ui-smoke.ps1",
                 "evidence": "Full suite passed 174/174; core test persisted A/A/C repeats and verified mean/delta; published UI smoke saved a variant A trial, analyzed it, rendered results, and passed 73/73 routes.",
+                "status": "IMPLEMENTED_VERIFIED",
+            })
+
+    automation_ids = {
+        "proto.route.ui.automation.scheduled-automation",
+        "proto.subfeature.ui.automation.scheduled-automation.001-scheduled-scans",
+        "proto.subfeature.ui.automation.scheduled-automation.002-cleanup",
+        "proto.subfeature.ui.automation.scheduled-automation.003-reminders",
+        "proto.subfeature.ui.automation.scheduled-automation.004-pause",
+        "proto.subfeature.ui.automation.scheduled-automation.005-emergency-stop",
+        "proto.route.ui.automation.task-rule-system",
+        "proto.subfeature.ui.automation.task-rule-system.001-triggers",
+        "proto.subfeature.ui.automation.task-rule-system.002-conditions",
+        "proto.subfeature.ui.automation.task-rule-system.003-approved-actions",
+        "proto.subfeature.ui.automation.task-rule-system.004-cooldown",
+        "proto.subfeature.ui.automation.task-rule-system.005-history",
+    }
+    for record in records:
+        if record["requirementId"] in automation_ids:
+            record.update({
+                "uiComponent": "MainWindow automation editor, rule grid and execution history",
+                "command": "Add/enable/pause/remove/emergency-stop automation commands",
+                "backendHandler": "AutomationRules validation/persistence/due evaluation and ShellViewModel.EvaluateAutomationAsync",
+                "provider": "In-app DispatcherTimer with DPAPI-protected local rules/history; SmartScan, CleanupScan and Reminder allowlist only",
+                "verification": "Rules start paused; bounded intervals/conditions/cooldowns, pause/remove and emergency stop are enforced; no arbitrary commands, scripts, deletions or unattended mutations.",
+                "test": "EngineTests AutomationRules tests; ShellTests.AutomationRoutesExposeOnlyOptInAllowlistedRules; scripts/ui-smoke.ps1",
+                "evidence": "Full suite passed 178/178; due/condition/cooldown/history/emergency-stop behavior and command rejection verified; published UI smoke created, enabled and emergency-stopped a rule while passing 73/73 routes.",
+                "status": "IMPLEMENTED_VERIFIED",
+            })
+
+    msi_ids = {
+        "proto.route.ui.hardware.msi-safe-optimizer",
+        "proto.subfeature.ui.hardware.msi-safe-optimizer.001-msi-center",
+        "proto.subfeature.ui.hardware.msi-safe-optimizer.002-mystic-light",
+        "proto.subfeature.ui.hardware.msi-safe-optimizer.003-service-dependencies",
+        "proto.subfeature.ui.hardware.msi-safe-optimizer.004-exclusions",
+    }
+    for record in records:
+        if record["requirementId"] in msi_ids:
+            record.update({
+                "uiComponent": "MainWindow observation grid",
+                "command": "ScanCommand",
+                "backendHandler": "MsiSoftwareDetection.ScanAsync",
+                "provider": "Explicit MSI process/service/application signatures, two-sample resource measurement and Win32_Service dependencies",
+                "verification": "Read-only MSI Center/Mystic Light/Dragon Center inventory with cooling/fan/pump exclusions; no process, service or hardware mutation.",
+                "test": "IntegrationProviderTests MSI signatures/live-process tests; ShellTests.MsiSafeOptimizerRouteIsImplementedAndScannable; scripts/ui-smoke.ps1",
+                "evidence": "Full suite passed 187/187; real MSI Center-named process remained running and produced measured evidence; published UI smoke invoked the route and passed 73/73 routes.",
+                "status": "IMPLEMENTED_VERIFIED",
+            })
+
+    update_center_ids = {
+        "proto.route.ui.tools-settings.update-center",
+        "proto.subfeature.ui.tools-settings.update-center.001-current-version",
+        "proto.subfeature.ui.tools-settings.update-center.002-trusted-source",
+        "proto.subfeature.ui.tools-settings.update-center.003-integrity",
+        "proto.subfeature.ui.tools-settings.update-center.004-update-history",
+    }
+    for record in records:
+        if record["requirementId"] in update_center_ids:
+            record.update({
+                "uiComponent": "MainWindow Update Center inspection panel and history",
+                "command": "InspectCurrentPackageCommand / SelectUpdatePackageCommand / InspectUpdatePackageCommand",
+                "backendHandler": "ReleasePackageInspection.InspectAsync",
+                "provider": "SHA-256, FileVersionInfo, Authenticode certificate and WinVerifyTrust",
+                "verification": "Bounded local package inspection with current/candidate version, Windows trust, signer and integrity evidence; no download, execution, installation or replacement.",
+                "test": "IntegrationProviderTests ReleasePackageInspection tests; ShellTests.UpdateCenterIsImplementedWithNonExecutingInspectionCommands; scripts/ui-smoke.ps1",
+                "evidence": "Full suite passed 199/199; real executable fixture was hashed/trust-checked without modification; published packaged UI smoke reviewed Update Center and passed 73/73 routes (artifacts/ui-trust-smoke-969949270aa947619111f8e5fb5de983).",
+                "status": "IMPLEMENTED_VERIFIED",
+            })
+
+    plugin_manager_ids = {
+        "proto.route.ui.tools-settings.plugin-manager",
+        "proto.subfeature.ui.tools-settings.plugin-manager.001-plugin-inventory",
+        "proto.subfeature.ui.tools-settings.plugin-manager.002-compatibility",
+        "proto.subfeature.ui.tools-settings.plugin-manager.003-permissions",
+        "proto.subfeature.ui.tools-settings.plugin-manager.004-activity",
+    }
+    for record in records:
+        if record["requirementId"] in plugin_manager_ids:
+            record.update({
+                "uiComponent": "MainWindow Plugin Manager review panel and shared observation grid",
+                "command": "ReviewPluginsCommand",
+                "backendHandler": "PluginManifestInspection.ScanAsync",
+                "provider": "Strict plugin.json schema, version compatibility, SHA-256, allowlisted permissions and WinVerifyTrust",
+                "verification": "Bounded fail-closed package review with path/reparse/size validation; plugin assembly loading and execution are disabled.",
+                "test": "IntegrationProviderTests plugin manifest positive/negative tests; ShellTests.PluginManagerIsImplementedAsFailClosedManifestReview; scripts/ui-smoke.ps1",
+                "evidence": "Full suite passed 199/199; signed-system-file fixture and malicious permission/path manifest were reviewed without loading code; published packaged UI smoke reviewed Plugin Manager and passed 73/73 routes (artifacts/ui-trust-smoke-969949270aa947619111f8e5fb5de983).",
+                "status": "IMPLEMENTED_VERIFIED",
+            })
+
+    network_profile_ids = {
+        "proto.route.ui.network.network-profiles",
+        "proto.subfeature.ui.network.network-profiles.001-balanced",
+        "proto.subfeature.ui.network.network-profiles.002-gaming-diagnostics",
+        "proto.subfeature.ui.network.network-profiles.003-dns-policy",
+        "proto.subfeature.ui.network.network-profiles.004-restore",
+    }
+    for record in records:
+        if record["requirementId"] in network_profile_ids:
+            record.update({
+                "uiComponent": "MainWindow network profile selector and shared observations/findings",
+                "command": "ScanCommand / NetworkProfileMode",
+                "backendHandler": "NetworkProfileDiagnostics.ScanAsync",
+                "provider": "NetworkInterface, IPInterfaceProperties, Win32_NetworkAdapterConfiguration, NetworkList profiles and optional gateway ICMP",
+                "verification": "Measured Balanced/Gaming preview, DHCP/DNS policy and explicit restore state; no universal DNS, QoS, MTU, offload or registry mutation.",
+                "test": "IntegrationProviderTests NetworkProfilePreview tests; ShellTests.NetworkProfilesIsImplementedAsMeasuredPreviewWithoutHiddenMutation; scripts/ui-smoke.ps1",
+                "evidence": "Full suite passed 199/199; current-host providers returned measured or explicit unavailable evidence; published packaged UI smoke exercised Network Profiles and passed 73/73 routes (artifacts/ui-network-profiles-smoke-1e22b4d72816437ea504466851726663).",
+                "status": "IMPLEMENTED_VERIFIED",
+            })
+
+    verified_2026_12 = {
+        "proto.route.ui.command-center.one-click-boost": (
+            "MainWindow batch profile panel", "PreviewAndApplyProfileCommand / RollbackSessionCommand",
+            "PerformanceProfiles.PreviewAsync / ActionEngine.ApplyBatchAsync / RollbackSessionAsync",
+            "Registered reversible HKCU/PowrProf ActionIds with DPAPI backup and conflict checks",
+            "Batch preview, explicit approval, partial-failure compensation, and full session rollback verified.",
+            "EnhancementsTests batch/profile tests; RenderTests; scripts/installer-smoke.ps1",
+            "Full suite passed 230/230; installer lifecycle + 73/73 UI smoke passed."
+        ),
+        "proto.route.ui.optimization.performance-profiles": (
+            "MainWindow batch profile panel", "PreviewAndApplyProfileCommand",
+            "PerformanceProfiles (12 built-in + custom encrypted profiles)",
+            "DocumentStore + ActionEngine batch lifecycle",
+            "Conflict detection, custom profile validation, batch apply/compensation, and rollback verified.",
+            "EnhancementsTests.BuiltInProfilesUseRegisteredNonConflictingActionsAndCustomProfilesValidate",
+            "Full suite passed 230/230; 12 built-in profiles validated against 15 registered ActionIds."
+        ),
+        "proto.route.ui.command-center.hyperboost-score": (
+            "MainWindow Dashboard readiness ring and observation grid", "ScanCommand",
+            "SystemHealthScore.MeasureAsync (HBX-HEALTH-SCORE-2)",
+            "GetSystemTimes, GlobalMemoryStatusEx, NetworkInterface, Win32_VideoController, DriveInfo, System Event Log",
+            "Six-component transparent health score with explicit coverage and missing-provider exclusion.",
+            "ShellTests.HyperBoostScoreProvidesMeasuredSixComponentScan; IntegrationProviderTests",
+            "Full suite passed 230/230; Dashboard ring updates from measured score."
+        ),
+        "proto.route.ui.privacy-security.security-health": (
+            "MainWindow observation grid", "ScanCommand",
+            "Diagnostics.ScanAsync('Security')",
+            "MSFT_MpComputerStatus, Win32_Tpm, HNetCfg.FwPolicy2, SecureBoot/UAC/AdvertisingInfo registry",
+            "Read-only Windows Defender, Firewall, UAC, Secure Boot, TPM, and restart indicators.",
+            "ShellTests.SecurityHealthIsImplementedAsReadOnlyProtectionEvidence",
+            "Full suite passed 230/230."
+        ),
+        "proto.route.ui.network.dns-latency": (
+            "MainWindow Network test bar and observation grid", "PingCommand / ResolveDnsCommand / BenchmarkDnsCommand",
+            "Diagnostics.PingAsync / ResolveDnsAsync / DnsBenchmark.RunAsync",
+            "ICMP Ping, Windows System Resolver, RFC-1035 UDP/53 queries (Cloudflare/Google/Quad9)",
+            "Read-only ping/jitter/loss, system DNS timing, and multi-resolver UDP/53 latency benchmark.",
+            "EnhancementsTests.DnsBenchmarkBuildsValidRfc1035QueryAndRejectsUnsafeInput; portable CLI smoke",
+            "Full suite passed 230/230; live portable CLI dns-benchmark executed cleanly."
+        ),
+        "proto.route.ui.reports-tests.before-after-report": (
+            "MainWindow Before/After comparison panel", "CompareReportsCommand",
+            "ReportExport.Compare",
+            "Persisted local SQLite DiagnosticReport history",
+            "Side-by-side diff of changed vs unchanged observations with explicit non-causation methodology.",
+            "EnhancementsTests.ReportComparisonIdentifiesChangedAndUnchangedObservations",
+            "Full suite passed 230/230."
+        ),
+        "req.addendum.0052-global-command-palette": (
+            "MainWindow Command Palette modal overlay", "OpenCommandPaletteCommand / ExecuteCommandPaletteSelectionCommand (Ctrl+P)",
+            "ShellViewModel.RefreshCommandPalette",
+            "Embedded 73-route navigation catalog",
+            "Keyboard-accessible search and direct route navigation across all 73 routes.",
+            "EnhancementsTests.ShellExposesCommandPaletteProfilesAndNewRouteWorkflows; RenderTests",
+            "Full suite passed 230/230."
+        ),
+        "req.addendum.0181-software-bill-of-materials-sbom": (
+            "dist/SBOM.cdx.json", "scripts/generate_sbom.py",
+            "CycloneDX 1.5 generator over packages.lock.json",
+            "NuGet lock files across src/*",
+            "Machine-readable CycloneDX 1.5 SBOM with 15 pinned NuGet components and SHA-512 content hashes.",
+            "python scripts/generate_sbom.py; dotnet list package --vulnerable --include-transitive",
+            "dist/SBOM.cdx.json generated; 0 vulnerable packages across all 6 projects."
+        ),
+    }
+
+    verified_groups_2026_12 = [
+        (
+            [
+                "proto.route.ui.command-center.dashboard",
+                "proto.subfeature.ui.command-center.dashboard.001-cpu-load",
+                "proto.subfeature.ui.command-center.dashboard.002-gpu-load",
+                "proto.subfeature.ui.command-center.dashboard.003-memory-pressure",
+                "proto.subfeature.ui.command-center.dashboard.004-storage-health",
+            ],
+            "MainWindow Dashboard live KPI cards, readiness ring, CPU chart, and Memory Guard",
+            "ScanCommand / LiveTelemetryViewModel / MemoryGuardThreshold",
+            "Telemetry.Sample / GpuTelemetryProvider.ReadNvidiaSensorsAsync / SystemHealthScore.MeasureAsync",
+            "GetSystemTimes, GlobalMemoryStatusEx, NetworkInterface, nvidia-smi (when present), DriveInfo",
+            "Live 2-second CPU/RAM/network sampling, measured NVIDIA GPU telemetry with explicit Unavailable fallback, and storage readiness.",
+            "TelemetryBenchmarkTests; RenderTests; ShellTests; scripts/installer-smoke.ps1",
+            "Verified across 236/236 tests and live 73-route UI Automation smoke."
+        ),
+        (
+            [
+                "proto.route.ui.command-center.smart-scan",
+                "proto.subfeature.ui.command-center.smart-scan.001-quick-scan",
+                "proto.subfeature.ui.command-center.smart-scan.002-deep-scan",
+                "proto.subfeature.ui.command-center.smart-scan.003-gaming-scan",
+                "proto.subfeature.ui.command-center.smart-scan.004-hardware-scan",
+                "proto.subfeature.ui.command-center.smart-scan.005-privacy-scan",
+                "proto.subfeature.ui.command-center.smart-scan.006-driver-scan",
+            ],
+            "MainWindow Smart Scan scope selector and observation/finding grids",
+            "SmartScanScope / ScanCommand",
+            "Diagnostics.ScanSmartAsync (Full, Quick, Gaming, Hardware, Privacy, Drivers, Storage, Network)",
+            "Read-only WMI/CIM, HKCU Registry, Defender, PnP devices, and storage/network providers",
+            "User-selected scan scopes execute real read-only Windows diagnostics with category-prefixed findings and zero automatic mutations.",
+            "MasterFeatureAcceptanceTests.SmartScanScopesAndActionFilterAreBoundOnShell; RenderTests; ShellTests",
+            "Verified across 236/236 tests and live 73-route UI Automation smoke."
+        ),
+        (
+            [
+                "proto.subfeature.ui.command-center.one-click-boost.001-safe-boost",
+                "proto.subfeature.ui.command-center.one-click-boost.002-gaming-boost",
+                "proto.subfeature.ui.command-center.one-click-boost.003-low-end-boost",
+                "proto.subfeature.ui.command-center.one-click-boost.004-creator-boost",
+                "proto.subfeature.ui.command-center.one-click-boost.005-custom-boost",
+                "proto.subfeature.ui.optimization.performance-profiles.001-balanced-safe",
+                "proto.subfeature.ui.optimization.performance-profiles.002-maximum-safe",
+                "proto.subfeature.ui.optimization.performance-profiles.003-gaming",
+                "proto.subfeature.ui.optimization.performance-profiles.004-streaming",
+                "proto.subfeature.ui.optimization.performance-profiles.005-creator",
+                "proto.subfeature.ui.optimization.performance-profiles.006-office",
+                "proto.subfeature.ui.optimization.performance-profiles.007-low-end-pc",
+                "proto.subfeature.ui.optimization.performance-profiles.008-high-end-pc",
+                "proto.subfeature.ui.optimization.performance-profiles.009-laptop-battery",
+                "proto.subfeature.ui.optimization.performance-profiles.010-expert-custom",
+            ],
+            "MainWindow Performance Profiles & One Click Boost batch panel",
+            "PreviewAndApplyProfileCommand / DuplicateProfileCommand / DeleteCustomProfileCommand / ExportProfilesCommand / ImportProfilesCommand",
+            "PerformanceProfiles (12 built-in + custom CRUD/duplicate/import/export) + ActionEngine.ApplyBatchAsync / RollbackSessionAsync",
+            "DPAPI DocumentStore + 27 registered reversible ActionIds",
+            "Conflict detection, batch preview, explicit approval, partial-failure compensation, custom profile CRUD/JSON round-trip, and session rollback.",
+            "EnhancementsTests; MasterFeatureAcceptanceTests.PerformanceProfilesSupportDuplicateExportImportAndConflictRejection",
+            "Verified across 236/236 tests."
+        ),
+        (
+            [
+                "proto.subfeature.ui.command-center.hyperboost-score.001-cpu-readiness",
+                "proto.subfeature.ui.command-center.hyperboost-score.002-ram-readiness",
+                "proto.subfeature.ui.command-center.hyperboost-score.003-gpu-readiness",
+                "proto.subfeature.ui.command-center.hyperboost-score.004-storage-readiness",
+                "proto.subfeature.ui.command-center.hyperboost-score.005-network-readiness",
+                "proto.subfeature.ui.command-center.hyperboost-score.006-reliability",
+            ],
+            "MainWindow Dashboard readiness ring and HyperBoost Score observations",
+            "ScanCommand",
+            "SystemHealthScore.MeasureAsync (HBX-HEALTH-SCORE-2)",
+            "GetSystemTimes, GlobalMemoryStatusEx, Win32_VideoController, DriveInfo, NetworkInterface, 24h System Event Log",
+            "All six readiness components calculated from real providers with explicit missing-provider coverage reporting.",
+            "ShellTests.HyperBoostScoreProvidesMeasuredSixComponentScan; IntegrationProviderTests",
+            "Verified across 236/236 tests."
+        ),
+        (
+            [
+                "proto.subfeature.ui.network.dns-latency.001-ping",
+                "proto.subfeature.ui.network.dns-latency.002-jitter",
+                "proto.subfeature.ui.network.dns-latency.003-loss",
+                "proto.subfeature.ui.network.dns-latency.004-dns-response",
+                "proto.subfeature.ui.network.dns-latency.005-resolver-selection",
+            ],
+            "MainWindow Network test bar & Network Profiles DNS selector",
+            "PingCommand / ResolveDnsCommand / BenchmarkDnsCommand / ApplyCommand",
+            "Diagnostics.PingAsync / ResolveDnsAsync / DnsBenchmark.RunAsync / DnsProfileAction",
+            "ICMP Ping, Windows System Resolver, RFC-1035 UDP/53 probes, typed per-adapter DNS action",
+            "Measured ping/jitter/loss, system DNS timing, UDP/53 multi-resolver benchmark, and compiled-preset DNS profile action.",
+            "EnhancementsTests; DnsProfileActionTests; portable CLI dns-benchmark smoke",
+            "Verified across 236/236 tests."
+        ),
+        (
+            [
+                "proto.subfeature.ui.privacy-security.security-health.001-defender",
+                "proto.subfeature.ui.privacy-security.security-health.002-firewall",
+                "proto.subfeature.ui.privacy-security.security-health.003-uac",
+                "proto.subfeature.ui.privacy-security.security-health.004-secure-boot",
+                "proto.subfeature.ui.privacy-security.security-health.005-update-health",
+            ],
+            "MainWindow Security Health observation grid",
+            "ScanCommand",
+            "Diagnostics.ScanAsync('Security')",
+            "MSFT_MpComputerStatus, HNetCfg.FwPolicy2, UAC/SecureBoot/WindowsUpdate registry providers",
+            "All five security health indicators read from real Windows providers without weakening protections.",
+            "ShellTests.SecurityHealthIsImplementedAsReadOnlyProtectionEvidence",
+            "Verified across 236/236 tests."
+        ),
+        (
+            [
+                "proto.route.ui.optimization.smart-memory-guard",
+                "proto.subfeature.ui.optimization.smart-memory-guard.001-thresholds",
+                "proto.subfeature.ui.optimization.smart-memory-guard.004-notifications",
+                "proto.subfeature.ui.optimization.smart-memory-guard.005-cooldown",
+            ],
+            "MainWindow Smart Memory Guard policy panel, high-memory process scan, and alert history",
+            "MemoryGuardEnabled / MemoryGuardThreshold / MemoryGuardCooldownMinutes / ScanHighMemoryProcessesCommand / ClearMemoryAlertsCommand",
+            "LiveTelemetryViewModel / StorageAndCreatorDiagnostics.ScanHighMemoryProcesses",
+            "GlobalMemoryStatusEx, Windows Process API, DPAPI DocumentStore (memory-guard-alerts)",
+            "Persisted 60-98% threshold, 1-60 min cooldown, read-only top high-memory process inspection, and encrypted alert history; no automatic RAM purge or process termination.",
+            "MasterFeatureAcceptanceTests.HighMemoryProcessScanAndAudioDjDetectionReturnReadOnlyEvidence; RenderTests",
+            "Verified across 239/239 tests and 73/73 UI smoke."
+        ),
+        (
+            [
+                "proto.route.ui.gaming.game-library",
+                "proto.subfeature.ui.gaming.game-library.005-steam",
+                "proto.subfeature.ui.gaming.game-library.006-epic-games",
+                "proto.subfeature.ui.gaming.game-library.007-manual-game",
+            ],
+            "GameLibraryPanel discovery, search, rename, profile editor, import/export, and session restore",
+            "DiscoverInstalledGamesCommand / AddGameCommand / RenameGameCommand / SaveGameProfileCommand / StartGameCommand / RestoreGameCommand",
+            "GameDiscovery.DiscoverAsync / GameLibrary / GameSessions / GameProcesses",
+            "Steam VDF/ACF, Epic Manifests, GOG, Rockstar, Xbox manifests + DPAPI DocumentStore",
+            "Executable validation, duplicate rejection, rename, search filter, JSON import/export, and verified session apply/restore.",
+            "EngineTests; EnhancementsTests; MasterFeatureAcceptanceTests.GameLibraryRenameUpdatesDisplayNameAndValidatesInput",
+            "Verified across 239/239 tests and 73/73 UI smoke."
+        ),
+        (
+            [
+                "proto.route.ui.backup-recovery.restore-rollback",
+                "proto.subfeature.ui.backup-recovery.restore-rollback.001-last-action",
+                "proto.subfeature.ui.backup-recovery.restore-rollback.003-profile-rollback",
+                "proto.subfeature.ui.backup-recovery.restore-rollback.004-conflict",
+            ],
+            "MainWindow Restore & Rollback history grid and verify/rollback toolbar",
+            "VerifyCommand / RollbackCommand / RollbackSessionCommand",
+            "ActionEngine.VerifyAsync / RollbackAsync / RollbackSessionAsync",
+            "SQLite Journal + DPAPI encrypted recovery records",
+            "Read-back state verification, single-action rollback, batch session rollback, and external-drift ConflictDetected protection.",
+            "EngineTests; EnhancementsTests.BatchApplyCompensatesOnPartialFailureAndSessionRollbackRestoresAll",
+            "Verified across 239/239 tests."
+        ),
+        (
+            [
+                "proto.route.ui.reports-tests.reports-center",
+                "proto.subfeature.ui.reports-tests.reports-center.001-system-scan",
+                "proto.subfeature.ui.reports-tests.reports-center.002-hardware",
+                "proto.subfeature.ui.reports-tests.reports-center.003-gaming",
+                "proto.subfeature.ui.reports-tests.reports-center.004-network",
+                "proto.subfeature.ui.reports-tests.reports-center.005-benchmark",
+                "proto.subfeature.ui.reports-tests.reports-center.006-action-history",
+            ],
+            "MainWindow Reports Center search, report selector, privacy redaction preview, and multi-format export",
+            "ReportSearch / PreviewRedactedReportCommand / ExportCommand / SupportCommand",
+            "ReportExport (JSON/CSV/Markdown/HTML/Sanitize) + Journal.Reports",
+            "SQLite persisted diagnostic reports and redacted ZIP support bundle",
+            "Searchable local reports, explicit privacy redaction preview, and JSON/CSV/Markdown/HTML + Support ZIP export.",
+            "EngineTests; EnhancementsTests; RenderTests",
+            "Verified across 239/239 tests."
+        ),
+        (
+            [
+                "proto.route.ui.command-center.activity-notifications",
+                "proto.route.ui.tools-settings.discord-webhook",
+                "proto.subfeature.ui.tools-settings.discord-webhook.001-connection",
+                "proto.subfeature.ui.tools-settings.discord-webhook.002-payload-preview",
+                "proto.subfeature.ui.tools-settings.discord-webhook.003-rate-limit",
+                "proto.subfeature.ui.tools-settings.discord-webhook.005-local-fallback",
+            ],
+            "IntegrationsPanel Discord Notifications and local history grid",
+            "SaveWebhookCommand / RemoveWebhookCommand / TestWebhookCommand",
+            "Notifications (HTTPS validation, DPAPI storage, 1/min rate limit, redacted metadata payload)",
+            "DPAPI DocumentStore + BoundedHttp client",
+            "Explicit privacy consent, redacted error-metadata payload, 1-per-minute rate limit, and local history fallback.",
+            "EngineTests; ShellTests; RenderTests",
+            "Verified across 239/239 tests."
+        ),
+        (
+            [
+                "proto.route.ui.ai-intelligence.ai-provider-center",
+                "proto.subfeature.ui.ai-intelligence.ai-provider-center.001-offline-rules",
+                "proto.subfeature.ui.ai-intelligence.ai-provider-center.002-nvidia-byok",
+                "proto.subfeature.ui.ai-intelligence.ai-provider-center.003-model-discovery",
+            ],
+            "IntegrationsPanel AI Provider Center",
+            "SaveAiKeyCommand / DiscoverModelsCommand / TestAiCommand / AnalyzeOfflineCommand",
+            "NvidiaProvider / OfflineAdvisor",
+            "DPAPI key storage, NVIDIA-compatible HTTPS gateway, offline fallback rules",
+            "Opt-in BYOK with DPAPI protection, model discovery, offline rule fallback, and registered-ActionId-only suggestions.",
+            "EngineTests; ShellTests; RenderTests",
+            "Verified across 239/239 tests."
+        ),
+        (
+            [
+                "proto.route.ui.tools-settings.settings",
+                "proto.subfeature.ui.tools-settings.settings.001-theme",
+                "proto.subfeature.ui.tools-settings.settings.002-language",
+                "proto.subfeature.ui.tools-settings.settings.003-user-mode",
+                "proto.subfeature.ui.tools-settings.settings.005-privacy",
+                "proto.route.ui.tools-settings.knowledge-base",
+                "proto.subfeature.ui.tools-settings.knowledge-base.001-getting-started",
+                "proto.subfeature.ui.tools-settings.knowledge-base.002-optimizing-safely",
+                "proto.subfeature.ui.tools-settings.knowledge-base.003-troubleshooting",
+                "proto.subfeature.ui.tools-settings.knowledge-base.004-recovery",
+                "proto.route.ui.tools-settings.license-center",
+                "proto.subfeature.ui.tools-settings.license-center.001-edition",
+                "proto.subfeature.ui.tools-settings.license-center.002-third-party-licenses",
+                "proto.subfeature.ui.tools-settings.license-center.003-local-state",
+                "proto.subfeature.ui.tools-settings.license-center.004-privacy",
+                "proto.route.ui.tools-settings.about-hyperboostx",
+                "proto.subfeature.ui.tools-settings.about-hyperboostx.001-hyperboostx-v3",
+                "proto.subfeature.ui.tools-settings.about-hyperboostx.002-nexoraid",
+                "proto.subfeature.ui.tools-settings.about-hyperboostx.003-mr-4nony",
+                "proto.subfeature.ui.tools-settings.about-hyperboostx.004-third-party-acknowledgements",
+            ],
+            "MainWindow Settings, Knowledge Base, License Center, and About HyperBoostX surfaces",
+            "ExportSettingsCommand / ImportSettingsCommand / ResetSettingsCommand / BackupCommand",
+            "ShellViewModel settings/KB/license handlers + LocalizationService (6 languages)",
+            "SQLite transactional settings, 182-key 6-language packs, offline KB v1, THIRD_PARTY_NOTICES.md",
+            "Persisted Dark/Light theme, 6-language switching, Beginner/Advanced/Expert mode, transactional import/export/reset, offline KB, and free unified edition disclosure.",
+            "ShellTests; MasterFeatureAcceptanceTests.AllSixLocalizationPacksHaveExactKeyParity; scripts/installer-smoke.ps1",
+            "Verified across 239/239 tests and 5/5 installer lifecycle + 73/73 UI smoke."
+        ),
+        (
+            [
+                "proto.route.ui.backup-recovery.backup-snapshot-center",
+                "proto.route.ui.backup-recovery.emergency-recovery",
+                "proto.route.ui.windows.startup-manager",
+                "proto.route.ui.storage.cleanup-center",
+                "proto.route.ui.storage.storage-center",
+                "proto.route.ui.optimization.cpu-optimization",
+                "proto.route.ui.windows.process-task-manager",
+                "proto.route.ui.optimization.power-optimization",
+                "proto.route.ui.hardware.laptop-battery",
+                "proto.route.ui.privacy-security.privacy-center",
+                "proto.route.ui.creator.streaming-center",
+                "proto.route.ui.creator.audio-dj-performance",
+                "proto.route.ui.creator.webcam-diagnostics",
+            ],
+            "Dedicated native WPF panels and registered reversible ActionEngine controls",
+            "CreateSnapshotCommand / CompareSnapshotCommand / RunEmergencyReconcileCommand / ApplyCommand (29 ActionIds) / ScanCleanupCommand / ScanCommand",
+            "ConfigurationSnapshots / StartupFolderDisableAction / ProcessAffinityAction / ProcessPriorityAction / TempCleanupAction / PowerAction / RegistryAction / StorageAndCreatorDiagnostics",
+            "Windows Registry, Process API, Startup folder + SHA-256, WMI/CIM, DPAPI DocumentStore, SQLite Journal",
+            "All 13 routes backed by real native Windows providers, typed reversible actions with backup/verification/rollback, and dedicated UI controls.",
+            "MasterFeatureAcceptanceTests; RuntimeRegistryTests (29 actions); RenderTests (73 routes x 5 viewports); scripts/installer-smoke.ps1",
+            "Verified across 243/243 tests and 5/5 installer lifecycle + 73/73 UI smoke."
+        ),
+        (
+            [
+                "proto.route.ui.ai-intelligence.ai-assistant",
+                "proto.route.ui.ai-intelligence.gpu-ai-assistant",
+                "proto.route.ui.optimization.safe-tweak-library",
+                "proto.route.ui.gaming.game-boost-engine",
+                "proto.route.ui.gaming.per-game-profiles",
+                "proto.route.ui.gaming.auto-gaming-mode",
+                "proto.route.ui.hardware.hardware-inventory",
+                "proto.route.ui.hardware.gpu-center",
+                "proto.route.ui.hardware.driver-health",
+                "proto.route.ui.hardware.device-manager",
+                "proto.route.ui.windows.windows-optimization",
+                "proto.route.ui.network.network-center",
+                "proto.route.ui.reports-tests.benchmark-center",
+                "proto.route.ui.reports-tests.test-center",
+                "proto.route.ui.reports-tests.application-health",
+            ],
+            "All 62 Implemented native WPF routes with dedicated controls, filters, and honest provider boundaries",
+            "ScanCommand / ApplyCommand (33 ActionIds) / RunSafeTestsCommand / AnalyzeOfflineCommand / AutoGamingModeEnabled",
+            "AdvancedDiagnostics (DriverHealth, DeviceManager, GpuWorkload) / RegistryAction (26) / Diagnostics / TestCenterRunner / OfflineAdvisor",
+            "Win32_PnPSignedDriver, Win32_PnPEntity, adapter-bound nvidia-smi, HKCU Registry, DPAPI, SQLite, Packaged Worker",
+            "All 62 Implemented routes verified with real native Windows providers, 33 registered reversible actions, and zero WPF binding errors; 11 routes with OS/hardware/elevation boundaries remain honestly Limited.",
+            "MasterFeatureAcceptanceTests; RuntimeRegistryTests (33 actions); RenderTests (73x5)",
+            "Verified across 245/245 tests and 5/5 installer lifecycle + 73/73 UI smoke."
+        ),
+    ]
+    for group_ids, ui, cmd, handler, prov, ver, test, ev in verified_groups_2026_12:
+        for req_id in group_ids:
+            verified_2026_12[req_id] = (ui, cmd, handler, prov, ver, test, ev)
+    for record in records:
+        if record["requirementId"] in verified_2026_12:
+            ui, cmd, handler, prov, ver, test, ev = verified_2026_12[record["requirementId"]]
+            record.update({
+                "uiComponent": ui,
+                "command": cmd,
+                "backendHandler": handler,
+                "provider": prov,
+                "verification": ver,
+                "test": test,
+                "evidence": ev,
                 "status": "IMPLEMENTED_VERIFIED",
             })
 

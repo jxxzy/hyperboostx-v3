@@ -28,11 +28,19 @@ Generated from the runtime registry, not menu-button counts. These classificatio
 | --- | --- | --- | --- |
 | windows.visual.transparency.disable | Current user | Low · reversible | Typed native read-back; production target hardware qualification pending |
 | windows.visual.transparency.enable | Current user | Low · reversible | Typed native read-back; production target hardware qualification pending |
+| windows.visual.taskbar_animations.disable | Current user | Low · reversible | Typed native read-back; production target hardware qualification pending |
+| windows.visual.taskbar_animations.enable | Current user | Low · reversible | Typed native read-back; production target hardware qualification pending |
 | gaming.capture.disable | Current user | Low · reversible | Typed native read-back; production target hardware qualification pending |
 | gaming.capture.enable | Current user | Low · reversible | Typed native read-back; production target hardware qualification pending |
+| windows.gamemode.enable | Current user | Low · reversible | Typed native read-back; production target hardware qualification pending |
+| windows.gamemode.disable | Current user | Low · reversible | Typed native read-back; production target hardware qualification pending |
+| windows.privacy.advertising_id.disable | Current user | Low · reversible | Typed native read-back; production target hardware qualification pending |
+| windows.privacy.advertising_id.enable | Current user | Low · reversible | Typed native read-back; production target hardware qualification pending |
 | windows.power.set_plan | Current user / PC power policy | Medium · reversible | Typed native read-back; production target hardware qualification pending |
 | startup.current_user.disable | Current user | Medium · reversible | Typed native read-back; production target hardware qualification pending |
 | storage.temp.quarantine | Current user's temporary folder | Moderate · reversible | Typed native read-back; production target hardware qualification pending |
+| network.dns.set_profile | Selected PC network adapter | Medium · reversible | Typed native read-back; production target hardware qualification pending |
+| process.priority.set | Selected current-session process (runtime only) | Medium · reversible | Typed native read-back; production target hardware qualification pending |
 
 ## External Windows handoffs
 
@@ -44,6 +52,7 @@ Launching these tools is the verified behavior. Their operations are not counted
 - GPU: Graphics preference (`ms-settings:display-advancedgraphics`)
 - GPU: Display settings (`ms-settings:display`)
 - Storage: Windows Storage Settings (`ms-settings:storagesense`)
+- Storage: Optimize Drives (`dfrgui.exe`)
 - Storage: Disk Cleanup (`cleanmgr.exe`)
 - Network: Network settings (`ms-settings:network-status`)
 - Network: Advanced network settings (`ms-settings:network-advancedsettings`)

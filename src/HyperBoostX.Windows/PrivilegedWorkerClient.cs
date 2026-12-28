@@ -3,6 +3,7 @@ using System.Diagnostics;
 using System.IO.Pipes;
 using System.Security.Cryptography;
 using System.Security.Principal;
+using System.Text.Json;
 using HyperBoostX.Core;
 
 namespace HyperBoostX.Windows;
@@ -74,6 +75,15 @@ public sealed class PrivilegedWorkerClient:IAsyncDisposable
         }
         finally{_requestLock.Release();}
     }
+
+    public Task<PrivilegedResponseEnvelope> PreviewActionAsync(string actionId,string target,CancellationToken token)=>
+        SendAsync("action.preview","",JsonSerializer.Serialize(new WorkerPreviewRequest(actionId,target)),token);
+    public Task<PrivilegedResponseEnvelope> ApplyActionAsync(string previewToken,bool approved,string? session,CancellationToken token)=>
+        SendAsync("action.apply","",JsonSerializer.Serialize(new WorkerApplyRequest(previewToken,approved,session)),token);
+    public Task<PrivilegedResponseEnvelope> VerifyActionAsync(string changeId,bool approved,CancellationToken token)=>
+        SendAsync("action.verify","",JsonSerializer.Serialize(new WorkerChangeRequest(changeId,approved)),token);
+    public Task<PrivilegedResponseEnvelope> RollbackActionAsync(string changeId,bool approved,CancellationToken token)=>
+        SendAsync("action.rollback","",JsonSerializer.Serialize(new WorkerChangeRequest(changeId,approved)),token);
 
     public async ValueTask DisposeAsync()
     {
