@@ -393,6 +393,46 @@ public sealed class MasterFeatureAcceptanceTests
         Assert.NotEmpty(bitlocker);
     }
 
+    [Fact]
+    public async Task SystemManagementProvidersCoverServicesTasksEventsTrustAndAppClassification()
+    {
+        Assert.True(SystemManagementProviders.IsProtectedService("wuauserv", "Windows Update"));
+        Assert.True(SystemManagementProviders.IsProtectedService("WinDefend", "Microsoft Defender Antivirus Service"));
+        Assert.False(SystemManagementProviders.IsProtectedService("SampleCustomSvc", "Sample Custom Utility"));
+
+        var services = SystemManagementProviders.ListServicesDetailed(CancellationToken.None);
+        Assert.NotNull(services);
+
+        var tasks = SystemManagementProviders.ListScheduledTasksDetailed(CancellationToken.None);
+        Assert.NotNull(tasks);
+
+        var eventsReport = await SystemManagementProviders.ScanSystemIntegrityAndEventsAsync(CancellationToken.None);
+        Assert.Equal("Repair & Troubleshooting", eventsReport.Center);
+        Assert.Contains(eventsReport.Facts, f => f.Name == "CBS servicing log");
+        Assert.Contains(eventsReport.Facts, f => f.Name == "Official read-only verification commands");
+
+        var dir = TempDir();
+        try
+        {
+            var rt = new Runtime(dir);
+            var trustReport = await SystemManagementProviders.RunUnifiedTrustAuditAsync(rt, CancellationToken.None);
+            Assert.Equal("Trust Center", trustReport.Center);
+            Assert.Contains(trustReport.Facts, f => f.Name == "ActionEngine allowlist" && f.Value.Contains("33 registered", StringComparison.Ordinal));
+            Assert.Contains(trustReport.Facts, f => f.Name == "SQLite integrity");
+        }
+        finally { CleanupDir(dir); }
+
+        var sampleInv = new DiagnosticReport("Apps", DateTimeOffset.UtcNow,
+        [
+            new("App · Microsoft Visual C++ 2022 Redistributable", "14.40 · Microsoft", "HKLM", "Direct", "Available"),
+            new("App · Sample Game Launcher", "1.0 · ExampleCorp", "HKCU", "Direct", "Available")
+        ], []);
+        var classified = SystemManagementProviders.ClassifyInstalledApps(sampleInv, ["Sample Game Launcher"]);
+        Assert.Equal(2, classified.Count);
+        Assert.True(classified.Single(a => a.Name.Contains("Visual C++", StringComparison.Ordinal)).EssentialProtected);
+        Assert.True(classified.Single(a => a.Name == "Sample Game Launcher").Excluded);
+    }
+
     private static void WriteZipEntry(ZipArchive zip, string path, string content)
     {
         var entry = zip.CreateEntry(path);

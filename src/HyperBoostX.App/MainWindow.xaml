@@ -304,12 +304,73 @@
       <StackPanel>
        <TextBlock Text="{Binding Localization[DebloatExclusionsTitle]}" FontSize="16" FontWeight="SemiBold"/>
        <TextBlock Text="{Binding Localization[DebloatExclusionsIntro]}" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,5,0,10"/>
+       <WrapPanel Margin="0,0,0,8">
+        <Button Content="Scan &amp; classify installed apps" Command="{Binding LoadClassifiedAppsCommand}" Background="{DynamicResource AccentBrush}" Foreground="{DynamicResource AccentForegroundBrush}" BorderBrush="{DynamicResource AccentBrush}" AutomationProperties.AutomationId="LoadClassifiedAppsButton"/>
+        <Button Content="Exclude selected app" Command="{Binding ExcludeSelectedAppCommand}" AutomationProperties.AutomationId="ExcludeSelectedAppButton"/>
+       </WrapPanel>
+       <DataGrid ItemsSource="{Binding ClassifiedApps}" SelectedItem="{Binding SelectedClassifiedApp}" Height="160" Margin="0,0,0,10" AutomationProperties.Name="Classified installed applications" AutomationProperties.AutomationId="ClassifiedAppsGrid">
+        <DataGrid.Columns>
+         <DataGridTextColumn Header="Application" Binding="{Binding Name}" Width="*"/>
+         <DataGridTextColumn Header="Publisher" Binding="{Binding Publisher}" Width="160"/>
+         <DataGridTextColumn Header="Version" Binding="{Binding Version}" Width="100"/>
+         <DataGridTextColumn Header="Classification" Binding="{Binding Classification}" Width="150"/>
+        </DataGrid.Columns>
+       </DataGrid>
        <WrapPanel>
         <TextBox Text="{Binding NewDebloatExclusion,UpdateSourceTrigger=PropertyChanged}" Width="260" AutomationProperties.Name="Application exclusion name" AutomationProperties.AutomationId="DebloatExclusionInput"/>
         <Button Content="{Binding Localization[AddExclusion]}" Command="{Binding AddDebloatExclusionCommand}" AutomationProperties.AutomationId="AddDebloatExclusionButton"/>
         <Button Content="{Binding Localization[RemoveExclusion]}" Command="{Binding RemoveDebloatExclusionCommand}"/>
        </WrapPanel>
-       <ListBox ItemsSource="{Binding DebloatExclusions}" SelectedItem="{Binding SelectedDebloatExclusion}" MaxHeight="110" Margin="0,8,0,0" AutomationProperties.Name="Debloat exclusions"/>
+       <ListBox ItemsSource="{Binding DebloatExclusions}" SelectedItem="{Binding SelectedDebloatExclusion}" MaxHeight="90" Margin="0,8,0,0" AutomationProperties.Name="Debloat exclusions"/>
+      </StackPanel>
+     </Border>
+     <Border Visibility="{Binding IsWindowsServices,Converter={StaticResource BoolVisibility}}" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1" CornerRadius="10" Padding="16" Margin="0,0,0,16">
+      <StackPanel>
+       <TextBlock Text="Windows Services &amp; Dependency Inspector (Read-Only)" FontSize="16" FontWeight="SemiBold"/>
+       <TextBlock Text="Inspect service state, start mode, dependencies, and protected-service classification. Critical Windows, security, and network services are protected." Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,5,0,10"/>
+       <WrapPanel Margin="0,0,0,8">
+        <Button Content="Load services &amp; dependencies" Command="{Binding LoadServicesDetailedCommand}" Background="{DynamicResource AccentBrush}" Foreground="{DynamicResource AccentForegroundBrush}" BorderBrush="{DynamicResource AccentBrush}" AutomationProperties.AutomationId="LoadServicesDetailedButton"/>
+        <TextBox Text="{Binding ServiceSearch,UpdateSourceTrigger=PropertyChanged}" Width="200" ToolTip="Search service name..." AutomationProperties.Name="Search services"/>
+        <ComboBox ItemsSource="{Binding ServiceStateFilters}" SelectedItem="{Binding ServiceStateFilter}" Width="110" AutomationProperties.Name="Filter service state"/>
+       </WrapPanel>
+       <DataGrid ItemsSource="{Binding FilteredServices}" SelectedItem="{Binding SelectedService}" Height="180" AutomationProperties.Name="Windows services table" AutomationProperties.AutomationId="ServicesDetailedGrid">
+        <DataGrid.Columns>
+         <DataGridTextColumn Header="Display Name" Binding="{Binding DisplayName}" Width="*"/>
+         <DataGridTextColumn Header="Service" Binding="{Binding Name}" Width="140"/>
+         <DataGridTextColumn Header="State" Binding="{Binding State}" Width="85"/>
+         <DataGridTextColumn Header="Start Mode" Binding="{Binding StartMode}" Width="90"/>
+         <DataGridCheckBoxColumn Header="Protected" Binding="{Binding Protected}" Width="75"/>
+        </DataGrid.Columns>
+       </DataGrid>
+       <TextBlock Text="{Binding SelectedServiceDetail}" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,8,0,0"/>
+      </StackPanel>
+     </Border>
+     <Border Visibility="{Binding IsScheduledTasks,Converter={StaticResource BoolVisibility}}" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1" CornerRadius="10" Padding="16" Margin="0,0,0,16">
+      <StackPanel>
+       <TextBlock Text="Windows Scheduled Tasks Inspector (COM Task Scheduler)" FontSize="16" FontWeight="SemiBold"/>
+       <TextBlock Text="Inspect task path, state, author, last/next run time, and last result code. System security and recovery tasks are protected." Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,5,0,10"/>
+       <WrapPanel Margin="0,0,0,8">
+        <Button Content="Load scheduled tasks" Command="{Binding LoadScheduledTasksDetailedCommand}" Background="{DynamicResource AccentBrush}" Foreground="{DynamicResource AccentForegroundBrush}" BorderBrush="{DynamicResource AccentBrush}" AutomationProperties.AutomationId="LoadScheduledTasksDetailedButton"/>
+        <TextBox Text="{Binding TaskSearch,UpdateSourceTrigger=PropertyChanged}" Width="200" ToolTip="Search task name or path..." AutomationProperties.Name="Search scheduled tasks"/>
+        <ComboBox ItemsSource="{Binding TaskStateFilters}" SelectedItem="{Binding TaskStateFilter}" Width="110" AutomationProperties.Name="Filter task state"/>
+       </WrapPanel>
+       <DataGrid ItemsSource="{Binding FilteredTasks}" SelectedItem="{Binding SelectedTask}" Height="180" AutomationProperties.Name="Scheduled tasks table" AutomationProperties.AutomationId="ScheduledTasksDetailedGrid">
+        <DataGrid.Columns>
+         <DataGridTextColumn Header="Task" Binding="{Binding Name}" Width="*"/>
+         <DataGridTextColumn Header="State" Binding="{Binding State}" Width="85"/>
+         <DataGridTextColumn Header="Last Run" Binding="{Binding LastRun}" Width="125"/>
+         <DataGridTextColumn Header="Next Run" Binding="{Binding NextRun}" Width="125"/>
+         <DataGridTextColumn Header="Last Result" Binding="{Binding LastResult}" Width="105"/>
+        </DataGrid.Columns>
+       </DataGrid>
+       <TextBlock Text="{Binding SelectedTaskDetail}" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,8,0,0"/>
+      </StackPanel>
+     </Border>
+     <Border Visibility="{Binding IsTrustCenter,Converter={StaticResource BoolVisibility}}" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1" CornerRadius="10" Padding="16" Margin="0,0,0,16">
+      <StackPanel>
+       <TextBlock Text="Unified Application Trust &amp; Integrity Audit" FontSize="16" FontWeight="SemiBold"/>
+       <TextBlock Text="Verify Authenticode status and SHA-256 of packaged binaries (HyperBoostX.exe, HyperBoostX.Worker.exe, hbx.exe), SQLite journal integrity, 33-action allowlist, and fail-closed plugin policy." Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,5,0,10"/>
+       <Button Content="Run unified trust audit" Command="{Binding RunTrustAuditCommand}" Background="{DynamicResource AccentBrush}" Foreground="{DynamicResource AccentForegroundBrush}" BorderBrush="{DynamicResource AccentBrush}" HorizontalAlignment="Left" AutomationProperties.AutomationId="RunTrustAuditButton"/>
       </StackPanel>
      </Border>
      <Border Visibility="{Binding IsBeforeAfterReport,Converter={StaticResource BoolVisibility}}" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="16" Margin="0,0,0,16">
@@ -456,6 +517,7 @@
        <WrapPanel>
         <TextBox Text="{Binding ErrorCodeInput,UpdateSourceTrigger=PropertyChanged}" Width="240" ToolTip="e.g., 0x80070005, 0x800F081F, HBX-SAFE-0006" AutomationProperties.Name="Error code" AutomationProperties.AutomationId="ErrorCodeInput"/>
         <Button Content="Analyze error code" Command="{Binding AnalyzeErrorCodeCommand}" Background="{DynamicResource AccentBrush}" Foreground="{DynamicResource AccentForegroundBrush}" BorderBrush="{DynamicResource AccentBrush}" AutomationProperties.AutomationId="AnalyzeErrorCodeButton"/>
+        <Button Content="Scan CBS.log &amp; 48h System errors" Command="{Binding ScanSystemEventsCommand}" AutomationProperties.AutomationId="ScanSystemEventsButton"/>
        </WrapPanel>
       </StackPanel>
      </Border>

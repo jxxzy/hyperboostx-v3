@@ -4,7 +4,7 @@
 
 **`RELEASE CANDIDATE — BLOCKED BY EXTERNAL REQUIREMENT`**
 
-HyperBoostX V3 (`v3 stable final`) builds cleanly with 0 warnings/errors, registers **33** typed reversible ActionIds verified against `docs/registry/runtime.json`, audits all **73** routes honestly (**62 Implemented / 11 Limited / 0 Unsupported** — documented in `docs/MENU_AUDIT_AND_DEDUP_MATRIX.md`), reconciles all **606** legacy actions in `docs/registry/legacy-parity.json` (474 `IMPLEMENTED_VERIFIED`, 132 `PARTIAL_VERIFIED`), passes **247/247** automated unit/integration/rendering tests, passes **73/73** live Windows UI Automation routes, passes the complete **per-user NSIS installer lifecycle smoke** (5/5), passes **portable ZIP runtime verification**, and has **0 vulnerable NuGet packages** with a CycloneDX 1.5 SBOM.
+HyperBoostX V3 (`v3 stable final`) builds cleanly with 0 warnings/errors, registers **33** typed reversible ActionIds verified against `docs/registry/runtime.json`, audits all **73** routes honestly (**62 Implemented / 11 Limited / 0 Unsupported** — documented in `docs/MENU_AUDIT_AND_DEDUP_MATRIX.md`), reconciles all **606** legacy actions in `docs/registry/legacy-parity.json` (474 `IMPLEMENTED_VERIFIED`, 132 `PARTIAL_VERIFIED`), passes **248/248** automated unit/integration/rendering tests, passes **73/73** live Windows UI Automation routes, passes the complete **per-user NSIS installer lifecycle smoke** (5/5), passes **portable ZIP runtime verification**, and has **0 vulnerable NuGet packages** with a CycloneDX 1.5 SBOM.
 
 It is **NOT** promoted to `FINAL STABLE — READY TO PUBLISH` because mandatory external and repository release gates remain open and are honestly reported here rather than bypassed:
 
@@ -18,8 +18,8 @@ It is **NOT** promoted to `FINAL STABLE — READY TO PUBLISH` because mandatory 
 | Check | Command | Observed Result |
 |---|---|---|
 | NuGet Vulnerability Audit | `dotnet list HyperBoostX.sln package --vulnerable --include-transitive` | **PASS** — 0 vulnerable packages across all 6 projects |
-| Release Build & Full Test Suite | `dotnet test HyperBoostX.sln -c Release --no-restore --verbosity minimal` | **PASS** — **247/247** passed, 0 failed, 0 skipped (includes 33-action runtime registry parity, honest 62 Implemented / 11 Limited classification, WUA COM + `wuauserv` + QFE history, Audio/Camera/BitLocker read-only providers, PID-reuse/exited/protected-process tests, hardened `AdvancedDiagnostics` provider disclosures, 606 reconciled legacy actions, Process Affinity, Startup Folder quarantine/restore, Encrypted Configuration Snapshots + live diff, Multi-scope Cleanup preview, CSV/XLSX actual dataset import/export, Custom Profile CRUD/import/export, Smart Memory Guard, Reports redaction preview, Game Library rename, Creator Audio/DJ, Repair error-code analyzer, 6-language key parity, 73-route + 5-viewport `360x800`–`1920x1080` WPF render check with 0 binding errors) |
-| Packaging & Checksums | `powershell -ExecutionPolicy Bypass -File scripts/package.ps1` | **PASS** — Self-contained `HyperBoostX.exe`, `HyperBoostX.Worker.exe`, `hbx.exe`, `dist/HyperBoostX-v3-Setup-x64.exe` (50,844,961 bytes), `dist/HyperBoostX-v3-Portable-x64.zip` (71,852,556 bytes) |
+| Release Build & Full Test Suite | `dotnet test HyperBoostX.sln -c Release --no-restore --verbosity minimal` | **PASS** — **248/248** passed, 0 failed, 0 skipped (includes 33-action runtime registry parity, Services dependency + Task Scheduler COM + Debloat app classifier + CBS.log/48h System Events + Trust Center unified audit + Frametime CSV template, WUA COM + `wuauserv` + QFE, Audio/Camera/BitLocker, PID-reuse/exited/protected-process tests, 606 reconciled legacy actions, 6-language key parity, 73-route + 5-viewport `360x800`–`1920x1080` WPF render check with 0 binding errors) |
+| Packaging & Checksums | `powershell -ExecutionPolicy Bypass -File scripts/package.ps1` | **PASS** — Self-contained `HyperBoostX.exe`, `HyperBoostX.Worker.exe`, `hbx.exe`, `dist/HyperBoostX-v3-Setup-x64.exe` (50,852,970 bytes), `dist/HyperBoostX-v3-Portable-x64.zip` (71,867,781 bytes) |
 | SBOM Generation | `python scripts/generate_sbom.py` | **PASS** — `dist/SBOM.cdx.json` (CycloneDX 1.5, 15 pinned NuGet components) |
 | Installer Lifecycle + Installed 73-Route UI Smoke | `powershell -ExecutionPolicy Bypass -File scripts/installer-smoke.ps1` | **PASS (5/5)** — Fresh install (0), Same-version repair (0), Uninstall registration quoting, Installed UI 73/73 + Settings + Single-instance (exit 0), Silent uninstall preserving unrelated file & SQLite/DPAPI recovery data |
 | Portable ZIP Runtime Smoke | Extract `dist/HyperBoostX-v3-Portable-x64.zip` + `hbx.exe` | **PASS** — `HyperBoostX.exe`, `HyperBoostX.Worker.exe`, `hbx.exe` present; `self-check` integrity checked; `scan GPU` detected live `NVIDIA GeForce RTX 3090 Ti` |
@@ -27,6 +27,6 @@ It is **NOT** promoted to `FINAL STABLE — READY TO PUBLISH` because mandatory 
 
 ## Artifact Checksums (SHA-256)
 
-- `dist/HyperBoostX-v3-Setup-x64.exe`: `408EC0BC01EF06D78E47E0857CBA8370B2F913AAD69E59C0ACC14CA39D0DA378` (`NotSigned`)
-- `dist/HyperBoostX-v3-Portable-x64.zip`: `10A2AA7FCD642F95C7510790F2287A73B67F4A2F06B142B8929B4FEECD1F3725` (`NotSigned`)
+- `dist/HyperBoostX-v3-Setup-x64.exe`: `BF1C85A528615B546F3B665C7A40359E7AAAC8940D9AAC1BC13F6650C54508C0` (`NotSigned`)
+- `dist/HyperBoostX-v3-Portable-x64.zip`: `C7243908685481C220F370A699BD9345FC7F89822391B767E9D032335BDB8FD7` (`NotSigned`)
 - `dist/SBOM.cdx.json`: `F41B4C4C2091FF7B4419768C824560625A147899D65C96A0F9807EBC3B51C3FD`

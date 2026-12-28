@@ -38,6 +38,39 @@ public sealed partial class ShellViewModel
     public bool IsEmergencyRecovery => Title == "Emergency Recovery";
     public bool IsAutoGamingMode => Title == "Auto Gaming Mode";
     public bool IsCreatorRoute => SurfaceTitle == "Creator";
+    public bool IsWindowsServices => Title == "Windows Services";
+    public bool IsScheduledTasks => Title == "Scheduled Tasks";
+    public bool IsTrustCenter => Title == "Trust Center";
+
+    private IReadOnlyList<ServiceEntryInfo> _allServices = [];
+    private string _serviceSearch = "";
+    private string _serviceStateFilter = "All";
+    private ServiceEntryInfo? _selectedService;
+    public ObservableCollection<ServiceEntryInfo> FilteredServices { get; } = [];
+    public string[] ServiceStateFilters { get; } = ["All", "Running", "Stopped", "Auto"];
+    public string ServiceSearch { get => _serviceSearch; set { _serviceSearch = value ?? ""; Notify(); ApplyServiceFilter(); } }
+    public string ServiceStateFilter { get => _serviceStateFilter; set { _serviceStateFilter = value ?? "All"; Notify(); ApplyServiceFilter(); } }
+    public ServiceEntryInfo? SelectedService { get => _selectedService; set { _selectedService = value; Notify(); Notify(nameof(SelectedServiceDetail)); } }
+    public string SelectedServiceDetail => SelectedService is {} s
+        ? $"{s.DisplayName} ({s.Name}) · {s.State} · {s.StartMode} · {(s.Protected ? "Protected system/security service" : "Standard service")}\nDepends on: {s.Dependencies}\nDepended on by: {s.DependentServices}\n{s.Description}"
+        : "Select a service to inspect dependencies and safety status.";
+
+    private IReadOnlyList<ScheduledTaskInfo> _allTasks = [];
+    private string _taskSearch = "";
+    private string _taskStateFilter = "All";
+    private ScheduledTaskInfo? _selectedTask;
+    public ObservableCollection<ScheduledTaskInfo> FilteredTasks { get; } = [];
+    public string[] TaskStateFilters { get; } = ["All", "Ready", "Running", "Disabled"];
+    public string TaskSearch { get => _taskSearch; set { _taskSearch = value ?? ""; Notify(); ApplyTaskFilter(); } }
+    public string TaskStateFilter { get => _taskStateFilter; set { _taskStateFilter = value ?? "All"; Notify(); ApplyTaskFilter(); } }
+    public ScheduledTaskInfo? SelectedTask { get => _selectedTask; set { _selectedTask = value; Notify(); Notify(nameof(SelectedTaskDetail)); } }
+    public string SelectedTaskDetail => SelectedTask is {} t
+        ? $"{t.Path}\nState: {t.State} (Enabled: {t.Enabled}) · Author: {t.Author}\nLast run: {t.LastRun} ({t.LastResult}) · Next run: {t.NextRun}\nActions: {t.ActionSummary}"
+        : "Select a scheduled task to inspect triggers, author, and last/next run.";
+
+    public ObservableCollection<InstalledAppRow> ClassifiedApps { get; } = [];
+    private InstalledAppRow? _selectedClassifiedApp;
+    public InstalledAppRow? SelectedClassifiedApp { get => _selectedClassifiedApp; set { _selectedClassifiedApp = value; Notify(); CommandManager.InvalidateRequerySuggested(); } }
 
     public IReadOnlyList<string> AllowedAffinityPresets => ProcessAffinityAction.AllowedPresets;
     public string SelectedAffinityPreset { get => _selectedAffinityPreset; set { _selectedAffinityPreset = ProcessAffinityAction.AllowedPresets.Contains(value, StringComparer.Ordinal) ? value : "All Cores"; Notify(); } }
@@ -152,6 +185,13 @@ public sealed partial class ShellViewModel
     public ICommand RunEmergencyReconcileCommand { get; private set; } = null!;
     public ICommand ExportActionLogCommand { get; private set; } = null!;
     public ICommand ExportCreatorProfileCommand { get; private set; } = null!;
+    public ICommand LoadServicesDetailedCommand { get; private set; } = null!;
+    public ICommand LoadScheduledTasksDetailedCommand { get; private set; } = null!;
+    public ICommand LoadClassifiedAppsCommand { get; private set; } = null!;
+    public ICommand ExcludeSelectedAppCommand { get; private set; } = null!;
+    public ICommand ScanSystemEventsCommand { get; private set; } = null!;
+    public ICommand RunTrustAuditCommand { get; private set; } = null!;
+    public ICommand ExportFrametimeTemplateCommand { get; private set; } = null!;
 
     private void InitializeEnhancements()
     {
@@ -377,6 +417,87 @@ public sealed partial class ShellViewModel
             File.WriteAllText(dialog.FileName, Json.Write(new { SchemaVersion = 1, ExportedAtUtc = DateTimeOffset.UtcNow, Surface = Title, Capabilities = facts }));
             Status = $"Creator & streaming capability profile exported to {dialog.FileName}";
         }), () => !Busy && IsCreatorRoute);
+
+        LoadServicesDetailedCommand = new Command(() => Run(async token =>
+        {
+            _allServices = await Task.Run(() => SystemManagementProviders.ListServicesDetailed(token), token);
+            ApplyServiceFilter();
+            Status = $"Loaded {_allServices.Count} Windows services with dependency metadata (read-only).";
+        }), () => !Busy && IsWindowsServices);
+
+        LoadScheduledTasksDetailedCommand = new Command(() => Run(async token =>
+        {
+            _allTasks = await Task.Run(() => SystemManagementProviders.ListScheduledTasksDetailed(token), token);
+            ApplyTaskFilter();
+            Status = $"Loaded {_allTasks.Count} Windows scheduled tasks with last/next run metadata (read-only).";
+        }), () => !Busy && IsScheduledTasks);
+
+        LoadClassifiedAppsCommand = new Command(() => Run(async token =>
+        {
+            var inv = await InstalledApplicationDetection.ScanAsync(token);
+            var rows = SystemManagementProviders.ClassifyInstalledApps(inv, Runtime.Debloat.Exclusions());
+            ClassifiedApps.Clear();
+            foreach (var row in rows) ClassifiedApps.Add(row);
+            SelectedClassifiedApp = ClassifiedApps.FirstOrDefault();
+            Status = $"Classified {ClassifiedApps.Count} installed apps ({ClassifiedApps.Count(a => a.EssentialProtected)} essential/protected).";
+        }), () => !Busy && IsDebloat);
+
+        ExcludeSelectedAppCommand = new Command(() => Run(_ =>
+        {
+            if (SelectedClassifiedApp is not {} app) return Task.CompletedTask;
+            Runtime.Debloat.AddExclusion(app.Name);
+            RefreshDebloatExclusions();
+            Status = $"Added '{app.Name}' to protected exclusions.";
+            return Task.CompletedTask;
+        }), () => !Busy && IsDebloat && SelectedClassifiedApp is not null);
+
+        ScanSystemEventsCommand = new Command(() => Run(async token =>
+        {
+            var report = await SystemManagementProviders.ScanSystemIntegrityAndEventsAsync(token);
+            Runtime.Journal.SaveReport(report);
+            Show(report);
+            Status = "System CBS.log and 48h Event Log diagnostics completed (read-only).";
+        }), () => !Busy && IsRepair);
+
+        RunTrustAuditCommand = new Command(() => Run(async token =>
+        {
+            var report = await SystemManagementProviders.RunUnifiedTrustAuditAsync(Runtime, token);
+            Runtime.Journal.SaveReport(report);
+            Show(report);
+            Status = "Unified Trust Center audit completed (Authenticode, SHA-256, SQLite, 33-action allowlist, fail-closed plugins).";
+        }), () => !Busy && IsTrustCenter);
+
+        ExportFrametimeTemplateCommand = new Command(() => Run(_ =>
+        {
+            var dialog = new Microsoft.Win32.SaveFileDialog { Filter = "CSV|*.csv", FileName = "HyperBoostX-frametime-template.csv" };
+            if (dialog.ShowDialog() != true) return Task.CompletedTask;
+            File.WriteAllText(dialog.FileName, "frametime_ms,cpu,gpu,disk_io,temperature\n16.67,35,62,1.2,64\n16.82,36,64,0.8,65\n");
+            Status = "Frametime CSV template exported to " + dialog.FileName;
+            return Task.CompletedTask;
+        }), () => !Busy && IsBenchmark);
+    }
+
+    private void ApplyServiceFilter()
+    {
+        var q = _serviceSearch.Trim();
+        FilteredServices.Clear();
+        foreach (var s in _allServices.Where(s =>
+            (_serviceStateFilter == "All" ||
+             (_serviceStateFilter == "Auto" ? string.Equals(s.StartMode, "Auto", StringComparison.OrdinalIgnoreCase) : string.Equals(s.State, _serviceStateFilter, StringComparison.OrdinalIgnoreCase))) &&
+            (q.Length == 0 || s.DisplayName.Contains(q, StringComparison.OrdinalIgnoreCase) || s.Name.Contains(q, StringComparison.OrdinalIgnoreCase))))
+            FilteredServices.Add(s);
+        SelectedService = FilteredServices.FirstOrDefault();
+    }
+
+    private void ApplyTaskFilter()
+    {
+        var q = _taskSearch.Trim();
+        FilteredTasks.Clear();
+        foreach (var t in _allTasks.Where(t =>
+            (_taskStateFilter == "All" || string.Equals(t.State, _taskStateFilter, StringComparison.OrdinalIgnoreCase)) &&
+            (q.Length == 0 || t.Name.Contains(q, StringComparison.OrdinalIgnoreCase) || t.Path.Contains(q, StringComparison.OrdinalIgnoreCase) || t.Author.Contains(q, StringComparison.OrdinalIgnoreCase))))
+            FilteredTasks.Add(t);
+        SelectedTask = FilteredTasks.FirstOrDefault();
     }
 
     private async Task<Dictionary<string, string>> CaptureLiveConfigStatesAsync(CancellationToken token)
@@ -469,7 +590,7 @@ public sealed partial class ShellViewModel
             SelectedStartupFolderItem = StartupFolderItems.FirstOrDefault();
         }
         if (IsSnapshotCenter) RefreshSnapshots();
-        foreach (var name in new[] { nameof(IsProfilesPanel), nameof(IsProcesses), nameof(IsBeforeAfterReport), nameof(IsDebloat), nameof(IsSnapshotCenter), nameof(IsEmergencyRecovery), nameof(IsAutoGamingMode), nameof(IsCreatorRoute), nameof(SelectedProfileSummary) }) Notify(name);
+        foreach (var name in new[] { nameof(IsProfilesPanel), nameof(IsProcesses), nameof(IsBeforeAfterReport), nameof(IsDebloat), nameof(IsSnapshotCenter), nameof(IsEmergencyRecovery), nameof(IsAutoGamingMode), nameof(IsCreatorRoute), nameof(IsWindowsServices), nameof(IsScheduledTasks), nameof(IsTrustCenter), nameof(SelectedProfileSummary) }) Notify(name);
     }
 
     private void RefreshDebloatExclusions()
