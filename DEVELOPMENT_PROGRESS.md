@@ -333,6 +333,10 @@ Run `dotnet test HyperBoostX.sln -c Release` after feature tests and use the iso
 - Added `AdvancedDiagnostics.ScanCpuTurboTimelineAsync`: four timestamped WMI clock/load samples at 500 ms intervals, explicit unavailable handling, and a non-overclaiming turbo interpretation. CPU-die temperature, voltage, multiplier, and throttling cause remain unavailable unless a validated sensor/API exists.
 - `CPU Turbo Diagnostics` now uses the timeline provider dispatch. Full suite passed **261/261**, 0 failed, 0 skipped.
 
+### Current-branch UI smoke — 2026-12-29
+
+- Published the current branch binaries to ignored `artifacts/publish/current-winx64` and ran `scripts/ui-smoke.ps1` with isolated data/evidence directories. Result: **73/73 reference routes passed**, Settings export/privacy/import/reset/restart persistence passed, and duplicate/distinct single-instance flows passed. This remains route/UI smoke evidence, not granular subfeature acceptance or installer/VM qualification.
+
 ### Activity command persistence verification — 2026-12-28
 
 - Added `ShellTests.ActivityNotificationCommandsPersistReadStateAcrossViewModelRestart`: two offline-only notifications flow through Activity view-model selection, search, unread filtering, mark-selected-read, mark-all-read, and a reopened view-model using the same isolated data root. The test asserts persisted read state and no external delivery; it does not substitute for desktop UI Automation.
