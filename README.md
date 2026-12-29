@@ -144,7 +144,7 @@ HyperBoostX tidak menjalankan generic command runner, arbitrary registry mutatio
 
 ## Data dan recovery
 
-Data lokal berada di `%LOCALAPPDATA%\\HyperBoostX\\v3`.
+Data lokal berada di `%LOCALAPPDATA%\HyperBoostX\v3`.
 
 - Credential dan recovery metadata dilindungi DPAPI untuk akun Windows yang sama.
 - Report dan audit record disimpan secara lokal.
