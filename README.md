@@ -66,14 +66,14 @@ All product features remain free. There are no Free/Pro/VIP tiers, paywalls, fab
 | Runtime | .NET 10, <code>net10.0-windows</code>, SDK <code>10.0.405</code> |
 | Functional gate | **PASS — 8/8 strict automated checks** (incl. `PROD-SECURITY`) |
 | Release build | **0 warnings, 0 errors** |
-| Automated tests | **322/322 passed**, 0 failed, 0 skipped (incl. reflection `TestId` audit, `SecurityHardeningTests` & `WorkflowMaturationTests`) |
+| Automated tests | **326/326 passed**, 0 failed, 0 skipped (incl. reflection `TestId` audit, `SecurityHardeningTests` & `WorkflowMaturationTests`) |
 | Package audit | **0 vulnerable NuGet packages** |
 | Navigation contract | **444 items** — 73 routes + 371 subfeatures |
-| Route & subfeature maturity | **Routes:** 61 Implemented / 12 Limited / 0 Unsupported (UI displays honest behavioral badges on every route) · **Subfeatures:** `45 REVERSIBLE_WORKFLOW`, `39 COMPLETE_WORKFLOW`, `225 REAL_ANALYSIS`, `35 REAL_READ_ONLY`, `16 EXTERNAL_QUALIFICATION_REQUIRED`, `6 OFFICIAL_HANDOFF_ONLY`, `4 IMPORTED_EVIDENCE_ONLY`, `1 NOT_IMPLEMENTED` |
-| UI smoke | **73/73 routes passed** on the published executable (`artifacts/ui-smoke-20261230-50actions`) |
+| Route & subfeature maturity | **Routes:** 61 Implemented / 12 Limited / 0 Unsupported (UI displays honest behavioral badges on every route) · **Subfeatures:** `48 REVERSIBLE_WORKFLOW`, `38 COMPLETE_WORKFLOW`, `223 REAL_ANALYSIS`, `35 REAL_READ_ONLY`, `16 EXTERNAL_QUALIFICATION_REQUIRED`, `6 OFFICIAL_HANDOFF_ONLY`, `4 IMPORTED_EVIDENCE_ONLY`, `1 NOT_IMPLEMENTED` |
+| UI smoke | **73/73 routes passed** on the published executable (`artifacts/ui-smoke-20261230-60actions-r2`) |
 | Accessibility | **98/98 interactive controls named**, 0 unnamed, 125 keyboard-focusable controls |
 | Localization | **231 keys × 6 language packs**, 0 key diffs |
-| Typed mutation surface | **50 registered ActionIds** (45 current-user reversible + 5 elevated-only Worker actions with pre-`runas` ACL/Authenticode/SHA-256 guard) |
+| Typed mutation surface | **60 registered ActionIds** (`IFeatureWorkflow`: 52 current-user reversible + 8 elevated-only Worker actions with pre-`runas` ACL/Authenticode/SHA-256 guard) |
 | External evidence | **21/21 dedicated adapters**, 0 bundled tools (PresentMon PATH search removed; Program Files + signature + consent enforced) |
 | Technical sign-off | **365/365 assignments audited** (`213 RUNTIME_VERIFIED`, `92 IMPLEMENTED_CODE`, `60 LIMITED_WITH_GUARD`; 0 deleted) |
 | Brand assets | **10-size Windows .ico + 9 RGBA PNGs** embedded across binaries, installer, and shortcuts |

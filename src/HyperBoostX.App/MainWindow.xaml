@@ -282,8 +282,11 @@
         <TextBlock Text="{Binding FileAnalysisStatus}" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,10,0,0" AutomationProperties.AutomationId="FileAnalysisStatus"/>
        </StackPanel>
       </Border>
-      <TextBlock Text="Grup duplikat terverifikasi" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,7"/>
-      <DataGrid ItemsSource="{Binding DuplicateGroups}" Height="210" AutomationProperties.AutomationId="DuplicateGroupsGrid" Margin="0,0,0,14"><DataGrid.Columns><DataGridTextColumn Header="Ukuran" Binding="{Binding SizeDisplay}" Width="100"/><DataGridTextColumn Header="Jumlah" Binding="{Binding Files.Count}" Width="80"/><DataGridTextColumn Header="Potensi hemat" Binding="{Binding PotentialDuplicateSizeDisplay}" Width="120"/><DataGridTextColumn Header="Lokasi file" Binding="{Binding PathsDisplay}" Width="*"/></DataGrid.Columns></DataGrid>
+      <DockPanel Margin="0,0,0,7">
+       <Button DockPanel.Dock="Right" Content="Quarantine selected duplicate (reversible)" Command="{Binding QuarantineSelectedDuplicateCommand}" AutomationProperties.AutomationId="QuarantineSelectedDuplicateButton"/>
+       <TextBlock Text="Grup duplikat terverifikasi" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center"/>
+      </DockPanel>
+      <DataGrid ItemsSource="{Binding DuplicateGroups}" SelectedItem="{Binding SelectedDuplicateGroup}" Height="210" AutomationProperties.AutomationId="DuplicateGroupsGrid" Margin="0,0,0,14"><DataGrid.Columns><DataGridTextColumn Header="Ukuran" Binding="{Binding SizeDisplay}" Width="100"/><DataGridTextColumn Header="Jumlah" Binding="{Binding Files.Count}" Width="80"/><DataGridTextColumn Header="Potensi hemat" Binding="{Binding PotentialDuplicateSizeDisplay}" Width="120"/><DataGridTextColumn Header="Lokasi file" Binding="{Binding PathsDisplay}" Width="*"/></DataGrid.Columns></DataGrid>
       <TextBlock Text="File besar" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,7"/>
       <DataGrid ItemsSource="{Binding LargeFiles}" Height="210" AutomationProperties.AutomationId="LargeFilesGrid" Margin="0,0,0,14"><DataGrid.Columns><DataGridTextColumn Header="Ukuran" Binding="{Binding SizeDisplay}" Width="110"/><DataGridTextColumn Header="Terakhir diubah" Binding="{Binding LastWriteTimeDisplay}" Width="180"/><DataGridTextColumn Header="Lokasi" Binding="{Binding Path}" Width="*"/></DataGrid.Columns></DataGrid>
       <ItemsControl ItemsSource="{Binding FileAnalysisIssues}"><ItemsControl.ItemTemplate><DataTemplate><TextBlock Text="{Binding ErrorCode}" ToolTip="{Binding Message}" Foreground="{DynamicResource WarningBrush}"/></DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
@@ -566,6 +569,7 @@
        <TextBlock Text="{Binding SafeRecoveryModeLabel}" Foreground="{DynamicResource AccentBrush}" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,8" AutomationProperties.AutomationId="SafeRecoveryModeStatus"/>
        <WrapPanel>
         <Button Content="Run reconcile &amp; integrity check" Command="{Binding RunEmergencyReconcileCommand}" Background="{DynamicResource AccentBrush}" Foreground="{DynamicResource AccentForegroundBrush}" BorderBrush="{DynamicResource AccentBrush}" AutomationProperties.AutomationId="RunEmergencyReconcileButton"/>
+        <Button Content="Backup &amp; Cleanup Orphan Transactions" Command="{Binding CleanupOrphanTransactionsCommand}" AutomationProperties.AutomationId="CleanupOrphanTransactionsButton"/>
         <Button Content="Enter Safe Recovery Mode" Command="{Binding RelaunchSafeRecoveryCommand}" AutomationProperties.AutomationId="EnterSafeRecoveryModeButton"/>
         <Button Content="{Binding Localization[BackupDatabase]}" Command="{Binding BackupCommand}"/>
        </WrapPanel>
@@ -663,6 +667,9 @@
         <Button Content="Analyze error code" Command="{Binding AnalyzeErrorCodeCommand}" Background="{DynamicResource AccentBrush}" Foreground="{DynamicResource AccentForegroundBrush}" BorderBrush="{DynamicResource AccentBrush}" AutomationProperties.AutomationId="AnalyzeErrorCodeButton"/>
         <Button Content="Scan CBS.log &amp; 48h System errors" Command="{Binding ScanSystemEventsCommand}" AutomationProperties.AutomationId="ScanSystemEventsButton"/>
         <Button Content="{Binding Localization[SfcVerifyOnly]}" Command="{Binding RunSfcVerifyOnlyCommand}" AutomationProperties.AutomationId="SfcVerifyOnlyButton"/>
+        <Button Content="SFC /scannow" Command="{Binding RunSfcScanNowCommand}" AutomationProperties.AutomationId="SfcScanNowButton"/>
+        <Button Content="CHKDSK Read-Only (C:)" Command="{Binding RunChkdskReadOnlyCommand}" AutomationProperties.AutomationId="ChkdskReadOnlyButton"/>
+        <Button Content="Flush DNS Cache" Command="{Binding FlushDnsCacheCommand}" AutomationProperties.AutomationId="FlushDnsCacheButton"/>
         <Button Content="DISM /CheckHealth" Command="{Binding RunDismCheckHealthCommand}" AutomationProperties.AutomationId="DismCheckHealthButton"/>
         <Button Content="DISM /ScanHealth" Command="{Binding RunDismScanHealthCommand}" AutomationProperties.AutomationId="DismScanHealthButton"/>
         <Button Content="{Binding Localization[DismRestoreHealth]}" Command="{Binding RunDismRestoreHealthCommand}" AutomationProperties.AutomationId="DismRestoreHealthButton"/>

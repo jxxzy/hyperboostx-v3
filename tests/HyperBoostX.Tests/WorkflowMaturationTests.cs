@@ -24,22 +24,109 @@ public sealed class WorkflowMaturationTests : IDisposable
     }
 
     [Fact]
-    public void RuntimeRegistersAll50TypedActionsWhileKeepingWorkerElevatedOnly()
+    public void RuntimeRegistersAll60TypedActionsWhileKeepingWorkerElevatedOnly()
     {
         var rt = new Runtime(_tempDir);
-        Assert.Equal(50, rt.Engine.Actions.Count);
-        Assert.Equal(50, rt.Engine.Actions.Select(a => a.Id).Distinct(StringComparer.Ordinal).Count());
+        Assert.Equal(60, rt.Engine.Actions.Count);
+        Assert.Equal(60, rt.Engine.Actions.Select(a => a.Id).Distinct(StringComparer.Ordinal).Count());
         Assert.Contains(rt.Engine.Actions, a => a.Id == "graphics.gpu_preference.set");
         Assert.Contains(rt.Engine.Actions, a => a.Id == "audio.communications_ducking.disable");
-        Assert.Contains(rt.Engine.Actions, a => a.Id == "gaming.background_recording.disable");
-        Assert.Contains(rt.Engine.Actions, a => a.Id == "windows.storage.storage_sense_temp.enable");
+        Assert.Contains(rt.Engine.Actions, a => a.Id == "cpu.processor.boost_mode.set");
+        Assert.Contains(rt.Engine.Actions, a => a.Id == "storage.duplicate.quarantine");
+        Assert.Contains(rt.Engine.Actions, a => a.Id == "network.dns.flush_cache");
+        Assert.Contains(rt.Engine.Actions, a => a.Id == "memory.process.trim_working_set");
+        Assert.Contains(rt.Engine.Actions, a => a.Id == "application.journal.cleanup_orphans");
 
-        // Elevated worker MUST still contain ONLY the 5 elevated actions (least privilege preserved!)
+        // Elevated worker MUST contain ONLY the 8 elevated actions (least privilege preserved!)
         var elevatedOnly = rt.CreateElevatedOnlyEngine();
-        Assert.Equal(5, elevatedOnly.Actions.Count);
+        Assert.Equal(8, elevatedOnly.Actions.Count);
         Assert.All(elevatedOnly.Actions, a => Assert.True(a.RequiresElevation));
         Assert.DoesNotContain(elevatedOnly.Actions, a => a.Id == "graphics.gpu_preference.set");
-        Assert.DoesNotContain(elevatedOnly.Actions, a => a.Id == "audio.communications_ducking.disable");
+        Assert.DoesNotContain(elevatedOnly.Actions, a => a.Id == "cpu.processor.boost_mode.set");
+    }
+
+    [Fact]
+    public async Task FeatureWorkflowInterfaceExecutesPreviewApplyVerifyAndRollbackWithConsentGuard()
+    {
+        var dupFile = Path.Combine(_tempDir, "dup-sample.txt");
+        File.WriteAllText(dupFile, "HyperBoostX reversible duplicate quarantine payload");
+        var rt = new Runtime(_tempDir);
+
+        // Must refuse ApplyAsync without explicit user consent
+        var consentEx = await Assert.ThrowsAsync<HbxException>(() =>
+            rt.Workflow.ApplyAsync(new FeatureRequest("storage.duplicate.quarantine", dupFile, UserConsented: false), CancellationToken.None));
+        Assert.StartsWith("HBX-WF-0002", consentEx.Message, StringComparison.Ordinal);
+
+        // Full Preview -> Apply -> Verify -> Rollback via IFeatureWorkflow
+        var preview = await rt.Workflow.PreviewAsync(new FeatureRequest("storage.duplicate.quarantine", dupFile), CancellationToken.None);
+        Assert.True(preview.Before.Exists);
+        Assert.False(preview.Desired.Exists);
+
+        var applied = await rt.Workflow.ApplyAsync(new FeatureRequest("storage.duplicate.quarantine", dupFile, UserConsented: true), CancellationToken.None);
+        Assert.Equal("Verified", applied.Status);
+        Assert.False(File.Exists(dupFile));
+
+        var verify = await rt.Workflow.VerifyAsync(applied.TransactionId, CancellationToken.None);
+        Assert.True(verify.Verified);
+
+        var rb = await rt.Workflow.RollbackAsync(applied.TransactionId, CancellationToken.None);
+        Assert.True(rb.RolledBack);
+        Assert.True(File.Exists(dupFile));
+        Assert.Equal("HyperBoostX reversible duplicate quarantine payload", File.ReadAllText(dupFile));
+    }
+
+    [Fact]
+    public async Task CpuPowerPolicyActionValidatesSafeBoundsAndReadsActiveWindowsScheme()
+    {
+        var minAct = new CpuPowerPolicyAction(CpuPowerPolicyAction.SettingKind.MinProcessorState);
+        var maxAct = new CpuPowerPolicyAction(CpuPowerPolicyAction.SettingKind.MaxProcessorState);
+        var boostAct = new CpuPowerPolicyAction(CpuPowerPolicyAction.SettingKind.ProcessorBoostMode);
+
+        Assert.Throws<HbxException>(() => minAct.Validate("0"));
+        Assert.Throws<HbxException>(() => maxAct.Validate("10")); // safe floor is 50%
+        Assert.Throws<HbxException>(() => boostAct.Validate("9"));
+
+        var minState = await minAct.ReadAsync("5", CancellationToken.None);
+        Assert.True(minState.Exists);
+        Assert.Contains("AC=", minState.Value);
+        Assert.Contains("DC=", minState.Value);
+
+        var maxState = await maxAct.ReadAsync("100", CancellationToken.None);
+        Assert.True(maxState.Exists);
+    }
+
+    [Fact]
+    public async Task DuplicateQuarantineBlocksSystemAndExecutableFilesAndSafeRemediationsRunCleanly()
+    {
+        var dupAction = new DuplicateQuarantineAction(_tempDir);
+        var fakeExe = Path.Combine(_tempDir, "app.exe");
+        File.WriteAllBytes(fakeExe, [0x4D, 0x5A]);
+        Assert.Throws<HbxException>(() => dupAction.Validate(fakeExe));
+        Assert.Throws<HbxException>(() => dupAction.Validate(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "win.ini")));
+
+        var rt = new Runtime(_tempDir);
+        var flushRes = await rt.Workflow.ApplyAsync(new FeatureRequest("network.dns.flush_cache", "", UserConsented: true), CancellationToken.None);
+        Assert.Equal("Verified", flushRes.Status);
+
+        var cleanupRes = await rt.Workflow.ApplyAsync(new FeatureRequest("application.journal.cleanup_orphans", "", UserConsented: true), CancellationToken.None);
+        Assert.Equal("Verified", cleanupRes.Status);
+    }
+
+    [Fact]
+    public void ElevatedServiceAndTaskExtensionsEnforceProtectedGuardsAndRequireElevation()
+    {
+        var svcRestart = new WindowsServiceRestartAction();
+        var svcStart = new WindowsServiceStartupAction();
+        var taskRun = new WindowsScheduledTaskRunAction();
+
+        Assert.True(svcRestart.Info.RequiresElevation);
+        Assert.True(svcStart.Info.RequiresElevation);
+        Assert.True(taskRun.Info.RequiresElevation);
+
+        Assert.Throws<HbxException>(() => svcRestart.Validate("WinDefend"));
+        Assert.Throws<HbxException>(() => svcStart.Validate("WinDefend|Disabled"));
+        Assert.Throws<HbxException>(() => svcStart.Validate("Spooler|InvalidMode"));
+        Assert.Throws<HbxException>(() => taskRun.Validate(@"\Microsoft\Windows\Windows Defender\Windows Defender Scheduled Scan"));
     }
 
     [Fact]

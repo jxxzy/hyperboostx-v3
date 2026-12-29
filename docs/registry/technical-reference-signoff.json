@@ -8095,7 +8095,7 @@
       "testIds": [
         "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations",
         "IntegrationProviderTests.DriveDiagnosticsReturnsMediaVolumeScheduleAndTrimEvidenceWithoutMutation",
-        "WorkflowMaturationTests.RuntimeRegistersAll50TypedActionsWhileKeepingWorkerElevatedOnly"
+        "WorkflowMaturationTests.RuntimeRegistersAll60TypedActionsWhileKeepingWorkerElevatedOnly"
       ],
       "licenseAndSafetyDecision": "Microsoft Official Windows API / Documentation — Native Win32/CIM/COM/ETW or official Windows handoff",
       "windowsSupport": "Windows 10/11 x64 (runtime probe with honest HardwareUnavailable/PermissionRequired)",
@@ -8137,7 +8137,7 @@
       "testIds": [
         "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations",
         "IntegrationProviderTests.DriveDiagnosticsReturnsMediaVolumeScheduleAndTrimEvidenceWithoutMutation",
-        "WorkflowMaturationTests.RuntimeRegistersAll50TypedActionsWhileKeepingWorkerElevatedOnly"
+        "WorkflowMaturationTests.RuntimeRegistersAll60TypedActionsWhileKeepingWorkerElevatedOnly"
       ],
       "licenseAndSafetyDecision": "Microsoft Official Windows API / Documentation — Native Win32/CIM/COM/ETW or official Windows handoff",
       "windowsSupport": "Windows 10/11 x64 (runtime probe with honest HardwareUnavailable/PermissionRequired)",
@@ -8179,7 +8179,7 @@
       "testIds": [
         "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations",
         "IntegrationProviderTests.DriveDiagnosticsReturnsMediaVolumeScheduleAndTrimEvidenceWithoutMutation",
-        "WorkflowMaturationTests.RuntimeRegistersAll50TypedActionsWhileKeepingWorkerElevatedOnly"
+        "WorkflowMaturationTests.RuntimeRegistersAll60TypedActionsWhileKeepingWorkerElevatedOnly"
       ],
       "licenseAndSafetyDecision": "Microsoft Official Windows API / Documentation — Native Win32/CIM/COM/ETW or official Windows handoff",
       "windowsSupport": "Windows 10/11 x64 (runtime probe with honest HardwareUnavailable/PermissionRequired)",
@@ -8221,7 +8221,7 @@
       "testIds": [
         "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations",
         "IntegrationProviderTests.DriveDiagnosticsReturnsMediaVolumeScheduleAndTrimEvidenceWithoutMutation",
-        "WorkflowMaturationTests.RuntimeRegistersAll50TypedActionsWhileKeepingWorkerElevatedOnly"
+        "WorkflowMaturationTests.RuntimeRegistersAll60TypedActionsWhileKeepingWorkerElevatedOnly"
       ],
       "licenseAndSafetyDecision": "Microsoft Official Windows API / Documentation — Native Win32/CIM/COM/ETW or official Windows handoff",
       "windowsSupport": "Windows 10/11 x64 (runtime probe with honest HardwareUnavailable/PermissionRequired)",
@@ -8263,7 +8263,7 @@
       "testIds": [
         "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations",
         "IntegrationProviderTests.DriveDiagnosticsReturnsMediaVolumeScheduleAndTrimEvidenceWithoutMutation",
-        "WorkflowMaturationTests.RuntimeRegistersAll50TypedActionsWhileKeepingWorkerElevatedOnly"
+        "WorkflowMaturationTests.RuntimeRegistersAll60TypedActionsWhileKeepingWorkerElevatedOnly"
       ],
       "licenseAndSafetyDecision": "Microsoft Official Windows API / Documentation — Native Win32/CIM/COM/ETW or official Windows handoff",
       "windowsSupport": "Windows 10/11 x64 (runtime probe with honest HardwareUnavailable/PermissionRequired)",
@@ -8499,31 +8499,33 @@
       "routeMaturity": "M6_CompleteWorkflow",
       "hasLimitedSubfeatures": false,
       "providers": [
-        "FileAnalysis.ScanAsync (SHA-256)",
         "FileAnalysis.ScanAsync (exclusion glob & reparse guards)",
+        "FileAnalysis.ScanAsync + DuplicateQuarantineAction (SHA-256)",
         "FileAnalysis.ScanAsync + NativeStorageAnalyzer",
         "ShellViewModel (OpenFolderDialog + SafePaths)"
       ],
       "handlers": [
         "FileAnalysis.ParseExclusionPatterns / FileAnalysis.ScanAsync",
-        "FileAnalysis.ScanAsync",
+        "FileAnalysis.ScanAsync / DuplicateQuarantineAction / ActionEngine",
         "FileAnalysis.ScanAsync / NativeStorageAnalyzer.AnalyzeFolderAsync",
         "ShellViewModel.SelectFileAnalysisFolder"
       ],
       "commands": [
         "FileAnalysisExclusions / RunFileAnalysisCommand / CancelCommand",
-        "RunFileAnalysisCommand",
         "RunFileAnalysisCommand / AnalyzeStorageFolderCommand",
+        "RunFileAnalysisCommand / QuarantineSelectedDuplicateCommand",
         "SelectFileAnalysisFolderCommand / FileAnalysisRoot"
       ],
-      "actionIds": [],
+      "actionIds": [
+        "storage.duplicate.quarantine"
+      ],
       "testIds": [
         "FileAnalysisTests.FindsContentDuplicatesAndLargeFilesWithoutChangingFiles",
         "FileAnalysisTests.HashBudgetStopsBeforeOverrunAndMarksCoverageIncomplete",
         "FileAnalysisTests.LargeFileThresholdIsAppliedWithoutHashingUniqueFiles",
         "NativeEmbeddedCapabilitiesTests.NativeStorageAnalyzerComputesFolderTotalsExtensionsAndSearchMatches",
         "ShellTests.DuplicateAndLargeFileRouteRunsRealReadOnlyAnalysis",
-        "WorkflowMaturationTests.FileAnalysisExclusionsSkipMatchingFoldersAndGlobsWithoutMutatingDisk"
+        "WorkflowMaturationTests.FeatureWorkflowInterfaceExecutesPreviewApplyVerifyAndRollbackWithConsentGuard"
       ],
       "licenseAndSafetyDecision": "Microsoft Official Windows API / Documentation — Native Win32/CIM/COM/ETW or official Windows handoff",
       "windowsSupport": "Windows 10/11 x64 (runtime probe with honest HardwareUnavailable/PermissionRequired)",
@@ -8544,31 +8546,33 @@
       "routeMaturity": "M6_CompleteWorkflow",
       "hasLimitedSubfeatures": false,
       "providers": [
-        "FileAnalysis.ScanAsync (SHA-256)",
         "FileAnalysis.ScanAsync (exclusion glob & reparse guards)",
+        "FileAnalysis.ScanAsync + DuplicateQuarantineAction (SHA-256)",
         "FileAnalysis.ScanAsync + NativeStorageAnalyzer",
         "ShellViewModel (OpenFolderDialog + SafePaths)"
       ],
       "handlers": [
         "FileAnalysis.ParseExclusionPatterns / FileAnalysis.ScanAsync",
-        "FileAnalysis.ScanAsync",
+        "FileAnalysis.ScanAsync / DuplicateQuarantineAction / ActionEngine",
         "FileAnalysis.ScanAsync / NativeStorageAnalyzer.AnalyzeFolderAsync",
         "ShellViewModel.SelectFileAnalysisFolder"
       ],
       "commands": [
         "FileAnalysisExclusions / RunFileAnalysisCommand / CancelCommand",
-        "RunFileAnalysisCommand",
         "RunFileAnalysisCommand / AnalyzeStorageFolderCommand",
+        "RunFileAnalysisCommand / QuarantineSelectedDuplicateCommand",
         "SelectFileAnalysisFolderCommand / FileAnalysisRoot"
       ],
-      "actionIds": [],
+      "actionIds": [
+        "storage.duplicate.quarantine"
+      ],
       "testIds": [
         "FileAnalysisTests.FindsContentDuplicatesAndLargeFilesWithoutChangingFiles",
         "FileAnalysisTests.HashBudgetStopsBeforeOverrunAndMarksCoverageIncomplete",
         "FileAnalysisTests.LargeFileThresholdIsAppliedWithoutHashingUniqueFiles",
         "NativeEmbeddedCapabilitiesTests.NativeStorageAnalyzerComputesFolderTotalsExtensionsAndSearchMatches",
         "ShellTests.DuplicateAndLargeFileRouteRunsRealReadOnlyAnalysis",
-        "WorkflowMaturationTests.FileAnalysisExclusionsSkipMatchingFoldersAndGlobsWithoutMutatingDisk"
+        "WorkflowMaturationTests.FeatureWorkflowInterfaceExecutesPreviewApplyVerifyAndRollbackWithConsentGuard"
       ],
       "licenseAndSafetyDecision": "Open-Source Reference / Clean-Room Native Equivalent — External app optional only (MayBundle=false)",
       "windowsSupport": "Windows 10/11 x64 (runtime probe with honest HardwareUnavailable/PermissionRequired)",
@@ -8589,31 +8593,33 @@
       "routeMaturity": "M6_CompleteWorkflow",
       "hasLimitedSubfeatures": false,
       "providers": [
-        "FileAnalysis.ScanAsync (SHA-256)",
         "FileAnalysis.ScanAsync (exclusion glob & reparse guards)",
+        "FileAnalysis.ScanAsync + DuplicateQuarantineAction (SHA-256)",
         "FileAnalysis.ScanAsync + NativeStorageAnalyzer",
         "ShellViewModel (OpenFolderDialog + SafePaths)"
       ],
       "handlers": [
         "FileAnalysis.ParseExclusionPatterns / FileAnalysis.ScanAsync",
-        "FileAnalysis.ScanAsync",
+        "FileAnalysis.ScanAsync / DuplicateQuarantineAction / ActionEngine",
         "FileAnalysis.ScanAsync / NativeStorageAnalyzer.AnalyzeFolderAsync",
         "ShellViewModel.SelectFileAnalysisFolder"
       ],
       "commands": [
         "FileAnalysisExclusions / RunFileAnalysisCommand / CancelCommand",
-        "RunFileAnalysisCommand",
         "RunFileAnalysisCommand / AnalyzeStorageFolderCommand",
+        "RunFileAnalysisCommand / QuarantineSelectedDuplicateCommand",
         "SelectFileAnalysisFolderCommand / FileAnalysisRoot"
       ],
-      "actionIds": [],
+      "actionIds": [
+        "storage.duplicate.quarantine"
+      ],
       "testIds": [
         "FileAnalysisTests.FindsContentDuplicatesAndLargeFilesWithoutChangingFiles",
         "FileAnalysisTests.HashBudgetStopsBeforeOverrunAndMarksCoverageIncomplete",
         "FileAnalysisTests.LargeFileThresholdIsAppliedWithoutHashingUniqueFiles",
         "NativeEmbeddedCapabilitiesTests.NativeStorageAnalyzerComputesFolderTotalsExtensionsAndSearchMatches",
         "ShellTests.DuplicateAndLargeFileRouteRunsRealReadOnlyAnalysis",
-        "WorkflowMaturationTests.FileAnalysisExclusionsSkipMatchingFoldersAndGlobsWithoutMutatingDisk"
+        "WorkflowMaturationTests.FeatureWorkflowInterfaceExecutesPreviewApplyVerifyAndRollbackWithConsentGuard"
       ],
       "licenseAndSafetyDecision": "Microsoft Official Windows API / Documentation — Native Win32/CIM/COM/ETW or official Windows handoff",
       "windowsSupport": "Windows 10/11 x64 (runtime probe with honest HardwareUnavailable/PermissionRequired)",
@@ -8634,31 +8640,33 @@
       "routeMaturity": "M6_CompleteWorkflow",
       "hasLimitedSubfeatures": false,
       "providers": [
-        "FileAnalysis.ScanAsync (SHA-256)",
         "FileAnalysis.ScanAsync (exclusion glob & reparse guards)",
+        "FileAnalysis.ScanAsync + DuplicateQuarantineAction (SHA-256)",
         "FileAnalysis.ScanAsync + NativeStorageAnalyzer",
         "ShellViewModel (OpenFolderDialog + SafePaths)"
       ],
       "handlers": [
         "FileAnalysis.ParseExclusionPatterns / FileAnalysis.ScanAsync",
-        "FileAnalysis.ScanAsync",
+        "FileAnalysis.ScanAsync / DuplicateQuarantineAction / ActionEngine",
         "FileAnalysis.ScanAsync / NativeStorageAnalyzer.AnalyzeFolderAsync",
         "ShellViewModel.SelectFileAnalysisFolder"
       ],
       "commands": [
         "FileAnalysisExclusions / RunFileAnalysisCommand / CancelCommand",
-        "RunFileAnalysisCommand",
         "RunFileAnalysisCommand / AnalyzeStorageFolderCommand",
+        "RunFileAnalysisCommand / QuarantineSelectedDuplicateCommand",
         "SelectFileAnalysisFolderCommand / FileAnalysisRoot"
       ],
-      "actionIds": [],
+      "actionIds": [
+        "storage.duplicate.quarantine"
+      ],
       "testIds": [
         "FileAnalysisTests.FindsContentDuplicatesAndLargeFilesWithoutChangingFiles",
         "FileAnalysisTests.HashBudgetStopsBeforeOverrunAndMarksCoverageIncomplete",
         "FileAnalysisTests.LargeFileThresholdIsAppliedWithoutHashingUniqueFiles",
         "NativeEmbeddedCapabilitiesTests.NativeStorageAnalyzerComputesFolderTotalsExtensionsAndSearchMatches",
         "ShellTests.DuplicateAndLargeFileRouteRunsRealReadOnlyAnalysis",
-        "WorkflowMaturationTests.FileAnalysisExclusionsSkipMatchingFoldersAndGlobsWithoutMutatingDisk"
+        "WorkflowMaturationTests.FeatureWorkflowInterfaceExecutesPreviewApplyVerifyAndRollbackWithConsentGuard"
       ],
       "licenseAndSafetyDecision": "Microsoft Official Windows API / Documentation — Native Win32/CIM/COM/ETW or official Windows handoff",
       "windowsSupport": "Windows 10/11 x64 (runtime probe with honest HardwareUnavailable/PermissionRequired)",
@@ -8679,31 +8687,33 @@
       "routeMaturity": "M6_CompleteWorkflow",
       "hasLimitedSubfeatures": false,
       "providers": [
-        "FileAnalysis.ScanAsync (SHA-256)",
         "FileAnalysis.ScanAsync (exclusion glob & reparse guards)",
+        "FileAnalysis.ScanAsync + DuplicateQuarantineAction (SHA-256)",
         "FileAnalysis.ScanAsync + NativeStorageAnalyzer",
         "ShellViewModel (OpenFolderDialog + SafePaths)"
       ],
       "handlers": [
         "FileAnalysis.ParseExclusionPatterns / FileAnalysis.ScanAsync",
-        "FileAnalysis.ScanAsync",
+        "FileAnalysis.ScanAsync / DuplicateQuarantineAction / ActionEngine",
         "FileAnalysis.ScanAsync / NativeStorageAnalyzer.AnalyzeFolderAsync",
         "ShellViewModel.SelectFileAnalysisFolder"
       ],
       "commands": [
         "FileAnalysisExclusions / RunFileAnalysisCommand / CancelCommand",
-        "RunFileAnalysisCommand",
         "RunFileAnalysisCommand / AnalyzeStorageFolderCommand",
+        "RunFileAnalysisCommand / QuarantineSelectedDuplicateCommand",
         "SelectFileAnalysisFolderCommand / FileAnalysisRoot"
       ],
-      "actionIds": [],
+      "actionIds": [
+        "storage.duplicate.quarantine"
+      ],
       "testIds": [
         "FileAnalysisTests.FindsContentDuplicatesAndLargeFilesWithoutChangingFiles",
         "FileAnalysisTests.HashBudgetStopsBeforeOverrunAndMarksCoverageIncomplete",
         "FileAnalysisTests.LargeFileThresholdIsAppliedWithoutHashingUniqueFiles",
         "NativeEmbeddedCapabilitiesTests.NativeStorageAnalyzerComputesFolderTotalsExtensionsAndSearchMatches",
         "ShellTests.DuplicateAndLargeFileRouteRunsRealReadOnlyAnalysis",
-        "WorkflowMaturationTests.FileAnalysisExclusionsSkipMatchingFoldersAndGlobsWithoutMutatingDisk"
+        "WorkflowMaturationTests.FeatureWorkflowInterfaceExecutesPreviewApplyVerifyAndRollbackWithConsentGuard"
       ],
       "licenseAndSafetyDecision": "Microsoft Official Windows API / Documentation — Native Win32/CIM/COM/ETW or official Windows handoff",
       "windowsSupport": "Windows 10/11 x64 (runtime probe with honest HardwareUnavailable/PermissionRequired)",
@@ -8906,29 +8916,34 @@
       "sourceValidationResult": "OPENED_WITH_VERSION_FALLBACK",
       "reviewStage": "API_REVIEWED",
       "routeSupport": "Implemented",
-      "routeMaturity": "M2_RealAnalysis",
+      "routeMaturity": "M6_CompleteWorkflow",
       "hasLimitedSubfeatures": false,
       "providers": [
         "Diagnostics (IPInterfaceProperties)",
-        "Diagnostics (NetworkInterface)",
+        "Diagnostics (NetworkInterface) + DnsCacheFlushAction",
         "Diagnostics (NetworkInterface.Speed)",
         "NativeNetworkSuite (Win32 wlanapi.dll) + NetworkInterface"
       ],
       "handlers": [
         "Diagnostics.ScanAsync",
+        "Diagnostics.ScanAsync / DnsCacheFlushAction / ActionEngineFeatureWorkflow",
         "NativeNetworkSuite.ReadWifiStatus / NativeNetworkSuite.TraceRouteAsync",
         "Telemetry.Sample"
       ],
       "commands": [
         "ScanCommand",
+        "ScanCommand / FlushDnsCacheCommand",
         "ScanCommand / LiveNetwork",
         "ScanCommand / TraceRouteCommand / PingCommand"
       ],
-      "actionIds": [],
+      "actionIds": [
+        "network.dns.flush_cache"
+      ],
       "testIds": [
         "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations",
         "NativeEmbeddedCapabilitiesTests.NativeNetworkSuiteRunsTracerouteTcpProbeAndWifiStatus",
-        "TelemetryBenchmarkTests.WindowsTelemetryReportsMeasuredMemoryAndBoundedCpu"
+        "TelemetryBenchmarkTests.WindowsTelemetryReportsMeasuredMemoryAndBoundedCpu",
+        "WorkflowMaturationTests.DuplicateQuarantineBlocksSystemAndExecutableFilesAndSafeRemediationsRunCleanly"
       ],
       "licenseAndSafetyDecision": "Microsoft Official Windows API / Documentation — Native Win32/CIM/COM/ETW or official Windows handoff",
       "windowsSupport": "Windows 10/11 x64 (runtime probe with honest HardwareUnavailable/PermissionRequired)",
@@ -8946,29 +8961,34 @@
       "sourceValidationResult": "OPENED",
       "reviewStage": "API_REVIEWED",
       "routeSupport": "Implemented",
-      "routeMaturity": "M2_RealAnalysis",
+      "routeMaturity": "M6_CompleteWorkflow",
       "hasLimitedSubfeatures": false,
       "providers": [
         "Diagnostics (IPInterfaceProperties)",
-        "Diagnostics (NetworkInterface)",
+        "Diagnostics (NetworkInterface) + DnsCacheFlushAction",
         "Diagnostics (NetworkInterface.Speed)",
         "NativeNetworkSuite (Win32 wlanapi.dll) + NetworkInterface"
       ],
       "handlers": [
         "Diagnostics.ScanAsync",
+        "Diagnostics.ScanAsync / DnsCacheFlushAction / ActionEngineFeatureWorkflow",
         "NativeNetworkSuite.ReadWifiStatus / NativeNetworkSuite.TraceRouteAsync",
         "Telemetry.Sample"
       ],
       "commands": [
         "ScanCommand",
+        "ScanCommand / FlushDnsCacheCommand",
         "ScanCommand / LiveNetwork",
         "ScanCommand / TraceRouteCommand / PingCommand"
       ],
-      "actionIds": [],
+      "actionIds": [
+        "network.dns.flush_cache"
+      ],
       "testIds": [
         "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations",
         "NativeEmbeddedCapabilitiesTests.NativeNetworkSuiteRunsTracerouteTcpProbeAndWifiStatus",
-        "TelemetryBenchmarkTests.WindowsTelemetryReportsMeasuredMemoryAndBoundedCpu"
+        "TelemetryBenchmarkTests.WindowsTelemetryReportsMeasuredMemoryAndBoundedCpu",
+        "WorkflowMaturationTests.DuplicateQuarantineBlocksSystemAndExecutableFilesAndSafeRemediationsRunCleanly"
       ],
       "licenseAndSafetyDecision": "Microsoft Official Windows API / Documentation — Native Win32/CIM/COM/ETW or official Windows handoff",
       "windowsSupport": "Windows 10/11 x64 (runtime probe with honest HardwareUnavailable/PermissionRequired)",
@@ -8986,29 +9006,34 @@
       "sourceValidationResult": "OPENED",
       "reviewStage": "API_REVIEWED",
       "routeSupport": "Implemented",
-      "routeMaturity": "M2_RealAnalysis",
+      "routeMaturity": "M6_CompleteWorkflow",
       "hasLimitedSubfeatures": false,
       "providers": [
         "Diagnostics (IPInterfaceProperties)",
-        "Diagnostics (NetworkInterface)",
+        "Diagnostics (NetworkInterface) + DnsCacheFlushAction",
         "Diagnostics (NetworkInterface.Speed)",
         "NativeNetworkSuite (Win32 wlanapi.dll) + NetworkInterface"
       ],
       "handlers": [
         "Diagnostics.ScanAsync",
+        "Diagnostics.ScanAsync / DnsCacheFlushAction / ActionEngineFeatureWorkflow",
         "NativeNetworkSuite.ReadWifiStatus / NativeNetworkSuite.TraceRouteAsync",
         "Telemetry.Sample"
       ],
       "commands": [
         "ScanCommand",
+        "ScanCommand / FlushDnsCacheCommand",
         "ScanCommand / LiveNetwork",
         "ScanCommand / TraceRouteCommand / PingCommand"
       ],
-      "actionIds": [],
+      "actionIds": [
+        "network.dns.flush_cache"
+      ],
       "testIds": [
         "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations",
         "NativeEmbeddedCapabilitiesTests.NativeNetworkSuiteRunsTracerouteTcpProbeAndWifiStatus",
-        "TelemetryBenchmarkTests.WindowsTelemetryReportsMeasuredMemoryAndBoundedCpu"
+        "TelemetryBenchmarkTests.WindowsTelemetryReportsMeasuredMemoryAndBoundedCpu",
+        "WorkflowMaturationTests.DuplicateQuarantineBlocksSystemAndExecutableFilesAndSafeRemediationsRunCleanly"
       ],
       "licenseAndSafetyDecision": "Microsoft Official Windows API / Documentation — Native Win32/CIM/COM/ETW or official Windows handoff",
       "windowsSupport": "Windows 10/11 x64 (runtime probe with honest HardwareUnavailable/PermissionRequired)",
@@ -9026,29 +9051,34 @@
       "sourceValidationResult": "OPENED_WITH_VERSION_FALLBACK",
       "reviewStage": "API_REVIEWED",
       "routeSupport": "Implemented",
-      "routeMaturity": "M2_RealAnalysis",
+      "routeMaturity": "M6_CompleteWorkflow",
       "hasLimitedSubfeatures": false,
       "providers": [
         "Diagnostics (IPInterfaceProperties)",
-        "Diagnostics (NetworkInterface)",
+        "Diagnostics (NetworkInterface) + DnsCacheFlushAction",
         "Diagnostics (NetworkInterface.Speed)",
         "NativeNetworkSuite (Win32 wlanapi.dll) + NetworkInterface"
       ],
       "handlers": [
         "Diagnostics.ScanAsync",
+        "Diagnostics.ScanAsync / DnsCacheFlushAction / ActionEngineFeatureWorkflow",
         "NativeNetworkSuite.ReadWifiStatus / NativeNetworkSuite.TraceRouteAsync",
         "Telemetry.Sample"
       ],
       "commands": [
         "ScanCommand",
+        "ScanCommand / FlushDnsCacheCommand",
         "ScanCommand / LiveNetwork",
         "ScanCommand / TraceRouteCommand / PingCommand"
       ],
-      "actionIds": [],
+      "actionIds": [
+        "network.dns.flush_cache"
+      ],
       "testIds": [
         "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations",
         "NativeEmbeddedCapabilitiesTests.NativeNetworkSuiteRunsTracerouteTcpProbeAndWifiStatus",
-        "TelemetryBenchmarkTests.WindowsTelemetryReportsMeasuredMemoryAndBoundedCpu"
+        "TelemetryBenchmarkTests.WindowsTelemetryReportsMeasuredMemoryAndBoundedCpu",
+        "WorkflowMaturationTests.DuplicateQuarantineBlocksSystemAndExecutableFilesAndSafeRemediationsRunCleanly"
       ],
       "licenseAndSafetyDecision": "Microsoft Official Windows API / Documentation — Native Win32/CIM/COM/ETW or official Windows handoff",
       "windowsSupport": "Windows 10/11 x64 (runtime probe with honest HardwareUnavailable/PermissionRequired)",
@@ -9066,29 +9096,34 @@
       "sourceValidationResult": "OPENED",
       "reviewStage": "API_REVIEWED",
       "routeSupport": "Implemented",
-      "routeMaturity": "M2_RealAnalysis",
+      "routeMaturity": "M6_CompleteWorkflow",
       "hasLimitedSubfeatures": false,
       "providers": [
         "Diagnostics (IPInterfaceProperties)",
-        "Diagnostics (NetworkInterface)",
+        "Diagnostics (NetworkInterface) + DnsCacheFlushAction",
         "Diagnostics (NetworkInterface.Speed)",
         "NativeNetworkSuite (Win32 wlanapi.dll) + NetworkInterface"
       ],
       "handlers": [
         "Diagnostics.ScanAsync",
+        "Diagnostics.ScanAsync / DnsCacheFlushAction / ActionEngineFeatureWorkflow",
         "NativeNetworkSuite.ReadWifiStatus / NativeNetworkSuite.TraceRouteAsync",
         "Telemetry.Sample"
       ],
       "commands": [
         "ScanCommand",
+        "ScanCommand / FlushDnsCacheCommand",
         "ScanCommand / LiveNetwork",
         "ScanCommand / TraceRouteCommand / PingCommand"
       ],
-      "actionIds": [],
+      "actionIds": [
+        "network.dns.flush_cache"
+      ],
       "testIds": [
         "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations",
         "NativeEmbeddedCapabilitiesTests.NativeNetworkSuiteRunsTracerouteTcpProbeAndWifiStatus",
-        "TelemetryBenchmarkTests.WindowsTelemetryReportsMeasuredMemoryAndBoundedCpu"
+        "TelemetryBenchmarkTests.WindowsTelemetryReportsMeasuredMemoryAndBoundedCpu",
+        "WorkflowMaturationTests.DuplicateQuarantineBlocksSystemAndExecutableFilesAndSafeRemediationsRunCleanly"
       ],
       "licenseAndSafetyDecision": "Microsoft Official Windows API / Documentation — Native Win32/CIM/COM/ETW or official Windows handoff",
       "windowsSupport": "Windows 10/11 x64 (runtime probe with honest HardwareUnavailable/PermissionRequired)",
@@ -11661,26 +11696,29 @@
       "providers": [
         "App.OnStartup (--safe-mode) + Journal.Reconcile",
         "AutomationRules.EmergencyStop",
-        "Journal.Reconcile",
+        "Journal.Reconcile + JournalOrphanCleanupAction",
         "ReportExport + SupportCommand"
       ],
       "handlers": [
         "AutomationRules.EmergencyStop",
-        "Journal.Reconcile / Journal.IntegrityCheck",
+        "Journal.Reconcile / JournalOrphanCleanupAction / ActionEngineFeatureWorkflow",
         "ShellViewModel.EnterSafeRecoveryMode / Journal.Reconcile",
         "ShellViewModel.Support / ReportExport.Sanitize"
       ],
       "commands": [
         "EmergencyStopAutomationCommand",
         "RelaunchSafeRecoveryCommand / RunEmergencyReconcileCommand",
-        "RunEmergencyReconcileCommand",
+        "RunEmergencyReconcileCommand / CleanupOrphanTransactionsCommand",
         "SupportCommand / BackupCommand"
       ],
-      "actionIds": [],
+      "actionIds": [
+        "application.journal.cleanup_orphans"
+      ],
       "testIds": [
         "EngineTests.AutomationRulesAreOptInAllowlistedDueAndEmergencyStoppable",
         "EngineTests.DatabaseAndEncryptedDocumentsExposeReadOnlyIntegrityChecks",
         "TelemetryBenchmarkTests.HtmlExportEscapesUntrustedContentAndRedactsTokens",
+        "WorkflowMaturationTests.DuplicateQuarantineBlocksSystemAndExecutableFilesAndSafeRemediationsRunCleanly",
         "WorkflowMaturationTests.ShellViewModelExposesHonestBehaviorBadgesExclusionsAndSafeRecoveryMode"
       ],
       "licenseAndSafetyDecision": "Third-Party / Standards Reference — Clean-room HyperBoostX native implementation or documented read-only/handoff boundary (Route=Implemented)",
@@ -11704,26 +11742,29 @@
       "providers": [
         "App.OnStartup (--safe-mode) + Journal.Reconcile",
         "AutomationRules.EmergencyStop",
-        "Journal.Reconcile",
+        "Journal.Reconcile + JournalOrphanCleanupAction",
         "ReportExport + SupportCommand"
       ],
       "handlers": [
         "AutomationRules.EmergencyStop",
-        "Journal.Reconcile / Journal.IntegrityCheck",
+        "Journal.Reconcile / JournalOrphanCleanupAction / ActionEngineFeatureWorkflow",
         "ShellViewModel.EnterSafeRecoveryMode / Journal.Reconcile",
         "ShellViewModel.Support / ReportExport.Sanitize"
       ],
       "commands": [
         "EmergencyStopAutomationCommand",
         "RelaunchSafeRecoveryCommand / RunEmergencyReconcileCommand",
-        "RunEmergencyReconcileCommand",
+        "RunEmergencyReconcileCommand / CleanupOrphanTransactionsCommand",
         "SupportCommand / BackupCommand"
       ],
-      "actionIds": [],
+      "actionIds": [
+        "application.journal.cleanup_orphans"
+      ],
       "testIds": [
         "EngineTests.AutomationRulesAreOptInAllowlistedDueAndEmergencyStoppable",
         "EngineTests.DatabaseAndEncryptedDocumentsExposeReadOnlyIntegrityChecks",
         "TelemetryBenchmarkTests.HtmlExportEscapesUntrustedContentAndRedactsTokens",
+        "WorkflowMaturationTests.DuplicateQuarantineBlocksSystemAndExecutableFilesAndSafeRemediationsRunCleanly",
         "WorkflowMaturationTests.ShellViewModelExposesHonestBehaviorBadgesExclusionsAndSafeRecoveryMode"
       ],
       "licenseAndSafetyDecision": "Third-Party / Standards Reference — Clean-room HyperBoostX native implementation or documented read-only/handoff boundary (Route=Implemented)",
@@ -11747,26 +11788,29 @@
       "providers": [
         "App.OnStartup (--safe-mode) + Journal.Reconcile",
         "AutomationRules.EmergencyStop",
-        "Journal.Reconcile",
+        "Journal.Reconcile + JournalOrphanCleanupAction",
         "ReportExport + SupportCommand"
       ],
       "handlers": [
         "AutomationRules.EmergencyStop",
-        "Journal.Reconcile / Journal.IntegrityCheck",
+        "Journal.Reconcile / JournalOrphanCleanupAction / ActionEngineFeatureWorkflow",
         "ShellViewModel.EnterSafeRecoveryMode / Journal.Reconcile",
         "ShellViewModel.Support / ReportExport.Sanitize"
       ],
       "commands": [
         "EmergencyStopAutomationCommand",
         "RelaunchSafeRecoveryCommand / RunEmergencyReconcileCommand",
-        "RunEmergencyReconcileCommand",
+        "RunEmergencyReconcileCommand / CleanupOrphanTransactionsCommand",
         "SupportCommand / BackupCommand"
       ],
-      "actionIds": [],
+      "actionIds": [
+        "application.journal.cleanup_orphans"
+      ],
       "testIds": [
         "EngineTests.AutomationRulesAreOptInAllowlistedDueAndEmergencyStoppable",
         "EngineTests.DatabaseAndEncryptedDocumentsExposeReadOnlyIntegrityChecks",
         "TelemetryBenchmarkTests.HtmlExportEscapesUntrustedContentAndRedactsTokens",
+        "WorkflowMaturationTests.DuplicateQuarantineBlocksSystemAndExecutableFilesAndSafeRemediationsRunCleanly",
         "WorkflowMaturationTests.ShellViewModelExposesHonestBehaviorBadgesExclusionsAndSafeRecoveryMode"
       ],
       "licenseAndSafetyDecision": "Microsoft Official Windows API / Documentation — Native Win32/CIM/COM/ETW or official Windows handoff",
@@ -11790,26 +11834,29 @@
       "providers": [
         "App.OnStartup (--safe-mode) + Journal.Reconcile",
         "AutomationRules.EmergencyStop",
-        "Journal.Reconcile",
+        "Journal.Reconcile + JournalOrphanCleanupAction",
         "ReportExport + SupportCommand"
       ],
       "handlers": [
         "AutomationRules.EmergencyStop",
-        "Journal.Reconcile / Journal.IntegrityCheck",
+        "Journal.Reconcile / JournalOrphanCleanupAction / ActionEngineFeatureWorkflow",
         "ShellViewModel.EnterSafeRecoveryMode / Journal.Reconcile",
         "ShellViewModel.Support / ReportExport.Sanitize"
       ],
       "commands": [
         "EmergencyStopAutomationCommand",
         "RelaunchSafeRecoveryCommand / RunEmergencyReconcileCommand",
-        "RunEmergencyReconcileCommand",
+        "RunEmergencyReconcileCommand / CleanupOrphanTransactionsCommand",
         "SupportCommand / BackupCommand"
       ],
-      "actionIds": [],
+      "actionIds": [
+        "application.journal.cleanup_orphans"
+      ],
       "testIds": [
         "EngineTests.AutomationRulesAreOptInAllowlistedDueAndEmergencyStoppable",
         "EngineTests.DatabaseAndEncryptedDocumentsExposeReadOnlyIntegrityChecks",
         "TelemetryBenchmarkTests.HtmlExportEscapesUntrustedContentAndRedactsTokens",
+        "WorkflowMaturationTests.DuplicateQuarantineBlocksSystemAndExecutableFilesAndSafeRemediationsRunCleanly",
         "WorkflowMaturationTests.ShellViewModelExposesHonestBehaviorBadgesExclusionsAndSafeRecoveryMode"
       ],
       "licenseAndSafetyDecision": "Microsoft Official Windows API / Documentation — Native Win32/CIM/COM/ETW or official Windows handoff",
@@ -11833,26 +11880,29 @@
       "providers": [
         "App.OnStartup (--safe-mode) + Journal.Reconcile",
         "AutomationRules.EmergencyStop",
-        "Journal.Reconcile",
+        "Journal.Reconcile + JournalOrphanCleanupAction",
         "ReportExport + SupportCommand"
       ],
       "handlers": [
         "AutomationRules.EmergencyStop",
-        "Journal.Reconcile / Journal.IntegrityCheck",
+        "Journal.Reconcile / JournalOrphanCleanupAction / ActionEngineFeatureWorkflow",
         "ShellViewModel.EnterSafeRecoveryMode / Journal.Reconcile",
         "ShellViewModel.Support / ReportExport.Sanitize"
       ],
       "commands": [
         "EmergencyStopAutomationCommand",
         "RelaunchSafeRecoveryCommand / RunEmergencyReconcileCommand",
-        "RunEmergencyReconcileCommand",
+        "RunEmergencyReconcileCommand / CleanupOrphanTransactionsCommand",
         "SupportCommand / BackupCommand"
       ],
-      "actionIds": [],
+      "actionIds": [
+        "application.journal.cleanup_orphans"
+      ],
       "testIds": [
         "EngineTests.AutomationRulesAreOptInAllowlistedDueAndEmergencyStoppable",
         "EngineTests.DatabaseAndEncryptedDocumentsExposeReadOnlyIntegrityChecks",
         "TelemetryBenchmarkTests.HtmlExportEscapesUntrustedContentAndRedactsTokens",
+        "WorkflowMaturationTests.DuplicateQuarantineBlocksSystemAndExecutableFilesAndSafeRemediationsRunCleanly",
         "WorkflowMaturationTests.ShellViewModelExposesHonestBehaviorBadgesExclusionsAndSafeRecoveryMode"
       ],
       "licenseAndSafetyDecision": "Microsoft Official Windows API / Documentation — Native Win32/CIM/COM/ETW or official Windows handoff",

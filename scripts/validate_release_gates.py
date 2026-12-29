@@ -69,7 +69,7 @@ def check_count_sync():
     rt_actions = len(rt.get("actions", rt.get("Actions", [])))
     tr_actions = tr.get("inventory", {}).get("runtimeActionIds", 0)
     tr_tools = tr.get("inventory", {}).get("externalToolDefinitions", 0)
-    ok = (rt_actions == 50 and tr_actions == 50 and tr_tools == 21)
+    ok = (rt_actions == 60 and tr_actions == 60 and tr_tools == 21)
     return ok, f"runtime.json actions={rt_actions}, traceability actions={tr_actions}, external tools={tr_tools}"
 
 
@@ -149,7 +149,7 @@ def main():
     product_checks.append(("PROD-CONTRACTS", "444 explicit FeatureContractRegistry items & M0-M6 maturity", fc_ok, fc_detail))
 
     sync_ok, sync_detail = check_count_sync()
-    product_checks.append(("PROD-SYNC", "Canonical ActionId (50) & ExternalTool (21) count synchronization", sync_ok, sync_detail))
+    product_checks.append(("PROD-SYNC", "Canonical ActionId (60) & ExternalTool (21) count synchronization", sync_ok, sync_detail))
 
     sec_ok, sec_detail = check_security_hardening()
     product_checks.append(("PROD-SECURITY", "Worker least-privilege, pre-runas trust, PresentMon policy & HTTPS signing", sec_ok, sec_detail))

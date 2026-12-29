@@ -131,6 +131,8 @@ public sealed partial class ShellViewModel:INotifyPropertyChanged
                 HonestFeatureStatus.IMPORTED_EVIDENCE_ONLY=>"External Importer",
                 HonestFeatureStatus.OFFICIAL_HANDOFF_ONLY=>"Official Handoff",
                 HonestFeatureStatus.LICENSE_REQUIRED=>"License Required",
+                HonestFeatureStatus.CONFIGURATION_REQUIRED=>"Configuration Required",
+                HonestFeatureStatus.HARDWARE_UNAVAILABLE=>"Hardware Unavailable",
                 HonestFeatureStatus.EXTERNAL_QUALIFICATION_REQUIRED=>"Limited · Requires Permission / Hardware",
                 _=>"Unavailable"
             };
@@ -158,6 +160,8 @@ public sealed partial class ShellViewModel:INotifyPropertyChanged
         HonestFeatureStatus.IMPORTED_EVIDENCE_ONLY=>"External Importer",
         HonestFeatureStatus.OFFICIAL_HANDOFF_ONLY=>"Official Handoff",
         HonestFeatureStatus.LICENSE_REQUIRED=>"License Required",
+        HonestFeatureStatus.CONFIGURATION_REQUIRED=>"Configuration Required",
+        HonestFeatureStatus.HARDWARE_UNAVAILABLE=>"Hardware Unavailable",
         HonestFeatureStatus.EXTERNAL_QUALIFICATION_REQUIRED=>"Requires Qualification",
         _=>"Unavailable"
     };
@@ -595,7 +599,7 @@ public sealed partial class ShellViewModel:INotifyPropertyChanged
     }
     private async Task Apply(CancellationToken token)
     {
-        if(SelectedAction==null)return;var a=SelectedAction;var target=a.Id switch{"windows.power.set_plan"=>SelectedPlan?.Id??"","startup.current_user.disable"=>SelectedStartup?.Name??"","startup.folder.disable"=>SelectedStartupFolderItem?.FullPath??"","storage.temp.quarantine"=>SelectedCleanup?.Path??"","network.dns.set_profile"=>DnsProfileAction.Target(SelectedDnsAdapter?.Id??"",SelectedDnsPreset),"process.priority.set"=>SelectedSafeProcess is {} sp?ProcessPriorityAction.Target(sp.Pid,sp.StartTimeUtcTicks,sp.SessionId,SelectedPriorityClass):"","process.affinity.set"=>SelectedSafeProcess is {} sp2?ProcessAffinityAction.Target(sp2.Pid,sp2.StartTimeUtcTicks,sp2.SessionId,SelectedAffinityPreset):"","windows.service.start" or "windows.service.stop"=>SelectedService?.Name??"","windows.task.enable" or "windows.task.disable"=>SelectedTask?.Path??"","graphics.gpu_preference.set"=>ResolveGpuPreferenceTarget(),_=>""};
+        if(SelectedAction==null)return;var a=SelectedAction;var target=a.Id switch{"windows.power.set_plan"=>SelectedPlan?.Id??"","cpu.processor.min_state.set"=>"5","cpu.processor.max_state.set"=>"100","cpu.processor.boost_mode.set"=>SelectedCpuBoostMode,"startup.current_user.disable"=>SelectedStartup?.Name??"","startup.folder.disable"=>SelectedStartupFolderItem?.FullPath??"","storage.temp.quarantine"=>SelectedCleanup?.Path??"","storage.duplicate.quarantine"=>SelectedDuplicateGroup is {Files.Count:>=2} dg?dg.Files[^1].Path:"","network.dns.set_profile"=>DnsProfileAction.Target(SelectedDnsAdapter?.Id??"",SelectedDnsPreset),"process.priority.set"=>SelectedSafeProcess is {} sp?ProcessPriorityAction.Target(sp.Pid,sp.StartTimeUtcTicks,sp.SessionId,SelectedPriorityClass):"","process.affinity.set"=>SelectedSafeProcess is {} sp2?ProcessAffinityAction.Target(sp2.Pid,sp2.StartTimeUtcTicks,sp2.SessionId,SelectedAffinityPreset):"","memory.process.trim_working_set"=>SelectedSafeProcess is {} sp3?ProcessWorkingSetTrimAction.Target(sp3.Pid,sp3.StartTimeUtcTicks,sp3.SessionId):"","windows.service.start" or "windows.service.stop" or "windows.service.restart"=>SelectedService?.Name??"","windows.service.set_startup"=>SelectedService is {} svc?$"{svc.Name}|Manual":"","windows.task.enable" or "windows.task.disable" or "windows.task.run"=>SelectedTask?.Path??"","graphics.gpu_preference.set"=>ResolveGpuPreferenceTarget(),_=>""};
         if(a.Id=="graphics.gpu_preference.set"&&string.IsNullOrWhiteSpace(target))return;
         var preview=await Task.Run(()=>Runtime.Engine.PreviewAsync(a.Id,target,token),token);
         if(!Confirm($"{a.Name}\n\n{a.Description}\n\nScope: {a.Scope}\nRisk: {a.Risk}\nTarget: {(target==""?"Current user's Windows preference":target)}\nBefore: {preview.Before}\nAfter: {preview.Desired}\nRestart: {a.Restart}\n\nBackup disimpan sebelum perubahan. Tidak ada klaim kenaikan FPS.\n\nTerapkan perubahan ini?","Preview perubahan"))return;

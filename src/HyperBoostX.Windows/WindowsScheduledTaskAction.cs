@@ -63,12 +63,59 @@ public sealed class WindowsScheduledTaskAction : ISystemAction
         return (folder, name, target);
     }
 
-    private static dynamic GetTask(string target)
+    public static string ExportTaskXml(string target)
+    {
+        var parsed = ParseTarget(target);
+        if (SystemManagementProviders.IsProtectedScheduledTask(parsed.Path, parsed.Name))
+            throw new HbxException("HBX-TASK-0001: Protected security/recovery/update/boot task is blocked.");
+        dynamic task = GetTask(target);
+        return Convert.ToString(task.Xml) ?? "";
+    }
+
+    internal static dynamic GetTask(string target)
     {
         var parsed = ParseTarget(target);
         dynamic service = Activator.CreateInstance(Type.GetTypeFromProgID("Schedule.Service") ?? throw new HbxException("HBX-TASK-0003: Task Scheduler COM is unavailable."))!;
         service.Connect();
         dynamic folder = service.GetFolder(parsed.Folder);
         return folder.GetTask(parsed.Name);
+    }
+}
+
+public sealed class WindowsScheduledTaskRunAction : ISystemAction
+{
+    private long _runSeq;
+    public ActionInfo Info { get; } = new(
+        "windows.task.run",
+        "Run selected scheduled task on demand",
+        "Windows",
+        "Run a validated non-protected scheduled task on demand via Task Scheduler 2.0 COM after administrator approval; critical Windows/security/update tasks are blocked.",
+        "Administrator · non-protected task",
+        "High · explicit execution",
+        "Immediate",
+        "Task Scheduler 2.0 COM",
+        true,
+        true);
+
+    public void Validate(string target) => new WindowsScheduledTaskAction(true).Validate(target);
+
+    public Task<State> ReadAsync(string target, CancellationToken token)
+    {
+        Validate(target);
+        token.ThrowIfCancellationRequested();
+        return Task.FromResult(new State(true, "TaskRunSeq", _runSeq.ToString(System.Globalization.CultureInfo.InvariantCulture)));
+    }
+
+    public State Desired(string target, State before) =>
+        new(true, "TaskRunSeq", (_runSeq + 1).ToString(System.Globalization.CultureInfo.InvariantCulture));
+
+    public Task WriteAsync(string target, State state, CancellationToken token)
+    {
+        Validate(target);
+        token.ThrowIfCancellationRequested();
+        dynamic task = WindowsScheduledTaskAction.GetTask(target);
+        task.Run(null);
+        Interlocked.Increment(ref _runSeq);
+        return Task.CompletedTask;
     }
 }

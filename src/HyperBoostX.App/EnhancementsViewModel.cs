@@ -249,6 +249,27 @@ public sealed partial class ShellViewModel
     public ICommand AnalyzeStorageFolderCommand { get; private set; } = null!;
     public ICommand ScanProcessTreeCommand { get; private set; } = null!;
     public ICommand TraceRouteCommand { get; private set; } = null!;
+    public ICommand RunSfcScanNowCommand { get; private set; } = null!;
+    public ICommand RunChkdskReadOnlyCommand { get; private set; } = null!;
+    public ICommand FlushDnsCacheCommand { get; private set; } = null!;
+    public ICommand ExportSelectedTaskXmlCommand { get; private set; } = null!;
+    public ICommand CleanupOrphanTransactionsCommand { get; private set; } = null!;
+    public ICommand QuarantineSelectedDuplicateCommand { get; private set; } = null!;
+    public ICommand ApplyCpuBoostModeCommand { get; private set; } = null!;
+
+    private DuplicateFileGroup? _selectedDuplicateGroup;
+    public DuplicateFileGroup? SelectedDuplicateGroup
+    {
+        get => _selectedDuplicateGroup;
+        set { _selectedDuplicateGroup = value; Notify(); CommandManager.InvalidateRequerySuggested(); }
+    }
+    public string[] CpuBoostModes { get; } = ["0", "1", "2", "3", "4"];
+    private string _selectedCpuBoostMode = "2";
+    public string SelectedCpuBoostMode
+    {
+        get => _selectedCpuBoostMode;
+        set { _selectedCpuBoostMode = CpuBoostModes.Contains(value, StringComparer.Ordinal) ? value : "2"; Notify(); }
+    }
 
     private void InitializeEnhancements()
     {
@@ -550,6 +571,78 @@ public sealed partial class ShellViewModel
             Show(report);
             Status = "Windows System Restore point inspection completed (read-only).";
         }), () => !Busy && IsSnapshotCenter);
+
+        RunSfcScanNowCommand = new Command(() =>
+        {
+            if (!Confirm("Run allowlisted Windows System File Checker (sfc.exe /scannow)?\n\nRequires Administrator privileges; if non-elevated, HyperBoostX will report PermissionRequired without modifying Windows.", "Confirm SFC /scannow")) return;
+            Run(async token =>
+            {
+                var report = await WindowsOperations.RunSfcScanNowAsync(token);
+                Runtime.Journal.SaveReport(report);
+                Show(report);
+                Status = "SFC /scannow completed.";
+            });
+        }, () => !Busy && IsRepair);
+
+        RunChkdskReadOnlyCommand = new Command(() =>
+        {
+            if (!Confirm("Run read-only Windows disk check (chkdsk.exe C:) without /F or /R? No disk writes will occur.", "Confirm CHKDSK Read-Only")) return;
+            Run(async token =>
+            {
+                var report = await WindowsOperations.RunChkdskReadOnlyAsync(token);
+                Runtime.Journal.SaveReport(report);
+                Show(report);
+                Status = "CHKDSK read-only completed.";
+            });
+        }, () => !Busy && IsRepair);
+
+        FlushDnsCacheCommand = new Command(() => Run(async token =>
+        {
+            var res = await Runtime.Workflow.ApplyAsync(new FeatureRequest("network.dns.flush_cache", "", UserConsented: true), token);
+            RefreshHistory();
+            Status = $"{res.Status}: Windows DNS resolver cache flushed (tx {res.TransactionId[..8]}).";
+        }), () => !Busy);
+
+        ExportSelectedTaskXmlCommand = new Command(() =>
+        {
+            if (SelectedTask is not {} task) return;
+            var xml = WindowsScheduledTaskAction.ExportTaskXml(task.Path);
+            var dialog = new Microsoft.Win32.SaveFileDialog { Filter = "Task XML (*.xml)|*.xml", FileName = $"{FeatureRouteCatalog.Slug(task.Name)}-backup.xml" };
+            if (dialog.ShowDialog() != true) return;
+            File.WriteAllText(dialog.FileName, xml);
+            Status = $"Exported scheduled task XML backup for '{task.Name}'.";
+        }, () => !Busy && IsScheduledTasks && SelectedTask is not null);
+
+        CleanupOrphanTransactionsCommand = new Command(() => Run(async token =>
+        {
+            var res = await Runtime.Workflow.ApplyAsync(new FeatureRequest("application.journal.cleanup_orphans", "", UserConsented: true), token);
+            RefreshHistory();
+            Status = $"{res.Status}: SQLite backed up, orphan transactions reconciled, integrity ok (tx {res.TransactionId[..8]}).";
+        }), () => !Busy);
+
+        QuarantineSelectedDuplicateCommand = new Command(() =>
+        {
+            if (SelectedDuplicateGroup is not {} grp || grp.Files.Count < 2) return;
+            var candidate = grp.Files[^1].Path;
+            if (!Confirm($"Move duplicate copy into HyperBoostX reversible SHA-256 quarantine?\n\nKeep: {grp.Files[0].Path}\nQuarantine: {candidate}\n\nFile is NOT permanently deleted and can be restored from Restore & Rollback.", "Confirm reversible duplicate quarantine")) return;
+            Run(async token =>
+            {
+                var res = await Runtime.Workflow.ApplyAsync(new FeatureRequest("storage.duplicate.quarantine", candidate, UserConsented: true), token);
+                RefreshHistory();
+                Status = $"{res.Status}: Duplicate moved to SHA-256 quarantine (tx {res.TransactionId[..8]}). Use Restore to undo.";
+            });
+        }, () => !Busy && IsFileAnalysis && SelectedDuplicateGroup is { Files.Count: >= 2 });
+
+        ApplyCpuBoostModeCommand = new Command(() =>
+        {
+            if (!Confirm($"Apply Windows Processor Performance Boost Mode = {SelectedCpuBoostMode} to active power scheme via PowrProf.dll?\n\nBackup & rollback are saved automatically.", "Confirm CPU Boost Mode")) return;
+            Run(async token =>
+            {
+                var res = await Runtime.Workflow.ApplyAsync(new FeatureRequest("cpu.processor.boost_mode.set", SelectedCpuBoostMode, UserConsented: true), token);
+                RefreshHistory();
+                Status = $"{res.Status}: CPU Boost Mode set to {SelectedCpuBoostMode} (tx {res.TransactionId[..8]}).";
+            });
+        }, () => !Busy);
 
         ScanWindowsOptionalFeaturesCommand = new Command(() => Run(async token =>
         {

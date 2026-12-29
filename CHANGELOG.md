@@ -1,5 +1,11 @@
 # Changelog — HyperBoostX V3
 
+## Unreleased — core functionally complete, environment qualification pending (2026-12-30 IFeatureWorkflow & 60 Reversible ActionIds)
+
+- **Canonical `IFeatureWorkflow` Architecture (`FeatureWorkflow.cs`)**: Implemented `IFeatureWorkflow` (`PreviewAsync`, `ApplyAsync`, `VerifyAsync`, `RollbackAsync`) via `ActionEngineFeatureWorkflow` with consent enforcement (`HBX-WF-0002`), durable `TransactionId`, drift-aware verification, and rollback.
+- **60 Registered Typed Reversible ActionIds (`CpuPowerPolicyAction.cs`, `DuplicateQuarantineAction.cs`, `SafeRemediationActions.cs`, `WindowsServiceAction.cs`, `WindowsScheduledTaskAction.cs`, `Runtime.cs`)**: Added native Win32 `PowrProf.dll` CPU min/max/boost-mode actions, reversible SHA-256 duplicate quarantine/restore, native `dnsapi.dll` DNS cache flush, opt-in `psapi.dll` working-set trim, SQLite backup & integrity maintenance, plus elevated `windows.service.restart`, `windows.service.set_startup`, and `windows.task.run` (8 elevated-only actions in Worker); added `ExportTaskXml`, `SFC /scannow`, `CHKDSK Read-Only (C:)`, and strengthened `IsProtectedScheduledTask` to explicitly block `\Microsoft\Windows\Windows Defender\`.
+- **Verification**: **0 Warning(s), 0 Error(s)**, **326/326 tests PASS** (0 failed, 0 skipped), **8/8 `PRODUCT_FUNCTIONAL_GATE: PASS`** (`60 ActionIds`, `86` M6 workflows), **73/73 published UI smoke PASS** (`artifacts/ui-smoke-20261230-60actions-r2`, exit 0).
+
 ## Unreleased — core functionally complete, environment qualification pending (2026-12-30 Workflow Maturation — 50 Reversible ActionIds & Honest UI Badges)
 
 - **50 Registered Reversible ActionIds (`UserGpuPreferenceAction.cs`, `AudioDuckingAction.cs`, `RegistryActions.cs`, `Runtime.cs`)**: Added 13 new real, previewed, read-back verified, rollbackable Windows HKCU actions (`graphics.gpu_preference.set`, `audio.communications_ducking.disable/enable`, `gaming.background_recording.disable/enable`, `windows.explorer.snap_assist.disable/enable`, `windows.privacy.lockscreen_tips.disable/enable`, `windows.privacy.settings_suggestions.disable/enable`, `windows.storage.storage_sense_temp.enable/disable`), while keeping `HyperBoostX.Worker.exe` strictly restricted to the 5 elevated-only actions.

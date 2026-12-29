@@ -74,6 +74,8 @@ public static class SystemManagementProviders
     {
         var value = $"{path}\\{name}".ToLowerInvariant();
         return value.StartsWith("\\microsoft\\windows\\defender", StringComparison.Ordinal) ||
+               value.StartsWith("\\microsoft\\windows\\windows defender", StringComparison.Ordinal) ||
+               value.Contains("defender", StringComparison.Ordinal) ||
                value.StartsWith("\\microsoft\\windows\\windowsupdate", StringComparison.Ordinal) ||
                value.StartsWith("\\microsoft\\windows\\updateorchestrator", StringComparison.Ordinal) ||
                value.StartsWith("\\microsoft\\windows\\recoveryenvironment", StringComparison.Ordinal) ||

@@ -113,6 +113,12 @@ public static class WindowsOperations
     public static Task<DiagnosticReport> RunSfcVerifyOnlyAsync(CancellationToken token) =>
         RunAllowlistedExecutableAsync("SFC VerifyOnly", Path.Combine(Environment.SystemDirectory, "sfc.exe"), ["/verifyonly"], TimeSpan.FromMinutes(10), token);
 
+    public static Task<DiagnosticReport> RunSfcScanNowAsync(CancellationToken token) =>
+        RunAllowlistedExecutableAsync("SFC ScanNow", Path.Combine(Environment.SystemDirectory, "sfc.exe"), ["/scannow"], TimeSpan.FromMinutes(20), token);
+
+    public static Task<DiagnosticReport> RunChkdskReadOnlyAsync(CancellationToken token) =>
+        RunAllowlistedExecutableAsync("CHKDSK Read-Only (C:)", Path.Combine(Environment.SystemDirectory, "chkdsk.exe"), ["C:"], TimeSpan.FromMinutes(10), token);
+
     private static async Task<DiagnosticReport> RunAllowlistedDismAsync(string operationName, string[] args, TimeSpan timeout, CancellationToken token)
     {
         var dismPath = Path.Combine(Environment.SystemDirectory, "dism.exe");

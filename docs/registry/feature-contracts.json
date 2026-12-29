@@ -14,20 +14,20 @@
     "maturityCounts": {
       "M0_RouteShell": 1,
       "M1_RealRead": 53,
-      "M2_RealAnalysis": 225,
+      "M2_RealAnalysis": 223,
       "M3_RealAction": 3,
       "M5_ReversibleAction": 5,
-      "M6_CompleteWorkflow": 84
+      "M6_CompleteWorkflow": 86
     },
     "honestStatusCounts": {
-      "COMPLETE_WORKFLOW": 39,
+      "COMPLETE_WORKFLOW": 38,
       "EXTERNAL_QUALIFICATION_REQUIRED": 16,
       "IMPORTED_EVIDENCE_ONLY": 4,
       "NOT_IMPLEMENTED": 1,
       "OFFICIAL_HANDOFF_ONLY": 6,
-      "REAL_ANALYSIS": 225,
+      "REAL_ANALYSIS": 223,
       "REAL_READ_ONLY": 35,
-      "REVERSIBLE_WORKFLOW": 45
+      "REVERSIBLE_WORKFLOW": 48
     },
     "routesWithHiddenLimitedSubfeatures": [
       "AI Provider Center",
@@ -6577,7 +6577,7 @@
             "VerificationMethod": "Queries NTFS/ReFS TRIM status and provides reversible Windows Storage Sense temporary-file policy toggle with backup \u0026 rollback.",
             "TestIds": [
               "IntegrationProviderTests.DriveDiagnosticsReturnsMediaVolumeScheduleAndTrimEvidenceWithoutMutation",
-              "WorkflowMaturationTests.RuntimeRegistersAll50TypedActionsWhileKeepingWorkerElevatedOnly"
+              "WorkflowMaturationTests.RuntimeRegistersAll60TypedActionsWhileKeepingWorkerElevatedOnly"
             ],
             "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
             "VerifiedAt": null
@@ -6596,7 +6596,7 @@
         "TestIds": [
           "IntegrationProviderTests.DriveDiagnosticsReturnsMediaVolumeScheduleAndTrimEvidenceWithoutMutation",
           "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations",
-          "WorkflowMaturationTests.RuntimeRegistersAll50TypedActionsWhileKeepingWorkerElevatedOnly"
+          "WorkflowMaturationTests.RuntimeRegistersAll60TypedActionsWhileKeepingWorkerElevatedOnly"
         ],
         "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
         "VerifiedAt": null
@@ -6792,28 +6792,29 @@
         {
           "Id": "ui.storage.duplicate-large-files.duplicate-groups-002",
           "Name": "Duplicate groups",
-          "Provider": "FileAnalysis.ScanAsync (SHA-256)",
-          "Command": "RunFileAnalysisCommand",
-          "ReadOnly": true,
-          "ActionId": null,
-          "RequiredPermission": "Standard user (read-only)",
+          "Provider": "FileAnalysis.ScanAsync \u002B DuplicateQuarantineAction (SHA-256)",
+          "Command": "RunFileAnalysisCommand / QuarantineSelectedDuplicateCommand",
+          "ReadOnly": false,
+          "ActionId": "storage.duplicate.quarantine",
+          "RequiredPermission": "Current user (explicit preview \u0026 approval)",
           "SupportedWindows": "Windows 10/11 x64; provider availability observed at runtime",
-          "Verification": "Size pre-grouping plus SHA-256 confirmed duplicate groups with zero file deletion.",
-          "Recovery": "Read-only; no Windows mutation performed; unavailable providers reported explicitly.",
+          "Verification": "Size pre-grouping plus SHA-256 duplicate grouping and reversible managed quarantine with SHA-256 restore.",
+          "Recovery": "ActionEngine DPAPI backup, read-back verification, and conflict-aware rollback.",
           "Evidence": {
-            "VerificationMethod": "Size pre-grouping plus SHA-256 confirmed duplicate groups with zero file deletion.",
+            "VerificationMethod": "Size pre-grouping plus SHA-256 duplicate grouping and reversible managed quarantine with SHA-256 restore.",
             "TestIds": [
-              "FileAnalysisTests.FindsContentDuplicatesAndLargeFilesWithoutChangingFiles"
+              "FileAnalysisTests.FindsContentDuplicatesAndLargeFilesWithoutChangingFiles",
+              "WorkflowMaturationTests.FeatureWorkflowInterfaceExecutesPreviewApplyVerifyAndRollbackWithConsentGuard"
             ],
             "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
             "VerifiedAt": null
           },
           "Status": "Implemented",
-          "Handler": "FileAnalysis.ScanAsync",
+          "Handler": "FileAnalysis.ScanAsync / DuplicateQuarantineAction / ActionEngine",
           "Limitation": null,
-          "Capability": "EmbeddedNativeReady",
-          "Maturity": "M2_RealAnalysis",
-          "HonestStatus": "REAL_ANALYSIS"
+          "Capability": "EmbeddedWithRollback",
+          "Maturity": "M6_CompleteWorkflow",
+          "HonestStatus": "REVERSIBLE_WORKFLOW"
         },
         {
           "Id": "ui.storage.duplicate-large-files.large-files-003",
@@ -6876,16 +6877,16 @@
         "TestIds": [
           "ShellTests.DuplicateAndLargeFileRouteRunsRealReadOnlyAnalysis",
           "FileAnalysisTests.FindsContentDuplicatesAndLargeFilesWithoutChangingFiles",
+          "WorkflowMaturationTests.FeatureWorkflowInterfaceExecutesPreviewApplyVerifyAndRollbackWithConsentGuard",
           "FileAnalysisTests.LargeFileThresholdIsAppliedWithoutHashingUniqueFiles",
           "NativeEmbeddedCapabilitiesTests.NativeStorageAnalyzerComputesFolderTotalsExtensionsAndSearchMatches",
-          "WorkflowMaturationTests.FileAnalysisExclusionsSkipMatchingFoldersAndGlobsWithoutMutatingDisk",
-          "FileAnalysisTests.HashBudgetStopsBeforeOverrunAndMarksCoverageIncomplete"
+          "WorkflowMaturationTests.FileAnalysisExclusionsSkipMatchingFoldersAndGlobsWithoutMutatingDisk"
         ],
         "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
         "VerifiedAt": null
       },
       "Maturity": "M6_CompleteWorkflow",
-      "HonestStatus": "COMPLETE_WORKFLOW",
+      "HonestStatus": "REVERSIBLE_WORKFLOW",
       "HasLimitedSubfeatures": false
     },
     {
@@ -7048,28 +7049,29 @@
         {
           "Id": "ui.network.network-center.adapters-001",
           "Name": "Adapters",
-          "Provider": "Diagnostics (NetworkInterface)",
-          "Command": "ScanCommand",
-          "ReadOnly": true,
-          "ActionId": null,
-          "RequiredPermission": "Standard user (read-only)",
+          "Provider": "Diagnostics (NetworkInterface) \u002B DnsCacheFlushAction",
+          "Command": "ScanCommand / FlushDnsCacheCommand",
+          "ReadOnly": false,
+          "ActionId": "network.dns.flush_cache",
+          "RequiredPermission": "Current user (explicit preview \u0026 approval)",
           "SupportedWindows": "Windows 10/11 x64; provider availability observed at runtime",
-          "Verification": "Enumerates network interfaces, types, and operational states.",
-          "Recovery": "Read-only; no Windows mutation performed; unavailable providers reported explicitly.",
+          "Verification": "Enumerates network interfaces and provides safe Win32 dnsapi.dll DNS resolver cache flush.",
+          "Recovery": "Encrypted local DPAPI DocumentStore / SQLite state; reversible without mutating Windows.",
           "Evidence": {
-            "VerificationMethod": "Enumerates network interfaces, types, and operational states.",
+            "VerificationMethod": "Enumerates network interfaces and provides safe Win32 dnsapi.dll DNS resolver cache flush.",
             "TestIds": [
-              "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations"
+              "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations",
+              "WorkflowMaturationTests.DuplicateQuarantineBlocksSystemAndExecutableFilesAndSafeRemediationsRunCleanly"
             ],
             "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
             "VerifiedAt": null
           },
           "Status": "Implemented",
-          "Handler": "Diagnostics.ScanAsync",
+          "Handler": "Diagnostics.ScanAsync / DnsCacheFlushAction / ActionEngineFeatureWorkflow",
           "Limitation": null,
-          "Capability": "EmbeddedNativeReady",
-          "Maturity": "M2_RealAnalysis",
-          "HonestStatus": "REAL_ANALYSIS"
+          "Capability": "EmbeddedWithRollback",
+          "Maturity": "M6_CompleteWorkflow",
+          "HonestStatus": "REVERSIBLE_WORKFLOW"
         },
         {
           "Id": "ui.network.network-center.ip-configuration-002",
@@ -7181,14 +7183,15 @@
         "VerificationMethod": "Verified via concrete provider/behavioral tests and route subfeature contracts.",
         "TestIds": [
           "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations",
+          "WorkflowMaturationTests.DuplicateQuarantineBlocksSystemAndExecutableFilesAndSafeRemediationsRunCleanly",
           "NativeEmbeddedCapabilitiesTests.NativeNetworkSuiteRunsTracerouteTcpProbeAndWifiStatus",
           "TelemetryBenchmarkTests.WindowsTelemetryReportsMeasuredMemoryAndBoundedCpu"
         ],
         "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
         "VerifiedAt": null
       },
-      "Maturity": "M2_RealAnalysis",
-      "HonestStatus": "REAL_ANALYSIS",
+      "Maturity": "M6_CompleteWorkflow",
+      "HonestStatus": "REVERSIBLE_WORKFLOW",
       "HasLimitedSubfeatures": false
     },
     {
@@ -8365,10 +8368,10 @@
           "ActionId": null,
           "RequiredPermission": "Standard user (read-only)",
           "SupportedWindows": "Windows 10/11 x64; provider availability observed at runtime",
-          "Verification": "Audits 50 registered ActionIds, 0 arbitrary shell/registry endpoints, and fail-closed plugin policy.",
+          "Verification": "Audits 60 registered ActionIds, 0 arbitrary shell/registry endpoints, and fail-closed plugin policy.",
           "Recovery": "Read-only; no Windows mutation performed; unavailable providers reported explicitly.",
           "Evidence": {
-            "VerificationMethod": "Audits 50 registered ActionIds, 0 arbitrary shell/registry endpoints, and fail-closed plugin policy.",
+            "VerificationMethod": "Audits 60 registered ActionIds, 0 arbitrary shell/registry endpoints, and fail-closed plugin policy.",
             "TestIds": [
               "MaturationWaveTests.TrustAuditReports37ActionIdsAnd21ExternalToolsAndSqliteIntegrity"
             ],
@@ -9113,28 +9116,29 @@
         {
           "Id": "ui.backup-recovery.emergency-recovery.pending-transaction-001",
           "Name": "Pending transaction",
-          "Provider": "Journal.Reconcile",
-          "Command": "RunEmergencyReconcileCommand",
+          "Provider": "Journal.Reconcile \u002B JournalOrphanCleanupAction",
+          "Command": "RunEmergencyReconcileCommand / CleanupOrphanTransactionsCommand",
           "ReadOnly": false,
-          "ActionId": null,
+          "ActionId": "application.journal.cleanup_orphans",
           "RequiredPermission": "Current user (explicit preview \u0026 approval)",
           "SupportedWindows": "Windows 10/11 x64; provider availability observed at runtime",
-          "Verification": "Reconciles interrupted transactions and runs SQLite PRAGMA quick_check.",
+          "Verification": "Backs up SQLite, reconciles interrupted/orphan transactions, and runs PRAGMA quick_check.",
           "Recovery": "Encrypted local DPAPI DocumentStore / SQLite state; reversible without mutating Windows.",
           "Evidence": {
-            "VerificationMethod": "Reconciles interrupted transactions and runs SQLite PRAGMA quick_check.",
+            "VerificationMethod": "Backs up SQLite, reconciles interrupted/orphan transactions, and runs PRAGMA quick_check.",
             "TestIds": [
-              "EngineTests.DatabaseAndEncryptedDocumentsExposeReadOnlyIntegrityChecks"
+              "EngineTests.DatabaseAndEncryptedDocumentsExposeReadOnlyIntegrityChecks",
+              "WorkflowMaturationTests.DuplicateQuarantineBlocksSystemAndExecutableFilesAndSafeRemediationsRunCleanly"
             ],
             "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
             "VerifiedAt": null
           },
           "Status": "Implemented",
-          "Handler": "Journal.Reconcile / Journal.IntegrityCheck",
+          "Handler": "Journal.Reconcile / JournalOrphanCleanupAction / ActionEngineFeatureWorkflow",
           "Limitation": null,
-          "Capability": "EmbeddedNativeReady",
+          "Capability": "EmbeddedWithRollback",
           "Maturity": "M6_CompleteWorkflow",
-          "HonestStatus": "COMPLETE_WORKFLOW"
+          "HonestStatus": "REVERSIBLE_WORKFLOW"
         },
         {
           "Id": "ui.backup-recovery.emergency-recovery.safe-startup-002",
@@ -9220,6 +9224,7 @@
         "VerificationMethod": "Verified via concrete provider/behavioral tests and route subfeature contracts.",
         "TestIds": [
           "EngineTests.DatabaseAndEncryptedDocumentsExposeReadOnlyIntegrityChecks",
+          "WorkflowMaturationTests.DuplicateQuarantineBlocksSystemAndExecutableFilesAndSafeRemediationsRunCleanly",
           "WorkflowMaturationTests.ShellViewModelExposesHonestBehaviorBadgesExclusionsAndSafeRecoveryMode",
           "EngineTests.AutomationRulesAreOptInAllowlistedDueAndEmergencyStoppable",
           "TelemetryBenchmarkTests.HtmlExportEscapesUntrustedContentAndRedactsTokens"
@@ -9228,7 +9233,7 @@
         "VerifiedAt": null
       },
       "Maturity": "M6_CompleteWorkflow",
-      "HonestStatus": "COMPLETE_WORKFLOW",
+      "HonestStatus": "REVERSIBLE_WORKFLOW",
       "HasLimitedSubfeatures": false
     },
     {
@@ -10282,7 +10287,7 @@
           "HonestStatus": "REAL_ANALYSIS"
         }
       ],
-      "Limitation": "Reports actual runtime, 73-route bindings, 50-action registry, database, configuration, recovery, telemetry, and packaged worker health checks.",
+      "Limitation": "Reports actual runtime, 73-route bindings, 60-action registry, database, configuration, recovery, telemetry, and packaged worker health checks.",
       "Evidence": {
         "VerificationMethod": "Verified via concrete provider/behavioral tests and route subfeature contracts.",
         "TestIds": [

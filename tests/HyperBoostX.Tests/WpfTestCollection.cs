@@ -81,7 +81,15 @@ public sealed class WpfApplicationFixture : IDisposable
         {
             try
             {
+                var done = new ManualResetEventSlim(false);
+                _dispatcher.BeginInvoke(() =>
+                {
+                    try { _app?.Shutdown(); } catch { }
+                    finally { done.Set(); }
+                });
+                done.Wait(TimeSpan.FromSeconds(5));
                 _dispatcher.InvokeShutdown();
+                done.Dispose();
             }
             catch { }
         }

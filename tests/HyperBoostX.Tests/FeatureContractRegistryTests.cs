@@ -32,7 +32,7 @@ public sealed class FeatureContractRegistryTests
         {
             var rt = new Runtime(dir);
             var validActionIds = rt.Engine.Actions.Select(a => a.Id).ToHashSet(StringComparer.Ordinal);
-            Assert.Equal(50, validActionIds.Count);
+            Assert.Equal(60, validActionIds.Count);
 
             var contracts = FeatureContractRegistry.All;
             Assert.Equal(73, contracts.Count);
