@@ -1,5 +1,13 @@
 # Changelog — HyperBoostX V3
 
+## Unreleased — development incomplete (2026-12-29 External Tools & Integrations)
+
+- Expanded **`ExternalToolRegistry`** to **21 allowlisted tools** (`presentmon`, `capframex`, `ocat`, `frameview`, `msi-afterburner`, `hwinfo-sdk`, `cpu-z`, `gpu-z`, `crystaldiskinfo`, `fancontrol`, `autoruns`, `process-explorer`, `windows-task-manager`, `wpr`, `wpa`, `latencymon`, `wiztree`, `treesize`, `everything`, `memtest86`, `occt`) with `MenuGroups`, `PrivacyNotice`, `FallbackNativeFeature`, `ExpectedPublishers`, and `MayBundle = false` for every tool.
+- Added **`ExternalToolPolicy`**, **`ExternalToolConfigStore`** (DPAPI-persisted removal & import history), typed **`ExternalToolAdapterRegistry`** (`PresentMonAdapter`, `CapFrameXAdapter`, `OcatAdapter`, `FrameViewAdapter`, `HWiNFOAdapter`, `WprAdapter`, `AutorunsAdapter`, `ProcessExplorerAdapter`, `CompatibilityEvidenceAdapter`), **`ExternalEvidenceImporter`** (64 MiB cap, SHA-256, redaction), and **`EvidenceComparisonService`** (non-mutating cross-provider deltas).
+- Upgraded **`ExternalToolDetection`** (15s timeout, System32/LocalPrograms/Uninstall `InstallLocation` read-only scan, Authenticode & expected-publisher verification, `License Required` gating for HWiNFO SDK) and added **`ExternalToolLauncher`** (consented allowlisted `.exe` only, exact registered HTTPS URLs).
+- Completed **`ExternalToolsPanel.xaml`** + missing **`ExternalToolsPanel.xaml.cs`** code-behind (fixed runtime empty panel), **`ExternalToolsViewModel.cs`** (full buttons, detail/privacy/license/fallback cards, cross-provider comparison), and contextual **Related External Tools** card across **FPS**, **Hardware**, **Startup**, **Process**, **Repair**, **Storage**, and **Memory** routes.
+- Updated all 6 localization packs to **223 keys** (100% parity), added `tests/HyperBoostX.Tests/ExternalToolsTests.cs`, documented `docs/EXTERNAL_TOOLS_ARCHITECTURE.md`, and verified **0 warnings / 0 errors**, **268/268 tests PASS**, **0 vulnerable NuGet packages**, **73/73 UI smoke PASS** (including live 21-row `ExternalToolsGrid` detection on Trust Center), and portable ZIP smoke **PASS**.
+
 ## Unreleased — development incomplete (2026-12-29 Wave 2)
 
 - Implemented native **`GpuDxgiDiagnostics.cs`** (`dxgi.dll` `CreateDXGIFactory1` / `IDXGIAdapter3::QueryVideoMemoryInfo`) across NVIDIA/AMD/Intel adapters, explicitly separating per-process DXGI video memory budget from total system VRAM.

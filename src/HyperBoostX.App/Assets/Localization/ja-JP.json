@@ -210,5 +210,16 @@
   "DismRestoreHealth": "DISM /RestoreHealth",
   "ExternalToolsTitle": "外部ツールと統合",
   "ExternalToolsIntro": "許可されたローカルツールを検出し、バージョン/hash/出所を記録します。任意のツールをダウンロード・注入・実行しません。",
-  "DetectExternalTools": "外部ツールを検出"
+  "DetectExternalTools": "外部ツールを検出",
+  "ImportExternalEvidence": "証拠をインポート",
+  "OpenOfficialWebsite": "公式サイトを開く",
+  "OpenExternalApp": "アプリを起動",
+  "RemoveIntegration": "連携を解除",
+  "RestoreIntegrations": "解除済みを復元",
+  "PrivacyInfo": "プライバシー",
+  "LicenseInfo": "ライセンス",
+  "NativeFallback": "HyperBoostX 標準機能",
+  "RelatedExternalTools": "関連する外部ツールとエビデンス取込",
+  "CompareExternalEvidence": "プロバイダー間エビデンス比較",
+  "ManageIntegrations": "連携を管理"
 }

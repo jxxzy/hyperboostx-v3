@@ -210,5 +210,16 @@
   "DismRestoreHealth": "DISM /RestoreHealth",
   "ExternalToolsTitle": "Alat Eksternal & Integrasi",
   "ExternalToolsIntro": "Deteksi alat lokal yang diizinkan dan catat versi/hash/provenance. HyperBoostX tidak mengunduh, menginjeksi, atau menjalankan alat arbitrer.",
-  "DetectExternalTools": "Deteksi alat eksternal"
+  "DetectExternalTools": "Deteksi alat eksternal",
+  "ImportExternalEvidence": "Impor evidence",
+  "OpenOfficialWebsite": "Buka situs resmi",
+  "OpenExternalApp": "Buka aplikasi",
+  "RemoveIntegration": "Hapus integrasi",
+  "RestoreIntegrations": "Pulihkan yang dihapus",
+  "PrivacyInfo": "Privasi",
+  "LicenseInfo": "Lisensi",
+  "NativeFallback": "Fallback native HyperBoostX",
+  "RelatedExternalTools": "Alat Eksternal & Importer Evidence Terkait",
+  "CompareExternalEvidence": "Perbandingan evidence lintas penyedia",
+  "ManageIntegrations": "Kelola integrasi"
 }

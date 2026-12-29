@@ -210,5 +210,16 @@
   "DismRestoreHealth": "DISM /RestoreHealth",
   "ExternalToolsTitle": "Ferramentas externas e integrações",
   "ExternalToolsIntro": "Detecte ferramentas locais permitidas e registre versão/hash/proveniência. O HyperBoostX não baixa nem executa ferramentas arbitrárias.",
-  "DetectExternalTools": "Detectar ferramentas externas"
+  "DetectExternalTools": "Detectar ferramentas externas",
+  "ImportExternalEvidence": "Importar evidência",
+  "OpenOfficialWebsite": "Abrir site oficial",
+  "OpenExternalApp": "Abrir aplicativo",
+  "RemoveIntegration": "Remover integração",
+  "RestoreIntegrations": "Restaurar removidas",
+  "PrivacyInfo": "Privacidade",
+  "LicenseInfo": "Licença",
+  "NativeFallback": "Fallback nativo do HyperBoostX",
+  "RelatedExternalTools": "Ferramentas externas e importadores relacionados",
+  "CompareExternalEvidence": "Comparação de evidências entre provedores",
+  "ManageIntegrations": "Gerenciar integrações"
 }

@@ -26,6 +26,7 @@ public sealed class Runtime
     public GameLibrary Games {get;}
     public GameSessions GamingSessions {get;}
     public Benchmarks Benchmarks {get;}
+    public ExternalToolConfigStore ExternalTools {get;}
     public TempCleanupAction Cleanup {get;}
     public StartupFolderDisableAction StartupFolder {get;}
     private static readonly System.Net.Http.HttpClient ProviderHttp=BoundedHttp.CreateClient();
@@ -43,6 +44,7 @@ public sealed class Runtime
         Engine=new ActionEngine(RegistryAction.CreateAll().Concat<ISystemAction>([new PowerAction(),new StartupDisableAction(),StartupFolder,Cleanup,new DnsProfileAction(),new ProcessPriorityAction(),new ProcessAffinityAction(),new WindowsServiceAction(true),new WindowsServiceAction(false),new WindowsScheduledTaskAction(true),new WindowsScheduledTaskAction(false)]),Journal,new SafetyGuard(EnvironmentBlock),owner);
         Documents=new DocumentStore(Journal,new WindowsProtector());Research=new ResearchExperiments(Documents);Automation=new AutomationRules(Documents);Profiles=new PerformanceProfiles(Documents);Snapshots=new ConfigurationSnapshots(Documents);Debloat=new DebloatPolicy(Documents);Games=new GameLibrary(Documents);GamingSessions=new GameSessions(Engine,Journal,Documents);
         Benchmarks=new Benchmarks(Documents);
+        ExternalTools=new ExternalToolConfigStore(Documents);
         Notifications=new Notifications(Documents,ProviderHttp);
     }
     public static string? EnvironmentBlock()

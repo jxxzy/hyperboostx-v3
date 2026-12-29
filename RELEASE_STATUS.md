@@ -168,6 +168,27 @@ The branch now detects a real PresentMon executable and records version/provenan
 
 ### Service/task ActionEngine continuation — 2026-12-29
 
+## Latest continuation — 2026-12-29 External Tools & Integrations (21 tools, adapters, UI, 268/268 PASS)
+
+Completed the full allowlisted **External Tools & Integrations** architecture (`docs/EXTERNAL_TOOLS_ARCHITECTURE.md`):
+- **21 allowlisted tools** (`ExternalToolRegistry`, all `MayBundle = false`, `hwinfo-sdk` explicitly `License Required`) mapped to **FPS**, **Hardware**, **Startup**, **Process**, **Repair**, **Storage**, and **Memory** routes.
+- **Typed adapters & comparison** (`ExternalToolAdapters.cs`): `PresentMonAdapter`, `CapFrameXAdapter` (CSV & JSON), `OcatAdapter`, `FrameViewAdapter` (power W & FPS/W), `HWiNFOAdapter`, `WprAdapter` (ETL metadata), `AutorunsAdapter` (+ `CrossCheckStartup`), `ProcessExplorerAdapter`, `CompatibilityEvidenceAdapter`, and non-mutating `EvidenceComparisonService`.
+- **Security & Policy** (`ExternalToolPolicy`, `ExternalToolLauncher`, `ExternalToolConfigStore`): exact HTTPS official-URL validation, explicit consent + `.exe`-only allowlisted launch, 15s detection timeout, reparse-point rejection, 64 MiB import limit, SHA-256 provenance, `ReportExport.Sanitize` redaction, Authenticode/publisher check, and DPAPI-persisted removal/restore.
+- **Runtime bug fixed**: Added missing `src/HyperBoostX.App/ExternalToolsPanel.xaml.cs` calling `InitializeComponent()` (caught by live UI Automation).
+- **Localization**: All 6 language packs at **223 keys** with **100% parity (0 diffs)**.
+- **Verification**:
+  - `dotnet build HyperBoostX.sln -c Release --no-restore`: **0 Warning(s), 0 Error(s)**.
+  - `dotnet test HyperBoostX.sln -c Release`: **268/268 PASS** (0 failed, 0 skipped, 23s in `package.ps1`).
+  - `dotnet list HyperBoostX.sln package --vulnerable --include-transitive`: **0 vulnerable packages** across all 6 projects.
+  - Published UI Smoke (`scripts/ui-smoke.ps1`): **PASS** — **73/73 routes**, Settings round-trip/restart, single-instance, **and live `DetectExternalToolsButton` → 21 rows in `ExternalToolsGrid`** (`artifacts/ui-smoke-20261229-exttools2`, exit 0).
+  - Portable ZIP Smoke: **PASS** (`hbx.exe self-check`).
+  - `scripts/validate_stable_gate.py`: **FAIL (expected)** — **3,275** mandatory requirements not verified (`NOT_STARTED=3186`, `PARTIAL_VERIFIED=71`, `UI_BOUND_NOT_FEATURE_VERIFIED=12`, `UNSUPPORTED=3`, `SKIPPED=2`, `SOURCE_MISSING=1`).
+  - **Artifacts (`NotSigned`)**:
+    - `dist/HyperBoostX-v3-Setup-x64.exe`: **53,355,391 bytes** — `178B42900C755312D3DE33C4F34BA5E19F80D89241A5662B4EE8333A59C9F686`
+    - `dist/HyperBoostX-v3-Portable-x64.zip`: **75,748,876 bytes** — `1BDBCB14232E4113F8B07465D1EE5404B2034F270755FAA82F880CF4F3A12FDC`
+    - `dist/SBOM.cdx.json`: **6,047 bytes** — `85D212B31051911DDEB3B4CEA748FED5338B2F660032E1DD50368054493C56A5`
+- **Verdict**: **`DEVELOPMENT INCOMPLETE`** (unsigned; routes intentionally remain `61 Implemented / 12 Limited / 0 Unsupported`).
+
 Added four typed protected-target-aware Windows service/task actions. They require ActionEngine preview/approval and worker elevation; arbitrary service names are validated and protected system/security/recovery/anti-cheat/cooling targets are rejected. Full suite: **259/259 passed**. Disposable-VM UAC, mutation, rollback, reboot, and conflict evidence remain required before promoting these routes.
 
 ### Advanced Tweaks / Hardware Tuner dispatch — 2026-12-29

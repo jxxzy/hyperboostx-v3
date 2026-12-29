@@ -332,15 +332,15 @@ public sealed class EnhancementsTests
     [Fact]
     public async Task ExternalToolRegistryIsAllowlistedAndLicenseAware()
     {
-        Assert.Equal(19, ExternalToolRegistry.Definitions.Count);
-        Assert.Equal(19, ExternalToolRegistry.Definitions.Select(definition => definition.ToolId).Distinct(StringComparer.Ordinal).Count());
+        Assert.Equal(21, ExternalToolRegistry.Definitions.Count);
+        Assert.Equal(21, ExternalToolRegistry.Definitions.Select(definition => definition.ToolId).Distinct(StringComparer.Ordinal).Count());
         Assert.Contains(ExternalToolRegistry.Definitions, definition => definition.ToolId == "presentmon" && !definition.MayBundle);
         Assert.Contains(ExternalToolRegistry.Definitions, definition => definition.ToolId == "hwinfo-sdk" && definition.LicenseStatus == "License Required");
         var observations = await ExternalToolDetection.DetectAsync(CancellationToken.None);
-        Assert.Equal(19, observations.Count);
+        Assert.Equal(21, observations.Count);
         Assert.All(observations, observation =>
         {
-            Assert.Contains(observation.Status, new[] { "Detected", "Missing", "License Required" });
+            Assert.Contains(observation.Status, new[] { "Detected", "Missing", "Unsupported", "License Required" });
             Assert.NotEmpty(observation.OfficialUrl);
             if (observation.Status == "Detected") Assert.NotEmpty(observation.Sha256);
         });
@@ -353,6 +353,28 @@ public sealed class EnhancementsTests
         var report = FrameTimeAnalysis.AnalyzeCsv(rows, "PresentMon-fixture.csv");
         Assert.Contains(report.Facts, fact => fact.Name == "Average FPS");
         Assert.InRange(PresentMonCapture.ListCaptureProcesses(Environment.ProcessId).Count, 0, 300);
+    }
+
+    [Fact]
+    public void ExternalEvidenceImporterHashesAndRejectsMalformedOrUnsupportedEvidence()
+    {
+        var root = Path.Combine(Path.GetTempPath(), "HyperBoostX-tests", Guid.NewGuid().ToString("N")); Directory.CreateDirectory(root);
+        try
+        {
+            var csv = Path.Combine(root, "capture.csv");
+            File.WriteAllText(csv, "MsBetweenPresents,ProcessID\n16.6,1\n16.7,1\n16.5,1\n16.8,1\n16.6,1\n16.7,1\n16.5,1\n16.8,1\n16.6,1\n16.7,1\n");
+            var imported = ExternalEvidenceImporter.Import("presentmon", csv);
+            Assert.Equal("CSV", imported.Format); Assert.NotEmpty(imported.Sha256); Assert.Contains(imported.Report.Facts, fact => fact.Name == "Average FPS");
+            var malformed = Path.Combine(root, "malformed.json"); File.WriteAllText(malformed, "{not-json");
+            Assert.ThrowsAny<System.Text.Json.JsonException>(() => ExternalEvidenceImporter.Import("capframex", malformed));
+            var etl = Path.Combine(root, "capture.etl"); File.WriteAllBytes(etl, [0x45, 0x54, 0x4C, 0x31]);
+            var etlImport = ExternalEvidenceImporter.Import("presentmon", etl);
+            Assert.Equal("ETL metadata", etlImport.Format);
+            Assert.Contains(etlImport.Report.Facts, fact => fact.Name == "ETL import");
+            var unsupportedEtl = Assert.Throws<HbxException>(() => ExternalEvidenceImporter.Import("capframex", etl));
+            Assert.Contains("HBX-TOOL-0005", unsupportedEtl.Message, StringComparison.Ordinal);
+        }
+        finally { if (Directory.Exists(root)) Directory.Delete(root, true); }
     }
 
     [Fact]

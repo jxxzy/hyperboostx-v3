@@ -210,5 +210,16 @@
   "DismRestoreHealth": "DISM /RestoreHealth",
   "ExternalToolsTitle": "External Tools & Integrations",
   "ExternalToolsIntro": "Detect allowlisted local tools, record version/hash/provenance, import evidence separately, and open official websites. HyperBoostX never downloads, injects, or executes arbitrary tools.",
-  "DetectExternalTools": "Detect external tools"
+  "DetectExternalTools": "Detect external tools",
+  "ImportExternalEvidence": "Import evidence",
+  "OpenOfficialWebsite": "Open official website",
+  "OpenExternalApp": "Open application",
+  "RemoveIntegration": "Remove integration",
+  "RestoreIntegrations": "Restore removed",
+  "PrivacyInfo": "Privacy",
+  "LicenseInfo": "License",
+  "NativeFallback": "HyperBoostX native fallback",
+  "RelatedExternalTools": "Related External Tools & Evidence Importers",
+  "CompareExternalEvidence": "Cross-provider evidence comparison",
+  "ManageIntegrations": "Manage integrations"
 }

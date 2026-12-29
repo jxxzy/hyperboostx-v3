@@ -1,3 +1,33 @@
+# HyperBoostX V3 — Final Acceptance Assessment (2026-12-29 External Tools & Integrations)
+
+## Verdict
+
+**Current verdict: `DEVELOPMENT INCOMPLETE`.**
+
+HyperBoostX V3 (`v3 stable final`, target `net10.0-windows`, SDK `10.0.405`) builds cleanly with **0 warnings / 0 errors**, registers **37** typed reversible ActionIds, audits all **73** routes honestly (**61 Implemented / 12 Limited / 0 Unsupported**), includes the complete **21-tool allowlisted External Tools & Integrations** subsystem (`docs/EXTERNAL_TOOLS_ARCHITECTURE.md`), maintains **223 keys** with **100% parity** across all 6 localization packs, passes **268/268** automated tests, passes **73/73** live Windows UI Automation routes (including **21-row `ExternalToolsGrid` detection on Trust Center**), passes **portable ZIP `self-check`**, and has **0 vulnerable NuGet packages**.
+
+## Verified Machine Evidence (2026-12-29 External Tools)
+
+| Check | Command | Observed Result |
+|---|---|---|
+| Localization Parity | Python 6-pack JSON key diff | **PASS** — 223 keys each across `en-US`, `id-ID`, `es-ES`, `pt-BR`, `ja-JP`, `zh-CN` (0 diffs) |
+| NuGet Vulnerability Audit | `dotnet list HyperBoostX.sln package --vulnerable --include-transitive` | **PASS** — 0 vulnerable packages across all 6 projects |
+| Clean Release Build & Full Test Suite | `dotnet build src/HyperBoostX.App/HyperBoostX.App.csproj -c Release --no-incremental` & `scripts/package.ps1` | **PASS** — **0 Warning(s), 0 Error(s)**, **268/268** passed, 0 failed, 0 skipped (23s) |
+| Published UI Smoke (73 Routes + 21 Tools) | `scripts/ui-smoke.ps1 -Executable artifacts/publish/win-x64/HyperBoostX.exe` | **PASS** — 73/73 routes, Settings round-trip/restart, single-instance, live `DetectExternalToolsButton` → **21 rows** in `ExternalToolsGrid` (`artifacts/ui-smoke-20261229-exttools2`, exit 0) |
+| Portable ZIP Smoke | Extract `dist/HyperBoostX-v3-Portable-x64.zip` + `hbx.exe self-check` | **PASS** — database integrity checked, 0 pending |
+| Installer Lifecycle Smoke | `scripts/installer-smoke.ps1` | **SKIPPED** — existing registered installation preserved at `C:\Users\Josua\AppData\Local\Programs\HyperBoostX-v3` |
+| Stable Gate Validation | `python scripts/validate_stable_gate.py` | **FAIL (expected)** — 3,275 mandatory not verified |
+
+## Artifact Checksums (SHA-256, 2026-12-29 External Tools)
+
+- `dist/HyperBoostX-v3-Setup-x64.exe` (53,355,391 bytes): `178B42900C755312D3DE33C4F34BA5E19F80D89241A5662B4EE8333A59C9F686` (`NotSigned`)
+- `dist/HyperBoostX-v3-Portable-x64.zip` (75,748,876 bytes): `1BDBCB14232E4113F8B07465D1EE5404B2034F270755FAA82F880CF4F3A12FDC` (`NotSigned`)
+- `dist/SBOM.cdx.json` (6,047 bytes): `85D212B31051911DDEB3B4CEA748FED5338B2F660032E1DD50368054493C56A5`
+
+---
+
+*(Prior 2026-12-29 Wave 2 record below retained for history.)*
+
 # HyperBoostX V3 — Final Acceptance Assessment (2026-12-29)
 
 ## Verdict

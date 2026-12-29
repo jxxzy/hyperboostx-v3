@@ -14,3 +14,7 @@ Decisions:
 - System diagnostics deliberately accept partial provider availability.
 
 The repository now contains a separate typed worker and authenticated named-pipe protocol (`HyperBoostX.Worker`, `PrivilegedBootstrap`, `PrivilegedPipeEndpoint`, and `PrivilegedWorkerClient`). The worker accepts only bounded, versioned lifecycle requests and delegates registered `ActionId` operations to the journaled engine; it does not expose arbitrary commands or scripts. Cross-elevation mutation, UAC denial/recovery, and disposable-VM qualification remain release blockers, so the application must continue to report those capabilities as limited until that evidence exists.
+
+## External Tools & Integrations Architecture
+
+See [EXTERNAL_TOOLS_ARCHITECTURE.md](EXTERNAL_TOOLS_ARCHITECTURE.md) for the complete 21-tool compatibility matrix (`ExternalToolRegistry`, `ExternalToolPolicy`, `ExternalToolConfigStore`, `ExternalToolAdapterRegistry`, `EvidenceImportService`/`ExternalEvidenceImporter`, `EvidenceComparisonService`, `ExternalToolDetection`, `ExternalToolLauncher`, Settings/Trust Center panel, and contextual route integrations across FPS, Hardware, Startup, Process, Repair, Storage, and Memory).

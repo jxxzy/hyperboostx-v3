@@ -381,6 +381,11 @@ foreach($route in $routes){
   while([DateTime]::UtcNow -lt $deadline){$repairRows=Get-GridRowCount 'ObservationFacts';if($repairRows -gt 0){break};Start-Sleep -Milliseconds 150}
   if($repairRows -le 0){throw 'Repair SFC verification did not render output or PermissionRequired evidence.'}
  }
+ if($page -eq 'Trust Center'){
+  Invoke-ControlById 'DetectExternalToolsButton';$deadline=[DateTime]::UtcNow.AddSeconds(25);$toolRows=0
+  while([DateTime]::UtcNow -lt $deadline){$toolRows=Get-GridRowCount 'ExternalToolsGrid';if($toolRows -gt 0){break};Start-Sleep -Milliseconds 150}
+  if($toolRows -lt 21){throw "Trust Center ExternalToolsGrid expected 21 allowlisted tools, observed $toolRows."}
+ }
  if($page -eq 'Research Mode'){
   Set-ValueById 'ResearchExperiment' 'UI smoke experiment';Set-ValueById 'ResearchWorkload' 'Fixed workload';Set-ValueById 'ResearchMetric' 'Average FPS';Set-ValueById 'ResearchValue' '100';Set-ValueById 'ResearchUnit' 'FPS'
   Invoke-ControlById 'SaveResearchTrialButton'
