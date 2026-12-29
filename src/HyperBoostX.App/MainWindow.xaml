@@ -230,6 +230,9 @@
      <local:TestCenterPanel Visibility="{Binding IsTestCenter,Converter={StaticResource BoolVisibility}}"/>
      <local:GameLibraryPanel Visibility="{Binding IsGameLibrary,Converter={StaticResource BoolVisibility}}"/>
      <local:BenchmarkPanel Visibility="{Binding IsBenchmark,Converter={StaticResource BoolVisibility}}"/>
+     <Border Visibility="{Binding ShowFrameCapturePanel,Converter={StaticResource BoolVisibility}}" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="12" Margin="0,0,0,12">
+      <StackPanel><TextBlock Text="Live frame capture provider" FontWeight="SemiBold"/><TextBlock Text="PresentMon is detected only when a real executable is available; otherwise CSV import remains the validated fallback." Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,4,0,8"/><Button Content="Inspect live capture provider" Command="{Binding InspectFrameCaptureCommand}" HorizontalAlignment="Left" AutomationProperties.AutomationId="InspectFrameCaptureButton"/></StackPanel>
+     </Border>
      <StackPanel Visibility="{Binding IsCleanup,Converter={StaticResource BoolVisibility}}" Margin="0,0,0,16">
       <TextBlock Text="{Binding Localization[CleanupExplanation]}" Margin="0,0,0,12"/>
       <Button Content="{Binding Localization[ScanOldTemporaryFiles]}" Command="{Binding ScanCleanupCommand}" HorizontalAlignment="Left" Margin="0,0,0,12"/>

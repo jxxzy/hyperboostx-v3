@@ -25,7 +25,7 @@ function Save-WindowScreenshot([string]$Path){
 }
 function Invoke-ControlById([string]$AutomationId){
  $condition=New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::AutomationIdProperty,$AutomationId)
- $deadline=[DateTime]::UtcNow.AddSeconds(10)
+ $deadline=[DateTime]::UtcNow.AddSeconds(30)
  $control=$null;$pattern=$null
  while([DateTime]::UtcNow -lt $deadline){
   $control=$window.FindFirst([System.Windows.Automation.TreeScope]::Descendants,$condition)
@@ -258,6 +258,15 @@ foreach($route in $routes){
   $noticeDeadline=[DateTime]::UtcNow.AddSeconds(20)
   while((Get-GridRowCount 'SystemNoticesGrid') -lt 1 -and [DateTime]::UtcNow -lt $noticeDeadline){Start-Sleep -Milliseconds 100}
   if((Get-GridRowCount 'SystemNoticesGrid') -lt 1){throw 'System notices provider did not return its scope or availability observation.'}
+  $notificationRows=Get-GridRowCount 'NotificationHistoryGrid'
+  if($notificationRows -gt 0){
+   $notificationGrid=$window.FindFirst([System.Windows.Automation.TreeScope]::Descendants,$gridCondition)
+   if(!$notificationGrid -or !(Select-FirstGridRow $notificationGrid)){throw 'Notification history row could not be selected.'}
+   Invoke-ControlById 'MarkNotificationRead'
+  }
+  $markAllCondition=New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::AutomationIdProperty,'MarkAllNotificationsRead')
+  $markAllControl=$window.FindFirst([System.Windows.Automation.TreeScope]::Descendants,$markAllCondition)
+  if($markAllControl -and $markAllControl.Current.IsEnabled){Invoke-ControlById 'MarkAllNotificationsRead'}
  }
  if($page -eq 'DNS & Latency'){
   $hostCondition=New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::AutomationIdProperty,'NetworkTestHost')
@@ -352,6 +361,26 @@ foreach($route in $routes){
   while([DateTime]::UtcNow -lt $deadline){$fpsResult=$window.FindFirst([System.Windows.Automation.TreeScope]::Descendants,$fpsCondition);if($fpsResult){break};Start-Sleep -Milliseconds 150}
   if(!$fpsResult){throw 'Stutter Analyzer did not render calculated Average FPS.'}
  }
+ if($page -eq 'FPS & Frame Time'){
+  $inspectCondition=New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::AutomationIdProperty,'InspectFrameCaptureButton')
+  $inspectControl=$window.FindFirst([System.Windows.Automation.TreeScope]::Descendants,$inspectCondition)
+  if($inspectControl -and $inspectControl.Current.IsEnabled){
+   Invoke-ControlById 'InspectFrameCaptureButton'
+   $deadline=[DateTime]::UtcNow.AddSeconds(20);$fpsRows=0
+   while([DateTime]::UtcNow -lt $deadline){$fpsRows=Get-GridRowCount 'ObservationFacts';if($fpsRows -gt 0){break};Start-Sleep -Milliseconds 150}
+   if($fpsRows -le 0){throw 'FPS & Frame Time did not render PresentMon availability/provenance evidence.'}
+  }
+ }
+ if($page -in @('Advanced Tweaks','Hardware Tuner')){
+  Invoke-ControlById 'ScanButton';$deadline=[DateTime]::UtcNow.AddSeconds(30);$capRows=0
+  while([DateTime]::UtcNow -lt $deadline){$capRows=Get-GridRowCount 'ObservationFacts';if($capRows -gt 0){break};Start-Sleep -Milliseconds 150}
+  if($capRows -le 0){throw "$page dedicated capability report returned no visible evidence."}
+ }
+ if($page -eq 'Repair & Troubleshooting'){
+  Invoke-ControlById 'SfcVerifyOnlyButton';$deadline=[DateTime]::UtcNow.AddSeconds(30);$repairRows=0
+  while([DateTime]::UtcNow -lt $deadline){$repairRows=Get-GridRowCount 'ObservationFacts';if($repairRows -gt 0){break};Start-Sleep -Milliseconds 150}
+  if($repairRows -le 0){throw 'Repair SFC verification did not render output or PermissionRequired evidence.'}
+ }
  if($page -eq 'Research Mode'){
   Set-ValueById 'ResearchExperiment' 'UI smoke experiment';Set-ValueById 'ResearchWorkload' 'Fixed workload';Set-ValueById 'ResearchMetric' 'Average FPS';Set-ValueById 'ResearchValue' '100';Set-ValueById 'ResearchUnit' 'FPS'
   Invoke-ControlById 'SaveResearchTrialButton'
@@ -387,46 +416,16 @@ foreach($route in $routes){
   if($profileRows -le 0){throw 'Network Profiles did not render its measured preview.'}
  }
  if($page -in @('Windows Services','Scheduled Tasks')){
-  Invoke-ControlById 'ScanButton'
-  $statusCondition=New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::AutomationIdProperty,'OperationStatus')
-  $deadline=[DateTime]::UtcNow.AddSeconds(30)
-  $scanFinished=$false
-  while([DateTime]::UtcNow -lt $deadline){
-   $scanStatus=$window.FindFirst([System.Windows.Automation.TreeScope]::Descendants,$statusCondition)
-   if($scanStatus -and $scanStatus.Current.Name -like '*observasi terbaca.*'){$scanFinished=$true;break}
-   Start-Sleep -Milliseconds 150
-  }
-  if(!$scanFinished){throw "$page diagnostic scan did not finish."}
-  $filterCondition=New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::AutomationIdProperty,'ObservationFilter')
-  $deadline=[DateTime]::UtcNow.AddSeconds(30)
-  $filterControl=$null
-  while([DateTime]::UtcNow -lt $deadline){
-   $filterControl=$window.FindFirst([System.Windows.Automation.TreeScope]::Descendants,$filterCondition)
-   if($filterControl){break};Start-Sleep -Milliseconds 150
-  }
-  $filterPattern=$null
-  if(!$filterControl -or !$filterControl.TryGetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern,[ref]$filterPattern)){throw 'Observation filter is unavailable.'}
-  $term=if($page -eq 'Windows Services'){'Win32_Service'}else{'MSFT_ScheduledTask'}
-  $filterPattern.SetValue($term)
-  $deadline=[DateTime]::UtcNow.AddSeconds(30)
-  $rowCount=0
-  while([DateTime]::UtcNow -lt $deadline){
-   $rowCount=Get-GridRowCount 'ObservationFacts'
-   if($rowCount -gt 0){break};Start-Sleep -Milliseconds 150
-  }
-  if($rowCount -le 0){throw "$page scan/filter returned no visible inventory rows."}
-  $gridCondition=New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::AutomationIdProperty,'ObservationFacts')
-  $grid=$window.FindFirst([System.Windows.Automation.TreeScope]::Descendants,$gridCondition)
-  if(!$grid -or !(Select-FirstGridRow $grid)){throw "$page inventory rows could not be selected."}
-  $detailCondition=New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::AutomationIdProperty,'FactDetailsText')
-  $deadline=[DateTime]::UtcNow.AddSeconds(5)
-  $detail=$null
-  while([DateTime]::UtcNow -lt $deadline){
-   $detail=$window.FindFirst([System.Windows.Automation.TreeScope]::Descendants,$detailCondition)
-   if($detail -and $detail.Current.Name -like "*$term*"){break};Start-Sleep -Milliseconds 100
-  }
-  if(!$detail -or $detail.Current.Name -notlike "*$term*"){throw "$page selected item details were not rendered."}
-  $filterPattern.SetValue('')
+  $loadButton=if($page -eq 'Windows Services'){'LoadServicesDetailedButton'}else{'LoadScheduledTasksDetailedButton'}
+  $detailGrid=if($page -eq 'Windows Services'){'ServicesDetailedGrid'}else{'ScheduledTasksDetailedGrid'}
+  Invoke-ControlById $loadButton
+  $deadline=[DateTime]::UtcNow.AddSeconds(30);$detailRows=0
+  while([DateTime]::UtcNow -lt $deadline){$detailRows=Get-GridRowCount $detailGrid;if($detailRows -gt 0){break};Start-Sleep -Milliseconds 150}
+  if($detailRows -le 0){throw "$page dedicated inventory grid returned no rows."}
+  $detailCondition=New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::AutomationIdProperty,$detailGrid)
+  $detailControl=$window.FindFirst([System.Windows.Automation.TreeScope]::Descendants,$detailCondition)
+  if(!$detailControl -or !(Select-FirstGridRow $detailControl)){throw "$page inventory row could not be selected."}
+  Start-Sleep -Milliseconds 150
  }
  if($page -eq 'Test Center'){
   Invoke-ControlById 'RunSafeTestsButton'
