@@ -278,6 +278,32 @@ public static class SystemManagementProviders
         return new DiagnosticReport("Repair & Troubleshooting", DateTimeOffset.UtcNow, facts, findings);
     }, token);
 
+    public static Task<DiagnosticReport> ScanAdvancedTweaksAsync(Runtime runtime, CancellationToken token) => Task.Run(() =>
+    {
+        var facts = new List<Fact>
+        {
+            new("Tweak library scope", "Only registered typed ActionIds are eligible. Kernel, BIOS, firmware, voltage, driver, service, security, cooling, and arbitrary-script tweaks are excluded.", "Runtime.Engine + SafetyGuard", "Guidance", "Available"),
+            new("Environment safety", Runtime.EnvironmentBlock() ?? "No global environment block observed; each action still validates its own target and state.", "SafetyGuard", "Direct", Runtime.EnvironmentBlock() is null ? "Available" : "Limited")
+        };
+        foreach (var action in runtime.Engine.Actions.Where(action => action.Center == "Optimize").OrderBy(action => action.Id, StringComparer.Ordinal))
+        {
+            token.ThrowIfCancellationRequested();
+            facts.Add(new($"Action · {action.Name}", $"{action.Id} · {action.Scope} · {action.Risk} · {(action.Reversible ? "Reversible" : "Non-reversible")} · {(action.RequiresElevation ? "Elevation required" : "Current user")}", action.Source, "Direct", "Available"));
+        }
+        facts.Add(new("Verification lifecycle", "Every mutation requires current-state read, preview token, explicit approval, DPAPI backup, apply, read-back verification, journal evidence, and conflict-aware rollback.", "ActionEngine", "Guidance", "Available"));
+        return new DiagnosticReport("Advanced Tweaks", DateTimeOffset.UtcNow, facts, []);
+    }, token);
+
+    public static Task<DiagnosticReport> ScanHardwareTunerAsync(CancellationToken token) => Task.Run(async () =>
+    {
+        var baseReport = await AdvancedDiagnostics.ScanCpuTurboAsync(token).ConfigureAwait(false);
+        var facts = baseReport.Facts.ToList();
+        facts.Insert(0, new("Hardware tuner policy matrix", "CPU power policy is readable; GPU preference and device power controls are exposed only when a validated Windows/vendor API is available. BIOS, voltage, multiplier, firmware, fan, and pump controls are not offered.", "Hardware tuner capability policy", "Guidance", "Available"));
+        facts.Add(new("GPU preference control", "Unavailable: no validated generic Windows API is exposed by this build; use Windows Graphics settings for per-app preference.", "Windows Graphics settings handoff", "Unavailable", "Unavailable"));
+        facts.Add(new("Device power controls", "Unavailable: device power state mutation is protected and requires a device-specific safe API.", "Safety Guard", "Unavailable", "Unavailable"));
+        return baseReport with { Center = "Hardware Tuner", Facts = facts };
+    }, token);
+
     public static async Task<DiagnosticReport> RunUnifiedTrustAuditAsync(Runtime runtime, CancellationToken token)
     {
         var facts = new List<Fact>();

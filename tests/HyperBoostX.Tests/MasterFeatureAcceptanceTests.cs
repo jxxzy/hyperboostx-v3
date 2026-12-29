@@ -190,6 +190,27 @@ public sealed class MasterFeatureAcceptanceTests
     }
 
     [Fact]
+    public async Task AdvancedTweaksAndHardwareTunerUseDedicatedCapabilityReports()
+    {
+        var root = TempDir();
+        try
+        {
+            var runtime = new Runtime(root);
+            var tweaks = await SystemManagementProviders.ScanAdvancedTweaksAsync(runtime, CancellationToken.None);
+            Assert.Equal("Advanced Tweaks", tweaks.Center);
+            Assert.Contains(tweaks.Facts, fact => fact.Name == "Tweak library scope");
+            Assert.Contains(tweaks.Facts, fact => fact.Name == "Verification lifecycle");
+
+            var tuner = await SystemManagementProviders.ScanHardwareTunerAsync(CancellationToken.None);
+            Assert.Equal("Hardware Tuner", tuner.Center);
+            Assert.Contains(tuner.Facts, fact => fact.Name == "Hardware tuner policy matrix");
+            Assert.Contains(tuner.Facts, fact => fact.Name == "GPU preference control" && fact.Availability == "Unavailable");
+            Assert.Contains(tuner.Facts, fact => fact.Name == "Device power controls" && fact.Availability == "Unavailable");
+        }
+        finally { CleanupDir(root); }
+    }
+
+    [Fact]
     public void SmartScanScopesAndActionFilterAreBoundOnShell()
     {
         Assert.Equal(8, Diagnostics.SmartScanScopes.Length);

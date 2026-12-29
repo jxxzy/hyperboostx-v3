@@ -169,3 +169,7 @@ The branch now detects a real PresentMon executable and records version/provenan
 ### Service/task ActionEngine continuation — 2026-12-29
 
 Added four typed protected-target-aware Windows service/task actions. They require ActionEngine preview/approval and worker elevation; arbitrary service names are validated and protected system/security/recovery/anti-cheat/cooling targets are rejected. Full suite: **259/259 passed**. Disposable-VM UAC, mutation, rollback, reboot, and conflict evidence remain required before promoting these routes.
+
+### Advanced Tweaks / Hardware Tuner dispatch — 2026-12-29
+
+Generic scan fallback was removed for these two Limited routes. Dedicated capability reports now enumerate registered safe actions and real CPU/power evidence while explicitly marking unsupported GPU/device controls unavailable. Full suite: **260/260 passed**. No route status was promoted.
