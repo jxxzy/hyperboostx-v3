@@ -38,15 +38,15 @@ public sealed class MasterFeatureAcceptanceTests
             var journal = new Journal(dir, new PlainProtector());
             var research = new ResearchExperiments(new DocumentStore(journal, new PlainProtector()));
 
-            var csv = string.Join("\n",
-            [
+            var csv = string.Join("\n", new string[]
+            {
                 "experiment,workload,variant,metric,value,unit,run_number,timestamp,hardware,windows_version,notes",
                 "Dataset Aktual,Cyberpunk 1080p,A,Average FPS,72.4,FPS,1,2026-11-10T10:00:00Z,RTX 3090 Ti / i9,Windows 11 23H2,Baseline run 1",
                 "Dataset Aktual,Cyberpunk 1080p,A,Average FPS,73.1,FPS,2,2026-11-10T10:05:00Z,RTX 3090 Ti / i9,Windows 11 23H2,Baseline run 2",
                 "Dataset Aktual,Cyberpunk 1080p,B,Average FPS,78.6,FPS,1,2026-11-10T10:10:00Z,RTX 3090 Ti / i9,Windows 11 23H2,HyperBoostX run 1",
                 "Dataset Aktual,Cyberpunk 1080p,B,Average FPS,78.6,FPS,1,2026-11-10T10:10:00Z,RTX 3090 Ti / i9,Windows 11 23H2,Exact duplicate skipped",
                 "Dataset Aktual,Cyberpunk 1080p,C,Average FPS,,FPS,1,2026-11-10T10:15:00Z,RTX 3090 Ti / i9,Windows 11 23H2,Missing value rejected"
-            ]);
+            });
 
             var preview = research.PreviewCsv(csv, "HyperBoostX_Dataset_Aktual.csv", markAsActualUserMeasurement: true);
             Assert.Equal(3, preview.ValidTrials.Count);
@@ -156,6 +156,9 @@ public sealed class MasterFeatureAcceptanceTests
         {
             "SmartScanScopeLabel", "DuplicateProfile", "DeleteProfile",
             "ExportProfile", "ImportProfile", "FilterActions",
+            "FilterProcesses", "GpuAdapterSelectorTitle", "GpuAdapterSelectorIntro",
+            "RefreshGpuAdapters", "WindowsOptionalFeaturesTitle", "WindowsOptionalFeaturesIntro",
+            "InspectOptionalFeatures", "ExportActivityHistory",
             "Dashboard", "Settings", "RestoreHistory"
         };
         foreach (var lang in LocalizationService.Languages)
@@ -344,13 +347,14 @@ public sealed class MasterFeatureAcceptanceTests
         var implemented = FeatureRouteCatalog.All.Count(r => FeatureRouteCatalog.BindingFor(r.Name).Support == RouteSupport.Implemented);
         var limited = FeatureRouteCatalog.All.Count(r => FeatureRouteCatalog.BindingFor(r.Name).Support == RouteSupport.Limited);
         var unsupported = FeatureRouteCatalog.All.Count(r => FeatureRouteCatalog.BindingFor(r.Name).Support == RouteSupport.Unsupported);
-        Assert.Equal(62, implemented);
-        Assert.Equal(11, limited);
+        Assert.Equal(61, implemented);
+        Assert.Equal(12, limited);
         Assert.Equal(0, unsupported);
 
         // Verify genuinely limited routes remain honestly Limited
         Assert.Equal(RouteSupport.Limited, FeatureRouteCatalog.BindingFor("FPS & Frame Time").Support);
         Assert.Equal(RouteSupport.Limited, FeatureRouteCatalog.BindingFor("Windows Update").Support);
+        Assert.Equal(RouteSupport.Limited, FeatureRouteCatalog.BindingFor("Activity & Notifications").Support);
         Assert.Equal(RouteSupport.Limited, FeatureRouteCatalog.BindingFor("Repair & Troubleshooting").Support);
         Assert.Equal(RouteSupport.Limited, FeatureRouteCatalog.BindingFor("Hardware Tuner").Support);
     }
@@ -439,6 +443,67 @@ public sealed class MasterFeatureAcceptanceTests
         var restorePts = await SystemManagementProviders.ScanWindowsRestorePointsAsync(CancellationToken.None);
         Assert.Equal("Windows Restore Points", restorePts.Center);
         Assert.NotEmpty(restorePts.Facts);
+    }
+
+    [Fact]
+    public void PowerPolicyDiagnosticsReportsSourceBatteryStateAndPolicyPairs()
+    {
+        var facts = PowerPolicyDiagnostics.ReadPowerPolicyAndSource();
+        Assert.NotEmpty(facts);
+        Assert.Contains(facts, f => f.Name == "Power source");
+        Assert.Contains(facts, f => f.Name is "Battery presence" or "Battery charge");
+        Assert.Contains(facts, f => f.Name is "Processor minimum state" or "Active power scheme settings");
+        Assert.All(facts, f => Assert.Contains(f.Availability, new[] { "Available", "Unavailable" }));
+    }
+
+    [Fact]
+    public void ShellViewModelExposesGpuAdapterProcessFilterOptionalFeaturesAndActivityExport()
+    {
+        Exception? error = null;
+        var root = TempDir();
+        var thread = new System.Threading.Thread(() =>
+        {
+            try
+            {
+                var vm = new ShellViewModel(new Runtime(root));
+
+                vm.Navigate("Process & Task Manager");
+                Assert.True(vm.IsProcesses);
+                Assert.NotNull(vm.FilteredSafeProcesses);
+                if (vm.SafeProcesses.Count > 0)
+                {
+                    var sample = vm.SafeProcesses[0];
+                    vm.ProcessSearch = sample.Pid.ToString();
+                    Assert.Contains(vm.FilteredSafeProcesses, p => p.Pid == sample.Pid);
+                    vm.ProcessSearch = "definitely-no-process-matches-999999";
+                    Assert.Empty(vm.FilteredSafeProcesses);
+                    vm.ProcessSearch = "";
+                    Assert.Equal(vm.SafeProcesses.Count, vm.FilteredSafeProcesses.Count);
+                }
+
+                vm.Navigate("GPU Center");
+                Assert.True(vm.IsGpuRoute);
+                Assert.True(vm.RefreshGpuAdaptersCommand.CanExecute(null));
+                Assert.NotEmpty(vm.SelectedGpuAdapterDetail);
+
+                vm.Navigate("GPU AI Assistant");
+                Assert.True(vm.IsGpuRoute);
+
+                vm.Navigate("Windows Optimization");
+                Assert.True(vm.IsWindowsOptimization);
+                Assert.True(vm.ScanWindowsOptionalFeaturesCommand.CanExecute(null));
+
+                vm.Navigate("Activity & Notifications");
+                Assert.True(vm.IsNotifications);
+                Assert.True(vm.ExportActivityHistoryCommand.CanExecute(null));
+            }
+            catch (Exception ex) { error = ex; }
+        });
+        thread.SetApartmentState(System.Threading.ApartmentState.STA);
+        thread.Start();
+        thread.Join();
+        CleanupDir(root);
+        if (error is not null) System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(error).Throw();
     }
 
     private static void WriteZipEntry(ZipArchive zip, string path, string content)

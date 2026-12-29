@@ -39,7 +39,7 @@ Uninstall mempertahankan konfigurasi Windows dan data recovery. Tinjau Restore s
 
 ## Build
 
-Windows, .NET SDK 8.0.425, NSIS 3 diperlukan untuk membangun paket, bukan untuk menjalankannya.
+Windows, .NET 10 SDK 10.0.405 atau versi patch/feature band 10.0 yang lebih baru, dan NSIS 3 diperlukan untuk membangun paket, bukan untuk menjalankannya. Source dan paket lokal menargetkan `net10.0-windows`; paket belum melewati kualifikasi installer dan UI terisolasi untuk migrasi ini.
 
 ```powershell
 dotnet build HyperBoostX.sln -c Release

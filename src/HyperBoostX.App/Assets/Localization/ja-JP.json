@@ -126,6 +126,13 @@
   "EnableErrorMetadataDelivery": "エラーメタデータの送信を有効化（プライバシー同意が必要）",
   "SendConnectionTest": "接続テストを送信",
   "NotificationHistory": "通知履歴",
+  "UnreadOnly": "未読のみ",
+  "ActivityHistory": "操作履歴とシステム通知",
+  "SystemNotices": "最近の Windows システム通知",
+  "RefreshActivity": "履歴と再起動の兆候を更新",
+  "ReadStatus": "既読",
+  "MarkSelectedRead": "選択項目を既読にする",
+  "MarkAllRead": "すべて既読にする",
   "Time": "時刻",
   "Category": "分類",
   "Code": "コード",
@@ -180,5 +187,13 @@
   "DeleteProfile": "カスタム削除",
   "ExportProfile": "JSON出力",
   "ImportProfile": "JSON取込",
-  "FilterActions": "アクションを絞り込む..."
+  "FilterActions": "アクションを絞り込む...",
+  "FilterProcesses": "プロセス名または PID で絞り込み...",
+  "GpuAdapterSelectorTitle": "GPU アダプター選択と紐付けセンサー",
+  "GpuAdapterSelectorIntro": "検出されたディスプレイアダプターを選択してください。ベンダーセンサー値（使用率、VRAM、クロック、温度）は一致するアダプターにのみ紐付けられます。",
+  "RefreshGpuAdapters": "GPU アダプターを更新",
+  "WindowsOptionalFeaturesTitle": "Windows オプション機能（読み取り専用）",
+  "WindowsOptionalFeaturesIntro": "システム状態を変更せず、Win32_OptionalFeature で Windows オプション機能を確認します。",
+  "InspectOptionalFeatures": "オプション機能を確認",
+  "ExportActivityHistory": "履歴を JSON 出力"
 }

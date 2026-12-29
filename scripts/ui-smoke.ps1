@@ -247,6 +247,18 @@ foreach($route in $routes){
  $titleCondition=New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::AutomationIdProperty,'CurrentPageTitle')
  $pageTitle=$window.FindFirst([System.Windows.Automation.TreeScope]::Descendants,$titleCondition)
  if(!$pageTitle -or $pageTitle.Current.Name -ne $page){throw "Route selection did not load the expected page: $page"}
+ if($page -eq 'Activity & Notifications'){
+  $gridCondition=New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::AutomationIdProperty,'ActivityHistoryGrid')
+  if(!$window.FindFirst([System.Windows.Automation.TreeScope]::Descendants,$gridCondition)){throw 'Action activity grid is unavailable.'}
+  Set-ValueById 'NotificationSearch' 'HBX-TEST'
+  Invoke-ControlById 'RefreshActivityButton'
+  $restartCondition=New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::AutomationIdProperty,'PendingRestartSummary')
+  $restart=$window.FindFirst([System.Windows.Automation.TreeScope]::Descendants,$restartCondition)
+  if(!$restart){throw 'Pending restart observation is unavailable.'}
+  $noticeDeadline=[DateTime]::UtcNow.AddSeconds(20)
+  while((Get-GridRowCount 'SystemNoticesGrid') -lt 1 -and [DateTime]::UtcNow -lt $noticeDeadline){Start-Sleep -Milliseconds 100}
+  if((Get-GridRowCount 'SystemNoticesGrid') -lt 1){throw 'System notices provider did not return its scope or availability observation.'}
+ }
  if($page -eq 'DNS & Latency'){
   $hostCondition=New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::AutomationIdProperty,'NetworkTestHost')
   $hostControl=$window.FindFirst([System.Windows.Automation.TreeScope]::Descendants,$hostCondition)

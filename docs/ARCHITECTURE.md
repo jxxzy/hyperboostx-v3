@@ -6,7 +6,7 @@ The app's architecture remains separate from V1 and V3 beta; reviewed behaviors 
 
 Decisions:
 
-- Full .NET avoids the old Python/HTTP lifecycle. SDK 8.0.425 is the installed, exercised toolchain; .NET 10 migration is not asserted.
+- Full .NET avoids the old Python/HTTP lifecycle. The source targets .NET 10 WPF with SDK 10.0.405; this does not by itself qualify a new installer or Stable release.
 - WPF enables a native offline Windows application. Software rendering is selected because the observed hardware-rendering path produced a white window during QA.
 - SQLite provides transactional metadata. OS writes cannot share a SQLite transaction, so a durable encrypted intent record is written separately before mutation.
 - DPAPI CurrentUser restricts recovery material to the current Windows user; the record additionally binds machine/user identity by hash.

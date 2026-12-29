@@ -151,7 +151,7 @@ public sealed partial class ShellViewModel
         }
         if(IsBenchmark)RefreshBenchmarks();
         if(IsResearchMode)RefreshResearch();
-        if(IsNotifications)RefreshNotifications();
+        if(IsNotifications){RefreshNotifications();RefreshActivityHistory();}
         Notify(nameof(IsAiCenter));Notify(nameof(IsNotifications));Notify(nameof(IsIntegration));
         if(SurfaceTitle=="License Center")Show(new DiagnosticReport("License Center",DateTimeOffset.UtcNow,
             [new("Application version",typeof(ShellViewModel).Assembly.GetName().Version?.ToString()??"Unavailable","Assembly metadata"),

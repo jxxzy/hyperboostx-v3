@@ -102,15 +102,15 @@
   "summary": {
     "requirementCount": 4052,
     "statusCounts": {
-      "IMPLEMENTED_VERIFIED": 778,
+      "IMPLEMENTED_VERIFIED": 777,
+      "UI_BOUND_NOT_FEATURE_VERIFIED": 12,
       "NOT_STARTED": 3186,
-      "UI_BOUND_NOT_FEATURE_VERIFIED": 11,
       "PARTIAL_VERIFIED": 71,
       "UNSUPPORTED": 3,
       "SOURCE_MISSING": 1,
       "SKIPPED": 2
     },
-    "mandatoryNotVerified": 3274,
+    "mandatoryNotVerified": 3275,
     "stableReady": false,
     "gatePolicy": "Fail Stable promotion if any mandatory requirement is not IMPLEMENTED_VERIFIED; source-only counts, route navigation, or category mappings are not feature parity."
   },
@@ -521,14 +521,14 @@
       "source": "navigation.json",
       "sourceReference": "Activity & Notifications",
       "requirement": "Review notifications, action evidence, and pending restarts Action: Review events. Kind: read.",
-      "uiComponent": "IntegrationsPanel Discord Notifications and local history grid",
-      "command": "SaveWebhookCommand / RemoveWebhookCommand / TestWebhookCommand",
-      "backendHandler": "Notifications (HTTPS validation, DPAPI storage, 1/min rate limit, redacted metadata payload)",
-      "provider": "DPAPI DocumentStore + BoundedHttp client",
-      "verification": "Explicit privacy consent, redacted error-metadata payload, 1-per-minute rate limit, and local history fallback.",
-      "test": "EngineTests; ShellTests; RenderTests",
-      "evidence": "Verified across 239/239 tests.",
-      "status": "IMPLEMENTED_VERIFIED",
+      "uiComponent": "MainWindow route binding / FeatureRouteCatalog",
+      "command": "Navigation selection",
+      "backendHandler": "ShellViewModel.LoadPage",
+      "provider": "Embedded navigation catalog and native route binding",
+      "verification": "All 73 route IDs and route bindings are checked and rendered; this verifies navigation, not functional parity.",
+      "test": "ShellTests.EveryNavigationPageHasItsExpectedCommands; RenderTests.AllPagesRenderWithoutBindingErrors",
+      "evidence": "dotnet test HyperBoostX.sln -c Release --no-restore: Passed 103/103",
+      "status": "UI_BOUND_NOT_FEATURE_VERIFIED",
       "mandatory": true
     },
     {

@@ -136,6 +136,7 @@ public static class AdvancedDiagnostics
 
         try { facts.Add(new("Active power plan", PowerAction.Current(), "PowrProf", "Direct", "Available")); }
         catch { facts.Add(new("Active power plan", "Unavailable", "PowrProf", "Unavailable", "Unavailable")); }
+        facts.AddRange(PowerPolicyDiagnostics.ReadPowerPolicyAndSource());
 
         // Read-only ACPI thermal zone probe — explicitly NEVER labeled as CPU die temperature!
         try

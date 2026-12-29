@@ -374,6 +374,24 @@
        <Button Content="Run unified trust audit" Command="{Binding RunTrustAuditCommand}" Background="{DynamicResource AccentBrush}" Foreground="{DynamicResource AccentForegroundBrush}" BorderBrush="{DynamicResource AccentBrush}" HorizontalAlignment="Left" AutomationProperties.AutomationId="RunTrustAuditButton"/>
       </StackPanel>
      </Border>
+     <Border Visibility="{Binding IsGpuRoute,Converter={StaticResource BoolVisibility}}" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1" CornerRadius="10" Padding="16" Margin="0,0,0,16">
+      <StackPanel>
+       <TextBlock Text="{Binding Localization[GpuAdapterSelectorTitle]}" FontSize="16" FontWeight="SemiBold"/>
+       <TextBlock Text="{Binding Localization[GpuAdapterSelectorIntro]}" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,5,0,10"/>
+       <WrapPanel>
+        <ComboBox ItemsSource="{Binding DetectedGpuAdapters}" SelectedItem="{Binding SelectedGpuAdapter}" Width="380" AutomationProperties.Name="{Binding Localization[GpuAdapterSelectorTitle]}" AutomationProperties.AutomationId="GpuAdapterSelector"/>
+        <Button Content="{Binding Localization[RefreshGpuAdapters]}" Command="{Binding RefreshGpuAdaptersCommand}" Background="{DynamicResource AccentBrush}" Foreground="{DynamicResource AccentForegroundBrush}" BorderBrush="{DynamicResource AccentBrush}" AutomationProperties.AutomationId="RefreshGpuAdaptersButton"/>
+       </WrapPanel>
+       <TextBlock Text="{Binding SelectedGpuAdapterDetail}" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,10,0,0" AutomationProperties.AutomationId="SelectedGpuAdapterDetail"/>
+      </StackPanel>
+     </Border>
+     <Border Visibility="{Binding IsWindowsOptimization,Converter={StaticResource BoolVisibility}}" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="16" Margin="0,0,0,16">
+      <StackPanel>
+       <TextBlock Text="{Binding Localization[WindowsOptionalFeaturesTitle]}" FontSize="16" FontWeight="SemiBold"/>
+       <TextBlock Text="{Binding Localization[WindowsOptionalFeaturesIntro]}" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,5,0,10"/>
+       <Button Content="{Binding Localization[InspectOptionalFeatures]}" Command="{Binding ScanWindowsOptionalFeaturesCommand}" HorizontalAlignment="Left" AutomationProperties.AutomationId="ScanOptionalFeaturesButton"/>
+      </StackPanel>
+     </Border>
      <Border Visibility="{Binding IsBeforeAfterReport,Converter={StaticResource BoolVisibility}}" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="16" Margin="0,0,0,16">
       <StackPanel>
        <TextBlock Text="{Binding Localization[CompareReportsTitle]}" FontSize="16" FontWeight="SemiBold"/>
@@ -396,12 +414,27 @@
        <ComboBox ItemsSource="{Binding Plans}" SelectedItem="{Binding SelectedPlan}" Visibility="{Binding IsPower,Converter={StaticResource BoolVisibility}}" AutomationProperties.Name="{Binding Localization[PowerPlan]}" HorizontalAlignment="Left" Width="340"/>
        <ComboBox ItemsSource="{Binding StartupItems}" SelectedItem="{Binding SelectedStartup}" Visibility="{Binding IsStartup,Converter={StaticResource BoolVisibility}}" AutomationProperties.Name="{Binding Localization[StartupTarget]}" HorizontalAlignment="Left" Width="340"/>
        <ComboBox ItemsSource="{Binding StartupFolderItems}" SelectedItem="{Binding SelectedStartupFolderItem}" Visibility="{Binding IsStartup,Converter={StaticResource BoolVisibility}}" AutomationProperties.Name="Startup folder item" AutomationProperties.AutomationId="StartupFolderTarget" HorizontalAlignment="Left" Width="340" Margin="0,6,0,0"/>
-       <WrapPanel Visibility="{Binding IsProcesses,Converter={StaticResource BoolVisibility}}" Margin="0,6,0,0">
-        <ComboBox ItemsSource="{Binding SafeProcesses}" SelectedItem="{Binding SelectedSafeProcess}" Width="340" AutomationProperties.Name="Safe process target" AutomationProperties.AutomationId="SafeProcessTarget"/>
-        <ComboBox ItemsSource="{Binding AllowedPriorities}" SelectedItem="{Binding SelectedPriorityClass}" Width="140" AutomationProperties.Name="Process priority class" AutomationProperties.AutomationId="ProcessPriorityClass"/>
-        <ComboBox ItemsSource="{Binding AllowedAffinityPresets}" SelectedItem="{Binding SelectedAffinityPreset}" Width="140" AutomationProperties.Name="Process CPU affinity preset" AutomationProperties.AutomationId="ProcessAffinityPreset"/>
-        <Button Content="{Binding Localization[RefreshProcesses]}" Command="{Binding RefreshSafeProcessesCommand}"/>
-       </WrapPanel>
+       <StackPanel Visibility="{Binding IsProcesses,Converter={StaticResource BoolVisibility}}" Margin="0,8,0,0">
+        <WrapPanel Margin="0,0,0,8">
+         <TextBox Text="{Binding ProcessSearch,UpdateSourceTrigger=PropertyChanged}" Width="240" ToolTip="{Binding Localization[FilterProcesses]}" AutomationProperties.Name="{Binding Localization[FilterProcesses]}" AutomationProperties.AutomationId="ProcessSearchBox"/>
+         <Button Content="{Binding Localization[RefreshProcesses]}" Command="{Binding RefreshSafeProcessesCommand}"/>
+        </WrapPanel>
+        <DataGrid ItemsSource="{Binding FilteredSafeProcesses}" SelectedItem="{Binding SelectedSafeProcess,Mode=TwoWay}" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False" Height="185" Margin="0,0,0,8" AutomationProperties.Name="Non-protected processes table" AutomationProperties.AutomationId="SafeProcessesGrid">
+         <DataGrid.Columns>
+          <DataGridTextColumn Header="Process" Binding="{Binding Name}" Width="*"/>
+          <DataGridTextColumn Header="PID" Binding="{Binding Pid}" Width="75"/>
+          <DataGridTextColumn Header="Priority" Binding="{Binding Priority}" Width="105"/>
+          <DataGridTextColumn Header="Memory (MiB)" Binding="{Binding MemoryMiB,StringFormat=F1}" Width="105"/>
+          <DataGridTextColumn Header="Session" Binding="{Binding SessionId}" Width="70"/>
+         </DataGrid.Columns>
+        </DataGrid>
+        <TextBlock Text="{Binding SelectedProcessDetail}" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,0,0,8" AutomationProperties.AutomationId="SelectedProcessDetail"/>
+        <WrapPanel>
+         <ComboBox ItemsSource="{Binding FilteredSafeProcesses}" SelectedItem="{Binding SelectedSafeProcess}" Width="320" AutomationProperties.Name="Safe process target" AutomationProperties.AutomationId="SafeProcessTarget"/>
+         <ComboBox ItemsSource="{Binding AllowedPriorities}" SelectedItem="{Binding SelectedPriorityClass}" Width="140" AutomationProperties.Name="Process priority class" AutomationProperties.AutomationId="ProcessPriorityClass"/>
+         <ComboBox ItemsSource="{Binding AllowedAffinityPresets}" SelectedItem="{Binding SelectedAffinityPreset}" Width="140" AutomationProperties.Name="Process CPU affinity preset" AutomationProperties.AutomationId="ProcessAffinityPreset"/>
+        </WrapPanel>
+       </StackPanel>
       </StackPanel>
      </Border>
      <WrapPanel Margin="0,0,0,16" Visibility="{Binding IsNetwork,Converter={StaticResource BoolVisibility}}"><TextBox Text="{Binding Host,UpdateSourceTrigger=PropertyChanged}" Width="230" Margin="0,0,10,0" AutomationProperties.Name="{Binding Localization[HostOrIp]}" AutomationProperties.AutomationId="NetworkTestHost"/><Button Content="{Binding Localization[MeasurePing]}" Command="{Binding PingCommand}"/><Button Content="{Binding Localization[ResolveDns]}" Command="{Binding ResolveDnsCommand}" AutomationProperties.AutomationId="ResolveDnsButton"/><Button Content="{Binding Localization[BenchmarkDns]}" Command="{Binding BenchmarkDnsCommand}" AutomationProperties.AutomationId="BenchmarkDnsButton"/></WrapPanel>

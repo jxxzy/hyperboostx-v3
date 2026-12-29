@@ -115,6 +115,33 @@ public sealed class ShellTests
         if(Path.GetFullPath(root).StartsWith(parent,StringComparison.OrdinalIgnoreCase)&&Directory.Exists(root))Directory.Delete(root,true);
         if(error!=null)ExceptionDispatchInfo.Capture(error).Throw();
     }
+    [Fact]public void ActivityNotificationCommandsPersistReadStateAcrossViewModelRestart()=>Run(vm=>
+    {
+        var first=vm.Runtime.Notifications.ReportAsync("Fixture","HBX-ACT-1",false,default).GetAwaiter().GetResult();
+        var second=vm.Runtime.Notifications.ReportAsync("Fixture","HBX-ACT-2",false,default).GetAwaiter().GetResult();
+        Assert.Contains("Local only",first);Assert.Contains("Local only",second);
+        vm.Navigate("Activity & Notifications");
+        Assert.Equal(2,vm.UnreadNotificationCount);
+        vm.NotificationSearch="HBX-ACT-1";
+        Assert.Single(vm.NotificationHistoryView.Cast<NotificationEvent>());
+        vm.SelectedNotification=vm.NotificationHistory.Single(item=>item.Code=="HBX-ACT-1");
+        Assert.True(vm.MarkNotificationReadCommand.CanExecute(null));
+        vm.MarkNotificationReadCommand.Execute(null);
+        Assert.Equal(1,vm.UnreadNotificationCount);
+        Assert.False(vm.MarkNotificationReadCommand.CanExecute(null));
+        vm.UnreadNotificationsOnly=true;
+        Assert.Empty(vm.NotificationHistoryView.Cast<NotificationEvent>());
+        vm.NotificationSearch="";
+        Assert.Equal("HBX-ACT-2",Assert.Single(vm.NotificationHistoryView.Cast<NotificationEvent>()).Code);
+        Assert.True(vm.MarkAllNotificationsReadCommand.CanExecute(null));
+        vm.MarkAllNotificationsReadCommand.Execute(null);
+        Assert.Equal(0,vm.UnreadNotificationCount);
+        Assert.Empty(vm.NotificationHistoryView.Cast<NotificationEvent>());
+        var reopened=new ShellViewModel(new Runtime(vm.Runtime.Journal.Root));
+        reopened.Navigate("Activity & Notifications");
+        Assert.Equal(0,reopened.UnreadNotificationCount);
+        Assert.All(reopened.NotificationHistory,item=>Assert.True(item.IsRead));
+    });
     [Fact]public void EveryNavigationPageHasItsExpectedCommands()=>Run(vm=>
     {
         Assert.Equal(73,ShellViewModel.AllNavigation.Count);

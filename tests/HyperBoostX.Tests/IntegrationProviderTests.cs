@@ -240,6 +240,54 @@ public sealed class IntegrationProviderTests:IDisposable
         var handler=new Handler(_=>throw new Exception("Network must not be called"));using var client=new HttpClient(handler);
         var notifier=new Notifications(Store,client);Assert.Contains("disabled",await notifier.ReportAsync("Test","HBX-TEST",true,default));Assert.Equal(0,handler.Calls);Assert.Single(notifier.History);
     }
+    private sealed record LegacyNotification(DateTimeOffset CreatedAt,string Category,string Code,string Delivery);
+    [Fact]public async Task NotificationReadStateMigratesAndPersistsWithoutNetworkDelivery()
+    {
+        var store=Store;
+        store.Update("notifications",new List<LegacyNotification>(),_=>new List<LegacyNotification>
+        {
+            new(DateTimeOffset.Parse("2026-01-01T00:00:00Z"),"Legacy","HBX-OLD","Local only — disabled")
+        });
+        var handler=new Handler(_=>throw new InvalidOperationException("Network must not be used"));
+        using var client=new HttpClient(handler);
+        var notifier=new Notifications(store,client);
+        var legacy=Assert.Single(notifier.History);
+        Assert.True(Guid.TryParseExact(legacy.Id,"N",out _));Assert.False(legacy.IsRead);
+        Assert.Contains("disabled",await notifier.ReportAsync("New","HBX-NEW",false,default));
+        var newest=notifier.History[0];Assert.NotEqual(legacy.Id,newest.Id);
+        Assert.Throws<HbxException>(()=>notifier.MarkRead("not-an-id"));
+        Assert.False(notifier.MarkRead(Guid.NewGuid().ToString("N")));
+        Assert.True(notifier.MarkRead(legacy.Id));Assert.False(notifier.MarkRead(legacy.Id));
+        var restarted=new Notifications(Store,client);
+        Assert.True(restarted.History.Single(item=>item.Id==legacy.Id).IsRead);
+        Assert.False(restarted.History.Single(item=>item.Id==newest.Id).IsRead);
+        Assert.Equal(1,restarted.MarkAllRead());Assert.Equal(0,restarted.MarkAllRead());
+        Assert.All(new Notifications(Store,client).History,item=>Assert.True(item.IsRead));
+        Assert.Equal(0,handler.Calls);
+    }
+    [Fact]public async Task PendingRestartDiagnosticsReportObservedIndicatorsOrExplicitUnavailable()
+    {
+        var report=await Diagnostics.ScanPendingRestartAsync(CancellationToken.None);
+        Assert.Equal("Pending restart",report.Center);
+        var fact=Assert.Single(report.Facts);
+        Assert.Equal("Windows restart",fact.Name);
+        Assert.Contains(fact.Availability,new[]{"Available","Unavailable"});
+        Assert.Contains("CBS and Windows Update Registry",fact.Source);
+        if(fact.Availability=="Unavailable")Assert.StartsWith("Unavailable:",fact.Value);
+        else Assert.Contains(fact.Value,new[]{"Restart indicators found","No CBS / Windows Update restart indicators found"});
+    }
+    [Fact]public async Task SystemNoticesBoundEventLogReadsAndReportProviderAvailability()
+    {
+        var report=await Diagnostics.ScanSystemNoticesAsync(CancellationToken.None);
+        Assert.Equal("System notices",report.Center);
+        Assert.InRange(report.Facts.Count,3,23);
+        Assert.Equal("System notices scope",report.Facts[0].Name);
+        Assert.Contains("24 hours",report.Facts[0].Value);
+        Assert.Contains(report.Facts,fact=>fact.Name.StartsWith("System ",StringComparison.Ordinal));
+        Assert.Contains(report.Facts,fact=>fact.Name.StartsWith("Application ",StringComparison.Ordinal));
+        Assert.All(report.Facts.Skip(1),fact=>Assert.Contains(fact.Availability,new[]{"Available","Unavailable"}));
+        Assert.DoesNotContain(report.Facts,fact=>fact.Value.Contains("<Event",StringComparison.OrdinalIgnoreCase));
+    }
     [Fact]public async Task NotificationsSuppressMentionsAndEnforceLocalRateLimit()
     {
         var store=Store;store.Update("integration-secrets",new IntegrationSecrets(),s=>s with{DiscordWebhook="https://discord.com/api/webhooks/123456/fixture_token"});

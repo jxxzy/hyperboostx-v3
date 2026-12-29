@@ -1,32 +1,35 @@
-# HyperBoostX V3 — Final Acceptance Assessment (2026-12-28)
+# HyperBoostX V3 — Final Acceptance Assessment (2026-12-29)
 
 ## Verdict
 
-**`RELEASE CANDIDATE — BLOCKED BY EXTERNAL REQUIREMENT`**
+**Current verdict: `DEVELOPMENT INCOMPLETE`.**
 
-HyperBoostX V3 (`v3 stable final`) builds cleanly with 0 warnings/errors, registers **33** typed reversible ActionIds verified against `docs/registry/runtime.json`, audits all **73** routes honestly (**62 Implemented / 11 Limited / 0 Unsupported** — documented in `docs/MENU_AUDIT_AND_DEDUP_MATRIX.md`), reconciles all **606** legacy actions in `docs/registry/legacy-parity.json` (**540 `IMPLEMENTED_VERIFIED`**, **66 `PARTIAL_VERIFIED`**), passes **248/248** automated unit/integration/rendering tests, passes **73/73** live Windows UI Automation routes, passes the complete **per-user NSIS installer lifecycle smoke** (5/5), passes **portable ZIP runtime verification**, and has **0 vulnerable NuGet packages** with a CycloneDX 1.5 SBOM.
+HyperBoostX V3 (`v3 stable final`, target `net10.0-windows`, SDK `10.0.405`) builds cleanly, registers **33** typed reversible ActionIds verified against `docs/registry/runtime.json`, audits all **73** routes honestly (**61 Implemented / 12 Limited / 0 Unsupported** — documented in `docs/MENU_AUDIT_AND_DEDUP_MATRIX.md`), reconciles all **606** legacy actions in `docs/registry/legacy-parity.json` (**540 `IMPLEMENTED_VERIFIED`**, **66 `PARTIAL_VERIFIED`**), maintains **197 keys** with **100% parity** across all 6 localization packs, passes **254/254** automated tests, passes **73/73** live Windows UI Automation routes on the published executable, passes **portable ZIP runtime smoke**, and has **0 vulnerable NuGet packages**.
 
-It is **NOT** promoted to `FINAL STABLE — READY TO PUBLISH` because mandatory external and repository release gates remain open and are honestly reported here rather than bypassed:
+It is **NOT** promoted to `FINAL STABLE — READY TO PUBLISH` because both remaining implementable technical work and external gates stay open:
 
-1. **Authenticode Code Signing (`BLOCKED_EXTERNAL`)**: No EV/OV code-signing certificate is installed on the build host. `HyperBoostX.exe`, `HyperBoostX.Worker.exe`, `hbx.exe`, and `HyperBoostX-v3-Setup-x64.exe` are verified `NotSigned` (Windows SmartScreen will display an unrecognized publisher warning until signed).
-2. **Disposable Windows VM Qualification (`BLOCKED_EXTERNAL`)**: Per `AGENTS.md` and `docs/SECURITY_THREAT_MODEL.md`, privileged UAC cross-elevation attack tests, live elevated DNS mutations, real reboot/power-loss interruption recovery, multi-hardware matrix tests (Intel/AMD/laptop/VM), and 24–72 hour soak tests require a disposable Windows VM and were not executed on the owner's primary host.
-3. **Owner Actual Dataset File (`BLOCKED_EXTERNAL`)**: `HyperBoostX_Dataset_Aktual.xlsx` / `HyperBoostX_Dataset_Aktual.csv` were not present in the workspace; full validated CSV/XLSX import, `ACTUAL USER MEASUREMENT` provenance tagging, deduplication, missing-value rejection, and CSV/JSON round-trip export are implemented and tested in `ResearchExperiments`, ready for the owner to import their dataset file directly from Research Mode.
-4. **Canonical Stable Gate (`scripts/validate_stable_gate.py`)**: Fails as designed with **3,274** unverified mandatory traceability entries out of **4,052** total requirements (**778** `IMPLEMENTED_VERIFIED`, **71** `PARTIAL_VERIFIED`, **11** `UI_BOUND_NOT_FEATURE_VERIFIED`, 3,186 `NOT_STARTED`, 3 `UNSUPPORTED`, 2 `SKIPPED`, 1 `SOURCE_MISSING`). See `docs/TRACEABILITY_GAP_CLASSIFICATION.md` for the exact breakdown.
+1. **Remaining Implementable Technical Scope**: Native DXCore/DXGI `IDXGIAdapter3::QueryVideoMemoryInfo` interop, live PresentMon/ETW capture, elevated SFC/DISM execution workflow, broader system-notice channels, and granular per-subfeature UI automation across all 237 remaining `proto.subfeature.*` / `Limited` route items.
+2. **Authenticode Code Signing (`BLOCKED_EXTERNAL`)**: No EV/OV certificate is installed on the build host. `HyperBoostX.exe`, `HyperBoostX.Worker.exe`, `hbx.exe`, and `HyperBoostX-v3-Setup-x64.exe` are `NotSigned`.
+3. **Disposable Windows VM Qualification (`BLOCKED_EXTERNAL`)**: Privileged cross-elevation UAC/ACL attack tests, live elevated DNS/service/SFC/DISM mutations, crash/reboot interruption recovery, multi-hardware matrix tests (AMD/Intel GPU, laptop battery, HDD/SATA), and 24–72h soak tests require a disposable Windows VM.
+4. **Owner Actual Dataset File (`BLOCKED_EXTERNAL`)**: `HyperBoostX_Dataset_Aktual.xlsx` / `.csv` are not present in the workspace (native CSV & XLSX importer/exporter is implemented and tested).
+5. **Installer Lifecycle Smoke on Current Host (`SKIPPED`)**: Skipped to avoid altering the existing registered user installation at `C:\Users\Josua\AppData\Local\Programs\HyperBoostX-v3`.
+6. **Canonical Stable Gate (`scripts/validate_stable_gate.py`)**: Fails as designed with **3,275** unverified mandatory entries out of **4,052** total (**777** `IMPLEMENTED_VERIFIED`, **71** `PARTIAL_VERIFIED`, **12** `UI_BOUND_NOT_FEATURE_VERIFIED`, **3,186** `NOT_STARTED`, **3** `UNSUPPORTED`, **2** `SKIPPED`, **1** `SOURCE_MISSING`). See `docs/TRACEABILITY_GAP_CLASSIFICATION.md`.
 
-## Verified Machine Evidence
+## Verified Machine Evidence (2026-12-29)
 
 | Check | Command | Observed Result |
 |---|---|---|
+| Localization Parity | Python 6-pack JSON key diff | **PASS** — 197 keys each across `en-US`, `id-ID`, `es-ES`, `pt-BR`, `ja-JP`, `zh-CN` (0 diffs) |
 | NuGet Vulnerability Audit | `dotnet list HyperBoostX.sln package --vulnerable --include-transitive` | **PASS** — 0 vulnerable packages across all 6 projects |
-| Release Build & Full Test Suite | `dotnet test HyperBoostX.sln -c Release --no-restore --verbosity minimal` | **PASS** — **248/248** passed, 0 failed, 0 skipped (includes 33-action runtime registry parity, Services dependency + Task Scheduler COM + Debloat app classifier + CBS.log/48h System Events + Trust Center unified audit + Frametime CSV template, WUA COM + `wuauserv` + QFE, Audio/Camera/BitLocker, PID-reuse/exited/protected-process tests, 606 reconciled legacy actions, 6-language key parity, 73-route + 5-viewport `360x800`–`1920x1080` WPF render check with 0 binding errors) |
-| Packaging & Checksums | `powershell -ExecutionPolicy Bypass -File scripts/package.ps1` | **PASS** — Self-contained `HyperBoostX.exe`, `HyperBoostX.Worker.exe`, `hbx.exe`, `dist/HyperBoostX-v3-Setup-x64.exe` (50,847,324 bytes), `dist/HyperBoostX-v3-Portable-x64.zip` (71,870,001 bytes) |
-| SBOM Generation | `python scripts/generate_sbom.py` | **PASS** — `dist/SBOM.cdx.json` (CycloneDX 1.5, 15 pinned NuGet components) |
-| Installer Lifecycle + Installed 73-Route UI Smoke | `powershell -ExecutionPolicy Bypass -File scripts/installer-smoke.ps1` | **PASS (5/5)** — Fresh install (0), Same-version repair (0), Uninstall registration quoting, Installed UI 73/73 + Settings + Single-instance (exit 0), Silent uninstall preserving unrelated file & SQLite/DPAPI recovery data |
-| Portable ZIP Runtime Smoke | Extract `dist/HyperBoostX-v3-Portable-x64.zip` + `hbx.exe` | **PASS** — `HyperBoostX.exe`, `HyperBoostX.Worker.exe`, `hbx.exe` present; `self-check` integrity checked; `scan GPU` detected live `NVIDIA GeForce RTX 3090 Ti` |
-| Stable Gate Validation | `python scripts/validate_stable_gate.py` | **FAIL (expected)** — **778** `IMPLEMENTED_VERIFIED`, **71** `PARTIAL_VERIFIED`, **11** `UI_BOUND_NOT_FEATURE_VERIFIED`, 3,186 `NOT_STARTED`, 3 `UNSUPPORTED`, 2 `SKIPPED`, 1 `SOURCE_MISSING` (3,274 mandatory not verified) |
+| Release Build & Full Test Suite | `dotnet test HyperBoostX.sln -c Release --no-restore` | **PASS** — **254/254** passed, 0 failed, 0 skipped (23s standalone; 21s in `package.ps1`; 1 pre-existing `SYSLIB0057` warning in `ReleasePackageInspection.cs`) |
+| Self-Contained Packaging & Checksums | `powershell -ExecutionPolicy Bypass -File scripts/package.ps1` | **PASS** — `HyperBoostX.exe`, `HyperBoostX.Worker.exe`, `hbx.exe`, `dist/HyperBoostX-v3-Setup-x64.exe` (53,313,014 bytes), `dist/HyperBoostX-v3-Portable-x64.zip` (75,678,988 bytes) |
+| Published UI Smoke (73 Routes) | `scripts/ui-smoke.ps1 -Executable artifacts/publish/win-x64/HyperBoostX.exe` | **PASS** — 73/73 routes, Settings export/import/reset/restart persistence, single-instance duplicate activation & isolation (exit 0, `artifacts/ui-smoke-20261229`) |
+| Portable ZIP Runtime Smoke | Extract `dist/HyperBoostX-v3-Portable-x64.zip` + `hbx.exe` | **PASS** — `HyperBoostX.exe`, `HyperBoostX.Worker.exe`, `hbx.exe` present; `self-check`, `scan Power`, and `scan GPU` (live `NVIDIA GeForce RTX 3090 Ti`) succeeded |
+| Installer Lifecycle Smoke | `scripts/installer-smoke.ps1` | **SKIPPED** — existing registered installation preserved at `C:\Users\Josua\AppData\Local\Programs\HyperBoostX-v3` |
+| Stable Gate Validation | `python scripts/validate_stable_gate.py` | **FAIL (expected)** — 777 `IMPLEMENTED_VERIFIED`, 3,275 mandatory not verified |
 
-## Artifact Checksums (SHA-256)
+## Artifact Checksums (SHA-256, 2026-12-29)
 
-- `dist/HyperBoostX-v3-Setup-x64.exe`: `682E87BAE35FD01065DB3C0AE9967F900E0A5A0272838AA90D2E82880CC0E228` (`NotSigned`)
-- `dist/HyperBoostX-v3-Portable-x64.zip`: `823B9B43F62CC587B8E33769FCD47BAD38B4ED9C3849C73FD1C800D2488889F3` (`NotSigned`)
-- `dist/SBOM.cdx.json`: `F41B4C4C2091FF7B4419768C824560625A147899D65C96A0F9807EBC3B51C3FD`
+- `dist/HyperBoostX-v3-Setup-x64.exe` (53,313,014 bytes): `9449D8C4C05811D344C4A720AA178817E01E15A5B0C07B205A5EF549408D6BE6` (`NotSigned`)
+- `dist/HyperBoostX-v3-Portable-x64.zip` (75,678,988 bytes): `DD048E17082E4A76FAF89560C20561646C2594527EAB5A6D8899A45F9D4A53EE` (`NotSigned`)
+- `dist/SBOM.cdx.json` (6,047 bytes): `85D212B31051911DDEB3B4CEA748FED5338B2F660032E1DD50368054493C56A5`

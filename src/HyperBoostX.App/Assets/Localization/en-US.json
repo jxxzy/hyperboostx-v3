@@ -126,6 +126,13 @@
   "EnableErrorMetadataDelivery": "Enable error metadata delivery (requires privacy consent)",
   "SendConnectionTest": "Send connection test",
   "NotificationHistory": "Notification history",
+  "UnreadOnly": "Unread only",
+  "ActivityHistory": "Action activity and system notices",
+  "SystemNotices": "Recent Windows system notices",
+  "RefreshActivity": "Refresh activity and restart indicators",
+  "ReadStatus": "Read",
+  "MarkSelectedRead": "Mark selected as read",
+  "MarkAllRead": "Mark all as read",
   "Time": "Time",
   "Category": "Category",
   "Code": "Code",
@@ -180,5 +187,13 @@
   "DeleteProfile": "Delete custom",
   "ExportProfile": "Export JSON",
   "ImportProfile": "Import JSON",
-  "FilterActions": "Filter actions..."
+  "FilterActions": "Filter actions...",
+  "FilterProcesses": "Filter process name or PID...",
+  "GpuAdapterSelectorTitle": "GPU Adapter Selection & Bound Sensors",
+  "GpuAdapterSelectorIntro": "Select a detected display adapter. Vendor sensor readings (utilization, VRAM, clock, temperature) are bound strictly to matching adapter identity and never mixed across GPUs.",
+  "RefreshGpuAdapters": "Refresh GPU adapters",
+  "WindowsOptionalFeaturesTitle": "Windows Optional Features (Read-Only)",
+  "WindowsOptionalFeaturesIntro": "Inspect installed and disabled Windows optional features via Win32_OptionalFeature without changing system state.",
+  "InspectOptionalFeatures": "Inspect optional features",
+  "ExportActivityHistory": "Export history JSON"
 }

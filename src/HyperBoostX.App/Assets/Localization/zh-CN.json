@@ -126,6 +126,13 @@
   "EnableErrorMetadataDelivery": "启用错误元数据发送（需要隐私授权）",
   "SendConnectionTest": "发送连接测试",
   "NotificationHistory": "通知历史",
+  "UnreadOnly": "仅未读",
+  "ActivityHistory": "操作历史和系统通知",
+  "SystemNotices": "最近的 Windows 系统通知",
+  "RefreshActivity": "刷新活动和重启指示",
+  "ReadStatus": "已读",
+  "MarkSelectedRead": "将所选项标记为已读",
+  "MarkAllRead": "全部标记为已读",
   "Time": "时间",
   "Category": "类别",
   "Code": "代码",
@@ -180,5 +187,13 @@
   "DeleteProfile": "删除自定义",
   "ExportProfile": "导出 JSON",
   "ImportProfile": "导入 JSON",
-  "FilterActions": "筛选操作..."
+  "FilterActions": "筛选操作...",
+  "FilterProcesses": "筛选进程名或 PID...",
+  "GpuAdapterSelectorTitle": "GPU 适配器选择与绑定传感器",
+  "GpuAdapterSelectorIntro": "选择已检测到的显示适配器。厂商传感器读数（利用率、显存、频率、温度）严格绑定到匹配的适配器身份，不会混用。",
+  "RefreshGpuAdapters": "刷新 GPU 适配器",
+  "WindowsOptionalFeaturesTitle": "Windows 可选功能（只读）",
+  "WindowsOptionalFeaturesIntro": "通过 Win32_OptionalFeature 检查 Windows 可选功能状态，不修改系统设置。",
+  "InspectOptionalFeatures": "检查可选功能",
+  "ExportActivityHistory": "导出历史 JSON"
 }

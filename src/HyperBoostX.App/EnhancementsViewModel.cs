@@ -41,6 +41,35 @@ public sealed partial class ShellViewModel
     public bool IsWindowsServices => Title == "Windows Services";
     public bool IsScheduledTasks => Title == "Scheduled Tasks";
     public bool IsTrustCenter => Title == "Trust Center";
+    public bool IsGpuRoute => SurfaceTitle == "GPU";
+    public bool IsWindowsOptimization => Title == "Windows Optimization";
+
+    public sealed record GpuAdapterOption(string Name, string Vendor, string Driver, string Status, string TelemetrySummary)
+    {
+        public override string ToString() => $"{Name} ({Vendor} · {Status})";
+    }
+
+    public ObservableCollection<GpuAdapterOption> DetectedGpuAdapters { get; } = [];
+    private GpuAdapterOption? _selectedGpuAdapter;
+    public GpuAdapterOption? SelectedGpuAdapter
+    {
+        get => _selectedGpuAdapter;
+        set { _selectedGpuAdapter = value; Notify(); Notify(nameof(SelectedGpuAdapterDetail)); }
+    }
+    public string SelectedGpuAdapterDetail => SelectedGpuAdapter is {} a
+        ? $"Adapter: {a.Name} · Vendor: {a.Vendor} · Driver: {a.Driver} · Status: {a.Status}\n{a.TelemetrySummary}"
+        : "Refresh adapters to inspect GPU identity and adapter-bound sensor availability.";
+
+    private string _processSearch = "";
+    public ObservableCollection<SafeProcessOption> FilteredSafeProcesses { get; } = [];
+    public string ProcessSearch
+    {
+        get => _processSearch;
+        set { _processSearch = value ?? ""; Notify(); ApplyProcessFilter(); }
+    }
+    public string SelectedProcessDetail => SelectedSafeProcess is {} p
+        ? $"{p.Name} (PID {p.Pid}) · Session {p.SessionId} · Priority {p.Priority} · Working set {p.MemoryMiB:F1} MiB\nPath: {(string.IsNullOrWhiteSpace(p.Executable) ? "Unavailable" : p.Executable)}"
+        : "Select a non-protected current-session process to inspect or review safe priority/affinity changes.";
 
     private IReadOnlyList<ServiceEntryInfo> _allServices = [];
     private string _serviceSearch = "";
@@ -145,7 +174,7 @@ public sealed partial class ShellViewModel
         : Localization["SelectChangeToReview"];
 
     public ObservableCollection<SafeProcessOption> SafeProcesses { get; } = [];
-    public SafeProcessOption? SelectedSafeProcess { get => _selectedSafeProcess; set { _selectedSafeProcess = value; Notify(); CommandManager.InvalidateRequerySuggested(); } }
+    public SafeProcessOption? SelectedSafeProcess { get => _selectedSafeProcess; set { _selectedSafeProcess = value; Notify(); Notify(nameof(SelectedProcessDetail)); CommandManager.InvalidateRequerySuggested(); } }
     public IReadOnlyList<string> AllowedPriorities => ProcessPriorityAction.AllowedPriorities;
     public string SelectedPriorityClass { get => _selectedPriorityClass; set { _selectedPriorityClass = ProcessPriorityAction.AllowedPriorities.Contains(value, StringComparer.Ordinal) ? value : "Normal"; Notify(); } }
 
@@ -195,6 +224,8 @@ public sealed partial class ShellViewModel
     public ICommand PreviewSelectedAppUninstallCommand { get; private set; } = null!;
     public ICommand ScanWindowsRestorePointsCommand { get; private set; } = null!;
     public ICommand ScanWindowsOptionalFeaturesCommand { get; private set; } = null!;
+    public ICommand RefreshGpuAdaptersCommand { get; private set; } = null!;
+    public ICommand ExportActivityHistoryCommand { get; private set; } = null!;
 
     private void InitializeEnhancements()
     {
@@ -250,7 +281,7 @@ public sealed partial class ShellViewModel
             var items = await Task.Run(ProcessPriorityAction.ListSafeTargets, token);
             SafeProcesses.Clear();
             foreach (var item in items) SafeProcesses.Add(item);
-            SelectedSafeProcess = SafeProcesses.FirstOrDefault();
+            ApplyProcessFilter();
             Status = $"{SafeProcesses.Count} non-protected current-session process(es) listed. System/security/anti-cheat/cooling processes are excluded.";
         }), () => !Busy && IsProcesses);
 
@@ -506,6 +537,66 @@ public sealed partial class ShellViewModel
             Show(report);
             Status = "Windows Optional Features inspection completed (read-only).";
         }), () => !Busy);
+
+        RefreshGpuAdaptersCommand = new Command(() => Run(async token =>
+        {
+            await RefreshGpuAdaptersAsync(token);
+            Status = $"Detected {DetectedGpuAdapters.Count} GPU adapter(s). Vendor sensors are bound strictly by adapter name.";
+        }), () => !Busy && IsGpuRoute);
+
+        ExportActivityHistoryCommand = new Command(() => Run(_ =>
+        {
+            var dialog = new Microsoft.Win32.SaveFileDialog { Filter = "JSON|*.json", FileName = $"HyperBoostX-activity-{DateTime.Now:yyyyMMdd-HHmmss}.json" };
+            if (dialog.ShowDialog() != true) return Task.CompletedTask;
+            var payload = new
+            {
+                SchemaVersion = 1,
+                ExportedAtUtc = DateTimeOffset.UtcNow,
+                UnreadCount = UnreadNotificationCount,
+                Notifications = Runtime.Notifications.History,
+                RecentActions = Runtime.Journal.History(200)
+            };
+            File.WriteAllText(dialog.FileName, Json.Write(payload));
+            Status = $"Exported activity & notification history to {dialog.FileName}";
+            return Task.CompletedTask;
+        }), () => !Busy && IsNotifications);
+    }
+
+    private void ApplyProcessFilter()
+    {
+        var q = _processSearch.Trim();
+        var prevPid = SelectedSafeProcess?.Pid;
+        FilteredSafeProcesses.Clear();
+        foreach (var p in SafeProcesses.Where(p => q.Length == 0 || p.Name.Contains(q, StringComparison.OrdinalIgnoreCase) || p.Pid.ToString().Contains(q, StringComparison.Ordinal)))
+            FilteredSafeProcesses.Add(p);
+        SelectedSafeProcess = FilteredSafeProcesses.FirstOrDefault(p => p.Pid == prevPid) ?? FilteredSafeProcesses.FirstOrDefault();
+    }
+
+    public async Task RefreshGpuAdaptersAsync(CancellationToken token)
+    {
+        var adapters = await Task.Run(GpuTelemetryProvider.DetectAdapters, token);
+        var nvSensors = await GpuTelemetryProvider.ReadNvidiaSensorsAsync(token);
+        DetectedGpuAdapters.Clear();
+        foreach (var a in adapters)
+        {
+            string summary;
+            if (a.Vendor == "NVIDIA")
+            {
+                var matched = nvSensors.FirstOrDefault(s =>
+                    string.Equals(s.Name, a.Name, StringComparison.OrdinalIgnoreCase) ||
+                    a.Name.Contains(s.Name, StringComparison.OrdinalIgnoreCase) ||
+                    s.Name.Contains(a.Name, StringComparison.OrdinalIgnoreCase));
+                summary = matched is not null
+                    ? $"Adapter-bound nvidia-smi ({matched.Name}): Util {(matched.UtilizationPercent is {} u ? $"{u:F0}%" : "N/A")} · VRAM {(matched.VramUsedMiB is {} used && matched.VramTotalMiB is {} tot ? $"{used:F0}/{tot:F0} MiB" : "N/A")} · Clock {(matched.ClockMHz is {} clk ? $"{clk:F0} MHz" : "N/A")} · Temp {(matched.TemperatureC is {} t ? $"{t:F0} °C" : "N/A")}"
+                    : "NVIDIA telemetry: Unavailable (no matching nvidia-smi adapter identity responded).";
+            }
+            else
+            {
+                summary = $"{a.Vendor} live telemetry: Unavailable (Windows WMI does not provide live VRAM/clock/temp without a vendor SDK).";
+            }
+            DetectedGpuAdapters.Add(new(a.Name, a.Vendor, a.Driver, a.Status, summary));
+        }
+        SelectedGpuAdapter = DetectedGpuAdapters.FirstOrDefault();
     }
 
     private void ApplyServiceFilter()
@@ -602,7 +693,17 @@ public sealed partial class ShellViewModel
             try
             {
                 foreach (var item in ProcessPriorityAction.ListSafeTargets()) SafeProcesses.Add(item);
-                SelectedSafeProcess = SafeProcesses.FirstOrDefault();
+                ApplyProcessFilter();
+            }
+            catch (Exception e) { Status = ReportExport.Redact(e.Message); }
+        }
+        if (IsGpuRoute && DetectedGpuAdapters.Count == 0)
+        {
+            try
+            {
+                foreach (var a in GpuTelemetryProvider.DetectAdapters())
+                    DetectedGpuAdapters.Add(new(a.Name, a.Vendor, a.Driver, a.Status, "Click 'Refresh GPU adapters' to query adapter-bound vendor sensors."));
+                SelectedGpuAdapter = DetectedGpuAdapters.FirstOrDefault();
             }
             catch (Exception e) { Status = ReportExport.Redact(e.Message); }
         }
@@ -621,7 +722,7 @@ public sealed partial class ShellViewModel
             SelectedStartupFolderItem = StartupFolderItems.FirstOrDefault();
         }
         if (IsSnapshotCenter) RefreshSnapshots();
-        foreach (var name in new[] { nameof(IsProfilesPanel), nameof(IsProcesses), nameof(IsBeforeAfterReport), nameof(IsDebloat), nameof(IsSnapshotCenter), nameof(IsEmergencyRecovery), nameof(IsAutoGamingMode), nameof(IsCreatorRoute), nameof(IsWindowsServices), nameof(IsScheduledTasks), nameof(IsTrustCenter), nameof(SelectedProfileSummary) }) Notify(name);
+        foreach (var name in new[] { nameof(IsProfilesPanel), nameof(IsProcesses), nameof(IsBeforeAfterReport), nameof(IsDebloat), nameof(IsSnapshotCenter), nameof(IsEmergencyRecovery), nameof(IsAutoGamingMode), nameof(IsCreatorRoute), nameof(IsWindowsServices), nameof(IsScheduledTasks), nameof(IsTrustCenter), nameof(IsGpuRoute), nameof(IsWindowsOptimization), nameof(SelectedProfileSummary), nameof(SelectedGpuAdapterDetail), nameof(SelectedProcessDetail) }) Notify(name);
     }
 
     private void RefreshDebloatExclusions()

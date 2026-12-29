@@ -10,7 +10,7 @@ Migrate supported V1–V2.10 capabilities into working native V3 features, verif
 
 ## Workspace
 
-- Active source: `v3 stable final` (.NET 8, WPF, native Windows providers, SQLite/DPAPI, NSIS).
+- Active source: `v3 stable final` (.NET 10, WPF, native Windows providers, SQLite/DPAPI, NSIS).
 - `V1` contains latest legacy V2.10 Python/WPF source despite its directory name.
 - Git tags contain V1.0–V2.10. V3 beta is another prototype, not a proven complete implementation.
 - Root Git had hundreds of deleted old paths and untracked version directories before this work. Do not restore or discard those user changes.
@@ -248,3 +248,70 @@ Run `dotnet test HyperBoostX.sln -c Release` after feature tests and use the iso
   - `scripts/installer-smoke.ps1`: **5/5 PASS** (Fresh install, Same-version repair, Uninstall registration quoting, Installed 73/73 UI smoke + Settings + Single-instance, Silent uninstall preserving unrelated files & recovery DB).
   - Portable ZIP smoke: extracted and verified `HyperBoostX.exe`, `HyperBoostX.Worker.exe`, `hbx.exe`, `self-check`, and live `scan GPU` (`NVIDIA GeForce RTX 3090 Ti`).
   - `python scripts/validate_stable_gate.py`: fails honestly with 161 `IMPLEMENTED_VERIFIED` and 3,891 unverified mandatory items remaining. Verdict remains `RELEASE CANDIDATE — BLOCKED BY EXTERNAL REQUIREMENT`.
+
+## .NET 10 migration checkpoint — 2026-12-28
+
+- Preserved the pre-existing uncommitted `global.json` SDK selection (`10.0.405`) and unrelated worktree files. Changed the shared target from `net8.0-windows` to `net10.0-windows`, regenerated six NuGet lock files, updated worker-test and diagnostics paths, and removed the redundant `System.IO.Pipes.AccessControl` package reference. Resolved a .NET 10 `string.Join` overload ambiguity in a test.
+- `dotnet --version`: `10.0.405`.
+- `dotnet restore HyperBoostX.sln --force-evaluate --disable-build-servers -p:NuGetAudit=false -m:1`: passed. The first run emitted `NU1510` for the redundant pipe package; it was then removed.
+- `dotnet build HyperBoostX.sln -c Release --no-restore --disable-build-servers -p:UseSharedCompilation=false -m:1`: passed after the test-source fix; first build failed with `CS0121` in `MasterFeatureAcceptanceTests.cs`.
+- `dotnet test HyperBoostX.sln -c Release --disable-build-servers -p:UseSharedCompilation=false -m:1 --verbosity minimal`: **248/248 passed**, 0 failed, 0 skipped. Build emitted `SYSLIB0057` for the existing signed-file certificate API; runtime behavior was not changed as part of this migration.
+- Self-contained `dotnet publish` for App, CLI, and Worker with `-c Release -r win-x64 --self-contained true -p:DebugType=None -p:DebugSymbols=false -o artifacts/publish/net10-upgrade --disable-build-servers -p:UseSharedCompilation=false -m:1`: all passed. The desktop runtimeconfig reports `net10.0`, `Microsoft.NETCore.App` 10.0.16, and `Microsoft.WindowsDesktop.App` 10.0.16. The Worker and CLI runtimeconfigs report `net10.0` and `Microsoft.NETCore.App` 10.0.16. No UI, installer lifecycle, elevated-action, or hardware-matrix gate was rerun for this migration.
+- `powershell -ExecutionPolicy Bypass -File scripts/package.ps1`: passed its 248/248 test gate and generated a self-contained installer and portable archive in `dist/`. Published desktop runtimeconfig reports .NET 10.0.16. Initial archive hashes independently matched `dist/SHA256SUMS.txt`; documentation was then updated and the package rebuilt. Consult `dist/SHA256SUMS.txt` for the final hashes. Setup Authenticode status: `NotSigned`.
+- Next step: perform isolated UI/installer qualification and disposable-VM upgrade/elevated recovery tests before calling any .NET 10 distribution validated. Stable gate remains closed.
+
+## Activity & Notifications implementation checkpoint — 2026-12-28
+
+- Baseline: `hyperboostx-v3-final-stable` at `42c7409`; pre-existing .NET 10 migration edits, `global.json`, `.continue/`, local settings JSON, backup JSON, and untracked `PowerPolicyDiagnostics.cs` were preserved. No commit, push, reset, clean, installer execution, or host Windows mutation was performed.
+- `Notifications` now gives bounded local events stable IDs, migrates older four-field events, and persists read state in the existing protected `DocumentStore`. `IntegrationsViewModel` and `IntegrationsPanel.xaml` provide category/code/delivery search, unread-only filtering, mark-selected/all-read, bounded journal action history, and on-demand read-only CBS/Windows Update restart indicators. Six language packs have matching keys. The Activity route is reclassified Limited because broader system notices and full granular UI acceptance remain incomplete.
+- `dotnet restore HyperBoostX.sln --locked-mode --disable-build-servers -m:1` initially failed `NU1004` after RID-specific publishes had rewritten lock files. Added `RuntimeIdentifiers=win-x64`, then `dotnet restore HyperBoostX.sln --force-evaluate --disable-build-servers -m:1` and the locked restore both passed.
+- Focused: `dotnet test tests/HyperBoostX.Tests/HyperBoostX.Tests.csproj -c Release --no-restore --filter 'FullyQualifiedName~Notification|FullyQualifiedName~PendingRestart' --disable-build-servers -p:UseSharedCompilation=false -m:1 --verbosity minimal` passed **4/4**, 0 failed, 0 skipped. Tests verify legacy event migration, persistence after re-instantiation, invalid/unknown IDs, mark-all idempotence, no network delivery, and observed-or-unavailable restart evidence.
+- Full: `dotnet test HyperBoostX.sln -c Release --no-restore --disable-build-servers -p:UseSharedCompilation=false -m:1 --verbosity minimal` passed **250/250**, 0 failed, 0 skipped, 19 seconds. Existing `SYSLIB0057` obsolete certificate API warning remains on a clean compilation.
+- `dotnet list HyperBoostX.sln package --vulnerable --include-transitive`: 0 vulnerable packages across six projects, using NuGet.org advisories.
+- `scripts/generate_traceability.py` regenerated the canonical 4,052-entry traceability registry: 777 `IMPLEMENTED_VERIFIED`, 12 `UI_BOUND_NOT_FEATURE_VERIFIED`, 71 `PARTIAL_VERIFIED`, 3,186 `NOT_STARTED`, 3 `UNSUPPORTED`, 2 `SKIPPED`, 1 `SOURCE_MISSING`. `scripts/validate_stable_gate.py` failed as required with **3,275 mandatory not verified**. The first five failures are the Activity route and its four granular subfeatures; no status was fabricated as complete.
+- Next step: rebuild packaging from this exact source; run the isolated-data published UI smoke including Activity controls, then continue with Activity system-notice/provider coverage and the next technically implementable subfeature. Disposable-VM elevated/reboot recovery and signing remain separate blockers. Verdict: `DEVELOPMENT INCOMPLETE`.
+
+### Verification completed for this checkpoint
+
+- `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/package.ps1`: passed the **250/250** test gate; published self-contained .NET 10.0.16 App, CLI, and Worker and rebuilt the local NSIS installer and portable ZIP. No installer execution was performed.
+- `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/ui-smoke.ps1 -Executable artifacts/publish/win-x64/HyperBoostX.exe -DataDirectory artifacts/ui-activity-data-20261228 -OutputDirectory artifacts/ui-activity-smoke-20261228`: **73/73 routes passed**, exit code 0. The Activity route exercised the search input, action-history grid existence, and read-only pending-restart refresh; Settings export/import/reset/restart persistence and single-instance flows also passed. This does not prove mark-read persistence through UI Automation or every granular feature.
+- Extracted the final `dist/HyperBoostX-v3-Portable-x64.zip` to `artifacts/portable-activity-smoke-20261228`, verified the three executables, and ran `hbx.exe --data-dir <isolated extraction data> self-check`: exit 0, database integrity checked, 0 pending changes.
+- Independently rehashed final artifacts against `dist/SHA256SUMS.txt`: installer **`DDF567B8C96921E5BB61C654AC481CCBCA0FAF786129553FC83E3FA296F5EE2C`** (53,296,227 bytes), portable **`038C089A79B201259EB69E10FDB601DDA8106D066C0BD2909F772378E51C7D44`** (75,672,098 bytes). Setup Authenticode status `NotSigned`.
+- `scripts/generate_sbom.py`: CycloneDX 1.5 SBOM with 10 NuGet components, SHA-256 `85D212B31051911DDEB3B4CEA748FED5338B2F660032E1DD50368054493C56A5`.
+- Next concrete implementation: add specific system notices to Activity (without claiming every Windows notice), then bind and test each of the four granular Activity subfeatures before promoting route status. The current 3,275 remaining mandatory requirements keep Stable closed.
+
+### Additional system-notice provider and final local artifact checkpoint
+
+- Implemented `Diagnostics.ScanSystemNoticesAsync` using bounded Windows Event Log queries: System and Application Critical/Error events from the past 24 hours, at most 10 records per channel, 500 ms per read. Only timestamp, provider, event ID, and record ID are displayed; event message payloads are not read. Access errors become explicit unavailable observations. Activity UI refresh now fills a dedicated system-notice grid. This is a subset of possible Windows notices, not universal alert coverage.
+- Official source consulted: Microsoft Windows Event Log [Consuming Events](https://learn.microsoft.com/en-us/windows/win32/wes/consuming-events), which documents XPath channel queries, severity and 24-hour `timediff` filtering. Implementation and limitation recorded in `docs/IMPLEMENTATION_REFERENCE_CATALOG.md`.
+- Focused `dotnet test tests/HyperBoostX.Tests/HyperBoostX.Tests.csproj -c Release --no-restore --filter 'FullyQualifiedName~Notification|FullyQualifiedName~PendingRestart|FullyQualifiedName~SystemNotices' --disable-build-servers -p:UseSharedCompilation=false -m:1 --verbosity minimal`: **5/5 passed**, 0 failed, 0 skipped.
+- Final local `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/package.ps1`: **251/251 tests passed**, 0 failed, 0 skipped; self-contained .NET 10 installer and portable ZIP rebuilt. TRX: `artifacts/test-results/core.trx`.
+- Published `scripts/ui-smoke.ps1` with isolated `artifacts/ui-system-notices-data-20261228` and evidence `artifacts/ui-system-notices-smoke-20261228`: **73/73 routes passed**, exit 0, including Activity search/history/restart and populated-or-unavailable system-notice grid; Settings and single-instance flows also passed. This is not full granular UI acceptance or installed-upgrade qualification.
+- Final archive SHA-256 independently matched `dist/SHA256SUMS.txt`: setup **`A58D365CE858ED62408ACAFD2FCFBFADF05DC55281B7E46E655A5938EB1198FB`** (53,283,585 bytes); portable **`D15FEC7F5C1A73611929A5D26AEAAF9E1E07FBBD42A4D68FF70DC93D8C687695`** (75,673,262 bytes). Setup `NotSigned`. The final ZIP was extracted to isolated `artifacts/portable-system-notices-smoke-20261228`; all three EXEs were present, and `hbx.exe self-check` exited 0 with 0 pending changes. SBOM has 10 pinned NuGet components (hash `85D212B31051911DDEB3B4CEA748FED5338B2F660032E1DD50368054493C56A5`).
+- Current source still has 3,275 unverified mandatory traceability items and a Limited Activity route. Next implementable step: UI Automation fixture for mark-read persistence and explicit alert/action-history bindings, then continue remaining granular requirements; disposable VM and signing remain separate. No commit or push was made.
+
+### Activity command persistence verification — 2026-12-28
+
+- Added `ShellTests.ActivityNotificationCommandsPersistReadStateAcrossViewModelRestart`: two offline-only notifications flow through Activity view-model selection, search, unread filtering, mark-selected-read, mark-all-read, and a reopened view-model using the same isolated data root. The test asserts persisted read state and no external delivery; it does not substitute for desktop UI Automation.
+- Focused test passed 1/1. Full `dotnet test HyperBoostX.sln -c Release --no-restore --disable-build-servers -p:UseSharedCompilation=false -m:1 --verbosity minimal` passed **252/252**, 0 failed, 0 skipped. No production binary changed, so the existing package hashes and unsigned/Stable verdict above are unchanged.
+- Remaining acceptance: exercise actual DataGrid selection and buttons through UI Automation, then verify alert/action-history bindings and the other Limited routes. No commit, push, host mutation, or installer execution was performed in this continuation.
+
+### 2026-12-29 checkpoint — PowerPolicyDiagnostics, dedicated UI panels, R01–R40 catalog, 254/254 PASS
+
+- Wired `PowerPolicyDiagnostics.ReadPowerPolicyAndSource()` (Win32 `GetSystemPowerStatus`, `PowerGetActiveScheme`, `PowerReadACValueIndex`, `PowerReadDCValueIndex`) into `Dashboard`, `Power`, and `CPU Turbo Diagnostics`. Confirmed live host read: AC source, desktop no-battery state, processor min/max AC/DC throttle, and sleep timeout; `Battery wear health` honestly reports `Unavailable` on desktop PC.
+- Added dedicated UI/UX panels and commands:
+  - **GPU Center / GPU AI Assistant**: `GpuAdapterSelector` + `RefreshGpuAdaptersCommand` + `SelectedGpuAdapterDetail` (strictly adapter-bound `nvidia-smi` telemetry; non-NVIDIA reports `Unavailable`).
+  - **Process & Task Manager / CPU Optimization**: searchable `SafeProcessesGrid` DataGrid + `ProcessSearch` + `SelectedProcessDetail` synced with safe Priority/Affinity controls.
+  - **Windows Optimization**: exposed `ScanOptionalFeaturesButton` bound to `ScanWindowsOptionalFeaturesCommand` (`Win32_OptionalFeature` read-only).
+  - **Activity & Notifications**: added `ExportActivityHistoryCommand` (`ExportActivityHistoryButton`) to export local notification + recent action history JSON.
+- Expanded `docs/IMPLEMENTATION_REFERENCE_CATALOG.md` across R01–R40 official Microsoft/.NET/vendor references and updated all 6 localization packs (`en-US`, `id-ID`, `es-ES`, `pt-BR`, `ja-JP`, `zh-CN`) to **197 keys** with **100% parity**.
+- Added regression tests in `tests/HyperBoostX.Tests/MasterFeatureAcceptanceTests.cs`: `PowerPolicyDiagnosticsReportsSourceBatteryStateAndPolicyPairs` and `ShellViewModelExposesGpuAdapterProcessFilterOptionalFeaturesAndActivityExport`, plus expanded 6-pack localization key parity.
+- **Verification**:
+  - `dotnet test HyperBoostX.sln -c Release --no-restore`: **254/254 PASS** (0 failed, 0 skipped; 1 pre-existing `SYSLIB0057` warning in `ReleasePackageInspection.cs`).
+  - `dotnet list HyperBoostX.sln package --vulnerable --include-transitive`: **0 vulnerable packages** across all 6 projects.
+  - `scripts/package.ps1`: **PASS** — Setup `53,313,014 bytes` (`9449D8C4C05811D344C4A720AA178817E01E15A5B0C07B205A5EF549408D6BE6`), Portable ZIP `75,678,988 bytes` (`DD048E17082E4A76FAF89560C20561646C2594527EAB5A6D8899A45F9D4A53EE`), SBOM `6,047 bytes` (`85D212B31051911DDEB3B4CEA748FED5338B2F660032E1DD50368054493C56A5`). All binaries/installer `NotSigned`.
+  - `scripts/ui-smoke.ps1` on `artifacts/publish/win-x64/HyperBoostX.exe`: **PASS** — 73/73 routes, Settings round-trip/restart persistence, single-instance duplicate activation & isolation (`artifacts/ui-smoke-20261229`, exit 0).
+  - Portable ZIP smoke: **PASS** (`HyperBoostX.exe`, `HyperBoostX.Worker.exe`, `hbx.exe`, `self-check`, `scan Power`, `scan GPU` live `NVIDIA GeForce RTX 3090 Ti`).
+  - `scripts/installer-smoke.ps1`: **SKIPPED** to preserve existing registered user installation at `C:\Users\Josua\AppData\Local\Programs\HyperBoostX-v3`.
+  - `scripts/validate_stable_gate.py`: **FAIL (expected)** — 4,052 total (`777 IMPLEMENTED_VERIFIED`, `3,275` mandatory not verified). Legacy parity: 606 (`540 IMPLEMENTED_VERIFIED`, `66 PARTIAL_VERIFIED`). Routes: 73 (`61 Implemented`, `12 Limited`, `0 Unsupported`).
+- **Verdict**: **`DEVELOPMENT INCOMPLETE`** (local checkpoint commit created on `hyperboostx-v3-final-stable`; **not pushed**, `main` untouched).

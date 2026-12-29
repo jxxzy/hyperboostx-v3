@@ -100,8 +100,8 @@ public static class FeatureRouteCatalog
         Add(RouteSupport.Implemented, "Dashboard",
             "Calculates a timestamped, transparent six-component score from measured CPU and memory headroom, network sampling readiness, Windows GPU/driver readiness, system-volume free-space readiness, and bounded 24-hour System reliability events. Missing providers are excluded and coverage is reported.",
             "HyperBoost Score");
-        Add(RouteSupport.Implemented, "Notifications",
-            "Shows local notification history. Optional webhook delivery requires an explicit preview and consent.",
+        Add(RouteSupport.Limited, "Notifications",
+            "Shows bounded local alerts with persistent read state and filtering, journal action history, and CBS/Windows Update restart indicators. Broader system notices and per-subfeature UI qualification remain incomplete; optional webhook delivery requires explicit consent.",
             "Activity & Notifications");
         Add(RouteSupport.Implemented, "Game Library",
             "Executable registration, profile CRUD, validated import/export, approved session changes and restore are available.",

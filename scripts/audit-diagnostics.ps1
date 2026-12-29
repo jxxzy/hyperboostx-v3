@@ -1,7 +1,7 @@
 param([string]$Cli,[string]$DataDirectory,[string]$OutputFile)
 $ErrorActionPreference='Stop'
 $project=Split-Path $PSScriptRoot -Parent
-if(!$Cli){$Cli=Join-Path $project 'src/HyperBoostX.Cli/bin/Release/net8.0-windows/hbx.exe'}
+if(!$Cli){$Cli=Join-Path $project 'src/HyperBoostX.Cli/bin/Release/net10.0-windows/hbx.exe'}
 if(!$DataDirectory){$DataDirectory=Join-Path $project 'artifacts/audit-data'}
 if(!$OutputFile){$OutputFile=Join-Path $project 'artifacts/diagnostic-audit.json'}
 $catalog=& $Cli registry --data-dir $DataDirectory

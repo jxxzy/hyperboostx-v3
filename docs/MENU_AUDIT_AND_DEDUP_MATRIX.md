@@ -3,8 +3,8 @@
 Generated directly from `navigation.json`, `FeatureRouteCatalog.cs`, `ShellViewModel.cs`, `AdvancedDiagnostics.cs`, `legacy-parity.json`, and `requirement-traceability.json`.
 
 - **Total Routes**: 73
-- **Implemented**: 62
-- **Limited (honest provider/elevation/feature boundary)**: 11
+- **Implemented**: 61
+- **Limited (honest provider/elevation/feature boundary)**: 12
 - **Unsupported**: 0
 - **Registered Reversible ActionIds**: 33
 - **606 Legacy Actions Reconciled**: 606 (`IMPLEMENTED_VERIFIED`: 540, `PARTIAL_VERIFIED`: 66)
@@ -35,7 +35,7 @@ Generated directly from `navigation.json`, `FeatureRouteCatalog.cs`, `ShellViewM
 | 2 | Smart Scan | COMMAND CENTER | **Implemented** | Smart Scan | 6/6 | Runs the local diagnostic centers that are implemented in this build; no Windows setting is changed by a scan. |
 | 3 | One Click Boost | COMMAND CENTER | **Implemented** | Optimize | 5/5 | Composes registered reversible performance profiles (Safe Boost, Gaming, Competitive, Streaming, Low-End, Default Restore) with conflict checks, batch preview, DPAPI backup, read-back verification, and full session rollback. |
 | 4 | HyperBoost Score | COMMAND CENTER | **Implemented** | Dashboard | 6/6 | Calculates a timestamped, transparent six-component score from measured CPU and memory headroom, network sampling readiness, Windows GPU/driver readiness, system-volume free-space readiness, and bounded 24-hour System reliability events. Missing providers are excluded and coverage is reported. |
-| 5 | Activity & Notifications | COMMAND CENTER | **Implemented** | Notifications | 0/4 | Shows local notification history. Optional webhook delivery requires an explicit preview and consent. |
+| 5 | Activity & Notifications | COMMAND CENTER | **Limited** | Notifications | 0/4 | Shows bounded local alerts with persistent read state and filtering, journal action history, and CBS/Windows Update restart indicators. Broader system notices and per-subfeature UI qualification remain incomplete; optional webhook delivery requires explicit consent. |
 | 6 | AI Assistant | AI INTELLIGENCE | **Implemented** | AI Center | 0/4 | Opt-in NVIDIA-compatible BYOK HTTPS gateway with DPAPI key storage, model discovery, explicit data-sharing consent, offline fallback advisor, and registered-ActionId-only suggestions. |
 | 7 | AI Provider Center | AI INTELLIGENCE | **Implemented** | AI Center | 3/4 | Opt-in NVIDIA-compatible BYOK HTTPS gateway with DPAPI key storage, model discovery, explicit data-sharing consent, offline fallback advisor, and registered-ActionId-only suggestions. |
 | 8 | GPU AI Assistant | AI INTELLIGENCE | **Implemented** | GPU | 0/4 | NVIDIA/AMD/Intel detection, live NVIDIA nvidia-smi telemetry (utilization, VRAM pressure, clock, temperature) when present with explicit Unavailable fallback, shader cache inspection, and official vendor driver links. |

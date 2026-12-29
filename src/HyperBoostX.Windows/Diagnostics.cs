@@ -15,6 +15,45 @@ namespace HyperBoostX.Windows;
 
 public sealed class Diagnostics
 {
+    public static Task<DiagnosticReport> ScanPendingRestartAsync(CancellationToken token)=>Task.Run(() =>
+    {
+        token.ThrowIfCancellationRequested();
+        var facts=new List<Fact>();var findings=new List<Finding>();
+        try{PendingReboot(facts,findings);}
+        catch(Exception error) when(error is UnauthorizedAccessException or System.Security.SecurityException or IOException)
+        {facts.Add(new("Windows restart","Unavailable: "+error.GetType().Name,"CBS and Windows Update Registry","Unavailable","Unavailable"));}
+        token.ThrowIfCancellationRequested();
+        return new DiagnosticReport("Pending restart",DateTimeOffset.UtcNow,facts,findings);
+    },token);
+    public static Task<DiagnosticReport> ScanSystemNoticesAsync(CancellationToken token)=>Task.Run(() =>
+    {
+        token.ThrowIfCancellationRequested();
+        var facts=new List<Fact>
+        {
+            new("System notices scope","Latest 10 Critical/Error records per System and Application channel in the past 24 hours. Event message payloads are not read.","Windows Event Log","Methodology","Available")
+        };
+        const string query="*[System[(Level=1 or Level=2) and TimeCreated[timediff(@SystemTime) <= 86400000]]]";
+        foreach(var channel in new[]{"System","Application"})
+        {
+            token.ThrowIfCancellationRequested();
+            try
+            {
+                using var reader=new EventLogReader(new EventLogQuery(channel,PathType.LogName,query){ReverseDirection=true});
+                var count=0;
+                for(;count<10;count++)
+                {
+                    token.ThrowIfCancellationRequested();
+                    using var entry=reader.ReadEvent(TimeSpan.FromMilliseconds(500));
+                    if(entry is null)break;
+                    facts.Add(new($"{channel} · event {entry.Id}",$"{entry.TimeCreated:O} · {entry.ProviderName} · record {entry.RecordId}","Windows Event Log / "+channel,"Direct","Available"));
+                }
+                if(count==0)facts.Add(new(channel+" notices","No matching Critical/Error records observed in the bounded 24-hour query.","Windows Event Log / "+channel,"Direct","Available"));
+            }
+            catch(Exception error) when(error is EventLogException or UnauthorizedAccessException or System.Security.SecurityException)
+            {facts.Add(new(channel+" notices","Unavailable: "+error.GetType().Name,"Windows Event Log / "+channel,"Unavailable","Unavailable"));}
+        }
+        return new DiagnosticReport("System notices",DateTimeOffset.UtcNow,facts,[]);
+    },token);
     public static readonly string[] Centers=["Dashboard","Smart Scan","Optimize","Gaming","Processes","Hardware","GPU","Storage","Network","Startup","Apps","Devices","Security","Windows","Power","Creator","Reliability"];
     public static readonly string[] SmartScanScopes=["Full","Quick","Gaming","Hardware","Privacy","Drivers","Storage","Network"];
     private static readonly SemaphoreSlim WmiGate=new(2);
@@ -77,7 +116,7 @@ public sealed class Diagnostics
             case "Dashboard": case "Smart Scan":
                 await Query(@"root\cimv2","SELECT Caption,Version,BuildNumber,LastBootUpTime,FreePhysicalMemory,TotalVisibleMemorySize FROM Win32_OperatingSystem","Caption","Version","BuildNumber","LastBootUpTime","FreePhysicalMemory","TotalVisibleMemorySize");
                 await Query(@"root\cimv2","SELECT Name,NumberOfCores,NumberOfLogicalProcessors,LoadPercentage FROM Win32_Processor","Name","NumberOfCores","NumberOfLogicalProcessors","LoadPercentage");
-                Memory(facts);Drives(facts,findings);Power(facts);PendingReboot(facts,findings);
+                Memory(facts);Drives(facts,findings);Power(facts);facts.AddRange(PowerPolicyDiagnostics.ReadPowerPolicyAndSource());PendingReboot(facts,findings);
                 foreach(var action in RegistryAction.CreateAll().Where(a=>a.Info.Id.EndsWith("disable",StringComparison.Ordinal)))
                 {
                     try
@@ -226,7 +265,7 @@ public sealed class Diagnostics
                 await Query(@"root\cimv2","SELECT HotFixID,Description,InstalledOn FROM Win32_QuickFixEngineering","HotFixID","Description","InstalledOn");
                 PendingReboot(facts,findings);break;
             case "Power":
-                Power(facts);await Query(@"root\cimv2","SELECT Name,BatteryStatus,EstimatedChargeRemaining,EstimatedRunTime FROM Win32_Battery","Name","BatteryStatus","EstimatedChargeRemaining","EstimatedRunTime");
+                Power(facts);facts.AddRange(PowerPolicyDiagnostics.ReadPowerPolicyAndSource());await Query(@"root\cimv2","SELECT Name,BatteryStatus,EstimatedChargeRemaining,EstimatedRunTime FROM Win32_Battery","Name","BatteryStatus","EstimatedChargeRemaining","EstimatedRunTime");
                 facts.AddRange(StorageAndCreatorDiagnostics.ReadBatteryHealth());break;
             case "Creator":
                 RunningApps(facts,["obs","fl64","fl studio","ableton","rekordbox","premiere","afterfx","resolve","blender","reaper","voicemeeter"]);

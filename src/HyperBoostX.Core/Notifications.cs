@@ -6,21 +6,52 @@ namespace HyperBoostX.Core;
 
 public sealed record IntegrationSecrets(string NvidiaApiKey="",string DiscordWebhook="");
 public sealed record NotificationRateLimit(DateTimeOffset LastAttempt);
-public sealed record NotificationEvent(DateTimeOffset CreatedAt,string Category,string Code,string Delivery);
+public sealed record NotificationEvent(DateTimeOffset CreatedAt,string Category,string Code,string Delivery,string Id="",bool IsRead=false);
 public sealed class Notifications(DocumentStore store,HttpClient http)
 {
     private static readonly TimeSpan MinimumAttemptInterval=TimeSpan.FromMinutes(1);
     private readonly SemaphoreSlim _gate=new(1,1);
     public bool Enabled=>store.Read("notification-settings",false);
     public void SetEnabled(bool value)=>store.Update("notification-settings",false,_=>value);
-    public IReadOnlyList<NotificationEvent> History=>store.Read("notifications",new List<NotificationEvent>()).AsEnumerable().Reverse().ToArray();
+    public IReadOnlyList<NotificationEvent> History
+    {
+        get
+        {
+            var items=store.Read("notifications",new List<NotificationEvent>());
+            if(items.Any(item=>string.IsNullOrEmpty(item.Id)))
+                items=store.Update("notifications",new List<NotificationEvent>(),current=>current.Select(item=>string.IsNullOrEmpty(item.Id)?item with{Id=Guid.NewGuid().ToString("N")}:item).ToList());
+            return items.AsEnumerable().Reverse().ToArray();
+        }
+    }
+    public bool MarkRead(string id)
+    {
+        if(!Guid.TryParseExact(id,"N",out _))throw new HbxException("HBX-NOTIFY-0002: Invalid notification ID.");
+        var changed=false;
+        store.Update("notifications",new List<NotificationEvent>(),items=>
+        {
+            var index=items.FindIndex(item=>item.Id==id);
+            if(index<0||items[index].IsRead)return items;
+            items[index]=items[index] with{IsRead=true};changed=true;return items;
+        });
+        return changed;
+    }
+    public int MarkAllRead()
+    {
+        var count=0;
+        store.Update("notifications",new List<NotificationEvent>(),items=>items.Select(item=>
+        {
+            if(item.IsRead)return item;
+            count++;return item with{Id=string.IsNullOrEmpty(item.Id)?Guid.NewGuid().ToString("N"):item.Id,IsRead=true};
+        }).ToList());
+        return count;
+    }
     public static Uri ValidateWebhook(string text)
     {
         if(!Uri.TryCreate(text,UriKind.Absolute,out var uri)||uri.Scheme!="https"||!uri.IsDefaultPort||uri.Host!="discord.com"||uri.UserInfo!=""||uri.Query!=""||uri.Fragment!=""||
             !Regex.IsMatch(uri.AbsolutePath,@"^/api(?:/v\d+)?/webhooks/\d+/[A-Za-z0-9_-]+$"))throw new HbxException("HBX-NOTIFY-0001: Enter an HTTPS Discord webhook URL on discord.com.");
         return uri;
     }
-    private void Record(string category,string code,string delivery)=>store.Update("notifications",new List<NotificationEvent>(),items=>items.Append(new(DateTimeOffset.UtcNow,category,code,delivery)).TakeLast(200).ToList());
+    private void Record(string category,string code,string delivery)=>store.Update("notifications",new List<NotificationEvent>(),items=>items.Append(new(DateTimeOffset.UtcNow,category,code,delivery,Guid.NewGuid().ToString("N"))).TakeLast(200).ToList());
     public async Task<string> ReportAsync(string category,string code,bool test,CancellationToken token)
     {
         // Only bounded category/code metadata is transmitted. Never send exception text or system reports.

@@ -126,6 +126,13 @@
   "EnableErrorMetadataDelivery": "Permitir el envío de metadatos de errores (requiere consentimiento)",
   "SendConnectionTest": "Enviar prueba de conexión",
   "NotificationHistory": "Historial de notificaciones",
+  "UnreadOnly": "Solo no leídas",
+  "ActivityHistory": "Actividad de acciones y avisos del sistema",
+  "SystemNotices": "Avisos recientes del sistema Windows",
+  "RefreshActivity": "Actualizar actividad e indicadores de reinicio",
+  "ReadStatus": "Leída",
+  "MarkSelectedRead": "Marcar selección como leída",
+  "MarkAllRead": "Marcar todas como leídas",
   "Time": "Hora",
   "Category": "Categoría",
   "Code": "Código",
@@ -180,5 +187,13 @@
   "DeleteProfile": "Eliminar personalizado",
   "ExportProfile": "Exportar JSON",
   "ImportProfile": "Importar JSON",
-  "FilterActions": "Filtrar acciones..."
+  "FilterActions": "Filtrar acciones...",
+  "FilterProcesses": "Filtrar nombre de proceso o PID...",
+  "GpuAdapterSelectorTitle": "Selección de adaptador GPU y sensores vinculados",
+  "GpuAdapterSelectorIntro": "Seleccione un adaptador de pantalla detectado. Las lecturas del proveedor (uso, VRAM, reloj, temperatura) se vinculan estrictamente a la identidad del adaptador.",
+  "RefreshGpuAdapters": "Actualizar adaptadores GPU",
+  "WindowsOptionalFeaturesTitle": "Características opcionales de Windows (solo lectura)",
+  "WindowsOptionalFeaturesIntro": "Inspeccione las características opcionales mediante Win32_OptionalFeature sin modificar el estado del sistema.",
+  "InspectOptionalFeatures": "Inspeccionar características",
+  "ExportActivityHistory": "Exportar historial JSON"
 }

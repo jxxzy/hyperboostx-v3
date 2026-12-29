@@ -1,5 +1,19 @@
 # Changelog — HyperBoostX V3
 
+## Unreleased — development incomplete (2026-12-29)
+
+- Wired `PowerPolicyDiagnostics.ReadPowerPolicyAndSource()` (Win32 `GetSystemPowerStatus`, `PowerGetActiveScheme`, `PowerReadACValueIndex`, `PowerReadDCValueIndex`) into `Dashboard`, `Power`, and `CPU Turbo Diagnostics` with explicit desktop no-battery reporting.
+- Added dedicated **GPU Adapter Selector** (`GpuAdapterSelector` + `RefreshGpuAdaptersCommand`) bound strictly to matching NVIDIA adapter identity (`GPU Center` / `GPU AI Assistant`).
+- Added searchable **Process & Task Manager DataGrid** (`SafeProcessesGrid` + `ProcessSearch` + `SelectedProcessDetail`) synced with safe priority/affinity controls.
+- Exposed **Windows Optional Features** inspection button (`ScanOptionalFeaturesButton` on `Windows Optimization`) and **Activity & Notifications Export History JSON** (`ExportActivityHistoryCommand`).
+- Expanded `docs/IMPLEMENTATION_REFERENCE_CATALOG.md` with R01–R40 official Microsoft/.NET/vendor API mappings and updated all 6 localization packs to **197 keys** (100% parity).
+- Verified **254/254** Release tests on .NET 10 (`net10.0-windows` / SDK `10.0.405`), **0 vulnerable NuGet packages**, **73/73** published UI smoke routes, and portable ZIP smoke (`self-check`, `scan Power`, `scan GPU`).
+
+## Unreleased — development incomplete (2026-12-28)
+
+- Activity & Notifications now persists per-event read state, migrates older local events to stable IDs, supports search/unread filtering and mark-selected/all-read controls, shows bounded journal action history, reads CBS/Windows Update restart indicators, and displays bounded 24-hour Critical/Error System/Application Event Log notices on demand without changing Windows.
+- Corrected .NET 10 locked restore by declaring the supported `win-x64` runtime identifier. The remaining feature and release gates are not represented as external-only blockers.
+
 ## 3.0.0-rc2 (2026-12-28)
 
 ### Added

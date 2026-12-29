@@ -1359,7 +1359,6 @@ def main():
         ),
         (
             [
-                "proto.route.ui.command-center.activity-notifications",
                 "proto.route.ui.tools-settings.discord-webhook",
                 "proto.subfeature.ui.tools-settings.discord-webhook.001-connection",
                 "proto.subfeature.ui.tools-settings.discord-webhook.002-payload-preview",

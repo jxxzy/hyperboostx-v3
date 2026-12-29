@@ -64,7 +64,7 @@ public sealed class WorkerProcessTests
     {
         for(var directory=new DirectoryInfo(AppContext.BaseDirectory);directory is not null;directory=directory.Parent)
         {
-            var candidate=Path.Combine(directory.FullName,"src","HyperBoostX.Worker","bin","Release","net8.0-windows","HyperBoostX.Worker.exe");
+            var candidate=Path.Combine(directory.FullName,"src","HyperBoostX.Worker","bin","Release","net10.0-windows","HyperBoostX.Worker.exe");
             if(File.Exists(candidate))return candidate;
         }
         throw new FileNotFoundException("Release worker executable was not built.");

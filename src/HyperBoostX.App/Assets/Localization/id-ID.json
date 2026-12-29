@@ -126,6 +126,13 @@
   "EnableErrorMetadataDelivery": "Aktifkan pengiriman metadata error (memerlukan persetujuan privasi)",
   "SendConnectionTest": "Kirim uji koneksi",
   "NotificationHistory": "Riwayat notifikasi",
+  "UnreadOnly": "Hanya belum dibaca",
+  "ActivityHistory": "Aktivitas tindakan dan pemberitahuan sistem",
+  "SystemNotices": "Pemberitahuan sistem Windows terbaru",
+  "RefreshActivity": "Perbarui aktivitas dan indikator restart",
+  "ReadStatus": "Dibaca",
+  "MarkSelectedRead": "Tandai yang dipilih dibaca",
+  "MarkAllRead": "Tandai semua dibaca",
   "Time": "Waktu",
   "Category": "Kategori",
   "Code": "Kode",
@@ -180,5 +187,13 @@
   "DeleteProfile": "Hapus kustom",
   "ExportProfile": "Ekspor JSON",
   "ImportProfile": "Impor JSON",
-  "FilterActions": "Filter tindakan..."
+  "FilterActions": "Filter tindakan...",
+  "FilterProcesses": "Filter nama proses atau PID...",
+  "GpuAdapterSelectorTitle": "Pilihan Adapter GPU & Sensor Terikat",
+  "GpuAdapterSelectorIntro": "Pilih adapter tampilan yang terdeteksi. Pembacaan sensor vendor (utilisasi, VRAM, clock, suhu) terikat ketat pada identitas adapter yang cocok dan tidak pernah dicampur antar GPU.",
+  "RefreshGpuAdapters": "Segarkan adapter GPU",
+  "WindowsOptionalFeaturesTitle": "Fitur Opsional Windows (Baca-Saja)",
+  "WindowsOptionalFeaturesIntro": "Periksa fitur opsional Windows yang aktif atau nonaktif melalui Win32_OptionalFeature tanpa mengubah status sistem.",
+  "InspectOptionalFeatures": "Periksa fitur opsional",
+  "ExportActivityHistory": "Ekspor riwayat JSON"
 }
