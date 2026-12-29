@@ -29,3 +29,7 @@ HyperBoostX treats third-party tools as optional evidence sources or official ha
 ## UI surface
 
 The External Tools & Integrations panel is shown in Settings and Trust Center. It supports detection and displays status, publisher, version, path, and official URL. Import, launch, and removal actions must remain explicit, allowlisted, consented, and evidence-producing before they are enabled for a specific tool.
+
+## PresentMon live capture
+
+FPS & Frame Time now exposes a process selector based on current local processes, validates PID plus UTC start-time before capture, starts the detected PresentMon console with `--process_id`, `--output_file`, and a unique `--session_name`, and stops the same session with `--terminate_existing_session`. Capture output is written under the managed DPAPI/journal evidence root, parsed as PresentMon CSV (`MsBetweenPresents` support), and saved as a provenance-bearing report. Missing provider, changed PID identity, empty output, timeout, or malformed CSV is surfaced as failure/unavailable; HyperBoostX never fabricates FPS.

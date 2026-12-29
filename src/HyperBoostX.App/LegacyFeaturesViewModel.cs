@@ -24,6 +24,11 @@ public sealed partial class ShellViewModel
     public ObservableCollection<GameEntry> Games {get;}=[];
     public ObservableCollection<BenchmarkEntry> BenchmarkHistory {get;}=[];
     public ObservableCollection<ResearchTrial> ResearchHistory {get;}=[];
+    public ObservableCollection<PresentMonCapture.CaptureProcess> CaptureProcesses {get;}=[];
+    private PresentMonCapture.CaptureProcess? _selectedCaptureProcess;
+    private PresentMonCapture.CaptureSession? _captureSession;
+    public PresentMonCapture.CaptureProcess? SelectedCaptureProcess{get=>_selectedCaptureProcess;set{_selectedCaptureProcess=value;Notify();CommandManager.InvalidateRequerySuggested();}}
+    public string CaptureStatus{get;private set;}="No live PresentMon session.";
     private GameEntry? _selectedGame;
     public GameEntry? SelectedGame
     {
@@ -67,6 +72,9 @@ public sealed partial class ShellViewModel
     public ICommand StorageBenchmarkCommand{get;private set;}=null!;
     public ICommand ImportFrametimeCommand{get;private set;}=null!;
     public ICommand InspectFrameCaptureCommand{get;private set;}=null!;
+    public ICommand RefreshCaptureProcessesCommand{get;private set;}=null!;
+    public ICommand StartFrameCaptureCommand{get;private set;}=null!;
+    public ICommand StopFrameCaptureCommand{get;private set;}=null!;
     public ICommand AddResearchTrialCommand{get;private set;}=null!;
     public ICommand AnalyzeResearchCommand{get;private set;}=null!;
     public ICommand ImportResearchDatasetCommand{get;private set;}=null!;
@@ -87,6 +95,24 @@ public sealed partial class ShellViewModel
             var report=PresentMonCapture.Inspect();Runtime.Journal.SaveReport(report);Show(report);
             Status=report.Facts.FirstOrDefault(f=>f.Name=="Live capture provider")?.Value??"PresentMon availability inspected.";
         },()=>IsFrameTime||IsBenchmark);
+        RefreshCaptureProcessesCommand=new Command(() =>
+        {
+            CaptureProcesses.Clear();foreach(var process in PresentMonCapture.ListCaptureProcesses(Environment.ProcessId))CaptureProcesses.Add(process);
+            SelectedCaptureProcess=CaptureProcesses.FirstOrDefault();CaptureStatus=$"{CaptureProcesses.Count} process(es) available for validated capture.";Notify(nameof(CaptureStatus));
+        },()=>!Busy&&(IsFrameTime||IsBenchmark));
+        StartFrameCaptureCommand=new Command(()=>Run(async token=>
+        {
+            if(SelectedCaptureProcess is not {} target)throw new HbxException("Select a process before starting capture.");
+            if(!Confirm($"Start live PresentMon capture for {target.Name} (PID {target.Pid})? Capture output is written to the managed evidence directory and stopped only by the Stop button.","Start live frame capture"))return;
+            _captureSession=await PresentMonCapture.CaptureSession.StartAsync(target,Runtime.Journal.Root,token);
+            CaptureStatus=$"Live capture running · {target.Name} PID {target.Pid} · session {_captureSession.SessionId}";Notify(nameof(CaptureStatus));
+        }),()=>!Busy&&(IsFrameTime||IsBenchmark)&&SelectedCaptureProcess is not null&&_captureSession is null);
+        StopFrameCaptureCommand=new Command(()=>Run(async token=>
+        {
+            if(_captureSession is not {} session)return;
+            var report=await session.StopAsync(token);await session.DisposeAsync();_captureSession=null;Runtime.Journal.SaveReport(report);Show(report);
+            CaptureStatus=$"Capture stopped · {session.SessionId}";Notify(nameof(CaptureStatus));
+        }),()=>!Busy&&_captureSession is not null);
         AddResearchTrialCommand=new Command(()=>Run(_=>{var trial=Runtime.Research.Add(ResearchExperiment,ResearchWorkload,ResearchVariant,ResearchMetric,ParseNumber(ResearchValue),ResearchUnit,ResearchNotes);RefreshResearch();Status=$"Research trial {trial.Variant} saved locally.";return Task.CompletedTask;}),()=>!Busy&&IsResearchMode);
         AnalyzeResearchCommand=new Command(()=>Run(_=>{var report=Runtime.Research.Report(ResearchExperiment);Runtime.Journal.SaveReport(report);Show(report);Status="A/B/C/D experiment summary calculated from recorded trials.";return Task.CompletedTask;}),()=>!Busy&&IsResearchMode&&ResearchHistory.Any(t=>string.Equals(t.Experiment,ResearchExperiment,StringComparison.OrdinalIgnoreCase)));
         ImportResearchDatasetCommand=new Command(()=>Run(_=>

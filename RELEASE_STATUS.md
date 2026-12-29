@@ -185,3 +185,7 @@ Current branch publish passed `scripts/ui-smoke.ps1`: **73/73 routes**, Settings
 ### External Tools & Integrations — 2026-12-29
 
 Added an allowlisted registry/detection panel for 19 external evidence tools. It records local provenance/hash/version and license status; it does not silently install or run tools. HWiNFO is explicitly `License Required`. Full suite: **262/262 passed**.
+
+### PresentMon capture continuation — 2026-12-29
+
+Added a process-bound live capture session with PID/start-time validation, managed CSV evidence, official PresentMon session flags, stop/parse, and provenance report. Full suite: **263/263 passed**. Live capture remains environment-dependent on an installed PresentMon executable and active target process.

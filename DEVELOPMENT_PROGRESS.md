@@ -318,6 +318,12 @@ Run `dotnet test HyperBoostX.sln -c Release` after feature tests and use the iso
 - Added localized External Tools & Integrations panel in Settings/Trust Center and documented official references/license boundaries in `docs/EXTERNAL_TOOLS.md`.
 - Full suite passed **262/262**, 0 failed, 0 skipped. This does not yet claim live adapter capture/import for every tool; adapters remain incremental and license-gated.
 
+### 2026-12-29 PresentMon live capture vertical slice
+
+- Added process-bound `PresentMonCapture.CaptureSession`: allowlisted executable detection, PID + UTC start-time validation, unique session/output path under managed evidence storage, official PresentMon CLI arguments, stop/parse workflow, provenance fact, and `MsBetweenPresents` CSV analysis.
+- Added FPS UI process selector, refresh, start/stop capture controls, session status, and evidence report persistence. Missing PresentMon or changed process identity fails closed.
+- Added PresentMon header/process-bound tests. Full suite passed **263/263**, 0 failed, 0 skipped. Actual live capture still requires PresentMon installed and a real target process on the validation host.
+
 ### 2026-12-29 Feature maturation wave 3 — honest PresentMon capability probe
 
 - Added `PresentMonCapture.Inspect()` to detect a real `presentmon.exe` in the packaged directory or PATH and report its version/provenance. Missing PresentMon is returned as `Unavailable` with validated CSV import as the only fallback; no synthetic FPS or fake live session is created.

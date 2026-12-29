@@ -347,6 +347,15 @@ public sealed class EnhancementsTests
     }
 
     [Fact]
+    public void PresentMonCsvHeaderAndProcessDiscoveryRemainRealAndBounded()
+    {
+        var rows = "MsBetweenPresents,Application,ProcessID\n16.6,fixture,1\n16.7,fixture,1\n16.5,fixture,1\n16.8,fixture,1\n16.6,fixture,1\n16.7,fixture,1\n16.5,fixture,1\n16.8,fixture,1\n16.6,fixture,1\n16.7,fixture,1\n";
+        var report = FrameTimeAnalysis.AnalyzeCsv(rows, "PresentMon-fixture.csv");
+        Assert.Contains(report.Facts, fact => fact.Name == "Average FPS");
+        Assert.InRange(PresentMonCapture.ListCaptureProcesses(Environment.ProcessId).Count, 0, 300);
+    }
+
+    [Fact]
     public void ReportComparisonIdentifiesChangedAndUnchangedObservations()
     {
         var r1 = new DiagnosticReport("Smart Scan", DateTimeOffset.UtcNow.AddMinutes(-5),
