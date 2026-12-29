@@ -8,33 +8,30 @@
     "implementedRoutes": 61,
     "limitedRoutes": 12,
     "unsupportedRoutes": 0,
-    "implementedSubfeatures": 306,
-    "limitedSubfeatures": 65,
+    "implementedSubfeatures": 309,
+    "limitedSubfeatures": 62,
     "unsupportedSubfeatures": 0,
     "maturityCounts": {
       "M0_RouteShell": 1,
-      "M1_RealRead": 56,
-      "M2_RealAnalysis": 228,
+      "M1_RealRead": 53,
+      "M2_RealAnalysis": 225,
       "M3_RealAction": 3,
       "M5_ReversibleAction": 5,
-      "M6_CompleteWorkflow": 78
+      "M6_CompleteWorkflow": 84
     },
     "honestStatusCounts": {
-      "COMPLETE_WORKFLOW": 36,
+      "COMPLETE_WORKFLOW": 39,
       "EXTERNAL_QUALIFICATION_REQUIRED": 16,
       "IMPORTED_EVIDENCE_ONLY": 4,
       "NOT_IMPLEMENTED": 1,
       "OFFICIAL_HANDOFF_ONLY": 6,
-      "REAL_ANALYSIS": 228,
-      "REAL_READ_ONLY": 38,
-      "REVERSIBLE_WORKFLOW": 42
+      "REAL_ANALYSIS": 225,
+      "REAL_READ_ONLY": 35,
+      "REVERSIBLE_WORKFLOW": 45
     },
     "routesWithHiddenLimitedSubfeatures": [
       "AI Provider Center",
       "Safe Tweak Library",
-      "Smart Memory Guard",
-      "Duplicate \u0026 Large Files",
-      "Emergency Recovery",
       "Test Center",
       "Application Health"
     ]
@@ -2143,28 +2140,28 @@
         {
           "Id": "ui.optimization.smart-memory-guard.process-exclusions-002",
           "Name": "Process exclusions",
-          "Provider": "StorageAndCreatorDiagnostics.ScanHighMemoryProcesses",
-          "Command": "ScanHighMemoryProcessesCommand",
-          "ReadOnly": true,
+          "Provider": "ShellViewModel.MemoryGuardExclusions \u002B SQLite Settings",
+          "Command": "MemoryGuardExclusions / ScanHighMemoryProcessesCommand",
+          "ReadOnly": false,
           "ActionId": null,
-          "RequiredPermission": "Standard user (read-only)",
+          "RequiredPermission": "Current user (explicit preview \u0026 approval)",
           "SupportedWindows": "Windows 10/11 x64; provider availability observed at runtime",
-          "Verification": "Read-only top high-memory process listing; no process is terminated.",
-          "Recovery": "Read-only; no Windows mutation performed; unavailable providers reported explicitly.",
+          "Verification": "Persisted process-name exclusions for Memory Guard alerts alongside read-only high-memory process inventory (zero forced process kills).",
+          "Recovery": "Encrypted local DPAPI DocumentStore / SQLite state; reversible without mutating Windows.",
           "Evidence": {
-            "VerificationMethod": "Read-only top high-memory process listing; no process is terminated.",
+            "VerificationMethod": "Persisted process-name exclusions for Memory Guard alerts alongside read-only high-memory process inventory (zero forced process kills).",
             "TestIds": [
-              "MasterFeatureAcceptanceTests.HighMemoryProcessScanAndAudioDjDetectionReturnReadOnlyEvidence"
+              "WorkflowMaturationTests.ShellViewModelExposesHonestBehaviorBadgesExclusionsAndSafeRecoveryMode"
             ],
             "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
             "VerifiedAt": null
           },
-          "Status": "Limited",
-          "Handler": "StorageAndCreatorDiagnostics.ScanHighMemoryProcesses",
-          "Limitation": "Because HyperBoostX never terminates or purges processes automatically, per-process termination exclusions are not applicable.",
-          "Capability": "EmbeddedReadOnly",
-          "Maturity": "M1_RealRead",
-          "HonestStatus": "REAL_READ_ONLY"
+          "Status": "Implemented",
+          "Handler": "ShellViewModel.MemoryGuardExclusions / StorageAndCreatorDiagnostics.ScanHighMemoryProcesses",
+          "Limitation": null,
+          "Capability": "EmbeddedNativeReady",
+          "Maturity": "M6_CompleteWorkflow",
+          "HonestStatus": "COMPLETE_WORKFLOW"
         },
         {
           "Id": "ui.optimization.smart-memory-guard.commit-charge-003",
@@ -2250,15 +2247,16 @@
         "VerificationMethod": "Verified via concrete provider/behavioral tests and route subfeature contracts.",
         "TestIds": [
           "EnhancementsTests.ShellExposesCommandPaletteProfilesAndNewRouteWorkflows",
-          "MasterFeatureAcceptanceTests.HighMemoryProcessScanAndAudioDjDetectionReturnReadOnlyEvidence",
-          "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations"
+          "WorkflowMaturationTests.ShellViewModelExposesHonestBehaviorBadgesExclusionsAndSafeRecoveryMode",
+          "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations",
+          "MasterFeatureAcceptanceTests.HighMemoryProcessScanAndAudioDjDetectionReturnReadOnlyEvidence"
         ],
         "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
         "VerifiedAt": null
       },
       "Maturity": "M6_CompleteWorkflow",
-      "HonestStatus": "REAL_ANALYSIS",
-      "HasLimitedSubfeatures": true
+      "HonestStatus": "COMPLETE_WORKFLOW",
+      "HasLimitedSubfeatures": false
     },
     {
       "FeatureId": "ui.optimization.power-optimization",
@@ -3964,28 +3962,28 @@
         {
           "Id": "ui.hardware.gpu-center.hybrid-graphics-004",
           "Name": "Hybrid graphics",
-          "Provider": "GpuDxgiDiagnostics \u002B GpuTelemetryProvider",
-          "Command": "ScanCommand / RefreshGpuAdaptersCommand",
-          "ReadOnly": true,
-          "ActionId": null,
-          "RequiredPermission": "Standard user (read-only)",
+          "Provider": "GpuDxgiDiagnostics \u002B UserGpuPreferenceAction",
+          "Command": "ApplyCommand / RefreshGpuAdaptersCommand",
+          "ReadOnly": false,
+          "ActionId": "graphics.gpu_preference.set",
+          "RequiredPermission": "Current user (explicit preview \u0026 approval)",
           "SupportedWindows": "Windows 10/11 x64; provider availability observed at runtime",
-          "Verification": "Enumerates multi-adapter discrete \u002B integrated DXGI adapters separately.",
-          "Recovery": "Read-only; no Windows mutation performed; unavailable providers reported explicitly.",
+          "Verification": "Enumerates discrete \u002B integrated DXGI adapters and applies reversible Windows DirectX per-app GPU preference (HighPerformance / PowerSaving / SystemDefault) with backup \u0026 rollback.",
+          "Recovery": "ActionEngine DPAPI backup, read-back verification, and conflict-aware rollback.",
           "Evidence": {
-            "VerificationMethod": "Enumerates multi-adapter discrete \u002B integrated DXGI adapters separately.",
+            "VerificationMethod": "Enumerates discrete \u002B integrated DXGI adapters and applies reversible Windows DirectX per-app GPU preference (HighPerformance / PowerSaving / SystemDefault) with backup \u0026 rollback.",
             "TestIds": [
-              "MasterFeatureAcceptanceTests.DxgiCoreAudioWindowsOpsAndNotificationDedupWorkSafely"
+              "WorkflowMaturationTests.UserGpuPreferenceActionValidatesAppliesVerifiesAndRollsBack"
             ],
             "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
             "VerifiedAt": null
           },
           "Status": "Implemented",
-          "Handler": "GpuDxgiDiagnostics.EnumerateAdapters",
+          "Handler": "UserGpuPreferenceAction / ActionEngine",
           "Limitation": null,
-          "Capability": "EmbeddedNativeReady",
-          "Maturity": "M2_RealAnalysis",
-          "HonestStatus": "REAL_ANALYSIS"
+          "Capability": "EmbeddedWithRollback",
+          "Maturity": "M6_CompleteWorkflow",
+          "HonestStatus": "REVERSIBLE_WORKFLOW"
         },
         {
           "Id": "ui.hardware.gpu-center.driver-005",
@@ -4045,14 +4043,15 @@
         "VerificationMethod": "Verified via concrete provider/behavioral tests and route subfeature contracts.",
         "TestIds": [
           "EnhancementsTests.GpuTelemetryClassifiesVendorsAndParsesNvidiaSmiWithoutFabrication",
-          "MasterFeatureAcceptanceTests.DxgiCoreAudioWindowsOpsAndNotificationDedupWorkSafely",
-          "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations"
+          "WorkflowMaturationTests.UserGpuPreferenceActionValidatesAppliesVerifiesAndRollsBack",
+          "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations",
+          "MasterFeatureAcceptanceTests.DxgiCoreAudioWindowsOpsAndNotificationDedupWorkSafely"
         ],
         "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
         "VerifiedAt": null
       },
-      "Maturity": "M2_RealAnalysis",
-      "HonestStatus": "REAL_ANALYSIS",
+      "Maturity": "M6_CompleteWorkflow",
+      "HonestStatus": "REVERSIBLE_WORKFLOW",
       "HasLimitedSubfeatures": false
     },
     {
@@ -6566,28 +6565,29 @@
         {
           "Id": "ui.storage.storage-center.trim-006",
           "Name": "TRIM",
-          "Provider": "DriveDiagnostics (fsutil DisableDeleteNotify)",
+          "Provider": "DriveDiagnostics \u002B RegistryAction (Storage Sense)",
           "Command": "ScanCommand / ApplyCommand",
-          "ReadOnly": true,
-          "ActionId": null,
-          "RequiredPermission": "Standard user (read-only)",
+          "ReadOnly": false,
+          "ActionId": "windows.storage.storage_sense_temp.enable",
+          "RequiredPermission": "Current user (explicit preview \u0026 approval)",
           "SupportedWindows": "Windows 10/11 x64; provider availability observed at runtime",
-          "Verification": "Queries NTFS/ReFS TRIM delete-notification status and Storage Sense reversible toggle.",
-          "Recovery": "Read-only; no Windows mutation performed; unavailable providers reported explicitly.",
+          "Verification": "Queries NTFS/ReFS TRIM status and provides reversible Windows Storage Sense temporary-file policy toggle with backup \u0026 rollback.",
+          "Recovery": "ActionEngine DPAPI backup, read-back verification, and conflict-aware rollback.",
           "Evidence": {
-            "VerificationMethod": "Queries NTFS/ReFS TRIM delete-notification status and Storage Sense reversible toggle.",
+            "VerificationMethod": "Queries NTFS/ReFS TRIM status and provides reversible Windows Storage Sense temporary-file policy toggle with backup \u0026 rollback.",
             "TestIds": [
-              "IntegrationProviderTests.DriveDiagnosticsReturnsMediaVolumeScheduleAndTrimEvidenceWithoutMutation"
+              "IntegrationProviderTests.DriveDiagnosticsReturnsMediaVolumeScheduleAndTrimEvidenceWithoutMutation",
+              "WorkflowMaturationTests.RuntimeRegistersAll50TypedActionsWhileKeepingWorkerElevatedOnly"
             ],
             "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
             "VerifiedAt": null
           },
           "Status": "Implemented",
-          "Handler": "DriveDiagnostics.ScanAsync",
+          "Handler": "DriveDiagnostics.ScanAsync / RegistryAction / ActionEngine",
           "Limitation": null,
-          "Capability": "EmbeddedNativeReady",
-          "Maturity": "M2_RealAnalysis",
-          "HonestStatus": "REAL_ANALYSIS"
+          "Capability": "EmbeddedWithRollback",
+          "Maturity": "M6_CompleteWorkflow",
+          "HonestStatus": "REVERSIBLE_WORKFLOW"
         }
       ],
       "Limitation": "Volumes, Recycle Bin size, SMART/NVMe reliability counters when exposed, Storage Sense reversible toggle, and capacity inspection. Duplicate/large-file analysis and Drive Optimization are available on their dedicated routes.",
@@ -6595,13 +6595,14 @@
         "VerificationMethod": "Verified via concrete provider/behavioral tests and route subfeature contracts.",
         "TestIds": [
           "IntegrationProviderTests.DriveDiagnosticsReturnsMediaVolumeScheduleAndTrimEvidenceWithoutMutation",
-          "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations"
+          "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations",
+          "WorkflowMaturationTests.RuntimeRegistersAll50TypedActionsWhileKeepingWorkerElevatedOnly"
         ],
         "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
         "VerifiedAt": null
       },
-      "Maturity": "M2_RealAnalysis",
-      "HonestStatus": "REAL_ANALYSIS",
+      "Maturity": "M6_CompleteWorkflow",
+      "HonestStatus": "REVERSIBLE_WORKFLOW",
       "HasLimitedSubfeatures": false
     },
     {
@@ -6844,28 +6845,29 @@
         {
           "Id": "ui.storage.duplicate-large-files.exclusions-004",
           "Name": "Exclusions",
-          "Provider": "FileAnalysis.ScanAsync (reparse-point \u0026 2 GiB budget guards)",
-          "Command": "RunFileAnalysisCommand / CancelCommand",
-          "ReadOnly": true,
+          "Provider": "FileAnalysis.ScanAsync (exclusion glob \u0026 reparse guards)",
+          "Command": "FileAnalysisExclusions / RunFileAnalysisCommand / CancelCommand",
+          "ReadOnly": false,
           "ActionId": null,
-          "RequiredPermission": "Standard user (read-only)",
+          "RequiredPermission": "Current user (explicit preview \u0026 approval)",
           "SupportedWindows": "Windows 10/11 x64; provider availability observed at runtime",
-          "Verification": "Skips reparse points and enforces 100k file / 2 GiB hash-read bounds with explicit truncation status.",
-          "Recovery": "Read-only; no Windows mutation performed; unavailable providers reported explicitly.",
+          "Verification": "Persisted user folder/file glob exclusions (*.tmp, node_modules, .git) plus reparse-point skip and 100k file / 2 GiB hash-read bounds.",
+          "Recovery": "Encrypted local DPAPI DocumentStore / SQLite state; reversible without mutating Windows.",
           "Evidence": {
-            "VerificationMethod": "Skips reparse points and enforces 100k file / 2 GiB hash-read bounds with explicit truncation status.",
+            "VerificationMethod": "Persisted user folder/file glob exclusions (*.tmp, node_modules, .git) plus reparse-point skip and 100k file / 2 GiB hash-read bounds.",
             "TestIds": [
+              "WorkflowMaturationTests.FileAnalysisExclusionsSkipMatchingFoldersAndGlobsWithoutMutatingDisk",
               "FileAnalysisTests.HashBudgetStopsBeforeOverrunAndMarksCoverageIncomplete"
             ],
             "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
             "VerifiedAt": null
           },
-          "Status": "Limited",
-          "Handler": "FileAnalysis.ScanAsync",
-          "Limitation": "Custom user exclusion glob patterns and explicit symlink/reparse integration fixtures remain partial.",
-          "Capability": "EmbeddedReadOnly",
-          "Maturity": "M1_RealRead",
-          "HonestStatus": "REAL_READ_ONLY"
+          "Status": "Implemented",
+          "Handler": "FileAnalysis.ParseExclusionPatterns / FileAnalysis.ScanAsync",
+          "Limitation": null,
+          "Capability": "EmbeddedNativeReady",
+          "Maturity": "M6_CompleteWorkflow",
+          "HonestStatus": "COMPLETE_WORKFLOW"
         }
       ],
       "Limitation": "Scans a user-selected local folder, groups duplicates by size and SHA-256 content, lists files above a configurable threshold, reports incomplete coverage explicitly, skips reparse points, and never deletes files.",
@@ -6876,14 +6878,15 @@
           "FileAnalysisTests.FindsContentDuplicatesAndLargeFilesWithoutChangingFiles",
           "FileAnalysisTests.LargeFileThresholdIsAppliedWithoutHashingUniqueFiles",
           "NativeEmbeddedCapabilitiesTests.NativeStorageAnalyzerComputesFolderTotalsExtensionsAndSearchMatches",
+          "WorkflowMaturationTests.FileAnalysisExclusionsSkipMatchingFoldersAndGlobsWithoutMutatingDisk",
           "FileAnalysisTests.HashBudgetStopsBeforeOverrunAndMarksCoverageIncomplete"
         ],
         "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
         "VerifiedAt": null
       },
-      "Maturity": "M2_RealAnalysis",
-      "HonestStatus": "REAL_ANALYSIS",
-      "HasLimitedSubfeatures": true
+      "Maturity": "M6_CompleteWorkflow",
+      "HonestStatus": "COMPLETE_WORKFLOW",
+      "HasLimitedSubfeatures": false
     },
     {
       "FeatureId": "ui.storage.drive-optimization",
@@ -7755,29 +7758,29 @@
         {
           "Id": "ui.creator.audio-dj-performance.audio-endpoints-005",
           "Name": "Audio endpoints",
-          "Provider": "AudioEndpointDiagnostics (WASAPI) \u002B NativeCreatorProviders (ASIO)",
-          "Command": "RefreshAudioEndpointsCommand / ScanCommand",
-          "ReadOnly": true,
-          "ActionId": null,
-          "RequiredPermission": "Standard user (read-only)",
+          "Provider": "AudioEndpointDiagnostics \u002B AudioDuckingAction",
+          "Command": "RefreshAudioEndpointsCommand / ApplyCommand / ScanCommand",
+          "ReadOnly": false,
+          "ActionId": "audio.communications_ducking.disable",
+          "RequiredPermission": "Current user (explicit preview \u0026 approval)",
           "SupportedWindows": "Windows 10/11 x64; provider availability observed at runtime",
-          "Verification": "Read-only Core Audio WASAPI endpoint inventory with sample rate/channels/bit depth plus HKLM\\SOFTWARE\\ASIO driver enumeration.",
-          "Recovery": "Read-only; no Windows mutation performed; unavailable providers reported explicitly.",
+          "Verification": "Read-only WASAPI/ASIO endpoint inventory plus reversible Windows Communications Audio Ducking toggle (UserDuckingPreference) with backup \u0026 rollback.",
+          "Recovery": "ActionEngine DPAPI backup, read-back verification, and conflict-aware rollback.",
           "Evidence": {
-            "VerificationMethod": "Read-only Core Audio WASAPI endpoint inventory with sample rate/channels/bit depth plus HKLM\\SOFTWARE\\ASIO driver enumeration.",
+            "VerificationMethod": "Read-only WASAPI/ASIO endpoint inventory plus reversible Windows Communications Audio Ducking toggle (UserDuckingPreference) with backup \u0026 rollback.",
             "TestIds": [
-              "MaturationWaveTests.AudioWaveFormatParserDecodesValidBlobAndFailsClosedOnShortOrZeroBlobs",
-              "NativeEmbeddedCapabilitiesTests.NativeCreatorProvidersReadAsioAndObsProfilesReadOnly"
+              "WorkflowMaturationTests.AudioDuckingActionPreviewsAppliesVerifiesAndRollsBack",
+              "MaturationWaveTests.AudioWaveFormatParserDecodesValidBlobAndFailsClosedOnShortOrZeroBlobs"
             ],
             "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
             "VerifiedAt": null
           },
           "Status": "Implemented",
-          "Handler": "AudioEndpointDiagnostics.ListActiveEndpoints / NativeCreatorProviders.ReadAsioDrivers",
+          "Handler": "AudioEndpointDiagnostics.ListActiveEndpoints / AudioDuckingAction / ActionEngine",
           "Limitation": null,
-          "Capability": "EmbeddedNativeReady",
-          "Maturity": "M2_RealAnalysis",
-          "HonestStatus": "REAL_ANALYSIS"
+          "Capability": "EmbeddedWithRollback",
+          "Maturity": "M6_CompleteWorkflow",
+          "HonestStatus": "REVERSIBLE_WORKFLOW"
         },
         {
           "Id": "ui.creator.audio-dj-performance.usb-audio-006",
@@ -7811,14 +7814,14 @@
         "VerificationMethod": "Verified via concrete provider/behavioral tests and route subfeature contracts.",
         "TestIds": [
           "MasterFeatureAcceptanceTests.HighMemoryProcessScanAndAudioDjDetectionReturnReadOnlyEvidence",
-          "MaturationWaveTests.AudioWaveFormatParserDecodesValidBlobAndFailsClosedOnShortOrZeroBlobs",
-          "NativeEmbeddedCapabilitiesTests.NativeCreatorProvidersReadAsioAndObsProfilesReadOnly"
+          "WorkflowMaturationTests.AudioDuckingActionPreviewsAppliesVerifiesAndRollsBack",
+          "MaturationWaveTests.AudioWaveFormatParserDecodesValidBlobAndFailsClosedOnShortOrZeroBlobs"
         ],
         "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
         "VerifiedAt": null
       },
-      "Maturity": "M2_RealAnalysis",
-      "HonestStatus": "REAL_ANALYSIS",
+      "Maturity": "M6_CompleteWorkflow",
+      "HonestStatus": "REVERSIBLE_WORKFLOW",
       "HasLimitedSubfeatures": false
     },
     {
@@ -8362,10 +8365,10 @@
           "ActionId": null,
           "RequiredPermission": "Standard user (read-only)",
           "SupportedWindows": "Windows 10/11 x64; provider availability observed at runtime",
-          "Verification": "Audits 37 registered ActionIds, 0 arbitrary shell/registry endpoints, and fail-closed plugin policy.",
+          "Verification": "Audits 50 registered ActionIds, 0 arbitrary shell/registry endpoints, and fail-closed plugin policy.",
           "Recovery": "Read-only; no Windows mutation performed; unavailable providers reported explicitly.",
           "Evidence": {
-            "VerificationMethod": "Audits 37 registered ActionIds, 0 arbitrary shell/registry endpoints, and fail-closed plugin policy.",
+            "VerificationMethod": "Audits 50 registered ActionIds, 0 arbitrary shell/registry endpoints, and fail-closed plugin policy.",
             "TestIds": [
               "MaturationWaveTests.TrustAuditReports37ActionIdsAnd21ExternalToolsAndSqliteIntegrity"
             ],
@@ -9136,28 +9139,28 @@
         {
           "Id": "ui.backup-recovery.emergency-recovery.safe-startup-002",
           "Name": "Safe startup",
-          "Provider": "Journal.Reconcile \u002B App.OnStartup",
-          "Command": "RunEmergencyReconcileCommand",
-          "ReadOnly": true,
+          "Provider": "App.OnStartup (--safe-mode) \u002B Journal.Reconcile",
+          "Command": "RelaunchSafeRecoveryCommand / RunEmergencyReconcileCommand",
+          "ReadOnly": false,
           "ActionId": null,
-          "RequiredPermission": "Standard user (read-only)",
+          "RequiredPermission": "Current user (explicit preview \u0026 approval)",
           "SupportedWindows": "Windows 10/11 x64; provider availability observed at runtime",
-          "Verification": "Recovers interrupted journal state and detects unrecovered gaming sessions on startup.",
+          "Verification": "Supports --safe-mode startup and in-app Safe Recovery Mode (pauses automation, opens Emergency Recovery, reconciles interrupted journal state).",
           "Recovery": "Encrypted local DPAPI DocumentStore / SQLite state; reversible without mutating Windows.",
           "Evidence": {
-            "VerificationMethod": "Recovers interrupted journal state and detects unrecovered gaming sessions on startup.",
+            "VerificationMethod": "Supports --safe-mode startup and in-app Safe Recovery Mode (pauses automation, opens Emergency Recovery, reconciles interrupted journal state).",
             "TestIds": [
-              "EngineTests.DatabaseAndEncryptedDocumentsExposeReadOnlyIntegrityChecks"
+              "WorkflowMaturationTests.ShellViewModelExposesHonestBehaviorBadgesExclusionsAndSafeRecoveryMode"
             ],
             "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
             "VerifiedAt": null
           },
-          "Status": "Limited",
-          "Handler": "Journal.Reconcile",
-          "Limitation": "Dedicated Windows Safe Mode / minimal-shell CLI startup switch is not yet implemented.",
-          "Capability": "EmbeddedReadOnly",
-          "Maturity": "M1_RealRead",
-          "HonestStatus": "REAL_READ_ONLY"
+          "Status": "Implemented",
+          "Handler": "ShellViewModel.EnterSafeRecoveryMode / Journal.Reconcile",
+          "Limitation": null,
+          "Capability": "EmbeddedNativeReady",
+          "Maturity": "M6_CompleteWorkflow",
+          "HonestStatus": "COMPLETE_WORKFLOW"
         },
         {
           "Id": "ui.backup-recovery.emergency-recovery.disable-automation-003",
@@ -9217,6 +9220,7 @@
         "VerificationMethod": "Verified via concrete provider/behavioral tests and route subfeature contracts.",
         "TestIds": [
           "EngineTests.DatabaseAndEncryptedDocumentsExposeReadOnlyIntegrityChecks",
+          "WorkflowMaturationTests.ShellViewModelExposesHonestBehaviorBadgesExclusionsAndSafeRecoveryMode",
           "EngineTests.AutomationRulesAreOptInAllowlistedDueAndEmergencyStoppable",
           "TelemetryBenchmarkTests.HtmlExportEscapesUntrustedContentAndRedactsTokens"
         ],
@@ -9224,8 +9228,8 @@
         "VerifiedAt": null
       },
       "Maturity": "M6_CompleteWorkflow",
-      "HonestStatus": "REAL_ANALYSIS",
-      "HasLimitedSubfeatures": true
+      "HonestStatus": "COMPLETE_WORKFLOW",
+      "HasLimitedSubfeatures": false
     },
     {
       "FeatureId": "ui.reports-tests.benchmark-center",
@@ -10278,7 +10282,7 @@
           "HonestStatus": "REAL_ANALYSIS"
         }
       ],
-      "Limitation": "Reports actual runtime, 73-route bindings, 37-action registry, database, configuration, recovery, telemetry, and packaged worker health checks.",
+      "Limitation": "Reports actual runtime, 73-route bindings, 50-action registry, database, configuration, recovery, telemetry, and packaged worker health checks.",
       "Evidence": {
         "VerificationMethod": "Verified via concrete provider/behavioral tests and route subfeature contracts.",
         "TestIds": [

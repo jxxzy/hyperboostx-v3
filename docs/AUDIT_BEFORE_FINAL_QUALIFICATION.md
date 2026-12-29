@@ -23,20 +23,17 @@ To eliminate overclaiming, HyperBoostX V3 explicitly distinguishes **what each r
 
 ---
 
-## 2. Explicit Disclosure of the 10 `Limited` Subfeatures Inside Routes Previously Labeled `Implemented`
+## 2. Explicit Disclosure of Remaining `Limited` Subfeatures Inside Routes Previously Labeled `Implemented`
 
-Per strict audit transparency, these **10 subfeatures** remain `Limited` even though their parent route contains working native features (never hidden):
+Three previously hidden Limited subfeatures (`Smart Memory Guard / Process exclusions`, `Duplicate & Large Files / Exclusions`, and `Emergency Recovery / Safe startup`) have now been upgraded to real native `COMPLETE_WORKFLOW` implementations with tests and UI controls. The remaining **7 subfeatures across 4 routes** stay transparently disclosed:
 
 1. `AI Provider Center` / `Managed gateway` — `NOT_IMPLEMENTED` (BYOK HTTPS & offline advisor only).
 2. `Safe Tweak Library` / `Memory tweaks` — `REAL_READ_ONLY` (forced standby RAM purge & silent process kills intentionally prohibited by Safety Contract).
 3. `Safe Tweak Library` / `Repair` — `EXTERNAL_QUALIFICATION_REQUIRED` (elevated repair mutations require disposable VM qualification).
-4. `Smart Memory Guard` / `Process exclusions` — `REAL_READ_ONLY` (no automatic process termination exists to exclude).
-5. `Duplicate & Large Files` / `Exclusions` — `REAL_READ_ONLY` (bounded scan & reparse skip exist; custom glob exclusion editor partial).
-6. `Emergency Recovery` / `Safe startup` — `REAL_READ_ONLY` (dedicated Windows Safe Mode CLI switch not yet implemented).
-7. `Test Center` / `AI` — `OFFICIAL_HANDOFF_ONLY` (explicit user-triggered consent button only; never probes silently).
-8. `Test Center` / `Webhook` — `OFFICIAL_HANDOFF_ONLY` (explicit user-triggered consent button only; never sends silently).
-9. `Application Health` / `Worker status` — `EXTERNAL_QUALIFICATION_REQUIRED` (non-elevated worker verified; cross-elevation UAC IPC requires disposable VM).
-10. `Application Health` / `File integrity` — `EXTERNAL_QUALIFICATION_REQUIRED` (requires production Authenticode certificate + signed manifest `BLK-SIGN-001`).
+4. `Test Center` / `AI` — `OFFICIAL_HANDOFF_ONLY` (explicit user-triggered consent button `Test AI Provider (Explicit Consent)` added to `TestCenterPanel.xaml`; never probes silently).
+5. `Test Center` / `Webhook` — `OFFICIAL_HANDOFF_ONLY` (explicit user-triggered consent button `Test Webhook (Explicit Consent)` added to `TestCenterPanel.xaml`; never sends silently).
+6. `Application Health` / `Worker status` — `EXTERNAL_QUALIFICATION_REQUIRED` (non-elevated worker verified; cross-elevation UAC IPC requires disposable VM).
+7. `Application Health` / `File integrity` — `EXTERNAL_QUALIFICATION_REQUIRED` (requires production Authenticode certificate + signed manifest `BLK-SIGN-001`).
 
 ---
 

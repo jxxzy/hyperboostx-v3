@@ -226,7 +226,7 @@ public sealed class MasterFeatureAcceptanceTests
         Assert.Equal(8, Diagnostics.SmartScanScopes.Length);
         Assert.Contains("Gaming", Diagnostics.SmartScanScopes);
         Assert.Contains("Privacy", Diagnostics.SmartScanScopes);
-        Assert.Equal(26, RegistryAction.CreateAll().Count());
+        Assert.Equal(36, RegistryAction.CreateAll().Count());
     }
 
     [Fact]

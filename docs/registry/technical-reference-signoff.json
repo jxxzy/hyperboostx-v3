@@ -14,9 +14,9 @@
   "menusCovered": 73,
   "deletedRequirements": 0,
   "statusCounts": {
-    "IMPLEMENTED_CODE": 106,
+    "IMPLEMENTED_CODE": 92,
     "LIMITED_WITH_GUARD": 60,
-    "RUNTIME_VERIFIED": 199
+    "RUNTIME_VERIFIED": 213
   },
   "assignments": [
     {
@@ -2647,12 +2647,12 @@
       "reviewStage": "API_REVIEWED",
       "routeSupport": "Implemented",
       "routeMaturity": "M6_CompleteWorkflow",
-      "hasLimitedSubfeatures": true,
+      "hasLimitedSubfeatures": false,
       "providers": [
         "Diagnostics.Memory (GlobalMemoryStatusEx)",
         "LiveTelemetryViewModel + DocumentStore",
         "LiveTelemetryViewModel + SQLite Settings",
-        "StorageAndCreatorDiagnostics.ScanHighMemoryProcesses"
+        "ShellViewModel.MemoryGuardExclusions + SQLite Settings"
       ],
       "handlers": [
         "Diagnostics.Memory / StorageAndCreatorDiagnostics.ScanHighMemoryProcesses",
@@ -2664,17 +2664,18 @@
         "ClearMemoryAlertsCommand / MemoryGuardEnabled",
         "MemoryGuardCooldownMinutes",
         "MemoryGuardEnabled / MemoryGuardThreshold",
-        "ScanCommand / ScanHighMemoryProcessesCommand"
+        "MemoryGuardExclusions / ScanHighMemoryProcessesCommand"
       ],
       "actionIds": [],
       "testIds": [
         "EnhancementsTests.ShellExposesCommandPaletteProfilesAndNewRouteWorkflows",
         "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations",
-        "MasterFeatureAcceptanceTests.HighMemoryProcessScanAndAudioDjDetectionReturnReadOnlyEvidence"
+        "MasterFeatureAcceptanceTests.HighMemoryProcessScanAndAudioDjDetectionReturnReadOnlyEvidence",
+        "WorkflowMaturationTests.ShellViewModelExposesHonestBehaviorBadgesExclusionsAndSafeRecoveryMode"
       ],
       "licenseAndSafetyDecision": "Microsoft Official Windows API / Documentation — Native Win32/CIM/COM/ETW or official Windows handoff",
       "windowsSupport": "Windows 10/11 x64 (runtime probe with honest HardwareUnavailable/PermissionRequired)",
-      "signoffStatus": "IMPLEMENTED_CODE"
+      "signoffStatus": "RUNTIME_VERIFIED"
     },
     {
       "assignmentId": "ref.14.02.commit",
@@ -2689,12 +2690,12 @@
       "reviewStage": "API_REVIEWED",
       "routeSupport": "Implemented",
       "routeMaturity": "M6_CompleteWorkflow",
-      "hasLimitedSubfeatures": true,
+      "hasLimitedSubfeatures": false,
       "providers": [
         "Diagnostics.Memory (GlobalMemoryStatusEx)",
         "LiveTelemetryViewModel + DocumentStore",
         "LiveTelemetryViewModel + SQLite Settings",
-        "StorageAndCreatorDiagnostics.ScanHighMemoryProcesses"
+        "ShellViewModel.MemoryGuardExclusions + SQLite Settings"
       ],
       "handlers": [
         "Diagnostics.Memory / StorageAndCreatorDiagnostics.ScanHighMemoryProcesses",
@@ -2706,17 +2707,18 @@
         "ClearMemoryAlertsCommand / MemoryGuardEnabled",
         "MemoryGuardCooldownMinutes",
         "MemoryGuardEnabled / MemoryGuardThreshold",
-        "ScanCommand / ScanHighMemoryProcessesCommand"
+        "MemoryGuardExclusions / ScanHighMemoryProcessesCommand"
       ],
       "actionIds": [],
       "testIds": [
         "EnhancementsTests.ShellExposesCommandPaletteProfilesAndNewRouteWorkflows",
         "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations",
-        "MasterFeatureAcceptanceTests.HighMemoryProcessScanAndAudioDjDetectionReturnReadOnlyEvidence"
+        "MasterFeatureAcceptanceTests.HighMemoryProcessScanAndAudioDjDetectionReturnReadOnlyEvidence",
+        "WorkflowMaturationTests.ShellViewModelExposesHonestBehaviorBadgesExclusionsAndSafeRecoveryMode"
       ],
       "licenseAndSafetyDecision": "Microsoft Official Windows API / Documentation — Native Win32/CIM/COM/ETW or official Windows handoff",
       "windowsSupport": "Windows 10/11 x64 (runtime probe with honest HardwareUnavailable/PermissionRequired)",
-      "signoffStatus": "IMPLEMENTED_CODE"
+      "signoffStatus": "RUNTIME_VERIFIED"
     },
     {
       "assignmentId": "ref.14.03.proc",
@@ -2731,12 +2733,12 @@
       "reviewStage": "API_REVIEWED",
       "routeSupport": "Implemented",
       "routeMaturity": "M6_CompleteWorkflow",
-      "hasLimitedSubfeatures": true,
+      "hasLimitedSubfeatures": false,
       "providers": [
         "Diagnostics.Memory (GlobalMemoryStatusEx)",
         "LiveTelemetryViewModel + DocumentStore",
         "LiveTelemetryViewModel + SQLite Settings",
-        "StorageAndCreatorDiagnostics.ScanHighMemoryProcesses"
+        "ShellViewModel.MemoryGuardExclusions + SQLite Settings"
       ],
       "handlers": [
         "Diagnostics.Memory / StorageAndCreatorDiagnostics.ScanHighMemoryProcesses",
@@ -2748,17 +2750,18 @@
         "ClearMemoryAlertsCommand / MemoryGuardEnabled",
         "MemoryGuardCooldownMinutes",
         "MemoryGuardEnabled / MemoryGuardThreshold",
-        "ScanCommand / ScanHighMemoryProcessesCommand"
+        "MemoryGuardExclusions / ScanHighMemoryProcessesCommand"
       ],
       "actionIds": [],
       "testIds": [
         "EnhancementsTests.ShellExposesCommandPaletteProfilesAndNewRouteWorkflows",
         "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations",
-        "MasterFeatureAcceptanceTests.HighMemoryProcessScanAndAudioDjDetectionReturnReadOnlyEvidence"
+        "MasterFeatureAcceptanceTests.HighMemoryProcessScanAndAudioDjDetectionReturnReadOnlyEvidence",
+        "WorkflowMaturationTests.ShellViewModelExposesHonestBehaviorBadgesExclusionsAndSafeRecoveryMode"
       ],
       "licenseAndSafetyDecision": "Microsoft Official Windows API / Documentation — Native Win32/CIM/COM/ETW or official Windows handoff",
       "windowsSupport": "Windows 10/11 x64 (runtime probe with honest HardwareUnavailable/PermissionRequired)",
-      "signoffStatus": "IMPLEMENTED_CODE"
+      "signoffStatus": "RUNTIME_VERIFIED"
     },
     {
       "assignmentId": "ref.14.04.timer",
@@ -2773,12 +2776,12 @@
       "reviewStage": "API_REVIEWED",
       "routeSupport": "Implemented",
       "routeMaturity": "M6_CompleteWorkflow",
-      "hasLimitedSubfeatures": true,
+      "hasLimitedSubfeatures": false,
       "providers": [
         "Diagnostics.Memory (GlobalMemoryStatusEx)",
         "LiveTelemetryViewModel + DocumentStore",
         "LiveTelemetryViewModel + SQLite Settings",
-        "StorageAndCreatorDiagnostics.ScanHighMemoryProcesses"
+        "ShellViewModel.MemoryGuardExclusions + SQLite Settings"
       ],
       "handlers": [
         "Diagnostics.Memory / StorageAndCreatorDiagnostics.ScanHighMemoryProcesses",
@@ -2790,17 +2793,18 @@
         "ClearMemoryAlertsCommand / MemoryGuardEnabled",
         "MemoryGuardCooldownMinutes",
         "MemoryGuardEnabled / MemoryGuardThreshold",
-        "ScanCommand / ScanHighMemoryProcessesCommand"
+        "MemoryGuardExclusions / ScanHighMemoryProcessesCommand"
       ],
       "actionIds": [],
       "testIds": [
         "EnhancementsTests.ShellExposesCommandPaletteProfilesAndNewRouteWorkflows",
         "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations",
-        "MasterFeatureAcceptanceTests.HighMemoryProcessScanAndAudioDjDetectionReturnReadOnlyEvidence"
+        "MasterFeatureAcceptanceTests.HighMemoryProcessScanAndAudioDjDetectionReturnReadOnlyEvidence",
+        "WorkflowMaturationTests.ShellViewModelExposesHonestBehaviorBadgesExclusionsAndSafeRecoveryMode"
       ],
       "licenseAndSafetyDecision": "Microsoft Official Windows API / Documentation — Native Win32/CIM/COM/ETW or official Windows handoff",
       "windowsSupport": "Windows 10/11 x64 (runtime probe with honest HardwareUnavailable/PermissionRequired)",
-      "signoffStatus": "IMPLEMENTED_CODE"
+      "signoffStatus": "RUNTIME_VERIFIED"
     },
     {
       "assignmentId": "ref.14.05.cancel",
@@ -2815,12 +2819,12 @@
       "reviewStage": "API_REVIEWED",
       "routeSupport": "Implemented",
       "routeMaturity": "M6_CompleteWorkflow",
-      "hasLimitedSubfeatures": true,
+      "hasLimitedSubfeatures": false,
       "providers": [
         "Diagnostics.Memory (GlobalMemoryStatusEx)",
         "LiveTelemetryViewModel + DocumentStore",
         "LiveTelemetryViewModel + SQLite Settings",
-        "StorageAndCreatorDiagnostics.ScanHighMemoryProcesses"
+        "ShellViewModel.MemoryGuardExclusions + SQLite Settings"
       ],
       "handlers": [
         "Diagnostics.Memory / StorageAndCreatorDiagnostics.ScanHighMemoryProcesses",
@@ -2832,17 +2836,18 @@
         "ClearMemoryAlertsCommand / MemoryGuardEnabled",
         "MemoryGuardCooldownMinutes",
         "MemoryGuardEnabled / MemoryGuardThreshold",
-        "ScanCommand / ScanHighMemoryProcessesCommand"
+        "MemoryGuardExclusions / ScanHighMemoryProcessesCommand"
       ],
       "actionIds": [],
       "testIds": [
         "EnhancementsTests.ShellExposesCommandPaletteProfilesAndNewRouteWorkflows",
         "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations",
-        "MasterFeatureAcceptanceTests.HighMemoryProcessScanAndAudioDjDetectionReturnReadOnlyEvidence"
+        "MasterFeatureAcceptanceTests.HighMemoryProcessScanAndAudioDjDetectionReturnReadOnlyEvidence",
+        "WorkflowMaturationTests.ShellViewModelExposesHonestBehaviorBadgesExclusionsAndSafeRecoveryMode"
       ],
       "licenseAndSafetyDecision": "Microsoft Official Windows API / Documentation — Native Win32/CIM/COM/ETW or official Windows handoff",
       "windowsSupport": "Windows 10/11 x64 (runtime probe with honest HardwareUnavailable/PermissionRequired)",
-      "signoffStatus": "IMPLEMENTED_CODE"
+      "signoffStatus": "RUNTIME_VERIFIED"
     },
     {
       "assignmentId": "ref.15.01.powercfg",
@@ -4831,28 +4836,32 @@
       "sourceValidationResult": "OPENED",
       "reviewStage": "LICENSE_REVIEWED",
       "routeSupport": "Implemented",
-      "routeMaturity": "M2_RealAnalysis",
+      "routeMaturity": "M6_CompleteWorkflow",
       "hasLimitedSubfeatures": false,
       "providers": [
         "GpuDxgiDiagnostics + GpuTelemetryProvider",
+        "GpuDxgiDiagnostics + UserGpuPreferenceAction",
         "GpuTelemetryProvider (PCI 0x1002 + Win32_VideoController)",
-        "GpuTelemetryProvider (PCI 0x10DE + nvidia-smi)",
-        "GpuTelemetryProvider (PCI 0x8086 + Win32_VideoController)"
+        "GpuTelemetryProvider (PCI 0x10DE + nvidia-smi)"
       ],
       "handlers": [
         "Diagnostics.ScanAsync",
-        "GpuDxgiDiagnostics.EnumerateAdapters",
         "GpuDxgiDiagnostics.ToFacts / GpuTelemetryProvider.ReadNvidiaSensorsAsync",
-        "GpuTelemetryProvider.DetectAdapters"
+        "GpuTelemetryProvider.DetectAdapters",
+        "GpuTelemetryProvider.DetectAdapters / ReadNvidiaSensorsAsync"
       ],
       "commands": [
+        "ApplyCommand / RefreshGpuAdaptersCommand",
         "ScanCommand / RefreshGpuAdaptersCommand"
       ],
-      "actionIds": [],
+      "actionIds": [
+        "graphics.gpu_preference.set"
+      ],
       "testIds": [
         "EnhancementsTests.GpuTelemetryClassifiesVendorsAndParsesNvidiaSmiWithoutFabrication",
         "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations",
-        "MasterFeatureAcceptanceTests.DxgiCoreAudioWindowsOpsAndNotificationDedupWorkSafely"
+        "MasterFeatureAcceptanceTests.DxgiCoreAudioWindowsOpsAndNotificationDedupWorkSafely",
+        "WorkflowMaturationTests.UserGpuPreferenceActionValidatesAppliesVerifiesAndRollsBack"
       ],
       "licenseAndSafetyDecision": "Official Legal Open-Source / Dynamic-Load SDK (MIT / MPL-2.0 / Dynamic Driver ABI) — Natively Integrated; zero proprietary drivers bundled",
       "windowsSupport": "Windows 10/11 x64 (runtime probe with honest HardwareUnavailable/PermissionRequired)",
@@ -4870,28 +4879,32 @@
       "sourceValidationResult": "OPENED",
       "reviewStage": "LICENSE_REVIEWED",
       "routeSupport": "Implemented",
-      "routeMaturity": "M2_RealAnalysis",
+      "routeMaturity": "M6_CompleteWorkflow",
       "hasLimitedSubfeatures": false,
       "providers": [
         "GpuDxgiDiagnostics + GpuTelemetryProvider",
+        "GpuDxgiDiagnostics + UserGpuPreferenceAction",
         "GpuTelemetryProvider (PCI 0x1002 + Win32_VideoController)",
-        "GpuTelemetryProvider (PCI 0x10DE + nvidia-smi)",
-        "GpuTelemetryProvider (PCI 0x8086 + Win32_VideoController)"
+        "GpuTelemetryProvider (PCI 0x10DE + nvidia-smi)"
       ],
       "handlers": [
         "Diagnostics.ScanAsync",
-        "GpuDxgiDiagnostics.EnumerateAdapters",
         "GpuDxgiDiagnostics.ToFacts / GpuTelemetryProvider.ReadNvidiaSensorsAsync",
-        "GpuTelemetryProvider.DetectAdapters"
+        "GpuTelemetryProvider.DetectAdapters",
+        "GpuTelemetryProvider.DetectAdapters / ReadNvidiaSensorsAsync"
       ],
       "commands": [
+        "ApplyCommand / RefreshGpuAdaptersCommand",
         "ScanCommand / RefreshGpuAdaptersCommand"
       ],
-      "actionIds": [],
+      "actionIds": [
+        "graphics.gpu_preference.set"
+      ],
       "testIds": [
         "EnhancementsTests.GpuTelemetryClassifiesVendorsAndParsesNvidiaSmiWithoutFabrication",
         "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations",
-        "MasterFeatureAcceptanceTests.DxgiCoreAudioWindowsOpsAndNotificationDedupWorkSafely"
+        "MasterFeatureAcceptanceTests.DxgiCoreAudioWindowsOpsAndNotificationDedupWorkSafely",
+        "WorkflowMaturationTests.UserGpuPreferenceActionValidatesAppliesVerifiesAndRollsBack"
       ],
       "licenseAndSafetyDecision": "Official Legal Open-Source / Dynamic-Load SDK (MIT / MPL-2.0 / Dynamic Driver ABI) — Natively Integrated; zero proprietary drivers bundled",
       "windowsSupport": "Windows 10/11 x64 (runtime probe with honest HardwareUnavailable/PermissionRequired)",
@@ -4909,28 +4922,32 @@
       "sourceValidationResult": "REPOSITORY_OPENED_DETAILS_UNREVIEWED",
       "reviewStage": "LICENSE_REVIEWED",
       "routeSupport": "Implemented",
-      "routeMaturity": "M2_RealAnalysis",
+      "routeMaturity": "M6_CompleteWorkflow",
       "hasLimitedSubfeatures": false,
       "providers": [
         "GpuDxgiDiagnostics + GpuTelemetryProvider",
+        "GpuDxgiDiagnostics + UserGpuPreferenceAction",
         "GpuTelemetryProvider (PCI 0x1002 + Win32_VideoController)",
-        "GpuTelemetryProvider (PCI 0x10DE + nvidia-smi)",
-        "GpuTelemetryProvider (PCI 0x8086 + Win32_VideoController)"
+        "GpuTelemetryProvider (PCI 0x10DE + nvidia-smi)"
       ],
       "handlers": [
         "Diagnostics.ScanAsync",
-        "GpuDxgiDiagnostics.EnumerateAdapters",
         "GpuDxgiDiagnostics.ToFacts / GpuTelemetryProvider.ReadNvidiaSensorsAsync",
-        "GpuTelemetryProvider.DetectAdapters"
+        "GpuTelemetryProvider.DetectAdapters",
+        "GpuTelemetryProvider.DetectAdapters / ReadNvidiaSensorsAsync"
       ],
       "commands": [
+        "ApplyCommand / RefreshGpuAdaptersCommand",
         "ScanCommand / RefreshGpuAdaptersCommand"
       ],
-      "actionIds": [],
+      "actionIds": [
+        "graphics.gpu_preference.set"
+      ],
       "testIds": [
         "EnhancementsTests.GpuTelemetryClassifiesVendorsAndParsesNvidiaSmiWithoutFabrication",
         "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations",
-        "MasterFeatureAcceptanceTests.DxgiCoreAudioWindowsOpsAndNotificationDedupWorkSafely"
+        "MasterFeatureAcceptanceTests.DxgiCoreAudioWindowsOpsAndNotificationDedupWorkSafely",
+        "WorkflowMaturationTests.UserGpuPreferenceActionValidatesAppliesVerifiesAndRollsBack"
       ],
       "licenseAndSafetyDecision": "Open-Source Reference / Clean-Room Native Equivalent — External app optional only (MayBundle=false)",
       "windowsSupport": "Windows 10/11 x64 (runtime probe with honest HardwareUnavailable/PermissionRequired)",
@@ -4948,28 +4965,32 @@
       "sourceValidationResult": "OPENED",
       "reviewStage": "API_REVIEWED",
       "routeSupport": "Implemented",
-      "routeMaturity": "M2_RealAnalysis",
+      "routeMaturity": "M6_CompleteWorkflow",
       "hasLimitedSubfeatures": false,
       "providers": [
         "GpuDxgiDiagnostics + GpuTelemetryProvider",
+        "GpuDxgiDiagnostics + UserGpuPreferenceAction",
         "GpuTelemetryProvider (PCI 0x1002 + Win32_VideoController)",
-        "GpuTelemetryProvider (PCI 0x10DE + nvidia-smi)",
-        "GpuTelemetryProvider (PCI 0x8086 + Win32_VideoController)"
+        "GpuTelemetryProvider (PCI 0x10DE + nvidia-smi)"
       ],
       "handlers": [
         "Diagnostics.ScanAsync",
-        "GpuDxgiDiagnostics.EnumerateAdapters",
         "GpuDxgiDiagnostics.ToFacts / GpuTelemetryProvider.ReadNvidiaSensorsAsync",
-        "GpuTelemetryProvider.DetectAdapters"
+        "GpuTelemetryProvider.DetectAdapters",
+        "GpuTelemetryProvider.DetectAdapters / ReadNvidiaSensorsAsync"
       ],
       "commands": [
+        "ApplyCommand / RefreshGpuAdaptersCommand",
         "ScanCommand / RefreshGpuAdaptersCommand"
       ],
-      "actionIds": [],
+      "actionIds": [
+        "graphics.gpu_preference.set"
+      ],
       "testIds": [
         "EnhancementsTests.GpuTelemetryClassifiesVendorsAndParsesNvidiaSmiWithoutFabrication",
         "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations",
-        "MasterFeatureAcceptanceTests.DxgiCoreAudioWindowsOpsAndNotificationDedupWorkSafely"
+        "MasterFeatureAcceptanceTests.DxgiCoreAudioWindowsOpsAndNotificationDedupWorkSafely",
+        "WorkflowMaturationTests.UserGpuPreferenceActionValidatesAppliesVerifiesAndRollsBack"
       ],
       "licenseAndSafetyDecision": "Microsoft Official Windows API / Documentation — Native Win32/CIM/COM/ETW or official Windows handoff",
       "windowsSupport": "Windows 10/11 x64 (runtime probe with honest HardwareUnavailable/PermissionRequired)",
@@ -4987,28 +5008,32 @@
       "sourceValidationResult": "OPENED",
       "reviewStage": "API_REVIEWED",
       "routeSupport": "Implemented",
-      "routeMaturity": "M2_RealAnalysis",
+      "routeMaturity": "M6_CompleteWorkflow",
       "hasLimitedSubfeatures": false,
       "providers": [
         "GpuDxgiDiagnostics + GpuTelemetryProvider",
+        "GpuDxgiDiagnostics + UserGpuPreferenceAction",
         "GpuTelemetryProvider (PCI 0x1002 + Win32_VideoController)",
-        "GpuTelemetryProvider (PCI 0x10DE + nvidia-smi)",
-        "GpuTelemetryProvider (PCI 0x8086 + Win32_VideoController)"
+        "GpuTelemetryProvider (PCI 0x10DE + nvidia-smi)"
       ],
       "handlers": [
         "Diagnostics.ScanAsync",
-        "GpuDxgiDiagnostics.EnumerateAdapters",
         "GpuDxgiDiagnostics.ToFacts / GpuTelemetryProvider.ReadNvidiaSensorsAsync",
-        "GpuTelemetryProvider.DetectAdapters"
+        "GpuTelemetryProvider.DetectAdapters",
+        "GpuTelemetryProvider.DetectAdapters / ReadNvidiaSensorsAsync"
       ],
       "commands": [
+        "ApplyCommand / RefreshGpuAdaptersCommand",
         "ScanCommand / RefreshGpuAdaptersCommand"
       ],
-      "actionIds": [],
+      "actionIds": [
+        "graphics.gpu_preference.set"
+      ],
       "testIds": [
         "EnhancementsTests.GpuTelemetryClassifiesVendorsAndParsesNvidiaSmiWithoutFabrication",
         "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations",
-        "MasterFeatureAcceptanceTests.DxgiCoreAudioWindowsOpsAndNotificationDedupWorkSafely"
+        "MasterFeatureAcceptanceTests.DxgiCoreAudioWindowsOpsAndNotificationDedupWorkSafely",
+        "WorkflowMaturationTests.UserGpuPreferenceActionValidatesAppliesVerifiesAndRollsBack"
       ],
       "licenseAndSafetyDecision": "Microsoft Official Windows API / Documentation — Native Win32/CIM/COM/ETW or official Windows handoff",
       "windowsSupport": "Windows 10/11 x64 (runtime probe with honest HardwareUnavailable/PermissionRequired)",
@@ -8046,7 +8071,7 @@
       "sourceValidationResult": "OPENED_VERSION_SCOPE_REVIEW_REQUIRED",
       "reviewStage": "API_REVIEWED",
       "routeSupport": "Implemented",
-      "routeMaturity": "M2_RealAnalysis",
+      "routeMaturity": "M6_CompleteWorkflow",
       "hasLimitedSubfeatures": false,
       "providers": [
         "Diagnostics (DriveInfo + MSFT_Volume)",
@@ -8058,16 +8083,19 @@
         "Diagnostics.Drives",
         "Diagnostics.ScanAsync / DriveDiagnostics.ScanAsync",
         "Diagnostics.ScanAsync / StorageAndCreatorDiagnostics.ReadStorageReliability",
-        "DriveDiagnostics.ScanAsync"
+        "DriveDiagnostics.ScanAsync / RegistryAction / ActionEngine"
       ],
       "commands": [
         "ScanCommand",
         "ScanCommand / ApplyCommand"
       ],
-      "actionIds": [],
+      "actionIds": [
+        "windows.storage.storage_sense_temp.enable"
+      ],
       "testIds": [
         "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations",
-        "IntegrationProviderTests.DriveDiagnosticsReturnsMediaVolumeScheduleAndTrimEvidenceWithoutMutation"
+        "IntegrationProviderTests.DriveDiagnosticsReturnsMediaVolumeScheduleAndTrimEvidenceWithoutMutation",
+        "WorkflowMaturationTests.RuntimeRegistersAll50TypedActionsWhileKeepingWorkerElevatedOnly"
       ],
       "licenseAndSafetyDecision": "Microsoft Official Windows API / Documentation — Native Win32/CIM/COM/ETW or official Windows handoff",
       "windowsSupport": "Windows 10/11 x64 (runtime probe with honest HardwareUnavailable/PermissionRequired)",
@@ -8085,7 +8113,7 @@
       "sourceValidationResult": "OPENED_VERSION_SCOPE_REVIEW_REQUIRED",
       "reviewStage": "API_REVIEWED",
       "routeSupport": "Implemented",
-      "routeMaturity": "M2_RealAnalysis",
+      "routeMaturity": "M6_CompleteWorkflow",
       "hasLimitedSubfeatures": false,
       "providers": [
         "Diagnostics (DriveInfo + MSFT_Volume)",
@@ -8097,16 +8125,19 @@
         "Diagnostics.Drives",
         "Diagnostics.ScanAsync / DriveDiagnostics.ScanAsync",
         "Diagnostics.ScanAsync / StorageAndCreatorDiagnostics.ReadStorageReliability",
-        "DriveDiagnostics.ScanAsync"
+        "DriveDiagnostics.ScanAsync / RegistryAction / ActionEngine"
       ],
       "commands": [
         "ScanCommand",
         "ScanCommand / ApplyCommand"
       ],
-      "actionIds": [],
+      "actionIds": [
+        "windows.storage.storage_sense_temp.enable"
+      ],
       "testIds": [
         "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations",
-        "IntegrationProviderTests.DriveDiagnosticsReturnsMediaVolumeScheduleAndTrimEvidenceWithoutMutation"
+        "IntegrationProviderTests.DriveDiagnosticsReturnsMediaVolumeScheduleAndTrimEvidenceWithoutMutation",
+        "WorkflowMaturationTests.RuntimeRegistersAll50TypedActionsWhileKeepingWorkerElevatedOnly"
       ],
       "licenseAndSafetyDecision": "Microsoft Official Windows API / Documentation — Native Win32/CIM/COM/ETW or official Windows handoff",
       "windowsSupport": "Windows 10/11 x64 (runtime probe with honest HardwareUnavailable/PermissionRequired)",
@@ -8124,7 +8155,7 @@
       "sourceValidationResult": "OPENED_VERSION_SCOPE_REVIEW_REQUIRED",
       "reviewStage": "API_REVIEWED",
       "routeSupport": "Implemented",
-      "routeMaturity": "M2_RealAnalysis",
+      "routeMaturity": "M6_CompleteWorkflow",
       "hasLimitedSubfeatures": false,
       "providers": [
         "Diagnostics (DriveInfo + MSFT_Volume)",
@@ -8136,16 +8167,19 @@
         "Diagnostics.Drives",
         "Diagnostics.ScanAsync / DriveDiagnostics.ScanAsync",
         "Diagnostics.ScanAsync / StorageAndCreatorDiagnostics.ReadStorageReliability",
-        "DriveDiagnostics.ScanAsync"
+        "DriveDiagnostics.ScanAsync / RegistryAction / ActionEngine"
       ],
       "commands": [
         "ScanCommand",
         "ScanCommand / ApplyCommand"
       ],
-      "actionIds": [],
+      "actionIds": [
+        "windows.storage.storage_sense_temp.enable"
+      ],
       "testIds": [
         "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations",
-        "IntegrationProviderTests.DriveDiagnosticsReturnsMediaVolumeScheduleAndTrimEvidenceWithoutMutation"
+        "IntegrationProviderTests.DriveDiagnosticsReturnsMediaVolumeScheduleAndTrimEvidenceWithoutMutation",
+        "WorkflowMaturationTests.RuntimeRegistersAll50TypedActionsWhileKeepingWorkerElevatedOnly"
       ],
       "licenseAndSafetyDecision": "Microsoft Official Windows API / Documentation — Native Win32/CIM/COM/ETW or official Windows handoff",
       "windowsSupport": "Windows 10/11 x64 (runtime probe with honest HardwareUnavailable/PermissionRequired)",
@@ -8163,7 +8197,7 @@
       "sourceValidationResult": "OPENED_WITH_VERSION_FALLBACK",
       "reviewStage": "API_REVIEWED",
       "routeSupport": "Implemented",
-      "routeMaturity": "M2_RealAnalysis",
+      "routeMaturity": "M6_CompleteWorkflow",
       "hasLimitedSubfeatures": false,
       "providers": [
         "Diagnostics (DriveInfo + MSFT_Volume)",
@@ -8175,16 +8209,19 @@
         "Diagnostics.Drives",
         "Diagnostics.ScanAsync / DriveDiagnostics.ScanAsync",
         "Diagnostics.ScanAsync / StorageAndCreatorDiagnostics.ReadStorageReliability",
-        "DriveDiagnostics.ScanAsync"
+        "DriveDiagnostics.ScanAsync / RegistryAction / ActionEngine"
       ],
       "commands": [
         "ScanCommand",
         "ScanCommand / ApplyCommand"
       ],
-      "actionIds": [],
+      "actionIds": [
+        "windows.storage.storage_sense_temp.enable"
+      ],
       "testIds": [
         "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations",
-        "IntegrationProviderTests.DriveDiagnosticsReturnsMediaVolumeScheduleAndTrimEvidenceWithoutMutation"
+        "IntegrationProviderTests.DriveDiagnosticsReturnsMediaVolumeScheduleAndTrimEvidenceWithoutMutation",
+        "WorkflowMaturationTests.RuntimeRegistersAll50TypedActionsWhileKeepingWorkerElevatedOnly"
       ],
       "licenseAndSafetyDecision": "Microsoft Official Windows API / Documentation — Native Win32/CIM/COM/ETW or official Windows handoff",
       "windowsSupport": "Windows 10/11 x64 (runtime probe with honest HardwareUnavailable/PermissionRequired)",
@@ -8202,7 +8239,7 @@
       "sourceValidationResult": "OPENED",
       "reviewStage": "API_REVIEWED",
       "routeSupport": "Implemented",
-      "routeMaturity": "M2_RealAnalysis",
+      "routeMaturity": "M6_CompleteWorkflow",
       "hasLimitedSubfeatures": false,
       "providers": [
         "Diagnostics (DriveInfo + MSFT_Volume)",
@@ -8214,16 +8251,19 @@
         "Diagnostics.Drives",
         "Diagnostics.ScanAsync / DriveDiagnostics.ScanAsync",
         "Diagnostics.ScanAsync / StorageAndCreatorDiagnostics.ReadStorageReliability",
-        "DriveDiagnostics.ScanAsync"
+        "DriveDiagnostics.ScanAsync / RegistryAction / ActionEngine"
       ],
       "commands": [
         "ScanCommand",
         "ScanCommand / ApplyCommand"
       ],
-      "actionIds": [],
+      "actionIds": [
+        "windows.storage.storage_sense_temp.enable"
+      ],
       "testIds": [
         "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations",
-        "IntegrationProviderTests.DriveDiagnosticsReturnsMediaVolumeScheduleAndTrimEvidenceWithoutMutation"
+        "IntegrationProviderTests.DriveDiagnosticsReturnsMediaVolumeScheduleAndTrimEvidenceWithoutMutation",
+        "WorkflowMaturationTests.RuntimeRegistersAll50TypedActionsWhileKeepingWorkerElevatedOnly"
       ],
       "licenseAndSafetyDecision": "Microsoft Official Windows API / Documentation — Native Win32/CIM/COM/ETW or official Windows handoff",
       "windowsSupport": "Windows 10/11 x64 (runtime probe with honest HardwareUnavailable/PermissionRequired)",
@@ -8456,23 +8496,24 @@
       "sourceValidationResult": "OPENED_WITH_VERSION_FALLBACK",
       "reviewStage": "API_REVIEWED",
       "routeSupport": "Implemented",
-      "routeMaturity": "M2_RealAnalysis",
-      "hasLimitedSubfeatures": true,
+      "routeMaturity": "M6_CompleteWorkflow",
+      "hasLimitedSubfeatures": false,
       "providers": [
         "FileAnalysis.ScanAsync (SHA-256)",
-        "FileAnalysis.ScanAsync (reparse-point & 2 GiB budget guards)",
+        "FileAnalysis.ScanAsync (exclusion glob & reparse guards)",
         "FileAnalysis.ScanAsync + NativeStorageAnalyzer",
         "ShellViewModel (OpenFolderDialog + SafePaths)"
       ],
       "handlers": [
+        "FileAnalysis.ParseExclusionPatterns / FileAnalysis.ScanAsync",
         "FileAnalysis.ScanAsync",
         "FileAnalysis.ScanAsync / NativeStorageAnalyzer.AnalyzeFolderAsync",
         "ShellViewModel.SelectFileAnalysisFolder"
       ],
       "commands": [
+        "FileAnalysisExclusions / RunFileAnalysisCommand / CancelCommand",
         "RunFileAnalysisCommand",
         "RunFileAnalysisCommand / AnalyzeStorageFolderCommand",
-        "RunFileAnalysisCommand / CancelCommand",
         "SelectFileAnalysisFolderCommand / FileAnalysisRoot"
       ],
       "actionIds": [],
@@ -8481,11 +8522,12 @@
         "FileAnalysisTests.HashBudgetStopsBeforeOverrunAndMarksCoverageIncomplete",
         "FileAnalysisTests.LargeFileThresholdIsAppliedWithoutHashingUniqueFiles",
         "NativeEmbeddedCapabilitiesTests.NativeStorageAnalyzerComputesFolderTotalsExtensionsAndSearchMatches",
-        "ShellTests.DuplicateAndLargeFileRouteRunsRealReadOnlyAnalysis"
+        "ShellTests.DuplicateAndLargeFileRouteRunsRealReadOnlyAnalysis",
+        "WorkflowMaturationTests.FileAnalysisExclusionsSkipMatchingFoldersAndGlobsWithoutMutatingDisk"
       ],
       "licenseAndSafetyDecision": "Microsoft Official Windows API / Documentation — Native Win32/CIM/COM/ETW or official Windows handoff",
       "windowsSupport": "Windows 10/11 x64 (runtime probe with honest HardwareUnavailable/PermissionRequired)",
-      "signoffStatus": "IMPLEMENTED_CODE"
+      "signoffStatus": "RUNTIME_VERIFIED"
     },
     {
       "assignmentId": "ref.44.02.czkawka",
@@ -8499,23 +8541,24 @@
       "sourceValidationResult": "REPOSITORY_OPENED_LICENSE_CONTENT_UNREVIEWED",
       "reviewStage": "LICENSE_REVIEWED",
       "routeSupport": "Implemented",
-      "routeMaturity": "M2_RealAnalysis",
-      "hasLimitedSubfeatures": true,
+      "routeMaturity": "M6_CompleteWorkflow",
+      "hasLimitedSubfeatures": false,
       "providers": [
         "FileAnalysis.ScanAsync (SHA-256)",
-        "FileAnalysis.ScanAsync (reparse-point & 2 GiB budget guards)",
+        "FileAnalysis.ScanAsync (exclusion glob & reparse guards)",
         "FileAnalysis.ScanAsync + NativeStorageAnalyzer",
         "ShellViewModel (OpenFolderDialog + SafePaths)"
       ],
       "handlers": [
+        "FileAnalysis.ParseExclusionPatterns / FileAnalysis.ScanAsync",
         "FileAnalysis.ScanAsync",
         "FileAnalysis.ScanAsync / NativeStorageAnalyzer.AnalyzeFolderAsync",
         "ShellViewModel.SelectFileAnalysisFolder"
       ],
       "commands": [
+        "FileAnalysisExclusions / RunFileAnalysisCommand / CancelCommand",
         "RunFileAnalysisCommand",
         "RunFileAnalysisCommand / AnalyzeStorageFolderCommand",
-        "RunFileAnalysisCommand / CancelCommand",
         "SelectFileAnalysisFolderCommand / FileAnalysisRoot"
       ],
       "actionIds": [],
@@ -8524,7 +8567,8 @@
         "FileAnalysisTests.HashBudgetStopsBeforeOverrunAndMarksCoverageIncomplete",
         "FileAnalysisTests.LargeFileThresholdIsAppliedWithoutHashingUniqueFiles",
         "NativeEmbeddedCapabilitiesTests.NativeStorageAnalyzerComputesFolderTotalsExtensionsAndSearchMatches",
-        "ShellTests.DuplicateAndLargeFileRouteRunsRealReadOnlyAnalysis"
+        "ShellTests.DuplicateAndLargeFileRouteRunsRealReadOnlyAnalysis",
+        "WorkflowMaturationTests.FileAnalysisExclusionsSkipMatchingFoldersAndGlobsWithoutMutatingDisk"
       ],
       "licenseAndSafetyDecision": "Open-Source Reference / Clean-Room Native Equivalent — External app optional only (MayBundle=false)",
       "windowsSupport": "Windows 10/11 x64 (runtime probe with honest HardwareUnavailable/PermissionRequired)",
@@ -8542,23 +8586,24 @@
       "sourceValidationResult": "OPENED_WITH_VERSION_FALLBACK",
       "reviewStage": "API_REVIEWED",
       "routeSupport": "Implemented",
-      "routeMaturity": "M2_RealAnalysis",
-      "hasLimitedSubfeatures": true,
+      "routeMaturity": "M6_CompleteWorkflow",
+      "hasLimitedSubfeatures": false,
       "providers": [
         "FileAnalysis.ScanAsync (SHA-256)",
-        "FileAnalysis.ScanAsync (reparse-point & 2 GiB budget guards)",
+        "FileAnalysis.ScanAsync (exclusion glob & reparse guards)",
         "FileAnalysis.ScanAsync + NativeStorageAnalyzer",
         "ShellViewModel (OpenFolderDialog + SafePaths)"
       ],
       "handlers": [
+        "FileAnalysis.ParseExclusionPatterns / FileAnalysis.ScanAsync",
         "FileAnalysis.ScanAsync",
         "FileAnalysis.ScanAsync / NativeStorageAnalyzer.AnalyzeFolderAsync",
         "ShellViewModel.SelectFileAnalysisFolder"
       ],
       "commands": [
+        "FileAnalysisExclusions / RunFileAnalysisCommand / CancelCommand",
         "RunFileAnalysisCommand",
         "RunFileAnalysisCommand / AnalyzeStorageFolderCommand",
-        "RunFileAnalysisCommand / CancelCommand",
         "SelectFileAnalysisFolderCommand / FileAnalysisRoot"
       ],
       "actionIds": [],
@@ -8567,11 +8612,12 @@
         "FileAnalysisTests.HashBudgetStopsBeforeOverrunAndMarksCoverageIncomplete",
         "FileAnalysisTests.LargeFileThresholdIsAppliedWithoutHashingUniqueFiles",
         "NativeEmbeddedCapabilitiesTests.NativeStorageAnalyzerComputesFolderTotalsExtensionsAndSearchMatches",
-        "ShellTests.DuplicateAndLargeFileRouteRunsRealReadOnlyAnalysis"
+        "ShellTests.DuplicateAndLargeFileRouteRunsRealReadOnlyAnalysis",
+        "WorkflowMaturationTests.FileAnalysisExclusionsSkipMatchingFoldersAndGlobsWithoutMutatingDisk"
       ],
       "licenseAndSafetyDecision": "Microsoft Official Windows API / Documentation — Native Win32/CIM/COM/ETW or official Windows handoff",
       "windowsSupport": "Windows 10/11 x64 (runtime probe with honest HardwareUnavailable/PermissionRequired)",
-      "signoffStatus": "IMPLEMENTED_CODE"
+      "signoffStatus": "RUNTIME_VERIFIED"
     },
     {
       "assignmentId": "ref.44.04.reparse",
@@ -8585,23 +8631,24 @@
       "sourceValidationResult": "OPENED",
       "reviewStage": "API_REVIEWED",
       "routeSupport": "Implemented",
-      "routeMaturity": "M2_RealAnalysis",
-      "hasLimitedSubfeatures": true,
+      "routeMaturity": "M6_CompleteWorkflow",
+      "hasLimitedSubfeatures": false,
       "providers": [
         "FileAnalysis.ScanAsync (SHA-256)",
-        "FileAnalysis.ScanAsync (reparse-point & 2 GiB budget guards)",
+        "FileAnalysis.ScanAsync (exclusion glob & reparse guards)",
         "FileAnalysis.ScanAsync + NativeStorageAnalyzer",
         "ShellViewModel (OpenFolderDialog + SafePaths)"
       ],
       "handlers": [
+        "FileAnalysis.ParseExclusionPatterns / FileAnalysis.ScanAsync",
         "FileAnalysis.ScanAsync",
         "FileAnalysis.ScanAsync / NativeStorageAnalyzer.AnalyzeFolderAsync",
         "ShellViewModel.SelectFileAnalysisFolder"
       ],
       "commands": [
+        "FileAnalysisExclusions / RunFileAnalysisCommand / CancelCommand",
         "RunFileAnalysisCommand",
         "RunFileAnalysisCommand / AnalyzeStorageFolderCommand",
-        "RunFileAnalysisCommand / CancelCommand",
         "SelectFileAnalysisFolderCommand / FileAnalysisRoot"
       ],
       "actionIds": [],
@@ -8610,11 +8657,12 @@
         "FileAnalysisTests.HashBudgetStopsBeforeOverrunAndMarksCoverageIncomplete",
         "FileAnalysisTests.LargeFileThresholdIsAppliedWithoutHashingUniqueFiles",
         "NativeEmbeddedCapabilitiesTests.NativeStorageAnalyzerComputesFolderTotalsExtensionsAndSearchMatches",
-        "ShellTests.DuplicateAndLargeFileRouteRunsRealReadOnlyAnalysis"
+        "ShellTests.DuplicateAndLargeFileRouteRunsRealReadOnlyAnalysis",
+        "WorkflowMaturationTests.FileAnalysisExclusionsSkipMatchingFoldersAndGlobsWithoutMutatingDisk"
       ],
       "licenseAndSafetyDecision": "Microsoft Official Windows API / Documentation — Native Win32/CIM/COM/ETW or official Windows handoff",
       "windowsSupport": "Windows 10/11 x64 (runtime probe with honest HardwareUnavailable/PermissionRequired)",
-      "signoffStatus": "IMPLEMENTED_CODE"
+      "signoffStatus": "RUNTIME_VERIFIED"
     },
     {
       "assignmentId": "ref.44.05.space",
@@ -8628,23 +8676,24 @@
       "sourceValidationResult": "OPENED",
       "reviewStage": "API_REVIEWED",
       "routeSupport": "Implemented",
-      "routeMaturity": "M2_RealAnalysis",
-      "hasLimitedSubfeatures": true,
+      "routeMaturity": "M6_CompleteWorkflow",
+      "hasLimitedSubfeatures": false,
       "providers": [
         "FileAnalysis.ScanAsync (SHA-256)",
-        "FileAnalysis.ScanAsync (reparse-point & 2 GiB budget guards)",
+        "FileAnalysis.ScanAsync (exclusion glob & reparse guards)",
         "FileAnalysis.ScanAsync + NativeStorageAnalyzer",
         "ShellViewModel (OpenFolderDialog + SafePaths)"
       ],
       "handlers": [
+        "FileAnalysis.ParseExclusionPatterns / FileAnalysis.ScanAsync",
         "FileAnalysis.ScanAsync",
         "FileAnalysis.ScanAsync / NativeStorageAnalyzer.AnalyzeFolderAsync",
         "ShellViewModel.SelectFileAnalysisFolder"
       ],
       "commands": [
+        "FileAnalysisExclusions / RunFileAnalysisCommand / CancelCommand",
         "RunFileAnalysisCommand",
         "RunFileAnalysisCommand / AnalyzeStorageFolderCommand",
-        "RunFileAnalysisCommand / CancelCommand",
         "SelectFileAnalysisFolderCommand / FileAnalysisRoot"
       ],
       "actionIds": [],
@@ -8653,11 +8702,12 @@
         "FileAnalysisTests.HashBudgetStopsBeforeOverrunAndMarksCoverageIncomplete",
         "FileAnalysisTests.LargeFileThresholdIsAppliedWithoutHashingUniqueFiles",
         "NativeEmbeddedCapabilitiesTests.NativeStorageAnalyzerComputesFolderTotalsExtensionsAndSearchMatches",
-        "ShellTests.DuplicateAndLargeFileRouteRunsRealReadOnlyAnalysis"
+        "ShellTests.DuplicateAndLargeFileRouteRunsRealReadOnlyAnalysis",
+        "WorkflowMaturationTests.FileAnalysisExclusionsSkipMatchingFoldersAndGlobsWithoutMutatingDisk"
       ],
       "licenseAndSafetyDecision": "Microsoft Official Windows API / Documentation — Native Win32/CIM/COM/ETW or official Windows handoff",
       "windowsSupport": "Windows 10/11 x64 (runtime probe with honest HardwareUnavailable/PermissionRequired)",
-      "signoffStatus": "IMPLEMENTED_CODE"
+      "signoffStatus": "RUNTIME_VERIFIED"
     },
     {
       "assignmentId": "ref.45.01.disk",
@@ -9651,27 +9701,30 @@
       "sourceValidationResult": "OPENED",
       "reviewStage": "API_REVIEWED",
       "routeSupport": "Implemented",
-      "routeMaturity": "M2_RealAnalysis",
+      "routeMaturity": "M6_CompleteWorkflow",
       "hasLimitedSubfeatures": false,
       "providers": [
         "AudioEndpointDiagnostics (PKEY_Device_EnumeratorName)",
-        "AudioEndpointDiagnostics (WASAPI) + NativeCreatorProviders (ASIO)",
+        "AudioEndpointDiagnostics + AudioDuckingAction",
         "StorageAndCreatorDiagnostics.DetectAudioDjSoftware"
       ],
       "handlers": [
         "AudioEndpointDiagnostics.ListActiveEndpoints",
-        "AudioEndpointDiagnostics.ListActiveEndpoints / NativeCreatorProviders.ReadAsioDrivers",
+        "AudioEndpointDiagnostics.ListActiveEndpoints / AudioDuckingAction / ActionEngine",
         "StorageAndCreatorDiagnostics.DetectAudioDjSoftware"
       ],
       "commands": [
+        "RefreshAudioEndpointsCommand / ApplyCommand / ScanCommand",
         "RefreshAudioEndpointsCommand / ScanCommand",
         "ScanCommand"
       ],
-      "actionIds": [],
+      "actionIds": [
+        "audio.communications_ducking.disable"
+      ],
       "testIds": [
         "MasterFeatureAcceptanceTests.HighMemoryProcessScanAndAudioDjDetectionReturnReadOnlyEvidence",
         "MaturationWaveTests.AudioWaveFormatParserDecodesValidBlobAndFailsClosedOnShortOrZeroBlobs",
-        "NativeEmbeddedCapabilitiesTests.NativeCreatorProvidersReadAsioAndObsProfilesReadOnly"
+        "WorkflowMaturationTests.AudioDuckingActionPreviewsAppliesVerifiesAndRollsBack"
       ],
       "licenseAndSafetyDecision": "Microsoft Official Windows API / Documentation — Native Win32/CIM/COM/ETW or official Windows handoff",
       "windowsSupport": "Windows 10/11 x64 (runtime probe with honest HardwareUnavailable/PermissionRequired)",
@@ -9689,27 +9742,30 @@
       "sourceValidationResult": "OPENED",
       "reviewStage": "API_REVIEWED",
       "routeSupport": "Implemented",
-      "routeMaturity": "M2_RealAnalysis",
+      "routeMaturity": "M6_CompleteWorkflow",
       "hasLimitedSubfeatures": false,
       "providers": [
         "AudioEndpointDiagnostics (PKEY_Device_EnumeratorName)",
-        "AudioEndpointDiagnostics (WASAPI) + NativeCreatorProviders (ASIO)",
+        "AudioEndpointDiagnostics + AudioDuckingAction",
         "StorageAndCreatorDiagnostics.DetectAudioDjSoftware"
       ],
       "handlers": [
         "AudioEndpointDiagnostics.ListActiveEndpoints",
-        "AudioEndpointDiagnostics.ListActiveEndpoints / NativeCreatorProviders.ReadAsioDrivers",
+        "AudioEndpointDiagnostics.ListActiveEndpoints / AudioDuckingAction / ActionEngine",
         "StorageAndCreatorDiagnostics.DetectAudioDjSoftware"
       ],
       "commands": [
+        "RefreshAudioEndpointsCommand / ApplyCommand / ScanCommand",
         "RefreshAudioEndpointsCommand / ScanCommand",
         "ScanCommand"
       ],
-      "actionIds": [],
+      "actionIds": [
+        "audio.communications_ducking.disable"
+      ],
       "testIds": [
         "MasterFeatureAcceptanceTests.HighMemoryProcessScanAndAudioDjDetectionReturnReadOnlyEvidence",
         "MaturationWaveTests.AudioWaveFormatParserDecodesValidBlobAndFailsClosedOnShortOrZeroBlobs",
-        "NativeEmbeddedCapabilitiesTests.NativeCreatorProvidersReadAsioAndObsProfilesReadOnly"
+        "WorkflowMaturationTests.AudioDuckingActionPreviewsAppliesVerifiesAndRollsBack"
       ],
       "licenseAndSafetyDecision": "Microsoft Official Windows API / Documentation — Native Win32/CIM/COM/ETW or official Windows handoff",
       "windowsSupport": "Windows 10/11 x64 (runtime probe with honest HardwareUnavailable/PermissionRequired)",
@@ -9727,27 +9783,30 @@
       "sourceValidationResult": "OPENED",
       "reviewStage": "API_REVIEWED",
       "routeSupport": "Implemented",
-      "routeMaturity": "M2_RealAnalysis",
+      "routeMaturity": "M6_CompleteWorkflow",
       "hasLimitedSubfeatures": false,
       "providers": [
         "AudioEndpointDiagnostics (PKEY_Device_EnumeratorName)",
-        "AudioEndpointDiagnostics (WASAPI) + NativeCreatorProviders (ASIO)",
+        "AudioEndpointDiagnostics + AudioDuckingAction",
         "StorageAndCreatorDiagnostics.DetectAudioDjSoftware"
       ],
       "handlers": [
         "AudioEndpointDiagnostics.ListActiveEndpoints",
-        "AudioEndpointDiagnostics.ListActiveEndpoints / NativeCreatorProviders.ReadAsioDrivers",
+        "AudioEndpointDiagnostics.ListActiveEndpoints / AudioDuckingAction / ActionEngine",
         "StorageAndCreatorDiagnostics.DetectAudioDjSoftware"
       ],
       "commands": [
+        "RefreshAudioEndpointsCommand / ApplyCommand / ScanCommand",
         "RefreshAudioEndpointsCommand / ScanCommand",
         "ScanCommand"
       ],
-      "actionIds": [],
+      "actionIds": [
+        "audio.communications_ducking.disable"
+      ],
       "testIds": [
         "MasterFeatureAcceptanceTests.HighMemoryProcessScanAndAudioDjDetectionReturnReadOnlyEvidence",
         "MaturationWaveTests.AudioWaveFormatParserDecodesValidBlobAndFailsClosedOnShortOrZeroBlobs",
-        "NativeEmbeddedCapabilitiesTests.NativeCreatorProvidersReadAsioAndObsProfilesReadOnly"
+        "WorkflowMaturationTests.AudioDuckingActionPreviewsAppliesVerifiesAndRollsBack"
       ],
       "licenseAndSafetyDecision": "Microsoft Official Windows API / Documentation — Native Win32/CIM/COM/ETW or official Windows handoff",
       "windowsSupport": "Windows 10/11 x64 (runtime probe with honest HardwareUnavailable/PermissionRequired)",
@@ -9765,27 +9824,30 @@
       "sourceValidationResult": "SOURCE_URL_404",
       "reviewStage": "API_REVIEWED",
       "routeSupport": "Implemented",
-      "routeMaturity": "M2_RealAnalysis",
+      "routeMaturity": "M6_CompleteWorkflow",
       "hasLimitedSubfeatures": false,
       "providers": [
         "AudioEndpointDiagnostics (PKEY_Device_EnumeratorName)",
-        "AudioEndpointDiagnostics (WASAPI) + NativeCreatorProviders (ASIO)",
+        "AudioEndpointDiagnostics + AudioDuckingAction",
         "StorageAndCreatorDiagnostics.DetectAudioDjSoftware"
       ],
       "handlers": [
         "AudioEndpointDiagnostics.ListActiveEndpoints",
-        "AudioEndpointDiagnostics.ListActiveEndpoints / NativeCreatorProviders.ReadAsioDrivers",
+        "AudioEndpointDiagnostics.ListActiveEndpoints / AudioDuckingAction / ActionEngine",
         "StorageAndCreatorDiagnostics.DetectAudioDjSoftware"
       ],
       "commands": [
+        "RefreshAudioEndpointsCommand / ApplyCommand / ScanCommand",
         "RefreshAudioEndpointsCommand / ScanCommand",
         "ScanCommand"
       ],
-      "actionIds": [],
+      "actionIds": [
+        "audio.communications_ducking.disable"
+      ],
       "testIds": [
         "MasterFeatureAcceptanceTests.HighMemoryProcessScanAndAudioDjDetectionReturnReadOnlyEvidence",
         "MaturationWaveTests.AudioWaveFormatParserDecodesValidBlobAndFailsClosedOnShortOrZeroBlobs",
-        "NativeEmbeddedCapabilitiesTests.NativeCreatorProvidersReadAsioAndObsProfilesReadOnly"
+        "WorkflowMaturationTests.AudioDuckingActionPreviewsAppliesVerifiesAndRollsBack"
       ],
       "licenseAndSafetyDecision": "Microsoft Official Windows API / Documentation — Native Win32/CIM/COM/ETW or official Windows handoff",
       "windowsSupport": "Windows 10/11 x64 (runtime probe with honest HardwareUnavailable/PermissionRequired)",
@@ -9803,27 +9865,30 @@
       "sourceValidationResult": "SOURCE_URL_404_ALTERNATE_OPENED",
       "reviewStage": "API_REVIEWED",
       "routeSupport": "Implemented",
-      "routeMaturity": "M2_RealAnalysis",
+      "routeMaturity": "M6_CompleteWorkflow",
       "hasLimitedSubfeatures": false,
       "providers": [
         "AudioEndpointDiagnostics (PKEY_Device_EnumeratorName)",
-        "AudioEndpointDiagnostics (WASAPI) + NativeCreatorProviders (ASIO)",
+        "AudioEndpointDiagnostics + AudioDuckingAction",
         "StorageAndCreatorDiagnostics.DetectAudioDjSoftware"
       ],
       "handlers": [
         "AudioEndpointDiagnostics.ListActiveEndpoints",
-        "AudioEndpointDiagnostics.ListActiveEndpoints / NativeCreatorProviders.ReadAsioDrivers",
+        "AudioEndpointDiagnostics.ListActiveEndpoints / AudioDuckingAction / ActionEngine",
         "StorageAndCreatorDiagnostics.DetectAudioDjSoftware"
       ],
       "commands": [
+        "RefreshAudioEndpointsCommand / ApplyCommand / ScanCommand",
         "RefreshAudioEndpointsCommand / ScanCommand",
         "ScanCommand"
       ],
-      "actionIds": [],
+      "actionIds": [
+        "audio.communications_ducking.disable"
+      ],
       "testIds": [
         "MasterFeatureAcceptanceTests.HighMemoryProcessScanAndAudioDjDetectionReturnReadOnlyEvidence",
         "MaturationWaveTests.AudioWaveFormatParserDecodesValidBlobAndFailsClosedOnShortOrZeroBlobs",
-        "NativeEmbeddedCapabilitiesTests.NativeCreatorProvidersReadAsioAndObsProfilesReadOnly"
+        "WorkflowMaturationTests.AudioDuckingActionPreviewsAppliesVerifiesAndRollsBack"
       ],
       "licenseAndSafetyDecision": "Microsoft Official Windows API / Documentation — Native Win32/CIM/COM/ETW or official Windows handoff",
       "windowsSupport": "Windows 10/11 x64 (runtime probe with honest HardwareUnavailable/PermissionRequired)",
@@ -11592,21 +11657,22 @@
       "reviewStage": "SOURCE_RELEVANT",
       "routeSupport": "Implemented",
       "routeMaturity": "M6_CompleteWorkflow",
-      "hasLimitedSubfeatures": true,
+      "hasLimitedSubfeatures": false,
       "providers": [
+        "App.OnStartup (--safe-mode) + Journal.Reconcile",
         "AutomationRules.EmergencyStop",
         "Journal.Reconcile",
-        "Journal.Reconcile + App.OnStartup",
         "ReportExport + SupportCommand"
       ],
       "handlers": [
         "AutomationRules.EmergencyStop",
-        "Journal.Reconcile",
         "Journal.Reconcile / Journal.IntegrityCheck",
+        "ShellViewModel.EnterSafeRecoveryMode / Journal.Reconcile",
         "ShellViewModel.Support / ReportExport.Sanitize"
       ],
       "commands": [
         "EmergencyStopAutomationCommand",
+        "RelaunchSafeRecoveryCommand / RunEmergencyReconcileCommand",
         "RunEmergencyReconcileCommand",
         "SupportCommand / BackupCommand"
       ],
@@ -11614,11 +11680,12 @@
       "testIds": [
         "EngineTests.AutomationRulesAreOptInAllowlistedDueAndEmergencyStoppable",
         "EngineTests.DatabaseAndEncryptedDocumentsExposeReadOnlyIntegrityChecks",
-        "TelemetryBenchmarkTests.HtmlExportEscapesUntrustedContentAndRedactsTokens"
+        "TelemetryBenchmarkTests.HtmlExportEscapesUntrustedContentAndRedactsTokens",
+        "WorkflowMaturationTests.ShellViewModelExposesHonestBehaviorBadgesExclusionsAndSafeRecoveryMode"
       ],
       "licenseAndSafetyDecision": "Third-Party / Standards Reference — Clean-room HyperBoostX native implementation or documented read-only/handoff boundary (Route=Implemented)",
       "windowsSupport": "Windows 10/11 x64 (runtime probe with honest HardwareUnavailable/PermissionRequired)",
-      "signoffStatus": "IMPLEMENTED_CODE"
+      "signoffStatus": "RUNTIME_VERIFIED"
     },
     {
       "assignmentId": "ref.60.02.sqlitebackup",
@@ -11633,21 +11700,22 @@
       "reviewStage": "SOURCE_RELEVANT",
       "routeSupport": "Implemented",
       "routeMaturity": "M6_CompleteWorkflow",
-      "hasLimitedSubfeatures": true,
+      "hasLimitedSubfeatures": false,
       "providers": [
+        "App.OnStartup (--safe-mode) + Journal.Reconcile",
         "AutomationRules.EmergencyStop",
         "Journal.Reconcile",
-        "Journal.Reconcile + App.OnStartup",
         "ReportExport + SupportCommand"
       ],
       "handlers": [
         "AutomationRules.EmergencyStop",
-        "Journal.Reconcile",
         "Journal.Reconcile / Journal.IntegrityCheck",
+        "ShellViewModel.EnterSafeRecoveryMode / Journal.Reconcile",
         "ShellViewModel.Support / ReportExport.Sanitize"
       ],
       "commands": [
         "EmergencyStopAutomationCommand",
+        "RelaunchSafeRecoveryCommand / RunEmergencyReconcileCommand",
         "RunEmergencyReconcileCommand",
         "SupportCommand / BackupCommand"
       ],
@@ -11655,11 +11723,12 @@
       "testIds": [
         "EngineTests.AutomationRulesAreOptInAllowlistedDueAndEmergencyStoppable",
         "EngineTests.DatabaseAndEncryptedDocumentsExposeReadOnlyIntegrityChecks",
-        "TelemetryBenchmarkTests.HtmlExportEscapesUntrustedContentAndRedactsTokens"
+        "TelemetryBenchmarkTests.HtmlExportEscapesUntrustedContentAndRedactsTokens",
+        "WorkflowMaturationTests.ShellViewModelExposesHonestBehaviorBadgesExclusionsAndSafeRecoveryMode"
       ],
       "licenseAndSafetyDecision": "Third-Party / Standards Reference — Clean-room HyperBoostX native implementation or documented read-only/handoff boundary (Route=Implemented)",
       "windowsSupport": "Windows 10/11 x64 (runtime probe with honest HardwareUnavailable/PermissionRequired)",
-      "signoffStatus": "IMPLEMENTED_CODE"
+      "signoffStatus": "RUNTIME_VERIFIED"
     },
     {
       "assignmentId": "ref.60.03.dpapi",
@@ -11674,21 +11743,22 @@
       "reviewStage": "API_REVIEWED",
       "routeSupport": "Implemented",
       "routeMaturity": "M6_CompleteWorkflow",
-      "hasLimitedSubfeatures": true,
+      "hasLimitedSubfeatures": false,
       "providers": [
+        "App.OnStartup (--safe-mode) + Journal.Reconcile",
         "AutomationRules.EmergencyStop",
         "Journal.Reconcile",
-        "Journal.Reconcile + App.OnStartup",
         "ReportExport + SupportCommand"
       ],
       "handlers": [
         "AutomationRules.EmergencyStop",
-        "Journal.Reconcile",
         "Journal.Reconcile / Journal.IntegrityCheck",
+        "ShellViewModel.EnterSafeRecoveryMode / Journal.Reconcile",
         "ShellViewModel.Support / ReportExport.Sanitize"
       ],
       "commands": [
         "EmergencyStopAutomationCommand",
+        "RelaunchSafeRecoveryCommand / RunEmergencyReconcileCommand",
         "RunEmergencyReconcileCommand",
         "SupportCommand / BackupCommand"
       ],
@@ -11696,11 +11766,12 @@
       "testIds": [
         "EngineTests.AutomationRulesAreOptInAllowlistedDueAndEmergencyStoppable",
         "EngineTests.DatabaseAndEncryptedDocumentsExposeReadOnlyIntegrityChecks",
-        "TelemetryBenchmarkTests.HtmlExportEscapesUntrustedContentAndRedactsTokens"
+        "TelemetryBenchmarkTests.HtmlExportEscapesUntrustedContentAndRedactsTokens",
+        "WorkflowMaturationTests.ShellViewModelExposesHonestBehaviorBadgesExclusionsAndSafeRecoveryMode"
       ],
       "licenseAndSafetyDecision": "Microsoft Official Windows API / Documentation — Native Win32/CIM/COM/ETW or official Windows handoff",
       "windowsSupport": "Windows 10/11 x64 (runtime probe with honest HardwareUnavailable/PermissionRequired)",
-      "signoffStatus": "IMPLEMENTED_CODE"
+      "signoffStatus": "RUNTIME_VERIFIED"
     },
     {
       "assignmentId": "ref.60.04.mutex",
@@ -11715,21 +11786,22 @@
       "reviewStage": "API_REVIEWED",
       "routeSupport": "Implemented",
       "routeMaturity": "M6_CompleteWorkflow",
-      "hasLimitedSubfeatures": true,
+      "hasLimitedSubfeatures": false,
       "providers": [
+        "App.OnStartup (--safe-mode) + Journal.Reconcile",
         "AutomationRules.EmergencyStop",
         "Journal.Reconcile",
-        "Journal.Reconcile + App.OnStartup",
         "ReportExport + SupportCommand"
       ],
       "handlers": [
         "AutomationRules.EmergencyStop",
-        "Journal.Reconcile",
         "Journal.Reconcile / Journal.IntegrityCheck",
+        "ShellViewModel.EnterSafeRecoveryMode / Journal.Reconcile",
         "ShellViewModel.Support / ReportExport.Sanitize"
       ],
       "commands": [
         "EmergencyStopAutomationCommand",
+        "RelaunchSafeRecoveryCommand / RunEmergencyReconcileCommand",
         "RunEmergencyReconcileCommand",
         "SupportCommand / BackupCommand"
       ],
@@ -11737,11 +11809,12 @@
       "testIds": [
         "EngineTests.AutomationRulesAreOptInAllowlistedDueAndEmergencyStoppable",
         "EngineTests.DatabaseAndEncryptedDocumentsExposeReadOnlyIntegrityChecks",
-        "TelemetryBenchmarkTests.HtmlExportEscapesUntrustedContentAndRedactsTokens"
+        "TelemetryBenchmarkTests.HtmlExportEscapesUntrustedContentAndRedactsTokens",
+        "WorkflowMaturationTests.ShellViewModelExposesHonestBehaviorBadgesExclusionsAndSafeRecoveryMode"
       ],
       "licenseAndSafetyDecision": "Microsoft Official Windows API / Documentation — Native Win32/CIM/COM/ETW or official Windows handoff",
       "windowsSupport": "Windows 10/11 x64 (runtime probe with honest HardwareUnavailable/PermissionRequired)",
-      "signoffStatus": "IMPLEMENTED_CODE"
+      "signoffStatus": "RUNTIME_VERIFIED"
     },
     {
       "assignmentId": "ref.60.05.cancel",
@@ -11756,21 +11829,22 @@
       "reviewStage": "API_REVIEWED",
       "routeSupport": "Implemented",
       "routeMaturity": "M6_CompleteWorkflow",
-      "hasLimitedSubfeatures": true,
+      "hasLimitedSubfeatures": false,
       "providers": [
+        "App.OnStartup (--safe-mode) + Journal.Reconcile",
         "AutomationRules.EmergencyStop",
         "Journal.Reconcile",
-        "Journal.Reconcile + App.OnStartup",
         "ReportExport + SupportCommand"
       ],
       "handlers": [
         "AutomationRules.EmergencyStop",
-        "Journal.Reconcile",
         "Journal.Reconcile / Journal.IntegrityCheck",
+        "ShellViewModel.EnterSafeRecoveryMode / Journal.Reconcile",
         "ShellViewModel.Support / ReportExport.Sanitize"
       ],
       "commands": [
         "EmergencyStopAutomationCommand",
+        "RelaunchSafeRecoveryCommand / RunEmergencyReconcileCommand",
         "RunEmergencyReconcileCommand",
         "SupportCommand / BackupCommand"
       ],
@@ -11778,11 +11852,12 @@
       "testIds": [
         "EngineTests.AutomationRulesAreOptInAllowlistedDueAndEmergencyStoppable",
         "EngineTests.DatabaseAndEncryptedDocumentsExposeReadOnlyIntegrityChecks",
-        "TelemetryBenchmarkTests.HtmlExportEscapesUntrustedContentAndRedactsTokens"
+        "TelemetryBenchmarkTests.HtmlExportEscapesUntrustedContentAndRedactsTokens",
+        "WorkflowMaturationTests.ShellViewModelExposesHonestBehaviorBadgesExclusionsAndSafeRecoveryMode"
       ],
       "licenseAndSafetyDecision": "Microsoft Official Windows API / Documentation — Native Win32/CIM/COM/ETW or official Windows handoff",
       "windowsSupport": "Windows 10/11 x64 (runtime probe with honest HardwareUnavailable/PermissionRequired)",
-      "signoffStatus": "IMPLEMENTED_CODE"
+      "signoffStatus": "RUNTIME_VERIFIED"
     },
     {
       "assignmentId": "ref.61.01.bench",

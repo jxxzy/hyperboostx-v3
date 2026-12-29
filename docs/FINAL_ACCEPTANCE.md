@@ -8,34 +8,34 @@
 
 - **`PRODUCT_FUNCTIONAL_GATE`: PASS (8/8 strict automated checks)**
   - **Edition & Runtime:** HyperBoostX V3 — Complete Standalone Edition (`.NET 10`, `net10.0-windows`, SDK `10.0.405`, all features free).
-  - **Build & Tests:** `0 Warning(s), 0 Error(s)` · **`317/317` automated tests PASS** (`0` failed, `0` skipped), including shared single-STA WPF collection (`RenderTests` + `MultiDpi`), canonical LF SHA-256 dataset lock (`.gitattributes`), reflection verification that **100%** of `TestId` entries across all **444** contracts exist in `HyperBoostX.Tests`, and **`SecurityHardeningTests`** (incl. `--require-signed` rejection).
+  - **Build & Tests:** `0 Warning(s), 0 Error(s)` · **`322/322` automated tests PASS** (`0` failed, `0` skipped), including `WorkflowMaturationTests` (50 ActionIds, `UserGpuPreferenceAction`, `AudioDuckingAction`, `FileAnalysis` exclusion globs, honest UI behavioral badges, Safe Recovery Mode), `SecurityHardeningTests`, and reflection `TestId` verification across all 444 contracts.
   - **Security Hardening:** Least-privilege elevated Worker (`CreateElevatedOnlyEngine()` + `enforceElevationOnly: true` + `HBX-IPC-LEAST-PRIVILEGE`), pre-`runas` Worker trust/ACL/Authenticode/version/SHA-256 `worker-manifest.json` guard rejecting `%LOCALAPPDATA%`/user-writable folders, PresentMon arbitrary `PATH` lookup removed (Program Files allowlist + signature + explicit consent + provenance), HTTPS RFC3161 timestamping (`https://timestamp.digicert.com`) + `-RequireSigned` gate in `scripts/package.ps1`.
-  - **Granular Maturity Disclosure:** **73 routes** (`61 Implemented / 12 Limited / 0 Unsupported`) · **371 subfeatures** (`306 Implemented / 65 Limited` explicitly tracked in [`docs/registry/feature-contracts.json`](registry/feature-contracts.json)).
-  - **Reference Audit (Honest Taxonomy):** **365/365** technical reference assignments audited with `0` deleted (`199 RUNTIME_VERIFIED`, `106 IMPLEMENTED_CODE`, `60 LIMITED_WITH_GUARD`).
+  - **Granular Maturity Disclosure:** **73 routes** (`61 Implemented / 12 Limited / 0 Unsupported`, each showing its honest behavioral badge in WPF UI) · **371 subfeatures** (`45 REVERSIBLE_WORKFLOW`, `39 COMPLETE_WORKFLOW`, `225 REAL_ANALYSIS`, `35 REAL_READ_ONLY`, `16 EXTERNAL_QUALIFICATION_REQUIRED`, `6 OFFICIAL_HANDOFF_ONLY`, `4 IMPORTED_EVIDENCE_ONLY`, `1 NOT_IMPLEMENTED`) · **50 registered reversible ActionIds** (45 current-user + 5 elevated-only Worker).
+  - **Reference Audit (Honest Taxonomy):** **365/365** technical reference assignments audited with `0` deleted (`213 RUNTIME_VERIFIED`, `92 IMPLEMENTED_CODE`, `60 LIMITED_WITH_GUARD`).
 - **`ENVIRONMENT_QUALIFICATION_GATE`: PENDING (5 open physical/external blockers; 2 closed)**
   - Closed: `BLK-LIC-006` (HWiNFO optional compatibility only), `BLK-DATA-007` (owner actual dataset SHA-256 verified + 365 reference audit).
   - Open: `BLK-SIGN-001`, `BLK-ETW-002`, `BLK-VM-003`, `BLK-HW-004`, `BLK-SOAK-005` ([`docs/registry/release-blockers.json`](registry/release-blockers.json)).
-- **Strict Master Traceability (`scripts/validate_stable_gate.py`):** **FAIL (expected)** — `1,133 IMPLEMENTED_VERIFIED`, `310 PARTIAL_VERIFIED`, `2,919` mandatory items still open across `4,052` total requirements.
+- **Strict Master Traceability (`scripts/validate_stable_gate.py`):** **FAIL (expected)** — `1,150 IMPLEMENTED_VERIFIED`, `293 PARTIAL_VERIFIED`, `2,902` mandatory items still open across `4,052` total requirements.
 
 ## Verified Machine Evidence (2026-12-30 Security Hardening & CI Green Pass)
 
 | Check | Command | Observed Result |
 |---|---|---|
 | Release Build | `dotnet build HyperBoostX.sln -c Release --no-restore --nologo` | **PASS** — **0 Warning(s), 0 Error(s)** across all 6 projects |
-| Full Automated Test Suite | `dotnet test HyperBoostX.sln -c Release --no-build --nologo` | **PASS** — **317/317 passed**, 0 failed, 0 skipped (36s) |
+| Full Automated Test Suite | `dotnet test HyperBoostX.sln -c Release --no-build --nologo` | **PASS** — **322/322 passed**, 0 failed, 0 skipped (35s) |
 | NuGet Vulnerability Audit | `dotnet list HyperBoostX.sln package --vulnerable --include-transitive` | **PASS** — **0 vulnerable packages** across all 6 projects |
 | Packaging, SBOM & Portable Smoke | `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/package.ps1 -SkipTests` | **PASS** — Setup, Portable ZIP, 46-component CycloneDX 1.5 SBOM, `worker-manifest.json`, 3-entry `SHA256SUMS.txt`, Portable ZIP `self-check` PASS, `dist/release-manifest.json` |
 | Two-Gate Release Validator | `python scripts/validate_release_gates.py` | **PASS (8/8 Product Gate)** — `PROD-CONTRACTS`, `PROD-SYNC`, `PROD-SECURITY`, `PROD-ICONS`, `PROD-LICENSES`, `PROD-SBOM`, `PROD-PACKAGE`, `PROD-BLOCKERS` -> `CORE FUNCTIONALLY COMPLETE — ENVIRONMENT QUALIFICATION PENDING` |
-| Published UI Smoke (73 Routes) | `scripts/ui-smoke.ps1` (full absolute paths) | **PASS** — **73/73 routes**, Settings export/import/reset/restart, single-instance (`artifacts/ui-smoke-20261230-p0-sec`, exit 0) |
+| Published UI Smoke (73 Routes) | `scripts/ui-smoke.ps1` (full absolute paths) | **PASS** — **73/73 routes**, Settings export/import/reset/restart, single-instance (`artifacts/ui-smoke-20261230-50actions`, exit 0) |
 | Live Published UIA Accessibility | `docs/evidence/dpi-accessibility-uia-audit.json` | **PASS** — **98/98 (100.0%)** interactive controls with `Accessible Name`, 0 unnamed, 125 focusable |
 | Installer Lifecycle Smoke | `scripts/installer-smoke.ps1` | **SKIPPED on host** — preserves active installation at `HKCU:\Software\HyperBoostX-v3` (covered in clean VM via `scripts/run-vm-qualification.ps1`) |
-| Strict Master Stable Gate | `python scripts/validate_stable_gate.py` | **FAIL (expected)** — `1,133 IMPLEMENTED_VERIFIED`, `310 PARTIAL_VERIFIED`, `2,919` mandatory not verified |
+| Strict Master Stable Gate | `python scripts/validate_stable_gate.py` | **FAIL (expected)** — `1,150 IMPLEMENTED_VERIFIED`, `293 PARTIAL_VERIFIED`, `2,902` mandatory not verified |
 
 ## Current Artifact Checksums (SHA-256, 2026-12-30)
 
-- `dist/HyperBoostX-v3-Setup-x64.exe`: `F9C07E2FF356E7F6A2423C75F16C17204F55746D0073735914113410CD57945B` (`NotSigned`; HTTPS RFC3161 signing ready via `-CertificateThumbprint` + `-RequireSigned`)
-- `dist/HyperBoostX-v3-Portable-x64.zip`: `2BE64AF44BA905F256CA84313849271A6A8CCEACD396D903F364A338415C91E1` (`NotSigned`)
-- `dist/SBOM.cdx.json` (46 NuGet components): `BF6B7ABF8F30AFB8C4212CF2785351A4128B38F416251AEF70B17066FAA49FD0`
+- `dist/HyperBoostX-v3-Setup-x64.exe`: `5CA33340A208A1A0A7B5965E9983A6CF1BEA3DC7554ABF3AC5D84CD19527A7C7` (`NotSigned`; HTTPS RFC3161 signing ready via `-CertificateThumbprint` + `-RequireSigned`)
+- `dist/HyperBoostX-v3-Portable-x64.zip`: `FD3CB31327A4729EAA62B4F98A0BD062962738BF78CF40227BD870461C78D8CA` (`NotSigned`)
+- `dist/SBOM.cdx.json` (46 NuGet components): `5CB492E1AB1276D20969F2017CD8CF48B5D866E0C5BD86FC4ACED1E5C178DC99`
 
 ## Open Environment Qualification Blockers (`docs/registry/release-blockers.json`)
 

@@ -46,6 +46,9 @@ public sealed partial class ShellViewModel:INotifyPropertyChanged
     private string _host="1.1.1.1";
     private string _detail="";
     private string _fileAnalysisRoot="";
+    private string _fileAnalysisExclusions="*.tmp, node_modules, .git";
+    private string _memoryGuardExclusions="";
+    private bool _isSafeRecoveryMode;
     private long _minimumLargeFileMiB=100;
     private string _fileAnalysisProgress="Pilih folder lokal untuk dianalisis. Tidak ada file yang diubah.";
     private string _appLoadExecutable="";
@@ -113,6 +116,60 @@ public sealed partial class ShellViewModel:INotifyPropertyChanged
     public string SurfaceTitle=>FeatureRouteCatalog.BindingFor(Title).Surface;
     public NativeRouteBinding RouteBinding=>FeatureRouteCatalog.BindingFor(Title);
     public string RouteStatus=>Localization[RouteBinding.Support switch{RouteSupport.Implemented=>"ImplementedStatus",RouteSupport.Limited=>"LimitedStatus",_=>"UnavailableStatus"}];
+    public string RouteBehaviorBadge
+    {
+        get
+        {
+            var contract=FeatureContractRegistry.For(Title);
+            return contract.HonestStatus switch
+            {
+                HonestFeatureStatus.REVERSIBLE_WORKFLOW=>"Reversible Action",
+                HonestFeatureStatus.COMPLETE_WORKFLOW=>"Complete Workflow",
+                HonestFeatureStatus.REAL_ACTION=>"Real Action",
+                HonestFeatureStatus.REAL_ANALYSIS=>"Real Analysis",
+                HonestFeatureStatus.REAL_READ_ONLY=>"Read-only",
+                HonestFeatureStatus.IMPORTED_EVIDENCE_ONLY=>"External Importer",
+                HonestFeatureStatus.OFFICIAL_HANDOFF_ONLY=>"Official Handoff",
+                HonestFeatureStatus.LICENSE_REQUIRED=>"License Required",
+                HonestFeatureStatus.EXTERNAL_QUALIFICATION_REQUIRED=>"Limited · Requires Permission / Hardware",
+                _=>"Unavailable"
+            };
+        }
+    }
+    public string RouteSubfeatureBreakdown
+    {
+        get
+        {
+            var contract=FeatureContractRegistry.For(Title);
+            var groups=contract.Subfeatures
+                .GroupBy(s=>s.HonestStatus)
+                .OrderByDescending(g=>g.Count())
+                .Select(g=>$"{g.Count()} {FormatHonestBadge(g.Key)}");
+            return string.Join(" · ",groups);
+        }
+    }
+    private static string FormatHonestBadge(HonestFeatureStatus status)=>status switch
+    {
+        HonestFeatureStatus.REVERSIBLE_WORKFLOW=>"Reversible Action",
+        HonestFeatureStatus.COMPLETE_WORKFLOW=>"Complete Workflow",
+        HonestFeatureStatus.REAL_ACTION=>"Real Action",
+        HonestFeatureStatus.REAL_ANALYSIS=>"Real Analysis",
+        HonestFeatureStatus.REAL_READ_ONLY=>"Read-only",
+        HonestFeatureStatus.IMPORTED_EVIDENCE_ONLY=>"External Importer",
+        HonestFeatureStatus.OFFICIAL_HANDOFF_ONLY=>"Official Handoff",
+        HonestFeatureStatus.LICENSE_REQUIRED=>"License Required",
+        HonestFeatureStatus.EXTERNAL_QUALIFICATION_REQUIRED=>"Requires Qualification",
+        _=>"Unavailable"
+    };
+    public bool IsSafeRecoveryMode{get=>_isSafeRecoveryMode;private set{if(_isSafeRecoveryMode==value)return;_isSafeRecoveryMode=value;Notify();Notify(nameof(SafeRecoveryModeLabel));}}
+    public string SafeRecoveryModeLabel=>IsSafeRecoveryMode?"ACTIVE — Safe Diagnostic & Recovery Mode (--safe-mode): background automation paused.":"Standard desktop mode (use --safe-mode or the button below for minimal diagnostic & recovery startup).";
+    public void EnterSafeRecoveryMode()
+    {
+        IsSafeRecoveryMode=true;
+        Runtime.Automation.EmergencyStop();
+        Navigate("Emergency Recovery");
+        Status="Safe Recovery Mode active (--safe-mode). Background automation paused; journal reconciliation and rollback ready.";
+    }
     public bool IsRouteLimited=>RouteBinding.Support!=RouteSupport.Implemented;
     public string RouteDetail=>RouteBinding.Detail;
     public string FeatureId=>Selected?.FeatureId??"";
@@ -183,6 +240,8 @@ public sealed partial class ShellViewModel:INotifyPropertyChanged
     public long LcdMemoryThresholdMiB{get=>_lcdMemoryThresholdMiB;set{_lcdMemoryThresholdMiB=Math.Clamp(value,1,1_048_576);Notify();}}
     public bool LcdGamingOnly{get=>_lcdGamingOnly;set{_lcdGamingOnly=value;Notify();}}
     public string FileAnalysisRoot{get=>_fileAnalysisRoot;set{_fileAnalysisRoot=value??"";Notify();CommandManager.InvalidateRequerySuggested();}}
+    public string FileAnalysisExclusions{get=>_fileAnalysisExclusions;set{_fileAnalysisExclusions=value??"";Runtime.Journal.SetSetting("file-analysis-exclusions",_fileAnalysisExclusions);Notify();}}
+    public string MemoryGuardExclusions{get=>_memoryGuardExclusions;set{_memoryGuardExclusions=value??"";Runtime.Journal.SetSetting("memory-guard-exclusions",_memoryGuardExclusions);Notify();}}
     public long MinimumLargeFileMiB{get=>_minimumLargeFileMiB;set{_minimumLargeFileMiB=Math.Clamp(value,1,1_048_576);Notify();}}
     public string FileAnalysisStatus{get=>_fileAnalysisProgress;private set{_fileAnalysisProgress=value;Notify();}}
     public string AppLoadExecutable{get=>_appLoadExecutable;set{_appLoadExecutable=value??"";Notify();CommandManager.InvalidateRequerySuggested();}}
@@ -237,9 +296,13 @@ public sealed partial class ShellViewModel:INotifyPropertyChanged
     public ICommand RunFileAnalysisCommand{get;}
     public ICommand SelectAppLoadExecutableCommand{get;}
     public ICommand MeasureAppLoadCommand{get;}
+    public ICommand ExportCurrentRouteEvidenceCommand{get;}
+    public ICommand RelaunchSafeRecoveryCommand{get;}
     public ShellViewModel(Runtime runtime)
     {
         Runtime=runtime;_theme=runtime.Journal.GetSetting("theme","Dark");_goal=runtime.Journal.GetSetting("goal","Everyday");_mode=runtime.Journal.GetSetting("mode","Beginner");
+        _fileAnalysisExclusions=runtime.Journal.GetSetting("file-analysis-exclusions","*.tmp, node_modules, .git");
+        _memoryGuardExclusions=runtime.Journal.GetSetting("memory-guard-exclusions","");
         var savedLanguage=runtime.Journal.GetSetting("language","id-ID");
         var startupLanguage=LocalizationService.Languages.Any(language=>string.Equals(language.Code,savedLanguage,StringComparison.OrdinalIgnoreCase))?savedLanguage:"id-ID";
         Localization=new LocalizationService(startupLanguage);
@@ -281,6 +344,8 @@ public sealed partial class ShellViewModel:INotifyPropertyChanged
         RunFileAnalysisCommand=new Command(()=>Run(RunFileAnalysis),()=>!Busy&&IsFileAnalysis&&Directory.Exists(FileAnalysisRoot));
         SelectAppLoadExecutableCommand=new Command(SelectAppLoadExecutable,()=>!Busy&&IsAppLoadOptimizer);
         MeasureAppLoadCommand=new Command(ConfirmAndMeasureAppLoad,()=>!Busy&&IsAppLoadOptimizer&&File.Exists(AppLoadExecutable));
+        ExportCurrentRouteEvidenceCommand=new Command(ExportCurrentRouteEvidence,()=>!Busy);
+        RelaunchSafeRecoveryCommand=new Command(EnterSafeRecoveryMode,()=>!Busy);
         InitializeLegacyFeatures();
         InitializeIntegrations();
         InitializeExternalTools();
@@ -353,8 +418,24 @@ public sealed partial class ShellViewModel:INotifyPropertyChanged
         LoadEnhancementsPage();
         LoadExternalToolsPage();
         Notify(nameof(ObservationSummary));
-        foreach(var name in new[]{nameof(Title),nameof(Subtitle),nameof(Breadcrumb),nameof(SurfaceTitle),nameof(RouteBinding),nameof(RouteStatus),nameof(RouteDetail),nameof(FeatureId),nameof(RouteFeatures),nameof(IsRouteLimited),nameof(IsDashboard),nameof(IsSmartMemoryGuard),nameof(IsSmartScan),nameof(IsRepair),nameof(IsFrameTime),nameof(IsBenchmark),nameof(IsStutterAnalyzer),nameof(IsResearchMode),nameof(IsExternalToolsSurface),nameof(IsStreamingCenter),nameof(IsStorageCenter),nameof(HasActions),nameof(HasTools),nameof(IsPower),nameof(IsStartup),nameof(IsNetwork),nameof(IsRestore),nameof(IsSettings),nameof(IsReports),nameof(IsTestCenter),nameof(IsFileAnalysis),nameof(IsAppLoadOptimizer),nameof(IsLcdGuard),nameof(IsNetworkProfiles),nameof(IsAutomation),nameof(IsUpdateCenter),nameof(IsPluginManager),nameof(IsDiagnostic),nameof(HasFindings)})Notify(name);
+        foreach(var name in new[]{nameof(Title),nameof(Subtitle),nameof(Breadcrumb),nameof(SurfaceTitle),nameof(RouteBinding),nameof(RouteStatus),nameof(RouteBehaviorBadge),nameof(RouteSubfeatureBreakdown),nameof(RouteDetail),nameof(FeatureId),nameof(RouteFeatures),nameof(IsRouteLimited),nameof(IsDashboard),nameof(IsSmartMemoryGuard),nameof(IsSmartScan),nameof(IsRepair),nameof(IsFrameTime),nameof(IsBenchmark),nameof(IsStutterAnalyzer),nameof(IsResearchMode),nameof(IsExternalToolsSurface),nameof(IsStreamingCenter),nameof(IsStorageCenter),nameof(HasActions),nameof(HasTools),nameof(IsPower),nameof(IsStartup),nameof(IsNetwork),nameof(IsRestore),nameof(IsSettings),nameof(IsReports),nameof(IsTestCenter),nameof(IsFileAnalysis),nameof(IsAppLoadOptimizer),nameof(IsLcdGuard),nameof(IsNetworkProfiles),nameof(IsAutomation),nameof(IsUpdateCenter),nameof(IsPluginManager),nameof(IsDiagnostic),nameof(HasFindings)})Notify(name);
         CommandManager.InvalidateRequerySuggested();
+    }
+    private void ExportCurrentRouteEvidence()
+    {
+        var dialog=new SaveFileDialog{Filter="JSON evidence (*.json)|*.json|CSV (*.csv)|*.csv",FileName=$"HyperBoostX-{FeatureRouteCatalog.Slug(Title)}-evidence-{DateTime.Now:yyyyMMdd-HHmm}.json"};
+        if(dialog.ShowDialog()!=true)return;
+        var contract=FeatureContractRegistry.For(Title);
+        var currentReport=_pageReport??new DiagnosticReport(Title,DateTimeOffset.UtcNow,Facts.ToArray(),Findings.ToArray());
+        var sanitized=ReportExport.Sanitize(currentReport);
+        if(dialog.FileName.EndsWith(".csv",StringComparison.OrdinalIgnoreCase))
+            File.WriteAllText(dialog.FileName,ReportExport.Csv(sanitized),new UTF8Encoding(false));
+        else
+        {
+            var payload=new{Route=Title,FeatureId,BehaviorBadge=RouteBehaviorBadge,HonestStatus=contract.HonestStatus.ToString(),Subfeatures=RouteSubfeatureBreakdown,ExportedUtc=DateTimeOffset.UtcNow,Report=sanitized};
+            File.WriteAllText(dialog.FileName,Json.Write(payload),new UTF8Encoding(false));
+        }
+        Status=$"Evidence untuk '{Title}' diekspor secara aman (redacted).";
     }
     private void SelectFileAnalysisFolder()
     {
@@ -367,12 +448,13 @@ public sealed partial class ShellViewModel:INotifyPropertyChanged
         var finished=false;
         var progress=new Progress<FileAnalysisProgress>(value=>{if(!finished)FileAnalysisStatus=$"{value.FilesExamined:N0} file diperiksa · {FileAnalysisFormatting.Size(value.BytesHashed)} di-hash"+(string.IsNullOrWhiteSpace(value.CurrentPath)?"":$" · {value.CurrentPath}");});
         var threshold=checked(MinimumLargeFileMiB*1024L*1024L);
-        var result=await FileAnalysis.ScanAsync(FileAnalysisRoot,threshold,progress,token);
+        var excludePatterns=FileAnalysis.ParseExclusionPatterns(FileAnalysisExclusions);
+        var result=await FileAnalysis.ScanAsync(FileAnalysisRoot,threshold,progress,token,excludePatterns);
         finished=true;
         foreach(var group in result.Duplicates)DuplicateGroups.Add(group);
         foreach(var file in result.LargeFiles)LargeFiles.Add(file);
         foreach(var issue in result.Issues)FileAnalysisIssues.Add(issue);
-        FileAnalysisStatus=$"Selesai: {result.FilesExamined:N0} file, {result.Duplicates.Count:N0} grup duplikat, {result.LargeFiles.Count:N0} file besar, potensi duplikat {FileAnalysisFormatting.Size(result.Duplicates.Sum(group=>group.PotentialDuplicateBytes))}. "+
+        FileAnalysisStatus=$"Selesai: {result.FilesExamined:N0} file, {result.ExcludedCount:N0} dikecualikan, {result.Duplicates.Count:N0} grup duplikat, {result.LargeFiles.Count:N0} file besar, potensi duplikat {FileAnalysisFormatting.Size(result.Duplicates.Sum(group=>group.PotentialDuplicateBytes))}. "+
             (result.CoverageComplete?"Cakupan lengkap.":$"Cakupan tidak lengkap: skipped={result.Skipped}, truncated={result.Truncated}, cancelled={result.Cancelled}.");
         Status="Analisis file selesai. Tidak ada file yang diubah atau dihapus.";
     }
@@ -513,7 +595,8 @@ public sealed partial class ShellViewModel:INotifyPropertyChanged
     }
     private async Task Apply(CancellationToken token)
     {
-        if(SelectedAction==null)return;var a=SelectedAction;var target=a.Id switch{"windows.power.set_plan"=>SelectedPlan?.Id??"","startup.current_user.disable"=>SelectedStartup?.Name??"","startup.folder.disable"=>SelectedStartupFolderItem?.FullPath??"","storage.temp.quarantine"=>SelectedCleanup?.Path??"","network.dns.set_profile"=>DnsProfileAction.Target(SelectedDnsAdapter?.Id??"",SelectedDnsPreset),"process.priority.set"=>SelectedSafeProcess is {} sp?ProcessPriorityAction.Target(sp.Pid,sp.StartTimeUtcTicks,sp.SessionId,SelectedPriorityClass):"","process.affinity.set"=>SelectedSafeProcess is {} sp2?ProcessAffinityAction.Target(sp2.Pid,sp2.StartTimeUtcTicks,sp2.SessionId,SelectedAffinityPreset):"","windows.service.start" or "windows.service.stop"=>SelectedService?.Name??"","windows.task.enable" or "windows.task.disable"=>SelectedTask?.Path??"",_=>""};
+        if(SelectedAction==null)return;var a=SelectedAction;var target=a.Id switch{"windows.power.set_plan"=>SelectedPlan?.Id??"","startup.current_user.disable"=>SelectedStartup?.Name??"","startup.folder.disable"=>SelectedStartupFolderItem?.FullPath??"","storage.temp.quarantine"=>SelectedCleanup?.Path??"","network.dns.set_profile"=>DnsProfileAction.Target(SelectedDnsAdapter?.Id??"",SelectedDnsPreset),"process.priority.set"=>SelectedSafeProcess is {} sp?ProcessPriorityAction.Target(sp.Pid,sp.StartTimeUtcTicks,sp.SessionId,SelectedPriorityClass):"","process.affinity.set"=>SelectedSafeProcess is {} sp2?ProcessAffinityAction.Target(sp2.Pid,sp2.StartTimeUtcTicks,sp2.SessionId,SelectedAffinityPreset):"","windows.service.start" or "windows.service.stop"=>SelectedService?.Name??"","windows.task.enable" or "windows.task.disable"=>SelectedTask?.Path??"","graphics.gpu_preference.set"=>ResolveGpuPreferenceTarget(),_=>""};
+        if(a.Id=="graphics.gpu_preference.set"&&string.IsNullOrWhiteSpace(target))return;
         var preview=await Task.Run(()=>Runtime.Engine.PreviewAsync(a.Id,target,token),token);
         if(!Confirm($"{a.Name}\n\n{a.Description}\n\nScope: {a.Scope}\nRisk: {a.Risk}\nTarget: {(target==""?"Current user's Windows preference":target)}\nBefore: {preview.Before}\nAfter: {preview.Desired}\nRestart: {a.Restart}\n\nBackup disimpan sebelum perubahan. Tidak ada klaim kenaikan FPS.\n\nTerapkan perubahan ini?","Preview perubahan"))return;
         Change result;
@@ -521,6 +604,11 @@ public sealed partial class ShellViewModel:INotifyPropertyChanged
         else result=await Task.Run(()=>Runtime.Engine.ApplyAsync(preview.Token,true,null,token),token);
         Status=$"{result.Status}: {result.Message}";Detail=Json.Write(result);RefreshHistory();RefreshTargets();
         Facts.Clear();Findings.Clear();_pageReport=null;Notify(nameof(HasFindings));Notify(nameof(ObservationSummary));
+    }
+    private string ResolveGpuPreferenceTarget()
+    {
+        var dialog=new OpenFileDialog{Title="Select local application (.exe) for Windows High Performance GPU preference",Filter="Windows executable (*.exe)|*.exe",CheckFileExists=true,Multiselect=false};
+        return dialog.ShowDialog()==true?$"{dialog.FileName}|HighPerformance":"";
     }
     private async Task Rollback(CancellationToken token)
     {

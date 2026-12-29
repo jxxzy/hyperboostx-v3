@@ -145,10 +145,19 @@
    <Grid Grid.Row="1" Margin="0,0,0,18">
     <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
     <StackPanel>
-     <TextBlock Text="{Binding Title}" FontSize="30" FontWeight="SemiBold" AutomationProperties.AutomationId="CurrentPageTitle"/>
+     <WrapPanel VerticalAlignment="Center">
+      <TextBlock Text="{Binding Title}" FontSize="30" FontWeight="SemiBold" AutomationProperties.AutomationId="CurrentPageTitle"/>
+      <Border Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1" CornerRadius="6" Padding="9,3" Margin="12,6,0,0" VerticalAlignment="Center">
+       <TextBlock Text="{Binding RouteBehaviorBadge}" Foreground="{DynamicResource AccentBrush}" FontSize="11" FontWeight="SemiBold" AutomationProperties.AutomationId="RouteBehaviorBadge"/>
+      </Border>
+     </WrapPanel>
+     <TextBlock Text="{Binding RouteSubfeatureBreakdown}" Foreground="{DynamicResource MutedBrush}" FontSize="11" Margin="0,3,0,0" AutomationProperties.AutomationId="RouteSubfeatureBreakdown"/>
      <TextBlock Text="{Binding Subtitle}" Foreground="{DynamicResource MutedBrush}" MaxWidth="760" HorizontalAlignment="Left" Margin="0,5,10,0" FontSize="13"/>
     </StackPanel>
-    <Button Grid.Column="1" Content="{Binding Localization[ScanRefresh]}" Command="{Binding ScanCommand}" VerticalAlignment="Top" Margin="10,2,0,0" Background="{DynamicResource AccentBrush}" Foreground="{DynamicResource AccentForegroundBrush}" BorderBrush="{DynamicResource AccentBrush}" FontWeight="SemiBold" Visibility="{Binding IsDiagnostic,Converter={StaticResource BoolVisibility}}" AutomationProperties.AutomationId="ScanButton"/>
+    <WrapPanel Grid.Column="1" VerticalAlignment="Top" Margin="10,2,0,0">
+     <Button Content="Export Evidence" Command="{Binding ExportCurrentRouteEvidenceCommand}" Margin="0,0,8,0" AutomationProperties.AutomationId="ExportRouteEvidenceButton"/>
+     <Button Content="{Binding Localization[ScanRefresh]}" Command="{Binding ScanCommand}" Background="{DynamicResource AccentBrush}" Foreground="{DynamicResource AccentForegroundBrush}" BorderBrush="{DynamicResource AccentBrush}" FontWeight="SemiBold" Visibility="{Binding IsDiagnostic,Converter={StaticResource BoolVisibility}}" AutomationProperties.AutomationId="ScanButton"/>
+    </WrapPanel>
    </Grid>
    <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
     <StackPanel>
@@ -266,6 +275,8 @@
         <WrapPanel Margin="0,10,0,0">
          <TextBlock Text="Batas file besar (MiB)" VerticalAlignment="Center" Foreground="{DynamicResource MutedBrush}" Margin="0,0,8,0"/>
          <TextBox Text="{Binding MinimumLargeFileMiB,UpdateSourceTrigger=PropertyChanged}" Width="100" AutomationProperties.AutomationId="LargeFileThreshold"/>
+         <TextBlock Text="Pola pengecualian" VerticalAlignment="Center" Foreground="{DynamicResource MutedBrush}" Margin="12,0,8,0"/>
+         <TextBox Text="{Binding FileAnalysisExclusions,UpdateSourceTrigger=PropertyChanged}" Width="240" ToolTip="Comma-separated folder/file glob patterns (e.g. *.tmp, node_modules, .git)" AutomationProperties.Name="File analysis exclusions" AutomationProperties.AutomationId="FileAnalysisExclusions"/>
          <Button Content="Mulai analisis" Command="{Binding RunFileAnalysisCommand}" Background="{DynamicResource AccentBrush}" Foreground="{DynamicResource AccentForegroundBrush}" BorderBrush="{DynamicResource AccentBrush}" AutomationProperties.AutomationId="RunFileAnalysisButton"/>
         </WrapPanel>
         <TextBlock Text="{Binding FileAnalysisStatus}" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,10,0,0" AutomationProperties.AutomationId="FileAnalysisStatus"/>
@@ -552,8 +563,10 @@
       <StackPanel>
        <TextBlock Text="Emergency Recovery &amp; Journal Integrity" FontSize="16" FontWeight="SemiBold"/>
        <TextBlock Text="Reconcile interrupted transactions, verify SQLite journal integrity, inspect pending recovery records, or create an immediate database backup." Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,5,0,10"/>
+       <TextBlock Text="{Binding SafeRecoveryModeLabel}" Foreground="{DynamicResource AccentBrush}" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,8" AutomationProperties.AutomationId="SafeRecoveryModeStatus"/>
        <WrapPanel>
         <Button Content="Run reconcile &amp; integrity check" Command="{Binding RunEmergencyReconcileCommand}" Background="{DynamicResource AccentBrush}" Foreground="{DynamicResource AccentForegroundBrush}" BorderBrush="{DynamicResource AccentBrush}" AutomationProperties.AutomationId="RunEmergencyReconcileButton"/>
+        <Button Content="Enter Safe Recovery Mode" Command="{Binding RelaunchSafeRecoveryCommand}" AutomationProperties.AutomationId="EnterSafeRecoveryModeButton"/>
         <Button Content="{Binding Localization[BackupDatabase]}" Command="{Binding BackupCommand}"/>
        </WrapPanel>
       </StackPanel>
@@ -632,6 +645,10 @@
         <TextBox Text="{Binding MemoryGuardCooldownMinutes,UpdateSourceTrigger=PropertyChanged}" Width="60" Margin="0,0,14,0" AutomationProperties.AutomationId="SmartMemoryGuardCooldown"/>
         <Button Content="Inspect high-memory processes" Command="{Binding ScanHighMemoryProcessesCommand}" Background="{DynamicResource AccentBrush}" Foreground="{DynamicResource AccentForegroundBrush}" BorderBrush="{DynamicResource AccentBrush}" AutomationProperties.AutomationId="ScanHighMemoryProcessesButton"/>
         <Button Content="Clear alert history" Command="{Binding ClearMemoryAlertsCommand}"/>
+       </WrapPanel>
+       <WrapPanel Margin="0,0,0,8">
+        <TextBlock Text="Excluded alert processes" VerticalAlignment="Center" Foreground="{DynamicResource MutedBrush}" Margin="0,0,8,0"/>
+        <TextBox Text="{Binding MemoryGuardExclusions,UpdateSourceTrigger=PropertyChanged}" Width="280" ToolTip="Comma-separated process names excluded from Memory Guard alerts (e.g. obs64, sqlservr)" AutomationProperties.Name="Memory Guard process exclusions" AutomationProperties.AutomationId="MemoryGuardExclusions"/>
        </WrapPanel>
        <TextBlock Text="Pressure alert history" FontWeight="SemiBold" Margin="0,4,0,4"/>
        <ListBox ItemsSource="{Binding MemoryPressureAlerts}" MaxHeight="120" AutomationProperties.AutomationId="MemoryPressureAlertsList"/>

@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.IO.Enumeration;
 using System.Security;
 using System.Security.Cryptography;
 
@@ -40,7 +41,8 @@ public sealed record FileAnalysisResult(
     bool Cancelled,
     IReadOnlyList<DuplicateFileGroup> Duplicates,
     IReadOnlyList<FileAnalysisEntry> LargeFiles,
-    IReadOnlyList<FileAnalysisIssue> Issues)
+    IReadOnlyList<FileAnalysisIssue> Issues,
+    int ExcludedCount = 0)
 {
     public bool CoverageComplete=>!Truncated&&!Cancelled&&Skipped==0;
 }
@@ -52,28 +54,48 @@ public static class FileAnalysis
     public const long MaximumHashBytes=2L*1024*1024*1024;
     private const int MaximumIssues=100;
 
+    public static IReadOnlyList<string> ParseExclusionPatterns(string? raw) =>
+        string.IsNullOrWhiteSpace(raw)
+            ? []
+            : raw.Split([',', ';', '\r', '\n'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                 .Where(p => p.Length is > 0 and <= 128)
+                 .Distinct(StringComparer.OrdinalIgnoreCase)
+                 .Take(64)
+                 .ToArray();
+
+    private static bool IsExcluded(string name, IReadOnlyList<string> patterns)
+    {
+        foreach (var pattern in patterns)
+            if (FileSystemName.MatchesSimpleExpression(pattern, name, ignoreCase: true))
+                return true;
+        return false;
+    }
+
     public static async Task<FileAnalysisResult> ScanAsync(
         string root,
         long minimumLargeFileBytes,
         IProgress<FileAnalysisProgress>? progress,
-        CancellationToken token)=>await ScanAsync(root,minimumLargeFileBytes,MaximumHashBytes,progress,token);
+        CancellationToken token,
+        IReadOnlyList<string>? excludePatterns = null)=>await ScanAsync(root,minimumLargeFileBytes,MaximumHashBytes,progress,token,excludePatterns);
 
     internal static async Task<FileAnalysisResult> ScanAsync(
         string root,
         long minimumLargeFileBytes,
         long maximumHashBytes,
         IProgress<FileAnalysisProgress>? progress,
-        CancellationToken token)
+        CancellationToken token,
+        IReadOnlyList<string>? excludePatterns = null)
     {
         if(minimumLargeFileBytes<=0)throw new HbxException("HBX-FILES-0001: Large-file threshold must be positive.");
         if(maximumHashBytes<=0)throw new HbxException("HBX-FILES-0007: Hash-read budget must be positive.");
         var fullRoot=ValidateRoot(root);
+        var exclusions=excludePatterns??[];
         var started=DateTimeOffset.UtcNow;var timer=Stopwatch.StartNew();
         var directories=new Stack<DirectoryInfo>();directories.Push(new DirectoryInfo(fullRoot));
         var candidates=new Dictionary<long,List<FileAnalysisEntry>>();
         var duplicateBuckets=new Dictionary<string,List<FileAnalysisEntry>>(StringComparer.Ordinal);
         var largeFiles=new List<FileAnalysisEntry>();var issues=new List<FileAnalysisIssue>();
-        var filesExamined=0;var filesHashed=0;var skipped=0;long bytesHashed=0;var truncated=false;var cancelled=false;
+        var filesExamined=0;var filesHashed=0;var skipped=0;var excludedCount=0;long bytesHashed=0;var truncated=false;var cancelled=false;
 
         void AddIssue(string path,string code,Exception exception)
         {
@@ -101,6 +123,11 @@ public static class FileAnalysis
                         if((attributes&FileAttributes.ReparsePoint)!=0)
                         {
                             skipped++;
+                            continue;
+                        }
+                        if(exclusions.Count>0&&IsExcluded(entry.Name,exclusions))
+                        {
+                            excludedCount++;
                             continue;
                         }
                         if((attributes&FileAttributes.Directory)!=0)
@@ -182,13 +209,13 @@ public static class FileAnalysis
             var duplicates=ToDuplicateGroups(duplicateBuckets);
             progress?.Report(new(filesExamined,bytesHashed,""));
             return new(fullRoot,started,DateTimeOffset.UtcNow,timer.ElapsedMilliseconds,filesExamined,filesHashed,bytesHashed,skipped,truncated,false,duplicates,
-                largeFiles.OrderByDescending(item=>item.Length).ThenBy(item=>item.Path,StringComparer.OrdinalIgnoreCase).ToArray(),issues.AsReadOnly());
+                largeFiles.OrderByDescending(item=>item.Length).ThenBy(item=>item.Path,StringComparer.OrdinalIgnoreCase).ToArray(),issues.AsReadOnly(),excludedCount);
         }
         catch(OperationCanceledException) when(token.IsCancellationRequested)
         {
             cancelled=true;timer.Stop();
             return new(fullRoot,started,DateTimeOffset.UtcNow,timer.ElapsedMilliseconds,filesExamined,filesHashed,bytesHashed,skipped,truncated,cancelled,
-                ToDuplicateGroups(duplicateBuckets),largeFiles.OrderByDescending(item=>item.Length).ThenBy(item=>item.Path,StringComparer.OrdinalIgnoreCase).ToArray(),issues.AsReadOnly());
+                ToDuplicateGroups(duplicateBuckets),largeFiles.OrderByDescending(item=>item.Length).ThenBy(item=>item.Path,StringComparer.OrdinalIgnoreCase).ToArray(),issues.AsReadOnly(),excludedCount);
         }
     }
 

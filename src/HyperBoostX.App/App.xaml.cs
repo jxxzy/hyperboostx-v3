@@ -75,7 +75,12 @@ public partial class App:System.Windows.Application
     {
         System.Windows.Media.RenderOptions.ProcessRenderMode=System.Windows.Interop.RenderMode.SoftwareOnly;
         base.OnStartup(e);
-        string? qaRoot=e.Args.Length==2&&e.Args[0]=="--data-dir"?Path.GetFullPath(e.Args[1]):null;
+        string? qaRoot=null;var safeMode=false;
+        for(var i=0;i<e.Args.Length;i++)
+        {
+            if(e.Args[i]=="--data-dir"&&i+1<e.Args.Length){qaRoot=Path.GetFullPath(e.Args[++i]);}
+            else if(e.Args[i]=="--safe-mode"){safeMode=true;}
+        }
         var instanceSuffix=qaRoot is null?"":".QA."+Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(qaRoot.ToUpperInvariant()))[..8]);
         var mutexName="Local\\HyperBoostX.v3.Desktop"+instanceSuffix;
         var activationName="Local\\HyperBoostX.v3.Activate"+instanceSuffix;
@@ -96,7 +101,9 @@ public partial class App:System.Windows.Application
             // Explicit isolated directory for QA; never changes Windows state by itself.
             var runtime=new Runtime(qaRoot);_root=runtime.Journal.Root;
             SetTheme(runtime.Journal.GetSetting("theme","Dark"));
-            var vm=new ShellViewModel(runtime);var window=new MainWindow(vm);MainWindow=window;window.Show();
+            var vm=new ShellViewModel(runtime);
+            if(safeMode)vm.EnterSafeRecoveryMode();
+            var window=new MainWindow(vm);MainWindow=window;window.Show();
             _=Task.Run(()=>WaitForActivation(_activationShutdown.Token));
         }
         catch(Exception ex){Log(ex);MessageBox.Show("Aplikasi belum dapat dibuka. "+ReportExport.Redact(ex.Message)+"\nData recovery tetap dipertahankan. Gunakan hbx.exe untuk diagnosis.","HyperBoostX",MessageBoxButton.OK,MessageBoxImage.Error);Shutdown(1);}

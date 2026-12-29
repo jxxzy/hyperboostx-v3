@@ -8,7 +8,7 @@
       "Center": "Optimize",
       "Description": "Turn off Windows transparency. This changes appearance; an FPS gain is not promised.",
       "Scope": "Current user",
-      "Risk": "Low · reversible",
+      "Risk": "Low \u00B7 reversible",
       "Restart": "Sign out or restart affected app if needed",
       "Source": "Windows HKCU Registry",
       "Reversible": true,
@@ -20,7 +20,7 @@
       "Center": "Optimize",
       "Description": "Enable Windows transparency for this user.",
       "Scope": "Current user",
-      "Risk": "Low · reversible",
+      "Risk": "Low \u00B7 reversible",
       "Restart": "Sign out or restart affected app if needed",
       "Source": "Windows HKCU Registry",
       "Reversible": true,
@@ -32,7 +32,7 @@
       "Center": "Optimize",
       "Description": "Disable taskbar hover and movement animations for this user. Visual preference only; FPS gain is not promised.",
       "Scope": "Current user",
-      "Risk": "Low · reversible",
+      "Risk": "Low \u00B7 reversible",
       "Restart": "Sign out or restart affected app if needed",
       "Source": "Windows HKCU Registry",
       "Reversible": true,
@@ -44,7 +44,7 @@
       "Center": "Optimize",
       "Description": "Enable taskbar animations for this user.",
       "Scope": "Current user",
-      "Risk": "Low · reversible",
+      "Risk": "Low \u00B7 reversible",
       "Restart": "Sign out or restart affected app if needed",
       "Source": "Windows HKCU Registry",
       "Reversible": true,
@@ -54,9 +54,9 @@
       "Id": "gaming.capture.disable",
       "Name": "Disable game capture preference",
       "Center": "Gaming",
-      "Description": "Disable the current user's game capture preference. Other capture applications remain independent. Restart the game to evaluate behavior.",
+      "Description": "Disable the current user\u0027s game capture preference. Other capture applications remain independent. Restart the game to evaluate behavior.",
       "Scope": "Current user",
-      "Risk": "Low · reversible",
+      "Risk": "Low \u00B7 reversible",
       "Restart": "Sign out or restart affected app if needed",
       "Source": "Windows HKCU Registry",
       "Reversible": true,
@@ -66,9 +66,9 @@
       "Id": "gaming.capture.enable",
       "Name": "Enable game capture preference",
       "Center": "Gaming",
-      "Description": "Enable the current user's Windows game capture preference.",
+      "Description": "Enable the current user\u0027s Windows game capture preference.",
       "Scope": "Current user",
-      "Risk": "Low · reversible",
+      "Risk": "Low \u00B7 reversible",
       "Restart": "Sign out or restart affected app if needed",
       "Source": "Windows HKCU Registry",
       "Reversible": true,
@@ -80,7 +80,7 @@
       "Center": "Gaming",
       "Description": "Enable Windows Game Mode preference for this user. Actual frame-time effect depends on the game and hardware.",
       "Scope": "Current user",
-      "Risk": "Low · reversible",
+      "Risk": "Low \u00B7 reversible",
       "Restart": "Sign out or restart affected app if needed",
       "Source": "Windows HKCU Registry",
       "Reversible": true,
@@ -92,7 +92,7 @@
       "Center": "Gaming",
       "Description": "Disable Windows Game Mode preference for this user.",
       "Scope": "Current user",
-      "Risk": "Low · reversible",
+      "Risk": "Low \u00B7 reversible",
       "Restart": "Sign out or restart affected app if needed",
       "Source": "Windows HKCU Registry",
       "Reversible": true,
@@ -104,7 +104,7 @@
       "Center": "Security",
       "Description": "Disable the per-user Windows advertising ID preference. Does not weaken Defender, Firewall, or Windows Update.",
       "Scope": "Current user",
-      "Risk": "Low · reversible",
+      "Risk": "Low \u00B7 reversible",
       "Restart": "Sign out or restart affected app if needed",
       "Source": "Windows HKCU Registry",
       "Reversible": true,
@@ -116,69 +116,9 @@
       "Center": "Security",
       "Description": "Re-enable the per-user Windows advertising ID preference.",
       "Scope": "Current user",
-      "Risk": "Low · reversible",
+      "Risk": "Low \u00B7 reversible",
       "Restart": "Sign out or restart affected app if needed",
       "Source": "Windows HKCU Registry",
-      "Reversible": true,
-      "RequiresElevation": false
-    },
-    {
-      "Id": "windows.power.set_plan",
-      "Name": "Set active power plan",
-      "Center": "Power",
-      "Description": "Select an existing Windows power plan. Higher performance plans can increase heat and battery use. OEM software may override this setting.",
-      "Scope": "Current user / PC power policy",
-      "Risk": "Medium · reversible",
-      "Restart": "No restart",
-      "Source": "PowrProf API",
-      "Reversible": true,
-      "RequiresElevation": false
-    },
-    {
-      "Id": "startup.current_user.disable",
-      "Name": "Disable selected startup entry",
-      "Center": "Startup",
-      "Description": "Remove the selected HKCU Run value after backing up its exact command and type. Restore is blocked if another program recreates it differently.",
-      "Scope": "Current user",
-      "Risk": "Medium · reversible",
-      "Restart": "Next sign-in",
-      "Source": "HKCU Run",
-      "Reversible": true,
-      "RequiresElevation": false
-    },
-    {
-      "Id": "storage.temp.quarantine",
-      "Name": "Quarantine selected old temporary file",
-      "Center": "Cleanup",
-      "Description": "Move one selected .tmp file older than 7 days into local recovery quarantine. Contents are preserved, not erased. Restore verifies SHA-256 and never overwrites a new file. Quarantine does not reclaim disk space until separately managed.",
-      "Scope": "Current user's temporary folder",
-      "Risk": "Moderate · reversible",
-      "Restart": "None",
-      "Source": "Native filesystem + SHA-256",
-      "Reversible": true,
-      "RequiresElevation": false
-    },
-    {
-      "Id": "network.dns.set_profile",
-      "Name": "Set adapter DNS profile",
-      "Center": "Network",
-      "Description": "Set an explicitly selected adapter to automatic DNS or a compiled public-resolver preset. This does not promise lower latency and may affect name resolution.",
-      "Scope": "Selected PC network adapter",
-      "Risk": "Medium · reversible",
-      "Restart": "Reconnect the adapter if applications retain cached results",
-      "Source": "Win32_NetworkAdapterConfiguration WMI",
-      "Reversible": true,
-      "RequiresElevation": true
-    },
-    {
-      "Id": "process.priority.set",
-      "Name": "Set safe process priority",
-      "Center": "Processes",
-      "Description": "Adjust CPU scheduling priority (BelowNormal, Normal, or AboveNormal) for a selected non-protected current-session process. Validated by PID, process start time, and session ID. RealTime priority and system/security/anti-cheat/cooling processes are blocked.",
-      "Scope": "Selected current-session process (runtime only)",
-      "Risk": "Medium · reversible",
-      "Restart": "Applies until process exits or is restored",
-      "Source": "Windows Process API (PriorityClass)",
       "Reversible": true,
       "RequiresElevation": false
     },
@@ -188,7 +128,7 @@
       "Center": "Security",
       "Description": "Disable per-user tailored tips and recommendations based on diagnostic data. Does not weaken Windows security.",
       "Scope": "Current user",
-      "Risk": "Low · reversible",
+      "Risk": "Low \u00B7 reversible",
       "Restart": "Sign out or restart affected app if needed",
       "Source": "Windows HKCU Registry",
       "Reversible": true,
@@ -200,7 +140,7 @@
       "Center": "Security",
       "Description": "Re-enable per-user Windows tailored experiences.",
       "Scope": "Current user",
-      "Risk": "Low · reversible",
+      "Risk": "Low \u00B7 reversible",
       "Restart": "Sign out or restart affected app if needed",
       "Source": "Windows HKCU Registry",
       "Reversible": true,
@@ -212,7 +152,7 @@
       "Center": "Security",
       "Description": "Disable tracking of app launches to improve Start and search results for this user.",
       "Scope": "Current user",
-      "Risk": "Low · reversible",
+      "Risk": "Low \u00B7 reversible",
       "Restart": "Sign out or restart affected app if needed",
       "Source": "Windows HKCU Registry",
       "Reversible": true,
@@ -224,7 +164,7 @@
       "Center": "Security",
       "Description": "Re-enable Start app launch tracking for this user.",
       "Scope": "Current user",
-      "Risk": "Low · reversible",
+      "Risk": "Low \u00B7 reversible",
       "Restart": "Sign out or restart affected app if needed",
       "Source": "Windows HKCU Registry",
       "Reversible": true,
@@ -236,7 +176,7 @@
       "Center": "Security",
       "Description": "Disable per-user cloud-based online speech recognition preference.",
       "Scope": "Current user",
-      "Risk": "Low · reversible",
+      "Risk": "Low \u00B7 reversible",
       "Restart": "Sign out or restart affected app if needed",
       "Source": "Windows HKCU Registry",
       "Reversible": true,
@@ -248,7 +188,7 @@
       "Center": "Security",
       "Description": "Re-enable per-user cloud-based online speech recognition preference.",
       "Scope": "Current user",
-      "Risk": "Low · reversible",
+      "Risk": "Low \u00B7 reversible",
       "Restart": "Sign out or restart affected app if needed",
       "Source": "Windows HKCU Registry",
       "Reversible": true,
@@ -256,11 +196,11 @@
     },
     {
       "Id": "windows.notifications.tips.disable",
-      "Name": "Disable Windows tips & suggestions",
+      "Name": "Disable Windows tips \u0026 suggestions",
       "Center": "Optimize",
       "Description": "Disable Windows tips, tricks, and suggestions notifications for this user. Preference only; no FPS gain is promised.",
       "Scope": "Current user",
-      "Risk": "Low · reversible",
+      "Risk": "Low \u00B7 reversible",
       "Restart": "Sign out or restart affected app if needed",
       "Source": "Windows HKCU Registry",
       "Reversible": true,
@@ -268,11 +208,11 @@
     },
     {
       "Id": "windows.notifications.tips.enable",
-      "Name": "Enable Windows tips & suggestions",
+      "Name": "Enable Windows tips \u0026 suggestions",
       "Center": "Optimize",
       "Description": "Re-enable Windows tips and suggestions notifications for this user.",
       "Scope": "Current user",
-      "Risk": "Low · reversible",
+      "Risk": "Low \u00B7 reversible",
       "Restart": "Sign out or restart affected app if needed",
       "Source": "Windows HKCU Registry",
       "Reversible": true,
@@ -284,7 +224,7 @@
       "Center": "Gaming",
       "Description": "Hide the Windows Game Bar startup tips banner for this user. Does not remove Game Bar.",
       "Scope": "Current user",
-      "Risk": "Low · reversible",
+      "Risk": "Low \u00B7 reversible",
       "Restart": "Sign out or restart affected app if needed",
       "Source": "Windows HKCU Registry",
       "Reversible": true,
@@ -296,7 +236,7 @@
       "Center": "Gaming",
       "Description": "Re-enable the Windows Game Bar startup tips banner for this user.",
       "Scope": "Current user",
-      "Risk": "Low · reversible",
+      "Risk": "Low \u00B7 reversible",
       "Restart": "Sign out or restart affected app if needed",
       "Source": "Windows HKCU Registry",
       "Reversible": true,
@@ -308,7 +248,7 @@
       "Center": "Storage",
       "Description": "Enable Windows Storage Sense per-user policy so Windows manages temporary storage according to your Windows Settings.",
       "Scope": "Current user",
-      "Risk": "Low · reversible",
+      "Risk": "Low \u00B7 reversible",
       "Restart": "Sign out or restart affected app if needed",
       "Source": "Windows HKCU Registry",
       "Reversible": true,
@@ -320,33 +260,9 @@
       "Center": "Storage",
       "Description": "Disable Windows Storage Sense per-user policy.",
       "Scope": "Current user",
-      "Risk": "Low · reversible",
+      "Risk": "Low \u00B7 reversible",
       "Restart": "Sign out or restart affected app if needed",
       "Source": "Windows HKCU Registry",
-      "Reversible": true,
-      "RequiresElevation": false
-    },
-    {
-      "Id": "process.affinity.set",
-      "Name": "Set safe process CPU affinity",
-      "Center": "Processes",
-      "Description": "Adjust logical-processor affinity mask for a selected non-protected current-session process. Validated by PID, start time, and session ID. System, security, anti-cheat, and cooling processes are blocked.",
-      "Scope": "Selected current-session process (runtime only)",
-      "Risk": "Medium · reversible",
-      "Restart": "Applies until process exits or is restored",
-      "Source": "Windows Process API (ProcessorAffinity)",
-      "Reversible": true,
-      "RequiresElevation": false
-    },
-    {
-      "Id": "startup.folder.disable",
-      "Name": "Disable selected Startup folder item",
-      "Center": "Startup",
-      "Description": "Move one selected non-protected file from the current user's Windows Startup folder into local recovery quarantine with SHA-256 verification. Restore returns the exact file without overwriting new files.",
-      "Scope": "Current user Startup folder",
-      "Risk": "Medium · reversible",
-      "Restart": "Next sign-in",
-      "Source": "User Startup folder + SHA-256",
       "Reversible": true,
       "RequiresElevation": false
     },
@@ -356,7 +272,7 @@
       "Center": "Optimize",
       "Description": "Disable translucent File Explorer selection rectangle for this user. Visual preference only; no FPS gain is promised.",
       "Scope": "Current user",
-      "Risk": "Low · reversible",
+      "Risk": "Low \u00B7 reversible",
       "Restart": "Sign out or restart affected app if needed",
       "Source": "Windows HKCU Registry",
       "Reversible": true,
@@ -368,7 +284,7 @@
       "Center": "Optimize",
       "Description": "Re-enable translucent File Explorer selection rectangle for this user.",
       "Scope": "Current user",
-      "Risk": "Low · reversible",
+      "Risk": "Low \u00B7 reversible",
       "Restart": "Sign out or restart affected app if needed",
       "Source": "Windows HKCU Registry",
       "Reversible": true,
@@ -380,7 +296,7 @@
       "Center": "Optimize",
       "Description": "Disable promotional sync provider banners inside File Explorer for this user. Does not disable OneDrive sync.",
       "Scope": "Current user",
-      "Risk": "Low · reversible",
+      "Risk": "Low \u00B7 reversible",
       "Restart": "Sign out or restart affected app if needed",
       "Source": "Windows HKCU Registry",
       "Reversible": true,
@@ -392,9 +308,213 @@
       "Center": "Optimize",
       "Description": "Re-enable File Explorer sync provider notifications for this user.",
       "Scope": "Current user",
-      "Risk": "Low · reversible",
+      "Risk": "Low \u00B7 reversible",
       "Restart": "Sign out or restart affected app if needed",
       "Source": "Windows HKCU Registry",
+      "Reversible": true,
+      "RequiresElevation": false
+    },
+    {
+      "Id": "gaming.background_recording.disable",
+      "Name": "Disable Game DVR background recording",
+      "Center": "Gaming",
+      "Description": "Disable Windows Game DVR background recording flag for this user. Independent capture tools remain unaffected.",
+      "Scope": "Current user",
+      "Risk": "Low \u00B7 reversible",
+      "Restart": "Sign out or restart affected app if needed",
+      "Source": "Windows HKCU Registry",
+      "Reversible": true,
+      "RequiresElevation": false
+    },
+    {
+      "Id": "gaming.background_recording.enable",
+      "Name": "Enable Game DVR background recording",
+      "Center": "Gaming",
+      "Description": "Enable Windows Game DVR background recording flag for this user.",
+      "Scope": "Current user",
+      "Risk": "Low \u00B7 reversible",
+      "Restart": "Sign out or restart affected app if needed",
+      "Source": "Windows HKCU Registry",
+      "Reversible": true,
+      "RequiresElevation": false
+    },
+    {
+      "Id": "windows.explorer.snap_assist.disable",
+      "Name": "Disable Snap Assist suggestions",
+      "Center": "Optimize",
+      "Description": "Disable Snap Assist window suggestion grid when snapping windows for this user.",
+      "Scope": "Current user",
+      "Risk": "Low \u00B7 reversible",
+      "Restart": "Sign out or restart affected app if needed",
+      "Source": "Windows HKCU Registry",
+      "Reversible": true,
+      "RequiresElevation": false
+    },
+    {
+      "Id": "windows.explorer.snap_assist.enable",
+      "Name": "Enable Snap Assist suggestions",
+      "Center": "Optimize",
+      "Description": "Re-enable Snap Assist window suggestion grid for this user.",
+      "Scope": "Current user",
+      "Risk": "Low \u00B7 reversible",
+      "Restart": "Sign out or restart affected app if needed",
+      "Source": "Windows HKCU Registry",
+      "Reversible": true,
+      "RequiresElevation": false
+    },
+    {
+      "Id": "windows.privacy.lockscreen_tips.disable",
+      "Name": "Disable lock screen tips \u0026 fun facts",
+      "Center": "Security",
+      "Description": "Disable per-user lock screen promotional tips and overlays without affecting lock screen security.",
+      "Scope": "Current user",
+      "Risk": "Low \u00B7 reversible",
+      "Restart": "Sign out or restart affected app if needed",
+      "Source": "Windows HKCU Registry",
+      "Reversible": true,
+      "RequiresElevation": false
+    },
+    {
+      "Id": "windows.privacy.lockscreen_tips.enable",
+      "Name": "Enable lock screen tips \u0026 fun facts",
+      "Center": "Security",
+      "Description": "Re-enable per-user lock screen tips and overlays.",
+      "Scope": "Current user",
+      "Risk": "Low \u00B7 reversible",
+      "Restart": "Sign out or restart affected app if needed",
+      "Source": "Windows HKCU Registry",
+      "Reversible": true,
+      "RequiresElevation": false
+    },
+    {
+      "Id": "windows.privacy.settings_suggestions.disable",
+      "Name": "Disable Windows Settings suggested content",
+      "Center": "Security",
+      "Description": "Disable per-user suggested content cards inside the Windows Settings app.",
+      "Scope": "Current user",
+      "Risk": "Low \u00B7 reversible",
+      "Restart": "Sign out or restart affected app if needed",
+      "Source": "Windows HKCU Registry",
+      "Reversible": true,
+      "RequiresElevation": false
+    },
+    {
+      "Id": "windows.privacy.settings_suggestions.enable",
+      "Name": "Enable Windows Settings suggested content",
+      "Center": "Security",
+      "Description": "Re-enable per-user suggested content cards inside Windows Settings.",
+      "Scope": "Current user",
+      "Risk": "Low \u00B7 reversible",
+      "Restart": "Sign out or restart affected app if needed",
+      "Source": "Windows HKCU Registry",
+      "Reversible": true,
+      "RequiresElevation": false
+    },
+    {
+      "Id": "windows.storage.storage_sense_temp.enable",
+      "Name": "Enable Storage Sense temporary file cleanup",
+      "Center": "Storage",
+      "Description": "Allow Windows Storage Sense to clean unused app temporary files per Windows policy.",
+      "Scope": "Current user",
+      "Risk": "Low \u00B7 reversible",
+      "Restart": "Sign out or restart affected app if needed",
+      "Source": "Windows HKCU Registry",
+      "Reversible": true,
+      "RequiresElevation": false
+    },
+    {
+      "Id": "windows.storage.storage_sense_temp.disable",
+      "Name": "Disable Storage Sense temporary file cleanup",
+      "Center": "Storage",
+      "Description": "Disable automatic temporary file cleanup in Windows Storage Sense.",
+      "Scope": "Current user",
+      "Risk": "Low \u00B7 reversible",
+      "Restart": "Sign out or restart affected app if needed",
+      "Source": "Windows HKCU Registry",
+      "Reversible": true,
+      "RequiresElevation": false
+    },
+    {
+      "Id": "windows.power.set_plan",
+      "Name": "Set active power plan",
+      "Center": "Power",
+      "Description": "Select an existing Windows power plan. Higher performance plans can increase heat and battery use. OEM software may override this setting.",
+      "Scope": "Current user / PC power policy",
+      "Risk": "Medium \u00B7 reversible",
+      "Restart": "No restart",
+      "Source": "PowrProf API",
+      "Reversible": true,
+      "RequiresElevation": false
+    },
+    {
+      "Id": "startup.current_user.disable",
+      "Name": "Disable selected startup entry",
+      "Center": "Startup",
+      "Description": "Remove the selected HKCU Run value after backing up its exact command and type. Restore is blocked if another program recreates it differently.",
+      "Scope": "Current user",
+      "Risk": "Medium \u00B7 reversible",
+      "Restart": "Next sign-in",
+      "Source": "HKCU Run",
+      "Reversible": true,
+      "RequiresElevation": false
+    },
+    {
+      "Id": "startup.folder.disable",
+      "Name": "Disable selected Startup folder item",
+      "Center": "Startup",
+      "Description": "Move one selected non-protected file from the current user\u0027s Windows Startup folder into local recovery quarantine with SHA-256 verification. Restore returns the exact file without overwriting new files.",
+      "Scope": "Current user Startup folder",
+      "Risk": "Medium \u00B7 reversible",
+      "Restart": "Next sign-in",
+      "Source": "User Startup folder \u002B SHA-256",
+      "Reversible": true,
+      "RequiresElevation": false
+    },
+    {
+      "Id": "storage.temp.quarantine",
+      "Name": "Quarantine selected old temporary file",
+      "Center": "Cleanup",
+      "Description": "Move one selected .tmp file older than 7 days into local recovery quarantine. Contents are preserved, not erased. Restore verifies SHA-256 and never overwrites a new file. Quarantine does not reclaim disk space until separately managed.",
+      "Scope": "Current user\u0027s temporary folder",
+      "Risk": "Moderate \u00B7 reversible",
+      "Restart": "None",
+      "Source": "Native filesystem \u002B SHA-256",
+      "Reversible": true,
+      "RequiresElevation": false
+    },
+    {
+      "Id": "network.dns.set_profile",
+      "Name": "Set adapter DNS profile",
+      "Center": "Network",
+      "Description": "Set an explicitly selected adapter to automatic DNS or a compiled public-resolver preset. This does not promise lower latency and may affect name resolution.",
+      "Scope": "Selected PC network adapter",
+      "Risk": "Medium \u00B7 reversible",
+      "Restart": "Reconnect the adapter if applications retain cached results",
+      "Source": "Win32_NetworkAdapterConfiguration WMI",
+      "Reversible": true,
+      "RequiresElevation": true
+    },
+    {
+      "Id": "process.priority.set",
+      "Name": "Set safe process priority",
+      "Center": "Processes",
+      "Description": "Adjust CPU scheduling priority (BelowNormal, Normal, or AboveNormal) for a selected non-protected current-session process. Validated by PID, process start time, and session ID. RealTime priority and system/security/anti-cheat/cooling processes are blocked.",
+      "Scope": "Selected current-session process (runtime only)",
+      "Risk": "Medium \u00B7 reversible",
+      "Restart": "Applies until process exits or is restored",
+      "Source": "Windows Process API (PriorityClass)",
+      "Reversible": true,
+      "RequiresElevation": false
+    },
+    {
+      "Id": "process.affinity.set",
+      "Name": "Set safe process CPU affinity",
+      "Center": "Processes",
+      "Description": "Adjust logical-processor affinity mask for a selected non-protected current-session process. Validated by PID, start time, and session ID. System, security, anti-cheat, and cooling processes are blocked.",
+      "Scope": "Selected current-session process (runtime only)",
+      "Risk": "Medium \u00B7 reversible",
+      "Restart": "Applies until process exits or is restored",
+      "Source": "Windows Process API (ProcessorAffinity)",
       "Reversible": true,
       "RequiresElevation": false
     },
@@ -403,8 +523,8 @@
       "Name": "Start selected Windows service",
       "Center": "Windows",
       "Description": "Start a validated non-protected service after administrator approval; protected/security/networking/cooling/anti-cheat services are blocked.",
-      "Scope": "Administrator · non-protected service",
-      "Risk": "High · reversible",
+      "Scope": "Administrator \u00B7 non-protected service",
+      "Risk": "High \u00B7 reversible",
       "Restart": "Immediate",
       "Source": "Win32_Service / SCM",
       "Reversible": true,
@@ -415,8 +535,8 @@
       "Name": "Stop selected Windows service",
       "Center": "Windows",
       "Description": "Stop a validated non-protected service after administrator approval; protected/security/networking/cooling/anti-cheat services are blocked.",
-      "Scope": "Administrator · non-protected service",
-      "Risk": "High · reversible",
+      "Scope": "Administrator \u00B7 non-protected service",
+      "Risk": "High \u00B7 reversible",
       "Restart": "Immediate",
       "Source": "Win32_Service / SCM",
       "Reversible": true,
@@ -427,8 +547,8 @@
       "Name": "Enable selected scheduled task",
       "Center": "Windows",
       "Description": "Enable a validated non-protected task after administrator approval; security, recovery, update, and boot tasks are blocked.",
-      "Scope": "Administrator · non-protected task",
-      "Risk": "High · reversible",
+      "Scope": "Administrator \u00B7 non-protected task",
+      "Risk": "High \u00B7 reversible",
       "Restart": "Immediate",
       "Source": "Task Scheduler 2.0 COM",
       "Reversible": true,
@@ -439,12 +559,48 @@
       "Name": "Disable selected scheduled task",
       "Center": "Windows",
       "Description": "Disable a validated non-protected task after administrator approval; security, recovery, update, and boot tasks are blocked.",
-      "Scope": "Administrator · non-protected task",
-      "Risk": "High · reversible",
+      "Scope": "Administrator \u00B7 non-protected task",
+      "Risk": "High \u00B7 reversible",
       "Restart": "Immediate",
       "Source": "Task Scheduler 2.0 COM",
       "Reversible": true,
       "RequiresElevation": true
+    },
+    {
+      "Id": "graphics.gpu_preference.set",
+      "Name": "Set Windows per-app GPU preference",
+      "Center": "GPU",
+      "Description": "Configure Windows DirectX per-application GPU preference (HighPerformance, PowerSaving, or SystemDefault) in HKCU\\Software\\Microsoft\\DirectX\\UserGpuPreferences. Fully reversible via backup \u0026 rollback.",
+      "Scope": "Current user",
+      "Risk": "Low \u00B7 reversible",
+      "Restart": "Restart target application to apply GPU preference",
+      "Source": "Windows DirectX UserGpuPreferences (HKCU)",
+      "Reversible": true,
+      "RequiresElevation": false
+    },
+    {
+      "Id": "audio.communications_ducking.disable",
+      "Name": "Disable Windows communications audio ducking",
+      "Center": "Creator",
+      "Description": "Set Windows Communications Audio Ducking to \u0027Do nothing\u0027 (UserDuckingPreference=3) so voice calls do not reduce DAW, DJ, streaming, or game audio volume. Fully reversible.",
+      "Scope": "Current user",
+      "Risk": "Low \u00B7 reversible",
+      "Restart": "Immediate on next communications session",
+      "Source": "Windows Multimedia Audio Registry (HKCU)",
+      "Reversible": true,
+      "RequiresElevation": false
+    },
+    {
+      "Id": "audio.communications_ducking.enable",
+      "Name": "Restore Windows communications audio ducking (80%)",
+      "Center": "Creator",
+      "Description": "Restore Windows Communications Audio Ducking to reduce other sounds by 80% during communications activity (UserDuckingPreference=1).",
+      "Scope": "Current user",
+      "Risk": "Low \u00B7 reversible",
+      "Restart": "Immediate on next communications session",
+      "Source": "Windows Multimedia Audio Registry (HKCU)",
+      "Reversible": true,
+      "RequiresElevation": false
     }
   ],
   "DiagnosticCenters": [
@@ -671,6 +827,452 @@
           "Destination": "ms-settings:windowsupdate"
         }
       ]
+    }
+  ],
+  "ExternalTools": [
+    {
+      "ToolId": "presentmon",
+      "Name": "Intel PresentMon",
+      "Publisher": "Intel",
+      "LicenseStatus": "Review MIT notice before bundling",
+      "AdapterCoverage": 0,
+      "AdapterType": "PresentMonAdapter",
+      "NativeEmbeddedEquivalent": "Stutter Analyzer CSV import \u0026 PresentMonCapture session controller",
+      "SupportedFormats": [
+        "CSV",
+        "ETL"
+      ],
+      "MenuGroups": [
+        "FPS"
+      ],
+      "OfficialUrl": "https://github.com/GameTechDev/PresentMon",
+      "MayBundle": false,
+      "PrivacyBoundary": "Reads local ETW/CSV capture files only; never injects DLLs into games or uploads captures.",
+      "IntegrationTier": 1,
+      "DisplayRoleLabel": "Controlled local execution (optional fallback; never bundled)"
+    },
+    {
+      "ToolId": "capframex",
+      "Name": "CapFrameX",
+      "Publisher": "CXWorld",
+      "LicenseStatus": "External application; do not bundle",
+      "AdapterCoverage": 0,
+      "AdapterType": "CapFrameXAdapter",
+      "NativeEmbeddedEquivalent": "Stutter Analyzer CSV metrics (Average FPS, 1%/0.1% lows, P95/P99/P99.9)",
+      "SupportedFormats": [
+        "CSV",
+        "JSON"
+      ],
+      "MenuGroups": [
+        "FPS"
+      ],
+      "OfficialUrl": "https://github.com/CXWorld/CapFrameX",
+      "MayBundle": false,
+      "PrivacyBoundary": "Imports user-exported CapFrameX CSV/JSON locally; original files are never modified.",
+      "IntegrationTier": 2,
+      "DisplayRoleLabel": "External evidence importer"
+    },
+    {
+      "ToolId": "ocat",
+      "Name": "AMD OCAT",
+      "Publisher": "AMD GPUOpen",
+      "LicenseStatus": "External application; do not bundle",
+      "AdapterCoverage": 0,
+      "AdapterType": "OcatAdapter",
+      "NativeEmbeddedEquivalent": "Stutter Analyzer CSV import \u0026 native GPU Center diagnostics",
+      "SupportedFormats": [
+        "CSV",
+        "JSON"
+      ],
+      "MenuGroups": [
+        "FPS"
+      ],
+      "OfficialUrl": "https://gpuopen.com/ocat/",
+      "MayBundle": false,
+      "PrivacyBoundary": "Imports user-exported OCAT captures locally; HyperBoostX never runs third-party overlays.",
+      "IntegrationTier": 2,
+      "DisplayRoleLabel": "External evidence importer"
+    },
+    {
+      "ToolId": "frameview",
+      "Name": "NVIDIA FrameView",
+      "Publisher": "NVIDIA",
+      "LicenseStatus": "External application; do not bundle",
+      "AdapterCoverage": 0,
+      "AdapterType": "FrameViewAdapter",
+      "NativeEmbeddedEquivalent": "NVIDIA nvidia-smi telemetry \u0026 Stutter Analyzer CSV import",
+      "SupportedFormats": [
+        "CSV",
+        "JSON"
+      ],
+      "MenuGroups": [
+        "FPS"
+      ],
+      "OfficialUrl": "https://www.nvidia.com/en-us/geforce/technologies/frameview/",
+      "MayBundle": false,
+      "PrivacyBoundary": "Imports user-exported FrameView CSV/JSON locally; computes power and FPS/W strictly from imported values.",
+      "IntegrationTier": 2,
+      "DisplayRoleLabel": "External evidence importer"
+    },
+    {
+      "ToolId": "msi-afterburner",
+      "Name": "MSI Afterburner / RTSS",
+      "Publisher": "MSI / Guru3D",
+      "LicenseStatus": "External application; do not bundle",
+      "AdapterCoverage": 0,
+      "AdapterType": "MsiAfterburnerAdapter",
+      "NativeEmbeddedEquivalent": "Overlay Conflict Detector \u0026 read-only GPU Center",
+      "SupportedFormats": [
+        "CSV",
+        "HML",
+        "TXT",
+        "LOG"
+      ],
+      "MenuGroups": [
+        "FPS"
+      ],
+      "OfficialUrl": "https://www.msi.com/Landing/afterburner/graphics-cards",
+      "MayBundle": false,
+      "PrivacyBoundary": "Read-only log import and overlay conflict visibility; never injects RTSS or modifies GPU clocks/voltages.",
+      "IntegrationTier": 2,
+      "DisplayRoleLabel": "External evidence importer"
+    },
+    {
+      "ToolId": "hwinfo-sdk",
+      "Name": "HWiNFO SDK",
+      "Publisher": "REALiX",
+      "LicenseStatus": "License Required",
+      "AdapterCoverage": 3,
+      "AdapterType": "HWiNFOAdapter",
+      "NativeEmbeddedEquivalent": "Native WMI Hardware Inventory, DXGI 1.4 \u0026 nvidia-smi sensors",
+      "SupportedFormats": [
+        "CSV",
+        "TXT",
+        "JSON"
+      ],
+      "MenuGroups": [
+        "Hardware"
+      ],
+      "OfficialUrl": "https://www.hwinfo.com/sdk/",
+      "MayBundle": false,
+      "PrivacyBoundary": "License Required before SDK bundling; only user-exported sensor logs are read locally.",
+      "IntegrationTier": 4,
+      "DisplayRoleLabel": "License required \u2014 optional external evidence importer"
+    },
+    {
+      "ToolId": "cpu-z",
+      "Name": "CPU-Z",
+      "Publisher": "CPUID",
+      "LicenseStatus": "External application; do not bundle",
+      "AdapterCoverage": 0,
+      "AdapterType": "CpuZAdapter",
+      "NativeEmbeddedEquivalent": "Native Win32_Processor / Win32_PhysicalMemory / Win32_BaseBoard inventory",
+      "SupportedFormats": [
+        "TXT",
+        "HTML"
+      ],
+      "MenuGroups": [
+        "Hardware"
+      ],
+      "OfficialUrl": "https://www.cpuid.com/softwares/cpu-z.html",
+      "MayBundle": false,
+      "PrivacyBoundary": "Imports user-exported CPU-Z TXT/HTML validation reports read-only; serial numbers redacted on export.",
+      "IntegrationTier": 2,
+      "DisplayRoleLabel": "External evidence importer"
+    },
+    {
+      "ToolId": "gpu-z",
+      "Name": "GPU-Z",
+      "Publisher": "TechPowerUp",
+      "LicenseStatus": "External application; do not bundle",
+      "AdapterCoverage": 0,
+      "AdapterType": "GpuZAdapter",
+      "NativeEmbeddedEquivalent": "Native DXGI 1.4 adapter budget \u0026 adapter-bound nvidia-smi telemetry",
+      "SupportedFormats": [
+        "TXT",
+        "CSV"
+      ],
+      "MenuGroups": [
+        "Hardware"
+      ],
+      "OfficialUrl": "https://www.techpowerup.com/gpuz/",
+      "MayBundle": false,
+      "PrivacyBoundary": "Imports user-exported GPU-Z sensor logs read-only; never flashes GPU BIOS.",
+      "IntegrationTier": 2,
+      "DisplayRoleLabel": "External evidence importer"
+    },
+    {
+      "ToolId": "crystaldiskinfo",
+      "Name": "CrystalDiskInfo",
+      "Publisher": "Crystal Dew World",
+      "LicenseStatus": "External application; do not bundle",
+      "AdapterCoverage": 0,
+      "AdapterType": "CrystalDiskInfoAdapter",
+      "NativeEmbeddedEquivalent": "Native MSFT_PhysicalDisk \u0026 MSFT_StorageReliabilityCounter diagnostics",
+      "SupportedFormats": [
+        "TXT",
+        "CSV"
+      ],
+      "MenuGroups": [
+        "Hardware"
+      ],
+      "OfficialUrl": "https://crystalmark.info/en/software/crystaldiskinfo/",
+      "MayBundle": false,
+      "PrivacyBoundary": "Imports user-exported SMART text/CSV snapshots read-only; never issues disk write commands.",
+      "IntegrationTier": 2,
+      "DisplayRoleLabel": "External evidence importer"
+    },
+    {
+      "ToolId": "fancontrol",
+      "Name": "FanControl",
+      "Publisher": "Rem0o",
+      "LicenseStatus": "External application; do not bundle",
+      "AdapterCoverage": 0,
+      "AdapterType": "FanControlAdapter",
+      "NativeEmbeddedEquivalent": "LCD Performance Guard cooling/fan/pump protection policy",
+      "SupportedFormats": [
+        "JSON",
+        "CSV"
+      ],
+      "MenuGroups": [
+        "Hardware"
+      ],
+      "OfficialUrl": "https://github.com/Rem0o/FanControl.Releases",
+      "MayBundle": false,
+      "PrivacyBoundary": "Strictly read-only visibility; HyperBoostX never stops cooling software or modifies fan/pump curves.",
+      "IntegrationTier": 2,
+      "DisplayRoleLabel": "External evidence importer"
+    },
+    {
+      "ToolId": "autoruns",
+      "Name": "Autoruns",
+      "Publisher": "Microsoft Sysinternals",
+      "LicenseStatus": "External application; do not bundle",
+      "AdapterCoverage": 0,
+      "AdapterType": "AutorunsAdapter",
+      "NativeEmbeddedEquivalent": "Native Startup Manager (HKCU Run \u0026 Startup folder quarantine) \u002B Boot Optimizer",
+      "SupportedFormats": [
+        "CSV",
+        "TXT"
+      ],
+      "MenuGroups": [
+        "Startup"
+      ],
+      "OfficialUrl": "https://learn.microsoft.com/en-us/sysinternals/downloads/autoruns",
+      "MayBundle": false,
+      "PrivacyBoundary": "Imports Autoruns exports locally for read-only cross-checking against Startup Manager; user paths redacted.",
+      "IntegrationTier": 2,
+      "DisplayRoleLabel": "External evidence importer"
+    },
+    {
+      "ToolId": "process-explorer",
+      "Name": "Process Explorer",
+      "Publisher": "Microsoft Sysinternals",
+      "LicenseStatus": "External application; do not bundle",
+      "AdapterCoverage": 0,
+      "AdapterType": "ProcessExplorerAdapter",
+      "NativeEmbeddedEquivalent": "Native Process \u0026 Task Manager DataGrid with safe Priority/Affinity controls",
+      "SupportedFormats": [
+        "TXT",
+        "CSV"
+      ],
+      "MenuGroups": [
+        "Process"
+      ],
+      "OfficialUrl": "https://learn.microsoft.com/en-us/sysinternals/downloads/process-explorer",
+      "MayBundle": false,
+      "PrivacyBoundary": "Imports user-exported process/DLL/handle text or CSV locally; never attaches debuggers or terminates processes.",
+      "IntegrationTier": 2,
+      "DisplayRoleLabel": "External evidence importer"
+    },
+    {
+      "ToolId": "windows-task-manager",
+      "Name": "Windows Task Manager",
+      "Publisher": "Microsoft",
+      "LicenseStatus": "Windows component",
+      "AdapterCoverage": 0,
+      "AdapterType": "TaskManagerAdapter",
+      "NativeEmbeddedEquivalent": "Native Process \u0026 Task Manager and Dashboard live telemetry",
+      "SupportedFormats": [
+        "CSV",
+        "TXT"
+      ],
+      "MenuGroups": [
+        "Process"
+      ],
+      "OfficialUrl": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/taskmgr",
+      "MayBundle": false,
+      "PrivacyBoundary": "Official Windows component handoff and read-only process snapshot import; launched only with explicit user consent.",
+      "IntegrationTier": 3,
+      "DisplayRoleLabel": "Official handoff"
+    },
+    {
+      "ToolId": "wpr",
+      "Name": "Windows Performance Recorder",
+      "Publisher": "Microsoft",
+      "LicenseStatus": "Windows component",
+      "AdapterCoverage": 0,
+      "AdapterType": "WprAdapter",
+      "NativeEmbeddedEquivalent": "Native Event Log diagnostics, CBS.log inspector \u0026 allowlisted DISM checks",
+      "SupportedFormats": [
+        "ETL"
+      ],
+      "MenuGroups": [
+        "Repair"
+      ],
+      "OfficialUrl": "https://learn.microsoft.com/en-us/windows-hardware/test/wpt/windows-performance-recorder",
+      "MayBundle": false,
+      "PrivacyBoundary": "Records ETL file metadata/SHA-256 only; HyperBoostX never executes WPR profiles silently.",
+      "IntegrationTier": 2,
+      "DisplayRoleLabel": "External evidence importer"
+    },
+    {
+      "ToolId": "wpa",
+      "Name": "Windows Performance Analyzer",
+      "Publisher": "Microsoft",
+      "LicenseStatus": "Windows SDK component",
+      "AdapterCoverage": 0,
+      "AdapterType": "WprAdapter",
+      "NativeEmbeddedEquivalent": "Native Reliability / Boot Diagnostics Event 100\u2013110 analyzer",
+      "SupportedFormats": [
+        "ETL"
+      ],
+      "MenuGroups": [
+        "Repair"
+      ],
+      "OfficialUrl": "https://learn.microsoft.com/en-us/windows-hardware/test/wpt/windows-performance-analyzer",
+      "MayBundle": false,
+      "PrivacyBoundary": "Metadata import \u0026 consented official handoff to WPA for deep ETW trace inspection.",
+      "IntegrationTier": 3,
+      "DisplayRoleLabel": "Official handoff"
+    },
+    {
+      "ToolId": "latencymon",
+      "Name": "LatencyMon",
+      "Publisher": "Resplendence",
+      "LicenseStatus": "External application; do not bundle",
+      "AdapterCoverage": 0,
+      "AdapterType": "LatencyMonAdapter",
+      "NativeEmbeddedEquivalent": "Native Driver Health (Win32_PnPSignedDriver) \u0026 Core Audio endpoint diagnostics",
+      "SupportedFormats": [
+        "HTML",
+        "TXT"
+      ],
+      "MenuGroups": [
+        "Repair"
+      ],
+      "OfficialUrl": "https://www.resplendence.com/latencymon",
+      "MayBundle": false,
+      "PrivacyBoundary": "Imports user-exported DPC/ISR latency reports read-only; no kernel drivers installed by HyperBoostX.",
+      "IntegrationTier": 2,
+      "DisplayRoleLabel": "External evidence importer"
+    },
+    {
+      "ToolId": "wiztree",
+      "Name": "WizTree",
+      "Publisher": "Antibody Software",
+      "LicenseStatus": "External application; do not bundle",
+      "AdapterCoverage": 0,
+      "AdapterType": "StorageScannerAdapter",
+      "NativeEmbeddedEquivalent": "Native Duplicate \u0026 Large Files SHA-256 scanner \u0026 Storage Center",
+      "SupportedFormats": [
+        "CSV",
+        "XML"
+      ],
+      "MenuGroups": [
+        "Storage"
+      ],
+      "OfficialUrl": "https://diskanalyzer.com/",
+      "MayBundle": false,
+      "PrivacyBoundary": "Imports user-exported disk usage CSV/XML read-only; HyperBoostX never deletes files automatically.",
+      "IntegrationTier": 2,
+      "DisplayRoleLabel": "External evidence importer"
+    },
+    {
+      "ToolId": "treesize",
+      "Name": "TreeSize",
+      "Publisher": "JAM Software",
+      "LicenseStatus": "External application; do not bundle",
+      "AdapterCoverage": 0,
+      "AdapterType": "StorageScannerAdapter",
+      "NativeEmbeddedEquivalent": "Native Duplicate \u0026 Large Files scanner \u0026 Cleanup Center preview",
+      "SupportedFormats": [
+        "CSV",
+        "XML"
+      ],
+      "MenuGroups": [
+        "Storage"
+      ],
+      "OfficialUrl": "https://www.jam-software.com/treesize_free",
+      "MayBundle": false,
+      "PrivacyBoundary": "Imports user-exported TreeSize reports read-only with user paths redacted.",
+      "IntegrationTier": 2,
+      "DisplayRoleLabel": "External evidence importer"
+    },
+    {
+      "ToolId": "everything",
+      "Name": "Everything",
+      "Publisher": "voidtools",
+      "LicenseStatus": "External application; do not bundle",
+      "AdapterCoverage": 0,
+      "AdapterType": "StorageScannerAdapter",
+      "NativeEmbeddedEquivalent": "Native bounded folder scanner (Duplicate \u0026 Large Files)",
+      "SupportedFormats": [
+        "CSV",
+        "TXT"
+      ],
+      "MenuGroups": [
+        "Storage"
+      ],
+      "OfficialUrl": "https://www.voidtools.com/",
+      "MayBundle": false,
+      "PrivacyBoundary": "Imports exported search lists read-only; never queries NTFS USN journal or background service directly.",
+      "IntegrationTier": 2,
+      "DisplayRoleLabel": "External evidence importer"
+    },
+    {
+      "ToolId": "memtest86",
+      "Name": "MemTest86 / MemTest86\u002B",
+      "Publisher": "PassMark",
+      "LicenseStatus": "External application; do not bundle",
+      "AdapterCoverage": 0,
+      "AdapterType": "MemTest86Adapter",
+      "NativeEmbeddedEquivalent": "Native Smart Memory Guard \u0026 32 MiB memory throughput benchmark",
+      "SupportedFormats": [
+        "HTML",
+        "TXT",
+        "LOG"
+      ],
+      "MenuGroups": [
+        "Memory"
+      ],
+      "OfficialUrl": "https://www.memtest86.com/",
+      "MayBundle": false,
+      "PrivacyBoundary": "Imports user-exported offline RAM test logs as evidence; HyperBoostX never modifies boot loaders.",
+      "IntegrationTier": 2,
+      "DisplayRoleLabel": "External evidence importer"
+    },
+    {
+      "ToolId": "occt",
+      "Name": "OCCT",
+      "Publisher": "OCBASE",
+      "LicenseStatus": "External application; do not bundle",
+      "AdapterCoverage": 0,
+      "AdapterType": "OcctAdapter",
+      "NativeEmbeddedEquivalent": "Native CPU/Memory/Storage bounded benchmarks \u0026 Smart Memory Guard",
+      "SupportedFormats": [
+        "CSV",
+        "HTML",
+        "JSON"
+      ],
+      "MenuGroups": [
+        "Memory"
+      ],
+      "OfficialUrl": "https://www.ocbase.com/",
+      "MayBundle": false,
+      "PrivacyBoundary": "Imports user-exported stress/thermal validation reports read-only; never launches automated stress tests.",
+      "IntegrationTier": 2,
+      "DisplayRoleLabel": "External evidence importer"
     }
   ]
 }
