@@ -16,7 +16,7 @@ VIAddVersionKey "LegalCopyright" "MR.4NONY 2026"
 !define MUI_ABORTWARNING
 !define MUI_ICON "..\packaging\HyperBoostX.ico"
 !define MUI_UNICON "..\packaging\HyperBoostX.ico"
-!define MUI_WELCOMEPAGE_TEXT "Install HyperBoostX v3 for this Windows account.$\r$\n$\r$\nDiagnostics run locally. Windows changes require preview and approval inside the app.$\r$\n$\r$\nThis unsigned build has not passed all Stable release gates. See RELEASE_STATUS.md for verified scope."
+!define MUI_WELCOMEPAGE_TEXT "Install HyperBoostX v3 for this Windows account.$\r$\n$\r$\nDiagnostics run locally. Windows changes require preview and approval inside the app.$\r$\n$\r$\nSecurity note: Elevated UAC worker actions require a signed installation in a protected Program Files directory; user-writable installs remain strictly non-elevated.$\r$\n$\r$\nThis unsigned build has not passed all Stable release gates. See RELEASE_STATUS.md for verified scope."
 !define MUI_FINISHPAGE_RUN "$INSTDIR\HyperBoostX.exe"
 !define MUI_FINISHPAGE_RUN_TEXT "Open HyperBoostX"
 !insertmacro MUI_PAGE_WELCOME

@@ -1,0 +1,41 @@
+﻿{
+  "ProviderName": "NvidiaNvmlProvider",
+  "Status": 1,
+  "Summary": "Queried 1 NVIDIA GPU(s) directly via installed nvml.dll (driver 621.47).",
+  "Data": [
+    {
+      "Index": 0,
+      "Name": "NVIDIA GeForce RTX 3090 Ti",
+      "DriverVersion": "621.47",
+      "TemperatureCelsius": 41,
+      "GpuUtilizationPercent": 21,
+      "MemoryUtilizationPercent": 10,
+      "MemoryUsedBytes": 1717620736,
+      "MemoryTotalBytes": 25757220864,
+      "GraphicsClockMhz": 540,
+      "MemoryClockMhz": 810,
+      "PowerUsageMilliwatts": 35539,
+      "FanSpeedPercent": 0
+    }
+  ],
+  "Facts": [
+    {
+      "Name": "NVIDIA NVML runtime",
+      "Value": "Dynamic nvml.dll loaded from C:\\WINDOWS\\system32\\nvml.dll (driver 621.47, 1 GPU(s))",
+      "Source": "NvidiaNvmlProvider",
+      "Quality": "Direct",
+      "Availability": "Available"
+    },
+    {
+      "Name": "NVML GPU #0: NVIDIA GeForce RTX 3090 Ti",
+      "Value": "Temp 41 C \u00B7 GPU 21% \u00B7 VRAM 1638/24564 MiB \u00B7 Core 540 MHz \u00B7 Mem 810 MHz \u00B7 Power 35.5 W \u00B7 Fan 0%",
+      "Source": "nvml.dll (dynamic)",
+      "Quality": "Measured",
+      "Availability": "Available"
+    }
+  ],
+  "Limitation": null,
+  "TimestampUtc": null,
+  "MeasuredAtUtc": "2026-12-29T17:44:00.0769071+00:00",
+  "IsReady": true
+}

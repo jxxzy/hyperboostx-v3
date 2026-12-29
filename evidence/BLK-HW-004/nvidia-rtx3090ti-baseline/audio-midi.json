@@ -1,0 +1,203 @@
+﻿{
+  "ProviderName": "AudioMidiProvider (NAudio)",
+  "Status": 1,
+  "Summary": "NAudio enumerated 8 render, 5 capture, 2 ASIO, and 1 MIDI device(s).",
+  "Data": {
+    "RenderDevices": [
+      {
+        "Id": "{0.0.0.00000000}.{0703f7ec-7e1c-4d67-aa98-b7089dfb12f9}",
+        "Name": "Mi Monitor (NVIDIA High Definition Audio)",
+        "DataFlow": "Render",
+        "State": "Active",
+        "SampleRateHz": 48000,
+        "Channels": 2,
+        "BitsPerSample": 32,
+        "IsDefault": false
+      },
+      {
+        "Id": "{0.0.0.00000000}.{3b53e2ee-b347-467d-a716-40b0d1155ae6}",
+        "Name": "Realtek Digital Output (Realtek USB Audio)",
+        "DataFlow": "Render",
+        "State": "Active",
+        "SampleRateHz": 48000,
+        "Channels": 2,
+        "BitsPerSample": 32,
+        "IsDefault": false
+      },
+      {
+        "Id": "{0.0.0.00000000}.{4cd56de4-a54d-423e-ae69-c13340478764}",
+        "Name": "Headphones (Studio WHG03)",
+        "DataFlow": "Render",
+        "State": "Active",
+        "SampleRateHz": 48000,
+        "Channels": 2,
+        "BitsPerSample": 32,
+        "IsDefault": true
+      },
+      {
+        "Id": "{0.0.0.00000000}.{7c360402-a11a-4648-8a65-fe805c8d7fe0}",
+        "Name": "System Virtual Line (MSI Sound Tune)",
+        "DataFlow": "Render",
+        "State": "Active",
+        "SampleRateHz": 48000,
+        "Channels": 2,
+        "BitsPerSample": 32,
+        "IsDefault": false
+      },
+      {
+        "Id": "{0.0.0.00000000}.{9610b31f-ac0b-43fd-aef1-2d77a7f0c9aa}",
+        "Name": "Speaker (MSI Sound Tune)",
+        "DataFlow": "Render",
+        "State": "Active",
+        "SampleRateHz": 48000,
+        "Channels": 2,
+        "BitsPerSample": 32,
+        "IsDefault": false
+      },
+      {
+        "Id": "{0.0.0.00000000}.{bc88e796-9869-45ca-a6f8-07f5892a9969}",
+        "Name": "Speakers (3D SoundFx)",
+        "DataFlow": "Render",
+        "State": "Active",
+        "SampleRateHz": 48000,
+        "Channels": 6,
+        "BitsPerSample": 32,
+        "IsDefault": false
+      },
+      {
+        "Id": "{0.0.0.00000000}.{c3bc563a-aeed-4ac0-82d9-dbc8ebf6b3cb}",
+        "Name": "Speakers (DualSense Wireless Controller)",
+        "DataFlow": "Render",
+        "State": "Active",
+        "SampleRateHz": 48000,
+        "Channels": 4,
+        "BitsPerSample": 32,
+        "IsDefault": false
+      },
+      {
+        "Id": "{0.0.0.00000000}.{db434393-6105-435f-b67c-58c64f9e0430}",
+        "Name": "MSI G243 (NVIDIA High Definition Audio)",
+        "DataFlow": "Render",
+        "State": "Active",
+        "SampleRateHz": 48000,
+        "Channels": 2,
+        "BitsPerSample": 32,
+        "IsDefault": false
+      }
+    ],
+    "CaptureDevices": [
+      {
+        "Id": "{0.0.1.00000000}.{33d96cb8-0a5d-42dc-83d4-50b6db1611fc}",
+        "Name": "Microphone (MSI Sound Tune)",
+        "DataFlow": "Capture",
+        "State": "Active",
+        "SampleRateHz": 48000,
+        "Channels": 2,
+        "BitsPerSample": 32,
+        "IsDefault": false
+      },
+      {
+        "Id": "{0.0.1.00000000}.{3bc4c224-3eb7-4c8e-b7cb-3a6b27e43736}",
+        "Name": "Microphone (Studio WHG03)",
+        "DataFlow": "Capture",
+        "State": "Active",
+        "SampleRateHz": 48000,
+        "Channels": 2,
+        "BitsPerSample": 32,
+        "IsDefault": false
+      },
+      {
+        "Id": "{0.0.1.00000000}.{73b6331f-9e1c-459f-8db4-d10e401e8b21}",
+        "Name": "Headset Microphone (DualSense Wireless Controller)",
+        "DataFlow": "Capture",
+        "State": "Active",
+        "SampleRateHz": 48000,
+        "Channels": 2,
+        "BitsPerSample": 32,
+        "IsDefault": true
+      },
+      {
+        "Id": "{0.0.1.00000000}.{7628fdab-f955-48e4-84ef-3a134e901668}",
+        "Name": "Microphone (C922 Pro Stream Webcam)",
+        "DataFlow": "Capture",
+        "State": "Active",
+        "SampleRateHz": 48000,
+        "Channels": 2,
+        "BitsPerSample": 32,
+        "IsDefault": false
+      },
+      {
+        "Id": "{0.0.1.00000000}.{a994e37b-1493-473e-840d-8e85efb71b12}",
+        "Name": "System Virtual Line (MSI Sound Tune)",
+        "DataFlow": "Capture",
+        "State": "Active",
+        "SampleRateHz": 48000,
+        "Channels": 2,
+        "BitsPerSample": 32,
+        "IsDefault": false
+      }
+    ],
+    "AsioDrivers": [
+      "DDJ-FLX10 ASIO Driver",
+      "Realtek ASIO"
+    ],
+    "MidiInputs": [],
+    "MidiOutputs": [
+      {
+        "DeviceIndex": 0,
+        "Direction": "Output",
+        "ProductName": "Microsoft GS Wavetable Synth",
+        "ManufacturerId": 1,
+        "ProductId": 27
+      }
+    ]
+  },
+  "Facts": [
+    {
+      "Name": "NAudio engine",
+      "Value": "NAudio 3.4.0 (MIT) native WASAPI/ASIO/MIDI engine active (zero external DAW/DJ dependency)",
+      "Source": "AudioMidiProvider",
+      "Quality": "Direct",
+      "Availability": "Available"
+    },
+    {
+      "Name": "WASAPI render endpoints",
+      "Value": "8 active: Mi Monitor (NVIDIA High Definition Audio) (48000 Hz/2ch); Realtek Digital Output (Realtek USB Audio) (48000 Hz/2ch); Headphones (Studio WHG03) (48000 Hz/2ch, Default); System Virtual Line (MSI Sound Tune) (48000 Hz/2ch); Speaker (MSI Sound Tune) (48000 Hz/2ch)",
+      "Source": "NAudio MMDeviceEnumerator",
+      "Quality": "Direct",
+      "Availability": "Available"
+    },
+    {
+      "Name": "WASAPI capture endpoints",
+      "Value": "5 active: Microphone (MSI Sound Tune) (48000 Hz/2ch); Microphone (Studio WHG03) (48000 Hz/2ch); Headset Microphone (DualSense Wireless Controller) (48000 Hz/2ch, Default); Microphone (C922 Pro Stream Webcam) (48000 Hz/2ch); System Virtual Line (MSI Sound Tune) (48000 Hz/2ch)",
+      "Source": "NAudio MMDeviceEnumerator",
+      "Quality": "Direct",
+      "Availability": "Available"
+    },
+    {
+      "Name": "ASIO drivers (NAudio)",
+      "Value": "2: DDJ-FLX10 ASIO Driver, Realtek ASIO",
+      "Source": "NAudio AsioOut",
+      "Quality": "Direct",
+      "Availability": "Available"
+    },
+    {
+      "Name": "MIDI controllers (In / Out)",
+      "Value": "0 input(s), 1 output(s)",
+      "Source": "NAudio WinMM MIDI",
+      "Quality": "Direct",
+      "Availability": "Available"
+    },
+    {
+      "Name": "DJ Controller / DDJ-FLX10 protocol boundary",
+      "Value": "Standard USB-MIDI CC/Note controller mapping is natively embedded via NAudio MIDI. Proprietary Pioneer/AlphaTheta DDJ-FLX10 HID/jog-display protocols are NOT bundled without an official SDK license.",
+      "Source": "DjStudioEngine",
+      "Quality": "Guidance",
+      "Availability": "Available"
+    }
+  ],
+  "Limitation": null,
+  "TimestampUtc": null,
+  "MeasuredAtUtc": "2026-12-29T17:44:00.5450664+00:00",
+  "IsReady": true
+}

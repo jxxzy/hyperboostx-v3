@@ -1,0 +1,19 @@
+﻿{
+  "ProviderName": "AmdAdlxProvider",
+  "Status": 10,
+  "Summary": "HardwareUnavailable: No AMD GPU (PCI vendor 0x1002) and no amdadlx64.dll installed on this host.",
+  "Data": [],
+  "Facts": [
+    {
+      "Name": "AMD ADLX",
+      "Value": "HardwareUnavailable: No AMD GPU (PCI vendor 0x1002) and no amdadlx64.dll installed on this host.",
+      "Source": "AmdAdlxProvider",
+      "Quality": "Unavailable",
+      "Availability": "Unavailable"
+    }
+  ],
+  "Limitation": "Requires an AMD GPU with AMD Software Adrenalin driver providing amdadlx64.dll (zero drivers bundled).",
+  "TimestampUtc": null,
+  "MeasuredAtUtc": "2026-12-29T17:44:00.2849354+00:00",
+  "IsReady": false
+}

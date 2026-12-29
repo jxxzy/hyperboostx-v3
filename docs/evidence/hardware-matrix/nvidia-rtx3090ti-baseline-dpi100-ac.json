@@ -1,0 +1,36 @@
+﻿{
+    "blockerId":  "BLK-HW-004",
+    "capturedUtc":  "2026-12-29T17:44:00.9089772+00:00",
+    "deviceKey":  "nvidia-rtx3090ti-baseline",
+    "osCaption":  "Microsoft Windows 11 Pro",
+    "osBuild":  "10.0.26300 (Build 26300)",
+    "powerMode":  "AC",
+    "hasBattery":  false,
+    "dpiPercent":  100,
+    "screenReaderAttestation":  "NotRun",
+    "routeSmokeStatus":  "NOT_RUN",
+    "binarySigned":  false,
+    "gpus":  [
+                 {
+                     "Name":  "NVIDIA GeForce RTX 3090 Ti",
+                     "DriverVersion":  "32.0.16.2147",
+                     "AdapterCompatibility":  "NVIDIA",
+                     "PNPDeviceID":  "PCI\\VEN_10DE\u0026DEV_2203\u0026SUBSYS_50901462\u0026REV_A1\\4\u00262891716A\u00260\u00260008"
+                 }
+             ],
+    "cpus":  [
+                 {
+                     "Name":  "11th Gen Intel(R) Core(TM) i9-11900F @ 2.50GHz",
+                     "NumberOfCores":  8,
+                     "NumberOfLogicalProcessors":  16
+                 }
+             ],
+    "cliChecks":  {
+                      "self-check":  true,
+                      "sensors":  true,
+                      "nvml":  true,
+                      "adlx":  true,
+                      "audio-midi":  true,
+                      "etw-check":  true
+                  }
+}

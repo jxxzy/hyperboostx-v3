@@ -393,6 +393,13 @@ public static class ExternalToolRegistry
         Definitions.Select(def =>
         {
             var (coverage, adapterType) = ExternalToolAdapterRegistry.CoverageFor(def.ToolId, def.LicenseStatus);
+            var (tier, roleLabel) = def.ToolId switch
+            {
+                "hwinfo-sdk" => (ToolIntegrationTier.LICENSE_REQUIRED, "License required — optional external evidence importer"),
+                "presentmon" => (ToolIntegrationTier.CONTROLLED_LOCAL_EXECUTION, "Controlled local execution (optional fallback; never bundled)"),
+                "wpa" or "windows-task-manager" => (ToolIntegrationTier.OFFICIAL_HANDOFF, "Official handoff"),
+                _ => (ToolIntegrationTier.VERIFIED_IMPORTER, "External evidence importer")
+            };
             return new IntegrationContract(
                 def.ToolId,
                 def.Name,
@@ -405,7 +412,9 @@ public static class ExternalToolRegistry
                 def.MenuGroups,
                 def.OfficialUrl,
                 def.MayBundle,
-                def.PrivacyNotice);
+                def.PrivacyNotice,
+                tier,
+                roleLabel);
         }).ToArray();
 }
 

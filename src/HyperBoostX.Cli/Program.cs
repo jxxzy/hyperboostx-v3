@@ -1,3 +1,5 @@
+using System.Security.Cryptography;
+using System.Security.Cryptography.X509Certificates;
 using System.Text;
 using HyperBoostX.Core;
 using HyperBoostX.Windows;
@@ -6,6 +8,17 @@ try
 {
     var arguments=args.ToList();string? root=null;var idx=arguments.IndexOf("--data-dir");
     if(idx>=0){if(idx+1>=arguments.Count)throw new ArgumentException("Missing data directory.");root=arguments[idx+1];arguments.RemoveRange(idx,2);}
+    var requireSigned=arguments.Remove("--require-signed");
+    if(requireSigned&&(arguments.Count==0||arguments[0]!="verify-signed"))
+    {
+        var selfPath=Environment.ProcessPath??Path.Combine(AppContext.BaseDirectory,"hbx.exe");
+        var selfTrust=ReleasePackageInspection.VerifyAuthenticode(selfPath);
+        if(!selfTrust.Trusted)
+        {
+            Console.Error.WriteLine($"HBX-REQUIRE-SIGNED-FAILED: Refusing execution because '{Path.GetFileName(selfPath)}' failed Authenticode verification ({selfTrust.Detail}).");
+            return 2;
+        }
+    }
     if(arguments.Count==0||arguments[0] is "help" or "--help")
     {
         Console.WriteLine("""
@@ -43,6 +56,7 @@ try
             hbx repair                         Native CBS.log correlation + 48h System Event Log diagnostics
             hbx vendors                        Native 8-vendor hardware suite inventory (cooling protected)
             hbx trust-audit                    Native Authenticode, SBOM, SQLite integrity, 37 actions & 21 tools audit
+            hbx verify-signed [dir] [--require-signed] Verify Authenticode signatures on HyperBoostX binaries (exit 2 if unsigned with --require-signed)
             hbx benchmark cpu                  Three-second SHA-256 throughput test
             hbx benchmark memory               Two-second 32 MiB sequential memory copy test
             hbx benchmark stability            Bounded 16 MiB RAM pattern + SHA-256 compute consistency check
@@ -174,6 +188,34 @@ try
             var ven=await VendorSoftwareDetection.ScanHardwareVendorsAsync(cts.Token);runtime.Journal.SaveReport(ven);Console.WriteLine(Json.Write(ven));break;
         case "trust-audit":
             var trust=await SystemManagementProviders.RunUnifiedTrustAuditAsync(runtime,cts.Token);runtime.Journal.SaveReport(trust);Console.WriteLine(Json.Write(trust));break;
+        case "verify-signed":
+            var targetDir=arguments.Count>1?Path.GetFullPath(arguments[1]):AppContext.BaseDirectory;
+            string[] ownedNames=["HyperBoostX.exe","HyperBoostX.dll","HyperBoostX.Core.dll","HyperBoostX.Windows.dll","HyperBoostX.Worker.exe","HyperBoostX.Worker.dll","hbx.exe","hbx.dll"];
+            var checkedFiles=File.Exists(targetDir)
+                ?new[]{targetDir}
+                :ownedNames.Select(n=>Path.Combine(targetDir,n)).Where(File.Exists).ToArray();
+            var rows=new List<object>();
+            var allTrusted=checkedFiles.Length>0;
+            foreach(var fp in checkedFiles)
+            {
+                var sig=ReleasePackageInspection.VerifyAuthenticode(fp);
+                var sha=Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(fp)));
+                string? subject=null;string? notAfter=null;bool expired=false;
+                try
+                {
+                    using var cert=X509CertificateLoader.LoadCertificateFromFile(fp);
+                    subject=cert.Subject;
+                    notAfter=cert.NotAfter.ToUniversalTime().ToString("O");
+                    expired=cert.NotAfter.ToUniversalTime()<DateTime.UtcNow;
+                }
+                catch(CryptographicException){}
+                var valid=sig.Trusted&&!expired;
+                if(!valid)allTrusted=false;
+                rows.Add(new{File=Path.GetFileName(fp),Sha256=sha,Trusted=valid,Detail=expired?"Certificate expired":sig.Detail,Subject=subject,NotAfterUtc=notAfter});
+            }
+            Console.WriteLine(Json.Write(new{Target=targetDir,RequireSigned=requireSigned,AllSigned=allTrusted,CheckedCount=rows.Count,Binaries=rows}));
+            if(requireSigned&&!allTrusted)return 2;
+            break;
         case "actions":Console.WriteLine(Json.Write(runtime.Engine.Actions));break;
         case "registry":Console.WriteLine(Json.Write(new{SchemaVersion=1,ActionRegistryVersion=1,Actions=runtime.Engine.Actions,DiagnosticCenters=Diagnostics.Centers,Handoffs=Diagnostics.Centers.Append("Repair").Select(c=>new{Center=c,Tools=Handoffs.For(c)}),ExternalTools=ExternalToolRegistry.IntegrationContracts()}));break;
         case "history":Console.WriteLine(Json.Write(runtime.Journal.History()));break;

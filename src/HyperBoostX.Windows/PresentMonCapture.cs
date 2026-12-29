@@ -1,4 +1,6 @@
 using System.Diagnostics;
+using System.Security.Cryptography;
+using System.Security.Cryptography.X509Certificates;
 using HyperBoostX.Core;
 
 namespace HyperBoostX.Windows;
@@ -13,6 +15,15 @@ public static class PresentMonCapture
         public override string ToString() => $"{Name} (PID {Pid})";
     }
 
+    public sealed record PresentMonTrustProvenance(
+        string AbsolutePath,
+        string Version,
+        string Publisher,
+        string Sha256,
+        string SignatureStatus,
+        bool Trusted,
+        string Reason);
+
     public sealed record FrameCaptureSessionRecord(
         string SessionId,
         string TargetProcess,
@@ -21,7 +32,12 @@ public static class PresentMonCapture
         DateTimeOffset? EndedAt,
         string Status,
         string CsvPath,
-        string Summary)
+        string Summary,
+        string? ExecutablePath = null,
+        string? ExecutableVersion = null,
+        string? ExecutablePublisher = null,
+        string? ExecutableSha256 = null,
+        string? SignatureStatus = null)
     {
         public override string ToString() => $"{StartedAt.ToLocalTime():g} · {TargetProcess} (PID {TargetPid}) · {Status} · {Summary}";
     }
@@ -68,21 +84,67 @@ public static class PresentMonCapture
         return recovered;
     }
 
+    /// <summary>
+    /// Verifies PresentMon executable against ExternalToolRegistry trust policy:
+    /// local non-reparse path, SHA-256, Windows Authenticode WinVerifyTrust, and expected Intel/Microsoft publisher.
+    /// Arbitrary PATH executables are never trusted or launched.
+    /// </summary>
+    public static PresentMonTrustProvenance InspectExecutableTrust(string executablePath)
+    {
+        if (string.IsNullOrWhiteSpace(executablePath))
+            return new("", "Unavailable", "Unknown", "", "NotFound", false, "PresentMon executable path is empty.");
+
+        var full = SafePaths.Local(executablePath);
+        if (!File.Exists(full))
+            return new(full, "Unavailable", "Unknown", "", "NotFound", false, "PresentMon executable does not exist.");
+
+        if ((File.GetAttributes(full) & FileAttributes.ReparsePoint) != 0)
+            return new(full, "Unknown", "Unknown", "", "ReparsePoint", false, "PresentMon executable is a reparse point / symlink.");
+
+        var fvi = FileVersionInfo.GetVersionInfo(full);
+        var version = string.IsNullOrWhiteSpace(fvi.FileVersion) ? "Unknown" : fvi.FileVersion;
+        var sha256 = Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(full)));
+
+        if (!OperatingSystem.IsWindows())
+            return new(full, version, "Unknown", sha256, "Unsupported", false, "Authenticode verification requires Windows.");
+
+        var (sigOk, sigDetail) = ReleasePackageInspection.VerifyAuthenticode(full);
+        var publisher = "Unknown";
+        try
+        {
+            using var cert = X509CertificateLoader.LoadCertificateFromFile(full);
+            publisher = cert.Subject;
+        }
+        catch (CryptographicException) { }
+
+        if (!sigOk)
+            return new(full, version, publisher, sha256, $"Untrusted ({sigDetail})", false, $"PresentMon failed Windows Authenticode verification ({sigDetail}).");
+
+        var def = ExternalToolRegistry.For("presentmon");
+        var expectedPublishers = def.ExpectedPublishers;
+        var publisherMatched = expectedPublishers.Any(ep => publisher.Contains(ep, StringComparison.OrdinalIgnoreCase));
+        if (!publisherMatched)
+            return new(full, version, publisher, sha256, "PublisherMismatch", false, $"Signer '{publisher}' does not match allowlisted PresentMon publisher(s): {string.Join(", ", expectedPublishers)}.");
+
+        return new(full, version, publisher, sha256, "Valid", true, "Trusted signed PresentMon binary verified against ExternalToolRegistry policy.");
+    }
+
     public sealed class CaptureSession : IAsyncDisposable
     {
         private readonly Process _process;
-        private readonly string _presentMonPath;
+        private readonly PresentMonTrustProvenance _provenance;
         public string SessionId { get; }
         public string CsvPath { get; }
         public DateTimeOffset StartedAt { get; }
         public int ProcessId { get; }
         public long TargetStartTimeUtcTicks { get; }
         public string TargetName { get; }
+        public PresentMonTrustProvenance Provenance => _provenance;
 
-        private CaptureSession(Process process, string presentMonPath, string sessionId, string csvPath, DateTimeOffset startedAt, int processId, long targetStartTimeUtcTicks, string targetName)
+        private CaptureSession(Process process, PresentMonTrustProvenance provenance, string sessionId, string csvPath, DateTimeOffset startedAt, int processId, long targetStartTimeUtcTicks, string targetName)
         {
             _process = process;
-            _presentMonPath = presentMonPath;
+            _provenance = provenance;
             SessionId = sessionId;
             CsvPath = csvPath;
             StartedAt = startedAt;
@@ -92,16 +154,32 @@ public static class PresentMonCapture
         }
 
         public static Task<CaptureSession> StartAsync(CaptureProcess target, string evidenceRoot, CancellationToken token) =>
-            StartAsync(target, evidenceRoot, null, token);
+            StartAsync(target, evidenceRoot, null, userConsented: true, requireTrustedSignature: true, token);
 
-        public static Task<CaptureSession> StartAsync(CaptureProcess target, string evidenceRoot, string? executableOverride, CancellationToken token)
+        public static Task<CaptureSession> StartAsync(CaptureProcess target, string evidenceRoot, string? executableOverride, CancellationToken token) =>
+            StartAsync(target, evidenceRoot, executableOverride, userConsented: true, requireTrustedSignature: true, token);
+
+        public static Task<CaptureSession> StartAsync(
+            CaptureProcess target,
+            string evidenceRoot,
+            string? executableOverride,
+            bool userConsented,
+            bool requireTrustedSignature,
+            CancellationToken token)
         {
             token.ThrowIfCancellationRequested();
+            if (!userConsented)
+                throw new HbxException("HBX-PRESENTMON-CONSENT: Explicit user consent is required before launching PresentMon.");
+
             var executable = string.IsNullOrWhiteSpace(executableOverride)
                 ? LocateExecutable()
                 : (File.Exists(executableOverride) ? SafePaths.Local(executableOverride) : null);
             if (executable is null)
-                throw new HbxException("HBX-PRESENTMON-0001: PresentMon executable is unavailable.");
+                throw new HbxException("HBX-PRESENTMON-0001: Trusted PresentMon executable was not found in allowlisted installation directories.");
+
+            var provenance = InspectExecutableTrust(executable);
+            if (requireTrustedSignature && !provenance.Trusted)
+                throw new HbxException($"HBX-PRESENTMON-UNTRUSTED: PresentMon executable refused ({provenance.SignatureStatus}): {provenance.Reason}");
 
             Process process;
             try { process = Process.GetProcessById(target.Pid); }
@@ -130,7 +208,7 @@ public static class PresentMonCapture
             psi.ArgumentList.Add("--output_file"); psi.ArgumentList.Add(csv);
             psi.ArgumentList.Add("--session_name"); psi.ArgumentList.Add(sessionId);
             var captureProcess = Process.Start(psi) ?? throw new HbxException("HBX-PRESENTMON-0003: PresentMon did not start.");
-            return Task.FromResult(new CaptureSession(captureProcess, executable, sessionId, csv, DateTimeOffset.UtcNow, target.Pid, target.StartTimeUtcTicks, target.Name));
+            return Task.FromResult(new CaptureSession(captureProcess, provenance, sessionId, csv, DateTimeOffset.UtcNow, target.Pid, target.StartTimeUtcTicks, target.Name));
         }
 
         public bool IsTargetStillSameProcess()
@@ -156,7 +234,7 @@ public static class PresentMonCapture
             {
                 try
                 {
-                    var stopInfo = new ProcessStartInfo(_presentMonPath) { UseShellExecute = false, CreateNoWindow = true };
+                    var stopInfo = new ProcessStartInfo(_provenance.AbsolutePath) { UseShellExecute = false, CreateNoWindow = true };
                     stopInfo.ArgumentList.Add("--session_name"); stopInfo.ArgumentList.Add(SessionId); stopInfo.ArgumentList.Add("--terminate_existing_session");
                     using var terminator = Process.Start(stopInfo);
                     if (terminator is not null)
@@ -190,12 +268,14 @@ public static class PresentMonCapture
             var targetNote = targetStillAlive
                 ? $"Target {TargetName} (PID {ProcessId}) remained active at stop."
                 : $"Target {TargetName} (PID {ProcessId}) exited or changed identity during capture.";
+            var execProv = $"Path: {_provenance.AbsolutePath} · Version: {_provenance.Version} · Publisher: {_provenance.Publisher} · SHA-256: {_provenance.Sha256} · Signature: {_provenance.SignatureStatus}";
 
             if (!File.Exists(CsvPath))
             {
                 return new("FPS & Frame Time", DateTimeOffset.UtcNow,
                 [
-                    new("Capture provenance", $"Session {SessionId} · PID {ProcessId} · started {StartedAt:O}", _presentMonPath, "Measured", "Available"),
+                    new("Capture provenance", $"Session {SessionId} · PID {ProcessId} · started {StartedAt:O}", _provenance.AbsolutePath, "Measured", "Available"),
+                    new("Executable provenance", execProv, "ExternalToolRegistry trust policy", "Direct", "Available"),
                     new("Target lifecycle", targetNote, "Process identity check", "Direct", "Available"),
                     new("Capture status", timedOut ? "Timed out waiting for capture process; no CSV output was produced." : "Failed: PresentMon did not produce a CSV output.", CsvPath, "Unavailable", "Unavailable")
                 ], []);
@@ -215,17 +295,19 @@ public static class PresentMonCapture
             {
                 var report = FrameTimeAnalysis.AnalyzeCsv(rawCsv, Path.GetFileName(CsvPath));
                 var facts = report.Facts.ToList();
-                facts.Insert(0, new("Capture provenance", $"Live PresentMon session {SessionId} · PID {ProcessId} · started {StartedAt:O}", _presentMonPath, "Measured", "Available"));
-                facts.Insert(1, new("Target lifecycle", targetNote, "Process identity check", "Direct", "Available"));
+                facts.Insert(0, new("Capture provenance", $"Live PresentMon session {SessionId} · PID {ProcessId} · started {StartedAt:O}", _provenance.AbsolutePath, "Measured", "Available"));
+                facts.Insert(1, new("Executable provenance", execProv, "ExternalToolRegistry trust policy", "Direct", "Available"));
+                facts.Insert(2, new("Target lifecycle", targetNote, "Process identity check", "Direct", "Available"));
                 if (timedOut)
-                    facts.Insert(2, new("Stop timeout", $"Capture process exceeded {timeout.TotalSeconds:F1}s stop timeout and was terminated.", _presentMonPath, "Direct", "Limited"));
+                    facts.Insert(3, new("Stop timeout", $"Capture process exceeded {timeout.TotalSeconds:F1}s stop timeout and was terminated.", _provenance.AbsolutePath, "Direct", "Limited"));
                 return report with { Center = "FPS & Frame Time", Facts = facts };
             }
             catch (HbxException ex)
             {
                 return new("FPS & Frame Time", DateTimeOffset.UtcNow,
                 [
-                    new("Capture provenance", $"Session {SessionId} · PID {ProcessId} · started {StartedAt:O}", _presentMonPath, "Measured", "Available"),
+                    new("Capture provenance", $"Session {SessionId} · PID {ProcessId} · started {StartedAt:O}", _provenance.AbsolutePath, "Measured", "Available"),
+                    new("Executable provenance", execProv, "ExternalToolRegistry trust policy", "Direct", "Available"),
                     new("Target lifecycle", targetNote, "Process identity check", "Direct", "Available"),
                     new("Capture status", $"Invalid or empty capture output: {ex.Message}", CsvPath, "Unavailable", "Unavailable")
                 ], []);
@@ -257,15 +339,30 @@ public static class PresentMonCapture
         return list.OrderBy(process => process.Name, StringComparer.OrdinalIgnoreCase).Take(300).ToArray();
     }
 
+    /// <summary>
+    /// Searches ONLY allowlisted installation directories (Program Files, Program Files (x86), Intel PresentMon).
+    /// Arbitrary PATH entries and current working directories are deliberately excluded to prevent PATH hijacking.
+    /// </summary>
     public static string? LocateExecutable()
     {
+        var pf64 = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles);
+        var pf86 = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86);
+        var def = ExternalToolRegistry.For("presentmon");
+        var exeNames = def.ExecutableNames;
         var candidates = new List<string>();
-        var appCandidate = Path.Combine(AppContext.BaseDirectory, "presentmon.exe");
-        candidates.Add(appCandidate);
-        var path = Environment.GetEnvironmentVariable("PATH") ?? string.Empty;
-        candidates.AddRange(path.Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries)
-            .Select(directory => Path.Combine(directory, "presentmon.exe")));
-        return candidates.Select(Path.GetFullPath).Distinct(StringComparer.OrdinalIgnoreCase)
+        foreach (var root in new[] { pf64, pf86 }.Where(r => !string.IsNullOrWhiteSpace(r)))
+        {
+            foreach (var sub in new[] { "", "Intel\\PresentMon", "PresentMon", "Intel\\PresentMonSharedService" })
+            {
+                var dir = string.IsNullOrEmpty(sub) ? root : Path.Combine(root, sub);
+                if (!Directory.Exists(dir)) continue;
+                foreach (var name in exeNames)
+                    candidates.Add(Path.Combine(dir, name));
+            }
+        }
+        return candidates
+            .Select(Path.GetFullPath)
+            .Distinct(StringComparer.OrdinalIgnoreCase)
             .FirstOrDefault(File.Exists);
     }
 
@@ -276,17 +373,26 @@ public static class PresentMonCapture
         {
             return new DiagnosticReport("FPS & Frame Time", DateTimeOffset.UtcNow,
             [
-                new("Live capture provider", "Unavailable: PresentMon executable was not found in the packaged directory or PATH.", "PresentMon detection", "Unavailable", "Unavailable"),
-                new("Fallback", "Import a validated frametime CSV. Imported capture is never labeled as live capture.", "FrameTimeAnalysis", "Guidance", "Available")
+                new("Live capture provider", "Missing: No allowlisted PresentMon executable found under Program Files (arbitrary PATH binaries are never executed).", "ExternalToolRegistry trust policy", "Unavailable", "Unavailable"),
+                new("Native standalone capture", "HyperBoostX FrameLab (DXGI ETW when elevated / DWM dwmapi.dll non-elevated) and CSV import operate without PresentMon.exe.", "FrameTimingProvider", "Direct", "Available")
             ], []);
         }
 
-        var version = FileVersionInfo.GetVersionInfo(executable).FileVersion ?? "Unknown";
+        var trust = InspectExecutableTrust(executable);
+        if (!trust.Trusted)
+        {
+            return new DiagnosticReport("FPS & Frame Time", DateTimeOffset.UtcNow,
+            [
+                new("Live capture provider", $"Untrusted: PresentMon binary at '{trust.AbsolutePath}' failed trust policy ({trust.SignatureStatus}) and will not be executed.", "ExternalToolRegistry trust policy", "Unavailable", "Unavailable"),
+                new("Executable provenance", $"Version {trust.Version} · Publisher {trust.Publisher} · SHA-256 {trust.Sha256}", trust.AbsolutePath, "Direct", "Available")
+            ], []);
+        }
+
         return new DiagnosticReport("FPS & Frame Time", DateTimeOffset.UtcNow,
         [
-            new("Live capture provider", "PresentMon executable detected; process selection and capture session validation are still required before capture.", executable, "Direct", "Available"),
-            new("PresentMon version", version, executable, "Direct", "Available"),
-            new("Capture provenance", "Capture sessions preserve executable identity, timestamps, MsBetweenPresents units, session history, and restart recovery.", "HyperBoostX capture contract", "Guidance", "Available")
+            new("Live capture provider", "Trusted signed PresentMon executable verified; explicit consent and target process selection are required before capture.", trust.AbsolutePath, "Direct", "Available"),
+            new("PresentMon version", trust.Version, trust.AbsolutePath, "Direct", "Available"),
+            new("Executable provenance", $"Publisher: {trust.Publisher} · SHA-256: {trust.Sha256} · Signature: {trust.SignatureStatus}", "ExternalToolRegistry trust policy", "Direct", "Available")
         ], []);
     }
 }

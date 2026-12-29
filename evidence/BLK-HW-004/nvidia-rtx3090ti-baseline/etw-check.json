@@ -1,0 +1,39 @@
+﻿{
+  "ProviderName": "EtwTraceProvider (TraceEvent)",
+  "Status": 9,
+  "Summary": "Non-elevated process: Microsoft-Windows-DXGI (ca11c036-0102-4a2d-a6ad-f03cfed5d3c9) real-time ETW capture requires Administrator elevation (SeSystemProfilePrivilege). Native DWM compositor timing remains available without elevation.",
+  "Data": {
+    "ProviderName": "Microsoft-Windows-DXGI",
+    "ProviderGuid": "ca11c036-0102-4a2d-a6ad-f03cfed5d3c9",
+    "IsElevated": false,
+    "CanStartKernelOrDxgiSession": false,
+    "DiagnosticsSummary": "Non-elevated process: Microsoft-Windows-DXGI (ca11c036-0102-4a2d-a6ad-f03cfed5d3c9) real-time ETW capture requires Administrator elevation (SeSystemProfilePrivilege). Native DWM compositor timing remains available without elevation."
+  },
+  "Facts": [
+    {
+      "Name": "ETW TraceEvent engine",
+      "Value": "Microsoft.Diagnostics.Tracing.TraceEvent 4.0.2 (MIT)",
+      "Source": "EtwTraceProvider",
+      "Quality": "Direct",
+      "Availability": "Available"
+    },
+    {
+      "Name": "DXGI ETW provider GUID",
+      "Value": "{ca11c036-0102-4a2d-a6ad-f03cfed5d3c9}",
+      "Source": "PresentData/Microsoft_Windows_DXGI.h",
+      "Quality": "Direct",
+      "Availability": "Available"
+    },
+    {
+      "Name": "ETW session privilege",
+      "Value": "Standard user (PermissionRequired for real-time DXGI ETW)",
+      "Source": "TraceEventSession.IsElevated",
+      "Quality": "Direct",
+      "Availability": "Limited"
+    }
+  ],
+  "Limitation": "Elevate to capture real-time DXGI Present ETW events; DWM fallback works non-elevated.",
+  "TimestampUtc": null,
+  "MeasuredAtUtc": "2026-12-29T17:44:00.7319167+00:00",
+  "IsReady": false
+}

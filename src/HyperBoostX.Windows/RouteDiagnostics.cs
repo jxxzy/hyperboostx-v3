@@ -147,6 +147,9 @@ public static class RouteDiagnostics
             facts.AddRange(StorageAndCreatorDiagnostics.DetectAudioDjSoftware(token));
             facts.AddRange(NativeCreatorProviders.ReadAsioDrivers());
             facts.AddRange(AudioEndpointDiagnostics.ToFacts());
+            facts.Add(new("Audio privacy policy",
+                "Core Audio WASAPI IPropertyStore(STGM_READ), NAudio device enumeration, and HKLM\\SOFTWARE\\ASIO run read-only; no audio stream or microphone is opened passively.",
+                "AudioEndpointDiagnostics + AudioMidiProvider", "Guidance", "Available"));
             return new DiagnosticReport("Audio & DJ Performance", DateTimeOffset.UtcNow, facts, []);
         }, token).ConfigureAwait(false);
     }

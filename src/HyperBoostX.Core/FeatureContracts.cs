@@ -40,6 +40,31 @@ public enum CapabilityStatus
     NotImplemented
 }
 
+public enum HonestFeatureStatus
+{
+    NOT_IMPLEMENTED,
+    ROUTE_SHELL_ONLY,
+    REAL_READ_ONLY,
+    REAL_ANALYSIS,
+    REAL_ACTION,
+    REVERSIBLE_WORKFLOW,
+    IMPORTED_EVIDENCE_ONLY,
+    OFFICIAL_HANDOFF_ONLY,
+    LICENSE_REQUIRED,
+    EXTERNAL_QUALIFICATION_REQUIRED,
+    COMPLETE_WORKFLOW
+}
+
+public enum ToolIntegrationTier
+{
+    EMBEDDED_NATIVE,
+    CONTROLLED_LOCAL_EXECUTION,
+    VERIFIED_IMPORTER,
+    OFFICIAL_HANDOFF,
+    LICENSE_REQUIRED,
+    MISSING
+}
+
 public enum AdapterCoverageStatus
 {
     AdapterAvailable,
@@ -71,7 +96,8 @@ public sealed record SubfeatureContract(
     string Handler = "",
     string? Limitation = null,
     CapabilityStatus Capability = CapabilityStatus.EmbeddedReadOnly,
-    FeatureMaturityLevel Maturity = FeatureMaturityLevel.M2_RealAnalysis);
+    FeatureMaturityLevel Maturity = FeatureMaturityLevel.M2_RealAnalysis,
+    HonestFeatureStatus HonestStatus = HonestFeatureStatus.REAL_ANALYSIS);
 
 public sealed record FeatureContract(
     string FeatureId,
@@ -81,7 +107,9 @@ public sealed record FeatureContract(
     IReadOnlyList<SubfeatureContract> Subfeatures,
     string Limitation,
     FeatureEvidence Evidence,
-    FeatureMaturityLevel Maturity = FeatureMaturityLevel.M2_RealAnalysis);
+    FeatureMaturityLevel Maturity = FeatureMaturityLevel.M2_RealAnalysis,
+    HonestFeatureStatus HonestStatus = HonestFeatureStatus.REAL_ANALYSIS,
+    bool HasLimitedSubfeatures = false);
 
 public sealed record IntegrationContract(
     string ToolId,
@@ -95,4 +123,6 @@ public sealed record IntegrationContract(
     IReadOnlyList<string> MenuGroups,
     string OfficialUrl,
     bool MayBundle,
-    string PrivacyBoundary);
+    string PrivacyBoundary,
+    ToolIntegrationTier IntegrationTier = ToolIntegrationTier.VERIFIED_IMPORTER,
+    string DisplayRoleLabel = "External evidence importer");

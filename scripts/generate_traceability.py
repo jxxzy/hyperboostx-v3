@@ -1566,7 +1566,7 @@ def main():
                         if so is not None:
                             mapped_status = (
                                 "IMPLEMENTED_VERIFIED"
-                                if so["signoffStatus"] == "VERIFIED_NATIVE_IMPLEMENTED"
+                                if so["signoffStatus"] in ("RUNTIME_VERIFIED", "HARDWARE_VERIFIED")
                                 else "PARTIAL_VERIFIED"
                             )
                             record.update({
@@ -1574,7 +1574,7 @@ def main():
                                 "command": ", ".join(so["commands"]) or "ScanCommand",
                                 "backendHandler": ", ".join(so["handlers"]) or "RouteDiagnostics",
                                 "provider": ", ".join(so["providers"]) or so["title"],
-                                "verification": f"{so['licenseAndSafetyDecision']}; {so['windowsSupport']}",
+                                "verification": f"[{so['signoffStatus']} / {so.get('reviewStage', 'SOURCE_RELEVANT')}] {so['licenseAndSafetyDecision']}; {so['windowsSupport']}",
                                 "test": "; ".join(so["testIds"]) if so["testIds"] else "EmbeddedSdkProvidersTests",
                                 "evidence": "docs/registry/technical-reference-signoff.json & docs/TECHNICAL_REFERENCE_365_SIGNOFF.md",
                                 "status": mapped_status,

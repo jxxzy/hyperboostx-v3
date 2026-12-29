@@ -1,0 +1,10 @@
+﻿{
+  "Database": "Integrity checked",
+  "Recovery": "",
+  "Changes": 0,
+  "Pending": 0,
+  "Actions": 37,
+  "ExternalTools": 21,
+  "MutationPolicy": "Registered changes allowed with preview and consent",
+  "Release": "Development; Stable gates pending"
+}

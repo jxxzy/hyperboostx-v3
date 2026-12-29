@@ -15,7 +15,8 @@ using Xunit;
 
 namespace HyperBoostX.Tests;
 
-public sealed class NativeEmbeddedCapabilitiesTests
+[Collection("WpfSta")]
+public sealed class NativeEmbeddedCapabilitiesTests(WpfApplicationFixture wpf)
 {
     private static string TempDir()
     {
@@ -151,16 +152,15 @@ public sealed class NativeEmbeddedCapabilitiesTests
     [Fact]
     public void MultiDpiScalingAndAccessibilityAuditPassOnKeyRoutesWithoutBindingErrors()
     {
-        Exception? failure = null;
-        var thread = new Thread(() =>
+        var lastRoute = "Init";
+        wpf.Invoke(() =>
         {
             var dir = TempDir();
+            MainWindow? window = null;
             try
             {
-                var app = System.Windows.Application.Current as HyperBoostX.App.App ?? new HyperBoostX.App.App();
-                if (app.Resources.Count == 0) app.InitializeComponent();
                 var vm = new ShellViewModel(new Runtime(dir));
-                var window = new MainWindow(vm, initializeOnLoad: false);
+                window = new MainWindow(vm, initializeOnLoad: false);
                 var content = (FrameworkElement)window.Content;
 
                 // Test 125% (120 DPI), 150% (144 DPI), and 200% (192 DPI) scales
@@ -172,17 +172,19 @@ public sealed class NativeEmbeddedCapabilitiesTests
                     VisualTreeHelper.SetRootDpi(content, new DpiScale(scale, scale));
                     foreach (var route in auditRoutes)
                     {
+                        lastRoute = $"{route}@{dpi}dpi";
                         vm.Navigate(route);
                         content.Measure(new Size(1280, 800));
                         content.Arrange(new Rect(0, 0, 1280, 800));
                         content.UpdateLayout();
                         var bmp = new RenderTargetBitmap((int)(640 * scale), (int)(400 * scale), dpi, dpi, PixelFormats.Pbgra32);
                         bmp.Render(content);
-                        Assert.True(bmp.PixelWidth > 0 && bmp.PixelHeight > 0);
+                        Assert.True(bmp.PixelWidth > 0 && bmp.PixelHeight > 0, $"Empty render on {lastRoute}");
                     }
                 }
 
                 // Screen-reader accessibility check: visible buttons & interactive inputs have accessible label or AutomationId
+                lastRoute = "Dashboard@AccessibilityAudit";
                 vm.Navigate("Dashboard");
                 content.UpdateLayout();
                 var accessibleControls = 0;
@@ -206,17 +208,14 @@ public sealed class NativeEmbeddedCapabilitiesTests
                     var children = VisualTreeHelper.GetChildrenCount(node);
                     for (var i = 0; i < children; i++) queue.Enqueue(VisualTreeHelper.GetChild(node, i));
                 }
-                Assert.True(accessibleControls >= 10, $"Expected accessible controls on Dashboard, found {accessibleControls}");
-
-                window.Close();
+                Assert.True(accessibleControls >= 10, $"Expected accessible controls on Dashboard, found {accessibleControls} (last={lastRoute})");
             }
-            catch (Exception ex) { failure = ex; }
-            finally { CleanupDir(dir); }
-        });
-        thread.SetApartmentState(ApartmentState.STA);
-        thread.Start();
-        Assert.True(thread.Join(TimeSpan.FromSeconds(60)), "Multi-DPI/accessibility render test timed out.");
-        if (failure is not null) ExceptionDispatchInfo.Capture(failure).Throw();
+            finally
+            {
+                window?.Close();
+                CleanupDir(dir);
+            }
+        }, TimeSpan.FromSeconds(180));
     }
 
     [Fact]

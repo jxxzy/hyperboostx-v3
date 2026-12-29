@@ -7,7 +7,7 @@ public sealed record WorkerPreviewRequest(string ActionId,string Target);
 public sealed record WorkerApplyRequest(string PreviewToken,bool Approved,string? Session);
 public sealed record WorkerChangeRequest(string ChangeId,bool Approved);
 
-public sealed class PrivilegedActionDispatcher(ActionEngine engine,Journal? auditJournal=null)
+public sealed class PrivilegedActionDispatcher(ActionEngine engine,Journal? auditJournal=null,bool enforceElevationOnly=false)
 {
     public static void ValidateReviewedPreview(Preview reviewed,Preview authoritative)
     {
@@ -48,8 +48,19 @@ public sealed class PrivilegedActionDispatcher(ActionEngine engine,Journal? audi
         return result;
     }
 
-    private async Task<PrivilegedDispatchResult> PreviewAsync(WorkerPreviewRequest request,CancellationToken token)=>
-        Success("HBX-ACTION-PREVIEW",await engine.PreviewAsync(request.ActionId,request.Target,token));
+    private async Task<PrivilegedDispatchResult> PreviewAsync(WorkerPreviewRequest request,CancellationToken token)
+    {
+        ValidateTargetPathSafety(request.Target);
+        if(enforceElevationOnly)
+        {
+            var info=engine.Actions.FirstOrDefault(a=>string.Equals(a.Id,request.ActionId,StringComparison.Ordinal));
+            if(info is null)
+                return new(false,"HBX-IPC-DENIED",$"Action '{request.ActionId}' is not registered in the least-privilege worker engine.");
+            if(!info.RequiresElevation)
+                return new(false,"HBX-IPC-LEAST-PRIVILEGE",$"Action '{request.ActionId}' does not require elevation and is refused by the privileged worker.");
+        }
+        return Success("HBX-ACTION-PREVIEW",await engine.PreviewAsync(request.ActionId,request.Target,token));
+    }
 
     private async Task<PrivilegedDispatchResult> ApplyAsync(WorkerApplyRequest request,CancellationToken token)
     {
@@ -61,14 +72,33 @@ public sealed class PrivilegedActionDispatcher(ActionEngine engine,Journal? audi
     private async Task<PrivilegedDispatchResult> VerifyAsync(WorkerChangeRequest request,CancellationToken token)
     {
         if(!request.Approved)return new(false,"HBX-ACTION-APPROVAL","Explicit approval is required to inspect a privileged change record.");
+        if(enforceElevationOnly&&auditJournal is not null)
+        {
+            var existing=auditJournal.History().FirstOrDefault(c=>c.Id==request.ChangeId);
+            if(existing is not null&&!engine.Actions.Any(a=>a.Id==existing.ActionId&&a.RequiresElevation))
+                return new(false,"HBX-IPC-LEAST-PRIVILEGE",$"Change '{request.ChangeId}' belongs to a non-elevated action and is refused by the privileged worker.");
+        }
         return Success("HBX-ACTION-STATE",await engine.VerifyAsync(request.ChangeId,token));
     }
 
     private async Task<PrivilegedDispatchResult> RollbackAsync(WorkerChangeRequest request,CancellationToken token)
     {
         if(!request.Approved)return new(false,"HBX-RESTORE-0003","Restore requires explicit approval.");
+        if(enforceElevationOnly&&auditJournal is not null)
+        {
+            var existing=auditJournal.History().FirstOrDefault(c=>c.Id==request.ChangeId);
+            if(existing is not null&&!engine.Actions.Any(a=>a.Id==existing.ActionId&&a.RequiresElevation))
+                return new(false,"HBX-IPC-LEAST-PRIVILEGE",$"Change '{request.ChangeId}' belongs to a non-elevated action and cannot be rolled back through the elevated worker.");
+        }
         var change=await engine.RollbackAsync(request.ChangeId,true,token);
         return Success(change.Status=="RolledBack"?"HBX-RESTORE-VERIFIED":"HBX-RESTORE-FAILED",change,change.Message,change.Status=="RolledBack");
+    }
+
+    private static void ValidateTargetPathSafety(string? target)
+    {
+        if(string.IsNullOrEmpty(target))return;
+        if(target.Contains("..",StringComparison.Ordinal)||target.Contains('\0')||target.Any(char.IsControl))
+            throw new HbxException("HBX-IPC-TARGET-INVALID: Path traversal or control characters are prohibited in worker targets.");
     }
 
     private static PrivilegedDispatchResult Success<T>(string code,T value,string message="Authorized action completed.",bool success=true)=>

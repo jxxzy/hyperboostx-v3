@@ -1,0 +1,6 @@
+# Preserve exact byte integrity of verified benchmark datasets across Windows/Linux/CI checkouts
+docs/datasets/*.csv -text
+docs/datasets/*.xlsx binary
+src/HyperBoostX.App/Assets/**/*.ico binary
+src/HyperBoostX.App/Assets/**/*.png binary
+packaging/*.ico binary

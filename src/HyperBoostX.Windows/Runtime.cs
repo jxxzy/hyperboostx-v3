@@ -41,12 +41,23 @@ public sealed class Runtime
         var owner=Json.Hash($"{identity.User?.Value}|{machine?.GetValue("MachineGuid")}");
         Cleanup=new TempCleanupAction(Path.GetTempPath(),Journal.Root);
         StartupFolder=new StartupFolderDisableAction(Environment.GetFolderPath(Environment.SpecialFolder.Startup),Journal.Root);
-        Engine=new ActionEngine(RegistryAction.CreateAll().Concat<ISystemAction>([new PowerAction(),new StartupDisableAction(),StartupFolder,Cleanup,new DnsProfileAction(),new ProcessPriorityAction(),new ProcessAffinityAction(),new WindowsServiceAction(true),new WindowsServiceAction(false),new WindowsScheduledTaskAction(true),new WindowsScheduledTaskAction(false)]),Journal,new SafetyGuard(EnvironmentBlock),owner);
+        _allActions=RegistryAction.CreateAll().Concat<ISystemAction>([new PowerAction(),new StartupDisableAction(),StartupFolder,Cleanup,new DnsProfileAction(),new ProcessPriorityAction(),new ProcessAffinityAction(),new WindowsServiceAction(true),new WindowsServiceAction(false),new WindowsScheduledTaskAction(true),new WindowsScheduledTaskAction(false)]).ToArray();
+        _owner=owner;
+        Engine=new ActionEngine(_allActions,Journal,new SafetyGuard(EnvironmentBlock),owner);
         Documents=new DocumentStore(Journal,new WindowsProtector());Research=new ResearchExperiments(Documents);Automation=new AutomationRules(Documents);Profiles=new PerformanceProfiles(Documents);Snapshots=new ConfigurationSnapshots(Documents);Debloat=new DebloatPolicy(Documents);Games=new GameLibrary(Documents);GamingSessions=new GameSessions(Engine,Journal,Documents);
         Benchmarks=new Benchmarks(Documents);
         ExternalTools=new ExternalToolConfigStore(Documents);
         Notifications=new Notifications(Documents,ProviderHttp);
     }
+    private readonly IReadOnlyList<ISystemAction> _allActions;
+    private readonly string _owner;
+
+    /// <summary>
+    /// Least-privilege ActionEngine for the elevated worker: exposes ONLY typed actions where
+    /// RequiresElevation == true (DNS profile, Windows Services, Scheduled Tasks). Zero current-user actions.
+    /// </summary>
+    public ActionEngine CreateElevatedOnlyEngine() =>
+        new(_allActions.Where(a => a.Info.RequiresElevation).ToArray(), Journal, new SafetyGuard(EnvironmentBlock), _owner);
     public static string? EnvironmentBlock()
     {
         if(!OperatingSystem.IsWindowsVersionAtLeast(10,0,19045))return "HBX-COMPAT-0001: Changes require Windows build 19045 or newer.";

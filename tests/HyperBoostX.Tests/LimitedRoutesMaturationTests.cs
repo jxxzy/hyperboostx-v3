@@ -62,6 +62,8 @@ public sealed class LimitedRoutesMaturationTests
                     new(current.Id, selfStart - 10_000, current.ProcessName, ""),
                     dir,
                     cmdExe,
+                    userConsented: true,
+                    requireTrustedSignature: false,
                     CancellationToken.None));
             Assert.Contains("HBX-PRESENTMON-0002", exMismatch.Message, StringComparison.Ordinal);
 
@@ -73,6 +75,8 @@ public sealed class LimitedRoutesMaturationTests
                     new(current.Id, selfStart, current.ProcessName, ""),
                     dir,
                     whereExe,
+                    userConsented: true,
+                    requireTrustedSignature: false,
                     CancellationToken.None);
 
                 // Write valid PresentMon CSV using MsBetweenPresents column

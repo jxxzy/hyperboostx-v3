@@ -1,4 +1,4 @@
-name: Windows CI Build, Test & Security Audit
+name: Windows CI Build, Test, Package & Security Audit
 
 on:
   push:
@@ -15,8 +15,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  build-test-audit:
-    name: Build, Test, NuGet Audit, Secret Scan & SBOM
+  build-test-package-gate:
+    name: Build, Test, Security Audit, Package & Product Release Gate
     runs-on: windows-latest
     steps:
       - name: Checkout repository
@@ -55,7 +55,7 @@ jobs:
             throw "Vulnerable NuGet packages detected ($($vulns.Count))."
           }
 
-      - name: Bounded Secret Scan (tracked source, scripts, docs)
+      - name: Bounded Secret Scan (active canonical source only; legacy excluded)
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
@@ -81,11 +81,15 @@ jobs:
             $hits | ForEach-Object { Write-Error $_ }
             throw "Potential hardcoded secret detected."
           }
-          Write-Output "Secret scan clean across $($files.Count) tracked files."
+          Write-Output "Secret scan clean across $($files.Count) active canonical files."
 
-      - name: Generate CycloneDX 1.5 SBOM
+      - name: Package Installer, Portable ZIP, SBOM, Checksums & Portable Smoke
         shell: pwsh
-        run: python scripts/generate_sbom.py
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File scripts/package.ps1 -SkipTests
+
+      - name: Enforce Product Functional Gate (validate_release_gates.py)
+        shell: pwsh
+        run: python scripts/validate_release_gates.py
 
       - name: Evaluate Canonical Stable Gate (honest audit)
         shell: pwsh
@@ -95,7 +99,7 @@ jobs:
           $summary = @(
             "### Canonical Stable Gate Status",
             "",
-            "- **Exit code**: ``$exit`` ($(if ($exit -eq 0) { 'PASS' } else { 'CLOSED / DEVELOPMENT INCOMPLETE (expected)' }))",
+            "- **Exit code**: ``$exit`` ($(if ($exit -eq 0) { 'PASS' } else { 'CLOSED / ENVIRONMENT QUALIFICATION PENDING' }))",
             '```text',
             (($out | Select-Object -First 20) -join "`n"),
             '```'
@@ -103,18 +107,20 @@ jobs:
           $summary | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
           $out | Select-Object -First 10 | ForEach-Object { Write-Output $_ }
 
-      - name: Upload Test Results & SBOM
+      - name: Upload Test Results, SBOM, Checksums & Release Manifest
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: ci-test-results-and-sbom
+          name: ci-test-results-and-release-gate
           path: |
             artifacts/test-results/
             dist/SBOM.cdx.json
+            dist/SHA256SUMS.txt
+            dist/release-manifest.json
 
   ui-smoke:
     name: Published Windows UI Automation Smoke (73 routes)
-    needs: build-test-audit
+    needs: build-test-package-gate
     runs-on: windows-latest
     steps:
       - name: Checkout repository
@@ -125,11 +131,12 @@ jobs:
         with:
           dotnet-version: 10.0.x
 
-      - name: Publish App and Worker (self-contained win-x64)
+      - name: Publish App, CLI and Worker (self-contained win-x64)
         shell: pwsh
         run: |
           $pub = Join-Path $PWD "artifacts\ci-publish\win-x64"
           dotnet publish src/HyperBoostX.App/HyperBoostX.App.csproj -c Release -r win-x64 --self-contained true -p:DebugType=None -p:DebugSymbols=false -o $pub
+          dotnet publish src/HyperBoostX.Cli/HyperBoostX.Cli.csproj -c Release -r win-x64 --self-contained true -p:DebugType=None -p:DebugSymbols=false -o $pub
           dotnet publish src/HyperBoostX.Worker/HyperBoostX.Worker.csproj -c Release -r win-x64 --self-contained true -p:DebugType=None -p:DebugSymbols=false -o $pub
 
       - name: Run 73-Route UI Smoke

@@ -2,8 +2,9 @@ param(
     [switch]$SkipTests,
     [switch]$SkipPortableSmoke,
     [switch]$RunInstallerSmoke,
+    [switch]$RequireSigned,
     [string]$CertificateThumbprint = '',
-    [string]$TimestampServer = 'http://timestamp.digicert.com'
+    [string]$TimestampServer = 'https://timestamp.digicert.com'
 )
 $ErrorActionPreference='Stop'
 $root=Split-Path $PSScriptRoot -Parent
@@ -53,16 +54,38 @@ try {
  if(!(Test-Path -LiteralPath (Join-Path $publish 'HyperBoostX.Worker.exe'))){throw 'Published worker executable is missing.'}
 
  $signingCert = $null
+ $signtoolExe = Get-Command signtool.exe -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Source
+ if(-not $signtoolExe){
+  $signtoolExe = Get-ChildItem 'C:\Program Files (x86)\Windows Kits\10\bin' -Recurse -Filter signtool.exe -ErrorAction SilentlyContinue | Sort-Object FullName -Descending | Select-Object -First 1 -ExpandProperty FullName
+ }
+ $ownedBinaries=@('HyperBoostX.exe','HyperBoostX.dll','HyperBoostX.Core.dll','HyperBoostX.Windows.dll','HyperBoostX.Worker.exe','HyperBoostX.Worker.dll','hbx.exe','hbx.dll')
  if(-not [string]::IsNullOrWhiteSpace($CertificateThumbprint)){
+  if(-not $TimestampServer.StartsWith('https://',[StringComparison]::OrdinalIgnoreCase)){throw "TimestampServer must use HTTPS (received '$TimestampServer')."}
   $cleanThumb = ($CertificateThumbprint -replace '\s','').ToUpperInvariant()
   $signingCert = Get-ChildItem -Path Cert:\CurrentUser\My,Cert:\LocalMachine\My -CodeSigningCert -ErrorAction SilentlyContinue | Where-Object { $_.Thumbprint -eq $cleanThumb } | Select-Object -First 1
   if($null -eq $signingCert){throw "Code signing certificate with thumbprint '$cleanThumb' not found in CurrentUser\\My or LocalMachine\\My."}
-  foreach($exeName in @('HyperBoostX.exe','HyperBoostX.Worker.exe','hbx.exe')){
-   $exePath = Join-Path $publish $exeName
-   $res = Set-AuthenticodeSignature -LiteralPath $exePath -Certificate $signingCert -HashAlgorithm SHA256 -TimestampServer $TimestampServer
-   if($res.Status -ne 'Valid'){throw "Authenticode signing failed for $exeName ($($res.Status)): $($res.StatusMessage)"}
+  if($signingCert.Subject -eq $signingCert.Issuer){throw "Self-signed certificate '$($signingCert.Subject)' is refused for production signing (BLK-SIGN-001 requires a trusted CA certificate)."}
+  foreach($binName in $ownedBinaries){
+   $binPath = Join-Path $publish $binName
+   if(!(Test-Path -LiteralPath $binPath)){continue}
+   if($signtoolExe){
+    & $signtoolExe sign /fd SHA256 /tr $TimestampServer /td SHA256 /sha1 $cleanThumb $binPath | Out-Null
+    if($LASTEXITCODE -ne 0){throw "signtool sign failed for $binName (exit $LASTEXITCODE)"}
+    & $signtoolExe verify /pa /all /v $binPath | Out-Null
+    if($LASTEXITCODE -ne 0){throw "signtool verify failed for $binName (exit $LASTEXITCODE)"}
+   } else {
+    $res = Set-AuthenticodeSignature -LiteralPath $binPath -Certificate $signingCert -HashAlgorithm SHA256 -TimestampServer $TimestampServer
+    if($res.Status -ne 'Valid' -or $null -eq $res.TimeStamperCertificate){throw "Authenticode signing/timestamping failed for $binName ($($res.Status)): $($res.StatusMessage)"}
+   }
   }
  }
+ $workerHash = (Get-FileHash -LiteralPath (Join-Path $publish 'HyperBoostX.Worker.exe') -Algorithm SHA256).Hash
+ [ordered]@{
+  schemaVersion = 1
+  workerFile = 'HyperBoostX.Worker.exe'
+  workerSha256 = $workerHash
+  generatedAtUtc = [DateTimeOffset]::UtcNow.ToString('O')
+ } | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $publish 'worker-manifest.json') -Encoding UTF8
 
  $rootDocs=@('README.md','RELEASE_STATUS.md','PRIVACY.md','THIRD_PARTY_NOTICES.md','CHANGELOG.md')
  Copy-Item -LiteralPath $rootDocs -Destination $publish
@@ -128,8 +151,39 @@ try {
 
  $setupPath=Join-Path $root 'dist/HyperBoostX-v3-Setup-x64.exe'
  if($null -ne $signingCert){
-  $setupRes = Set-AuthenticodeSignature -LiteralPath $setupPath -Certificate $signingCert -HashAlgorithm SHA256 -TimestampServer $TimestampServer
-  if($setupRes.Status -ne 'Valid'){throw "Authenticode signing failed for Setup ($($setupRes.Status)): $($setupRes.StatusMessage)"}
+  if($signtoolExe){
+   & $signtoolExe sign /fd SHA256 /tr $TimestampServer /td SHA256 /sha1 $cleanThumb $setupPath | Out-Null
+   if($LASTEXITCODE -ne 0){throw "signtool sign failed for Setup (exit $LASTEXITCODE)"}
+   & $signtoolExe verify /pa /all /v $setupPath | Out-Null
+   if($LASTEXITCODE -ne 0){throw "signtool verify failed for Setup (exit $LASTEXITCODE)"}
+  } else {
+   $setupRes = Set-AuthenticodeSignature -LiteralPath $setupPath -Certificate $signingCert -HashAlgorithm SHA256 -TimestampServer $TimestampServer
+   if($setupRes.Status -ne 'Valid' -or $null -eq $setupRes.TimeStamperCertificate){throw "Authenticode signing/timestamping failed for Setup ($($setupRes.Status)): $($setupRes.StatusMessage)"}
+  }
+  $evSignDir = Join-Path $root 'evidence\BLK-SIGN-001'
+  New-Item -ItemType Directory -Force -Path $evSignDir | Out-Null
+  "signtool sign /fd SHA256 /tr $TimestampServer /td SHA256 /sha1 <REDACTED_THUMBPRINT> <owned-binaries-and-setup>" | Set-Content -LiteralPath (Join-Path $evSignDir 'signing-command.txt') -Encoding UTF8
+  $allSignTargets = @($ownedBinaries | ForEach-Object { Join-Path $publish $_ } | Where-Object { Test-Path -LiteralPath $_ }) + @($setupPath)
+  ($allSignTargets | ForEach-Object { Get-AuthenticodeSignature -LiteralPath $_ | Format-List Path,Status,StatusMessage,SignerCertificate,TimeStamperCertificate | Out-String }) -join "`n" | Set-Content -LiteralPath (Join-Path $evSignDir 'signature-report.txt') -Encoding UTF8
+  $chain = New-Object System.Security.Cryptography.X509Certificates.X509Chain
+  $null = $chain.Build($signingCert)
+  ($chain.ChainElements | ForEach-Object { "Subject=$($_.Certificate.Subject) | Issuer=$($_.Certificate.Issuer) | NotAfter=$($_.Certificate.NotAfter.ToUniversalTime().ToString('O'))" }) | Set-Content -LiteralPath (Join-Path $evSignDir 'certificate-chain.txt') -Encoding UTF8
+  $reqOut = & (Join-Path $publish 'hbx.exe') verify-signed $publish --require-signed 2>&1
+  $reqRc = $LASTEXITCODE
+  "ExitCode=$reqRc`n$($reqOut -join "`n")" | Set-Content -LiteralPath (Join-Path $evSignDir 'require-signed-result.txt') -Encoding UTF8
+  if($reqRc -ne 0){throw "hbx verify-signed --require-signed failed with exit $reqRc"}
+  (Get-FileHash -LiteralPath $allSignTargets -Algorithm SHA256 | ForEach-Object { "$($_.Hash)  $(Split-Path $_.Path -Leaf)" }) | Set-Content -LiteralPath (Join-Path $evSignDir 'checksums.txt') -Encoding ASCII
+ }
+ if($RequireSigned){
+  $reqTargets = @($ownedBinaries | ForEach-Object { Join-Path $publish $_ } | Where-Object { Test-Path -LiteralPath $_ }) + @($setupPath)
+  foreach($reqBin in $reqTargets){
+   $chk = Get-AuthenticodeSignature -LiteralPath $reqBin
+   if($chk.Status -ne 'Valid' -or $null -eq $chk.TimeStamperCertificate){
+    throw "Release signing gate FAILED (-RequireSigned): '$reqBin' status=$($chk.Status), timestamped=$($null -ne $chk.TimeStamperCertificate)."
+   }
+  }
+  & (Join-Path $publish 'hbx.exe') verify-signed $publish --require-signed | Out-Null
+  if($LASTEXITCODE -ne 0){throw "Release signing gate FAILED (-RequireSigned): hbx.exe verify-signed returned $LASTEXITCODE."}
  }
  $portablePath=Join-Path $root 'dist/HyperBoostX-v3-Portable-x64.zip'
  Compress-Archive -Path ($publish+'\*') -DestinationPath $portablePath -Force

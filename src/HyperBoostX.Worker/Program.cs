@@ -44,7 +44,8 @@ internal static class Program
                     if(request.ActionId=="worker.shutdown"){shutdown=true;return Task.FromResult(new PrivilegedDispatchResult(true,"HBX-WORKER-SHUTDOWN","Worker shutdown accepted and will complete after this response."));}
                     if(request.ActionId.StartsWith("action.",StringComparison.Ordinal))
                     {
-                        runtime??=new Runtime();actionDispatcher??=new PrivilegedActionDispatcher(runtime.Engine,runtime.Journal);
+                        runtime??=new Runtime();
+                        actionDispatcher??=new PrivilegedActionDispatcher(runtime.CreateElevatedOnlyEngine(),runtime.Journal,enforceElevationOnly:true);
                         return actionDispatcher.DispatchAsync(request,cancellation);
                     }
                     using var process=Process.GetCurrentProcess();var principal=new WindowsPrincipal(identity);

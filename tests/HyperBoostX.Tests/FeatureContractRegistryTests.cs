@@ -56,6 +56,16 @@ public sealed class FeatureContractRegistryTests
                 "ShellTests.EveryNavigationPageHasItsExpectedCommands"
             };
 
+            // Reflection index of ALL real [Fact]/[Theory] methods in HyperBoostX.Tests so no phantom TestId can slip through
+            var realTestMethods = typeof(FeatureContractRegistryTests).Assembly
+                .GetTypes()
+                .Where(t => t.IsClass && t.Namespace == "HyperBoostX.Tests")
+                .SelectMany(t => t.GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.Static)
+                    .Where(m => m.GetCustomAttributes(typeof(FactAttribute), inherit: true).Length > 0)
+                    .Select(m => $"{t.Name}.{m.Name}"))
+                .ToHashSet(StringComparer.Ordinal);
+            Assert.True(realTestMethods.Count >= 100, $"Expected >=100 real xUnit test methods, found {realTestMethods.Count}");
+
             foreach (var contract in contracts)
             {
                 foreach (var sub in contract.Subfeatures)
@@ -76,6 +86,10 @@ public sealed class FeatureContractRegistryTests
                     // Every non-null ActionId must be one of the 37 registered actions
                     if (sub.ActionId is not null)
                         Assert.True(validActionIds.Contains(sub.ActionId), $"ActionId '{sub.ActionId}' on {sub.Id} is not registered in Runtime.Engine.");
+
+                    // Every referenced TestId must actually exist in HyperBoostX.Tests assembly
+                    foreach (var tid in sub.Evidence.TestIds)
+                        Assert.True(realTestMethods.Contains(tid), $"TestId '{tid}' referenced by {sub.Id} does not exist in HyperBoostX.Tests.");
 
                     // Implemented subfeatures must have real behavioral test IDs (not generic render-only)
                     if (sub.Status == FeatureSupport.Implemented)

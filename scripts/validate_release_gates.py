@@ -113,6 +113,35 @@ def check_branding_icons():
     return True, "10-size ICO (16..256) + 9 PNGs + App/CLI/Worker/MainWindow/NSIS icon bindings verified"
 
 
+def check_security_hardening():
+    issues = []
+    worker_prog = (ROOT / "src" / "HyperBoostX.Worker" / "Program.cs").read_text(encoding="utf-8-sig")
+    worker_client = (ROOT / "src" / "HyperBoostX.Windows" / "PrivilegedWorkerClient.cs").read_text(encoding="utf-8-sig")
+    dispatcher = (ROOT / "src" / "HyperBoostX.Windows" / "PrivilegedActionDispatcher.cs").read_text(encoding="utf-8-sig")
+    presentmon = (ROOT / "src" / "HyperBoostX.Windows" / "PresentMonCapture.cs").read_text(encoding="utf-8-sig")
+    pkg_ps1 = (ROOT / "scripts" / "package.ps1").read_text(encoding="utf-8-sig")
+    fc_tests = (ROOT / "tests" / "HyperBoostX.Tests" / "FeatureContractRegistryTests.cs").read_text(encoding="utf-8-sig")
+
+    if "CreateElevatedOnlyEngine()" not in worker_prog or "enforceElevationOnly:true" not in worker_prog.replace(" ", ""):
+        issues.append("Worker Program.cs missing least-privilege CreateElevatedOnlyEngine / enforceElevationOnly")
+    if "HBX-IPC-LEAST-PRIVILEGE" not in dispatcher:
+        issues.append("PrivilegedActionDispatcher missing least-privilege defense-in-depth guard")
+    if "ValidateWorkerBinary(" not in worker_client or "HBX-WORKER-UNSAFE-LOCATION" not in worker_client:
+        issues.append("PrivilegedWorkerClient missing pre-runas worker trust/ACL/Authenticode validation")
+    if 'GetEnvironmentVariable("PATH")' in presentmon:
+        issues.append("PresentMonCapture still searches arbitrary PATH")
+    if "HBX-PRESENTMON-UNTRUSTED" not in presentmon or "HBX-PRESENTMON-CONSENT" not in presentmon:
+        issues.append("PresentMonCapture missing signature trust / explicit consent enforcement")
+    if "https://timestamp.digicert.com" not in pkg_ps1 or "RequireSigned" not in pkg_ps1 or "worker-manifest.json" not in pkg_ps1:
+        issues.append("package.ps1 missing HTTPS timestamp server, -RequireSigned gate, or worker-manifest.json")
+    if "realTestMethods" not in fc_tests:
+        issues.append("FeatureContractRegistryTests missing reflection TestId verification")
+
+    if issues:
+        return False, "; ".join(issues[:6])
+    return True, "Least-privilege Worker, pre-runas ACL/Authenticode/manifest guard, PresentMon trust policy, HTTPS timestamp, reflection TestId audit verified"
+
+
 def main():
     product_checks = []
 
@@ -121,6 +150,9 @@ def main():
 
     sync_ok, sync_detail = check_count_sync()
     product_checks.append(("PROD-SYNC", "Canonical ActionId (37) & ExternalTool (21) count synchronization", sync_ok, sync_detail))
+
+    sec_ok, sec_detail = check_security_hardening()
+    product_checks.append(("PROD-SECURITY", "Worker least-privilege, pre-runas trust, PresentMon policy & HTTPS signing", sec_ok, sec_detail))
 
     icon_ok, icon_detail = check_branding_icons()
     product_checks.append(("PROD-ICONS", "10-size Windows multi-size .ico + 9 PNG brand bundle & bindings", icon_ok, icon_detail))

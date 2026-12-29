@@ -1,0 +1,2303 @@
+﻿{
+  "ProviderName": "HardwareSensorProvider",
+  "Status": 1,
+  "Summary": "Non-elevated mode: LibreHardwareMonitorLib (MPL-2.0) read 246 user-mode sensor(s). Ring0 CPU package/die temperature and motherboard SuperIO fans require elevation (PermissionRequired) when not exposed to standard users.",
+  "Data": {
+    "Provider": "LibreHardwareMonitorLib",
+    "Status": 1,
+    "IsElevated": false,
+    "Sensors": [
+      {
+        "HardwareName": "11th Gen Intel Core i9-11900F",
+        "HardwareType": "Cpu",
+        "SensorName": "CPU Core #1 Thread #1",
+        "SensorType": "Load",
+        "Value": 38.89,
+        "Unit": "%",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "11th Gen Intel Core i9-11900F",
+        "HardwareType": "Cpu",
+        "SensorName": "CPU Core #1 Thread #2",
+        "SensorType": "Load",
+        "Value": 11.76,
+        "Unit": "%",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "11th Gen Intel Core i9-11900F",
+        "HardwareType": "Cpu",
+        "SensorName": "CPU Core #2 Thread #1",
+        "SensorType": "Load",
+        "Value": 27.78,
+        "Unit": "%",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "11th Gen Intel Core i9-11900F",
+        "HardwareType": "Cpu",
+        "SensorName": "CPU Core #2 Thread #2",
+        "SensorType": "Load",
+        "Value": 0,
+        "Unit": "%",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "11th Gen Intel Core i9-11900F",
+        "HardwareType": "Cpu",
+        "SensorName": "CPU Core #3 Thread #1",
+        "SensorType": "Load",
+        "Value": 38.89,
+        "Unit": "%",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "11th Gen Intel Core i9-11900F",
+        "HardwareType": "Cpu",
+        "SensorName": "CPU Core #3 Thread #2",
+        "SensorType": "Load",
+        "Value": 5.56,
+        "Unit": "%",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "11th Gen Intel Core i9-11900F",
+        "HardwareType": "Cpu",
+        "SensorName": "CPU Core #4 Thread #1",
+        "SensorType": "Load",
+        "Value": 5.56,
+        "Unit": "%",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "11th Gen Intel Core i9-11900F",
+        "HardwareType": "Cpu",
+        "SensorName": "CPU Core #4 Thread #2",
+        "SensorType": "Load",
+        "Value": 0,
+        "Unit": "%",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "11th Gen Intel Core i9-11900F",
+        "HardwareType": "Cpu",
+        "SensorName": "CPU Core #5 Thread #1",
+        "SensorType": "Load",
+        "Value": 33.33,
+        "Unit": "%",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "11th Gen Intel Core i9-11900F",
+        "HardwareType": "Cpu",
+        "SensorName": "CPU Core #5 Thread #2",
+        "SensorType": "Load",
+        "Value": 0,
+        "Unit": "%",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "11th Gen Intel Core i9-11900F",
+        "HardwareType": "Cpu",
+        "SensorName": "CPU Core #6 Thread #1",
+        "SensorType": "Load",
+        "Value": 27.78,
+        "Unit": "%",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "11th Gen Intel Core i9-11900F",
+        "HardwareType": "Cpu",
+        "SensorName": "CPU Core #6 Thread #2",
+        "SensorType": "Load",
+        "Value": 0,
+        "Unit": "%",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "11th Gen Intel Core i9-11900F",
+        "HardwareType": "Cpu",
+        "SensorName": "CPU Core #7 Thread #1",
+        "SensorType": "Load",
+        "Value": 27.78,
+        "Unit": "%",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "11th Gen Intel Core i9-11900F",
+        "HardwareType": "Cpu",
+        "SensorName": "CPU Core #7 Thread #2",
+        "SensorType": "Load",
+        "Value": 5.56,
+        "Unit": "%",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "11th Gen Intel Core i9-11900F",
+        "HardwareType": "Cpu",
+        "SensorName": "CPU Core #8 Thread #1",
+        "SensorType": "Load",
+        "Value": 50,
+        "Unit": "%",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "11th Gen Intel Core i9-11900F",
+        "HardwareType": "Cpu",
+        "SensorName": "CPU Core #8 Thread #2",
+        "SensorType": "Load",
+        "Value": 0,
+        "Unit": "%",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "11th Gen Intel Core i9-11900F",
+        "HardwareType": "Cpu",
+        "SensorName": "CPU Total",
+        "SensorType": "Load",
+        "Value": 17.05,
+        "Unit": "%",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "11th Gen Intel Core i9-11900F",
+        "HardwareType": "Cpu",
+        "SensorName": "CPU Core Max",
+        "SensorType": "Load",
+        "Value": 50,
+        "Unit": "%",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "11th Gen Intel Core i9-11900F",
+        "HardwareType": "Cpu",
+        "SensorName": "CPU Package",
+        "SensorType": "Power",
+        "Value": 0,
+        "Unit": "W",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "11th Gen Intel Core i9-11900F",
+        "HardwareType": "Cpu",
+        "SensorName": "CPU Cores",
+        "SensorType": "Power",
+        "Value": 0,
+        "Unit": "W",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "11th Gen Intel Core i9-11900F",
+        "HardwareType": "Cpu",
+        "SensorName": "CPU Memory",
+        "SensorType": "Power",
+        "Value": 0,
+        "Unit": "W",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "11th Gen Intel Core i9-11900F",
+        "HardwareType": "Cpu",
+        "SensorName": "CPU Platform",
+        "SensorType": "Power",
+        "Value": 0,
+        "Unit": "W",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Virtual Memory",
+        "HardwareType": "Memory",
+        "SensorName": "Memory Used",
+        "SensorType": "Data",
+        "Value": 22.83,
+        "Unit": "GB",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Virtual Memory",
+        "HardwareType": "Memory",
+        "SensorName": "Memory Available",
+        "SensorType": "Data",
+        "Value": 25.051,
+        "Unit": "GB",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Virtual Memory",
+        "HardwareType": "Memory",
+        "SensorName": "Memory",
+        "SensorType": "Load",
+        "Value": 47.68,
+        "Unit": "%",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Total Memory",
+        "HardwareType": "Memory",
+        "SensorName": "Memory Used",
+        "SensorType": "Data",
+        "Value": 15.246,
+        "Unit": "GB",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Total Memory",
+        "HardwareType": "Memory",
+        "SensorName": "Memory Available",
+        "SensorType": "Data",
+        "Value": 16.635,
+        "Unit": "GB",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Total Memory",
+        "HardwareType": "Memory",
+        "SensorName": "Memory",
+        "SensorType": "Load",
+        "Value": 47.822,
+        "Unit": "%",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "NVIDIA GeForce RTX 3090 Ti",
+        "HardwareType": "GpuNvidia",
+        "SensorName": "GPU Core",
+        "SensorType": "Temperature",
+        "Value": 40,
+        "Unit": "C",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "NVIDIA GeForce RTX 3090 Ti",
+        "HardwareType": "GpuNvidia",
+        "SensorName": "GPU Core",
+        "SensorType": "Clock",
+        "Value": 555,
+        "Unit": "MHz",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "NVIDIA GeForce RTX 3090 Ti",
+        "HardwareType": "GpuNvidia",
+        "SensorName": "GPU Memory",
+        "SensorType": "Clock",
+        "Value": 810,
+        "Unit": "MHz",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "NVIDIA GeForce RTX 3090 Ti",
+        "HardwareType": "GpuNvidia",
+        "SensorName": "GPU Fan 1",
+        "SensorType": "Fan",
+        "Value": 0,
+        "Unit": "RPM",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "NVIDIA GeForce RTX 3090 Ti",
+        "HardwareType": "GpuNvidia",
+        "SensorName": "GPU Fan 2",
+        "SensorType": "Fan",
+        "Value": 0,
+        "Unit": "RPM",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "NVIDIA GeForce RTX 3090 Ti",
+        "HardwareType": "GpuNvidia",
+        "SensorName": "GPU Fan 1",
+        "SensorType": "Control",
+        "Value": 0,
+        "Unit": "%",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "NVIDIA GeForce RTX 3090 Ti",
+        "HardwareType": "GpuNvidia",
+        "SensorName": "GPU Fan 2",
+        "SensorType": "Control",
+        "Value": 0,
+        "Unit": "%",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "NVIDIA GeForce RTX 3090 Ti",
+        "HardwareType": "GpuNvidia",
+        "SensorName": "GPU Core",
+        "SensorType": "Load",
+        "Value": 20,
+        "Unit": "%",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "NVIDIA GeForce RTX 3090 Ti",
+        "HardwareType": "GpuNvidia",
+        "SensorName": "GPU Memory Controller",
+        "SensorType": "Load",
+        "Value": 10,
+        "Unit": "%",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "NVIDIA GeForce RTX 3090 Ti",
+        "HardwareType": "GpuNvidia",
+        "SensorName": "GPU Video Engine",
+        "SensorType": "Load",
+        "Value": 0,
+        "Unit": "%",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "NVIDIA GeForce RTX 3090 Ti",
+        "HardwareType": "GpuNvidia",
+        "SensorName": "GPU Bus",
+        "SensorType": "Load",
+        "Value": 6,
+        "Unit": "%",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "NVIDIA GeForce RTX 3090 Ti",
+        "HardwareType": "GpuNvidia",
+        "SensorName": "GPU Power",
+        "SensorType": "Load",
+        "Value": 7.357,
+        "Unit": "%",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "NVIDIA GeForce RTX 3090 Ti",
+        "HardwareType": "GpuNvidia",
+        "SensorName": "GPU Board Power",
+        "SensorType": "Load",
+        "Value": 13.641,
+        "Unit": "%",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "NVIDIA GeForce RTX 3090 Ti",
+        "HardwareType": "GpuNvidia",
+        "SensorName": "GPU Core Voltage",
+        "SensorType": "Voltage",
+        "Value": 0.73,
+        "Unit": "V",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "NVIDIA GeForce RTX 3090 Ti",
+        "HardwareType": "GpuNvidia",
+        "SensorName": "D3D Dedicated Memory Used",
+        "SensorType": "SmallData",
+        "Value": 1390.77,
+        "Unit": "MB",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "NVIDIA GeForce RTX 3090 Ti",
+        "HardwareType": "GpuNvidia",
+        "SensorName": "D3D Shared Memory Used",
+        "SensorType": "SmallData",
+        "Value": 101.43,
+        "Unit": "MB",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "NVIDIA GeForce RTX 3090 Ti",
+        "HardwareType": "GpuNvidia",
+        "SensorName": "D3D 3D",
+        "SensorType": "Load",
+        "Value": 5.812,
+        "Unit": "%",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "NVIDIA GeForce RTX 3090 Ti",
+        "HardwareType": "GpuNvidia",
+        "SensorName": "D3D Overlay",
+        "SensorType": "Load",
+        "Value": 0,
+        "Unit": "%",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "NVIDIA GeForce RTX 3090 Ti",
+        "HardwareType": "GpuNvidia",
+        "SensorName": "D3D Video Decode",
+        "SensorType": "Load",
+        "Value": 0,
+        "Unit": "%",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "NVIDIA GeForce RTX 3090 Ti",
+        "HardwareType": "GpuNvidia",
+        "SensorName": "D3D Copy",
+        "SensorType": "Load",
+        "Value": 0,
+        "Unit": "%",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "NVIDIA GeForce RTX 3090 Ti",
+        "HardwareType": "GpuNvidia",
+        "SensorName": "D3D Copy",
+        "SensorType": "Load",
+        "Value": 0.064,
+        "Unit": "%",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "NVIDIA GeForce RTX 3090 Ti",
+        "HardwareType": "GpuNvidia",
+        "SensorName": "D3D Security",
+        "SensorType": "Load",
+        "Value": 0,
+        "Unit": "%",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "NVIDIA GeForce RTX 3090 Ti",
+        "HardwareType": "GpuNvidia",
+        "SensorName": "D3D Video Encode",
+        "SensorType": "Load",
+        "Value": 0,
+        "Unit": "%",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "NVIDIA GeForce RTX 3090 Ti",
+        "HardwareType": "GpuNvidia",
+        "SensorName": "D3D Optical Flow Accelerator 0",
+        "SensorType": "Load",
+        "Value": 0,
+        "Unit": "%",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "NVIDIA GeForce RTX 3090 Ti",
+        "HardwareType": "GpuNvidia",
+        "SensorName": "D3D VR",
+        "SensorType": "Load",
+        "Value": 0,
+        "Unit": "%",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "NVIDIA GeForce RTX 3090 Ti",
+        "HardwareType": "GpuNvidia",
+        "SensorName": "D3D Copy",
+        "SensorType": "Load",
+        "Value": 0,
+        "Unit": "%",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "NVIDIA GeForce RTX 3090 Ti",
+        "HardwareType": "GpuNvidia",
+        "SensorName": "D3D Copy",
+        "SensorType": "Load",
+        "Value": 0,
+        "Unit": "%",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "NVIDIA GeForce RTX 3090 Ti",
+        "HardwareType": "GpuNvidia",
+        "SensorName": "D3D Copy",
+        "SensorType": "Load",
+        "Value": 0,
+        "Unit": "%",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "NVIDIA GeForce RTX 3090 Ti",
+        "HardwareType": "GpuNvidia",
+        "SensorName": "D3D Copy",
+        "SensorType": "Load",
+        "Value": 0,
+        "Unit": "%",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "NVIDIA GeForce RTX 3090 Ti",
+        "HardwareType": "GpuNvidia",
+        "SensorName": "D3D Security_1",
+        "SensorType": "Load",
+        "Value": 0,
+        "Unit": "%",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "NVIDIA GeForce RTX 3090 Ti",
+        "HardwareType": "GpuNvidia",
+        "SensorName": "GPU Hot Spot",
+        "SensorType": "Temperature",
+        "Value": 48.719,
+        "Unit": "C",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "NVIDIA GeForce RTX 3090 Ti",
+        "HardwareType": "GpuNvidia",
+        "SensorName": "GPU Memory Junction",
+        "SensorType": "Temperature",
+        "Value": 52,
+        "Unit": "C",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "NVIDIA GeForce RTX 3090 Ti",
+        "HardwareType": "GpuNvidia",
+        "SensorName": "GPU Memory Total",
+        "SensorType": "SmallData",
+        "Value": 24564,
+        "Unit": "MB",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "NVIDIA GeForce RTX 3090 Ti",
+        "HardwareType": "GpuNvidia",
+        "SensorName": "GPU Memory Free",
+        "SensorType": "SmallData",
+        "Value": 22925,
+        "Unit": "MB",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "NVIDIA GeForce RTX 3090 Ti",
+        "HardwareType": "GpuNvidia",
+        "SensorName": "GPU Memory Used",
+        "SensorType": "SmallData",
+        "Value": 1638,
+        "Unit": "MB",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "NVIDIA GeForce RTX 3090 Ti",
+        "HardwareType": "GpuNvidia",
+        "SensorName": "GPU Memory",
+        "SensorType": "Load",
+        "Value": 6.669,
+        "Unit": "%",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "NVIDIA GeForce RTX 3090 Ti",
+        "HardwareType": "GpuNvidia",
+        "SensorName": "GPU Package",
+        "SensorType": "Power",
+        "Value": 35.618,
+        "Unit": "W",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "NVIDIA GeForce RTX 3090 Ti",
+        "HardwareType": "GpuNvidia",
+        "SensorName": "GPU PCIe Rx",
+        "SensorType": "Throughput",
+        "Value": 14749696,
+        "Unit": "B/s",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "NVIDIA GeForce RTX 3090 Ti",
+        "HardwareType": "GpuNvidia",
+        "SensorName": "GPU PCIe Tx",
+        "SensorType": "Throughput",
+        "Value": 4649984,
+        "Unit": "B/s",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Bluetooth Network Connection",
+        "HardwareType": "Network",
+        "SensorName": "Data Uploaded",
+        "SensorType": "Data",
+        "Value": 0,
+        "Unit": "GB",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Bluetooth Network Connection",
+        "HardwareType": "Network",
+        "SensorName": "Data Downloaded",
+        "SensorType": "Data",
+        "Value": 0,
+        "Unit": "GB",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Bluetooth Network Connection",
+        "HardwareType": "Network",
+        "SensorName": "Upload Speed",
+        "SensorType": "Throughput",
+        "Value": 0,
+        "Unit": "B/s",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Bluetooth Network Connection",
+        "HardwareType": "Network",
+        "SensorName": "Download Speed",
+        "SensorType": "Throughput",
+        "Value": 0,
+        "Unit": "B/s",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Bluetooth Network Connection",
+        "HardwareType": "Network",
+        "SensorName": "Network Utilization",
+        "SensorType": "Load",
+        "Value": 0,
+        "Unit": "%",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Ethernet",
+        "HardwareType": "Network",
+        "SensorName": "Data Uploaded",
+        "SensorType": "Data",
+        "Value": 0.798,
+        "Unit": "GB",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Ethernet",
+        "HardwareType": "Network",
+        "SensorName": "Data Downloaded",
+        "SensorType": "Data",
+        "Value": 1.657,
+        "Unit": "GB",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Ethernet",
+        "HardwareType": "Network",
+        "SensorName": "Upload Speed",
+        "SensorType": "Throughput",
+        "Value": 0,
+        "Unit": "B/s",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Ethernet",
+        "HardwareType": "Network",
+        "SensorName": "Download Speed",
+        "SensorType": "Throughput",
+        "Value": 571.841,
+        "Unit": "B/s",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Ethernet",
+        "HardwareType": "Network",
+        "SensorName": "Network Utilization",
+        "SensorType": "Load",
+        "Value": 0,
+        "Unit": "%",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Ethernet (Kernel Debugger)",
+        "HardwareType": "Network",
+        "SensorName": "Data Uploaded",
+        "SensorType": "Data",
+        "Value": 0,
+        "Unit": "GB",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Ethernet (Kernel Debugger)",
+        "HardwareType": "Network",
+        "SensorName": "Data Downloaded",
+        "SensorType": "Data",
+        "Value": 0,
+        "Unit": "GB",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Ethernet (Kernel Debugger)",
+        "HardwareType": "Network",
+        "SensorName": "Upload Speed",
+        "SensorType": "Throughput",
+        "Value": 0,
+        "Unit": "B/s",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Ethernet (Kernel Debugger)",
+        "HardwareType": "Network",
+        "SensorName": "Download Speed",
+        "SensorType": "Throughput",
+        "Value": 0,
+        "Unit": "B/s",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Ethernet 2",
+        "HardwareType": "Network",
+        "SensorName": "Data Uploaded",
+        "SensorType": "Data",
+        "Value": 0,
+        "Unit": "GB",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Ethernet 2",
+        "HardwareType": "Network",
+        "SensorName": "Data Downloaded",
+        "SensorType": "Data",
+        "Value": 0,
+        "Unit": "GB",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Ethernet 2",
+        "HardwareType": "Network",
+        "SensorName": "Upload Speed",
+        "SensorType": "Throughput",
+        "Value": 0,
+        "Unit": "B/s",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Ethernet 2",
+        "HardwareType": "Network",
+        "SensorName": "Download Speed",
+        "SensorType": "Throughput",
+        "Value": 0,
+        "Unit": "B/s",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Ethernet 2",
+        "HardwareType": "Network",
+        "SensorName": "Network Utilization",
+        "SensorType": "Load",
+        "Value": 0,
+        "Unit": "%",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Ethernet 2-QoS Packet Scheduler-0000",
+        "HardwareType": "Network",
+        "SensorName": "Data Uploaded",
+        "SensorType": "Data",
+        "Value": 0,
+        "Unit": "GB",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Ethernet 2-QoS Packet Scheduler-0000",
+        "HardwareType": "Network",
+        "SensorName": "Data Downloaded",
+        "SensorType": "Data",
+        "Value": 0,
+        "Unit": "GB",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Ethernet 2-QoS Packet Scheduler-0000",
+        "HardwareType": "Network",
+        "SensorName": "Upload Speed",
+        "SensorType": "Throughput",
+        "Value": 0,
+        "Unit": "B/s",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Ethernet 2-QoS Packet Scheduler-0000",
+        "HardwareType": "Network",
+        "SensorName": "Download Speed",
+        "SensorType": "Throughput",
+        "Value": 0,
+        "Unit": "B/s",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Ethernet 2-QoS Packet Scheduler-0000",
+        "HardwareType": "Network",
+        "SensorName": "Network Utilization",
+        "SensorType": "Load",
+        "Value": 0,
+        "Unit": "%",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Ethernet 2-WFP 802.3 MAC Layer LightWeight Filter-0000",
+        "HardwareType": "Network",
+        "SensorName": "Data Uploaded",
+        "SensorType": "Data",
+        "Value": 0,
+        "Unit": "GB",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Ethernet 2-WFP 802.3 MAC Layer LightWeight Filter-0000",
+        "HardwareType": "Network",
+        "SensorName": "Data Downloaded",
+        "SensorType": "Data",
+        "Value": 0,
+        "Unit": "GB",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Ethernet 2-WFP 802.3 MAC Layer LightWeight Filter-0000",
+        "HardwareType": "Network",
+        "SensorName": "Upload Speed",
+        "SensorType": "Throughput",
+        "Value": 0,
+        "Unit": "B/s",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Ethernet 2-WFP 802.3 MAC Layer LightWeight Filter-0000",
+        "HardwareType": "Network",
+        "SensorName": "Download Speed",
+        "SensorType": "Throughput",
+        "Value": 0,
+        "Unit": "B/s",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Ethernet 2-WFP 802.3 MAC Layer LightWeight Filter-0000",
+        "HardwareType": "Network",
+        "SensorName": "Network Utilization",
+        "SensorType": "Load",
+        "Value": 0,
+        "Unit": "%",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Ethernet 2-WFP Native MAC Layer LightWeight Filter-0000",
+        "HardwareType": "Network",
+        "SensorName": "Data Uploaded",
+        "SensorType": "Data",
+        "Value": 0,
+        "Unit": "GB",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Ethernet 2-WFP Native MAC Layer LightWeight Filter-0000",
+        "HardwareType": "Network",
+        "SensorName": "Data Downloaded",
+        "SensorType": "Data",
+        "Value": 0,
+        "Unit": "GB",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Ethernet 2-WFP Native MAC Layer LightWeight Filter-0000",
+        "HardwareType": "Network",
+        "SensorName": "Upload Speed",
+        "SensorType": "Throughput",
+        "Value": 0,
+        "Unit": "B/s",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Ethernet 2-WFP Native MAC Layer LightWeight Filter-0000",
+        "HardwareType": "Network",
+        "SensorName": "Download Speed",
+        "SensorType": "Throughput",
+        "Value": 0,
+        "Unit": "B/s",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Ethernet 2-WFP Native MAC Layer LightWeight Filter-0000",
+        "HardwareType": "Network",
+        "SensorName": "Network Utilization",
+        "SensorType": "Load",
+        "Value": 0,
+        "Unit": "%",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Ethernet-QoS Packet Scheduler-0000",
+        "HardwareType": "Network",
+        "SensorName": "Data Uploaded",
+        "SensorType": "Data",
+        "Value": 0.798,
+        "Unit": "GB",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Ethernet-QoS Packet Scheduler-0000",
+        "HardwareType": "Network",
+        "SensorName": "Data Downloaded",
+        "SensorType": "Data",
+        "Value": 1.657,
+        "Unit": "GB",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Ethernet-QoS Packet Scheduler-0000",
+        "HardwareType": "Network",
+        "SensorName": "Upload Speed",
+        "SensorType": "Throughput",
+        "Value": 0,
+        "Unit": "B/s",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Ethernet-QoS Packet Scheduler-0000",
+        "HardwareType": "Network",
+        "SensorName": "Download Speed",
+        "SensorType": "Throughput",
+        "Value": 573.099,
+        "Unit": "B/s",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Ethernet-QoS Packet Scheduler-0000",
+        "HardwareType": "Network",
+        "SensorName": "Network Utilization",
+        "SensorType": "Load",
+        "Value": 0,
+        "Unit": "%",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Ethernet-WFP 802.3 MAC Layer LightWeight Filter-0000",
+        "HardwareType": "Network",
+        "SensorName": "Data Uploaded",
+        "SensorType": "Data",
+        "Value": 0.798,
+        "Unit": "GB",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Ethernet-WFP 802.3 MAC Layer LightWeight Filter-0000",
+        "HardwareType": "Network",
+        "SensorName": "Data Downloaded",
+        "SensorType": "Data",
+        "Value": 1.657,
+        "Unit": "GB",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Ethernet-WFP 802.3 MAC Layer LightWeight Filter-0000",
+        "HardwareType": "Network",
+        "SensorName": "Upload Speed",
+        "SensorType": "Throughput",
+        "Value": 0,
+        "Unit": "B/s",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Ethernet-WFP 802.3 MAC Layer LightWeight Filter-0000",
+        "HardwareType": "Network",
+        "SensorName": "Download Speed",
+        "SensorType": "Throughput",
+        "Value": 572.954,
+        "Unit": "B/s",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Ethernet-WFP 802.3 MAC Layer LightWeight Filter-0000",
+        "HardwareType": "Network",
+        "SensorName": "Network Utilization",
+        "SensorType": "Load",
+        "Value": 0,
+        "Unit": "%",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Ethernet-WFP Native MAC Layer LightWeight Filter-0000",
+        "HardwareType": "Network",
+        "SensorName": "Data Uploaded",
+        "SensorType": "Data",
+        "Value": 0.798,
+        "Unit": "GB",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Ethernet-WFP Native MAC Layer LightWeight Filter-0000",
+        "HardwareType": "Network",
+        "SensorName": "Data Downloaded",
+        "SensorType": "Data",
+        "Value": 1.657,
+        "Unit": "GB",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Ethernet-WFP Native MAC Layer LightWeight Filter-0000",
+        "HardwareType": "Network",
+        "SensorName": "Upload Speed",
+        "SensorType": "Throughput",
+        "Value": 0,
+        "Unit": "B/s",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Ethernet-WFP Native MAC Layer LightWeight Filter-0000",
+        "HardwareType": "Network",
+        "SensorName": "Download Speed",
+        "SensorType": "Throughput",
+        "Value": 573.237,
+        "Unit": "B/s",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Ethernet-WFP Native MAC Layer LightWeight Filter-0000",
+        "HardwareType": "Network",
+        "SensorName": "Network Utilization",
+        "SensorType": "Load",
+        "Value": 0,
+        "Unit": "%",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Local Area Connection* 3",
+        "HardwareType": "Network",
+        "SensorName": "Data Uploaded",
+        "SensorType": "Data",
+        "Value": 0,
+        "Unit": "GB",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Local Area Connection* 3",
+        "HardwareType": "Network",
+        "SensorName": "Data Downloaded",
+        "SensorType": "Data",
+        "Value": 0,
+        "Unit": "GB",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Local Area Connection* 3",
+        "HardwareType": "Network",
+        "SensorName": "Upload Speed",
+        "SensorType": "Throughput",
+        "Value": 0,
+        "Unit": "B/s",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Local Area Connection* 3",
+        "HardwareType": "Network",
+        "SensorName": "Download Speed",
+        "SensorType": "Throughput",
+        "Value": 0,
+        "Unit": "B/s",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Local Area Connection* 3",
+        "HardwareType": "Network",
+        "SensorName": "Network Utilization",
+        "SensorType": "Load",
+        "Value": 0,
+        "Unit": "%",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Local Area Connection* 3-QoS Packet Scheduler-0000",
+        "HardwareType": "Network",
+        "SensorName": "Data Uploaded",
+        "SensorType": "Data",
+        "Value": 0,
+        "Unit": "GB",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Local Area Connection* 3-QoS Packet Scheduler-0000",
+        "HardwareType": "Network",
+        "SensorName": "Data Downloaded",
+        "SensorType": "Data",
+        "Value": 0,
+        "Unit": "GB",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Local Area Connection* 3-QoS Packet Scheduler-0000",
+        "HardwareType": "Network",
+        "SensorName": "Upload Speed",
+        "SensorType": "Throughput",
+        "Value": 0,
+        "Unit": "B/s",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Local Area Connection* 3-QoS Packet Scheduler-0000",
+        "HardwareType": "Network",
+        "SensorName": "Download Speed",
+        "SensorType": "Throughput",
+        "Value": 0,
+        "Unit": "B/s",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Local Area Connection* 3-QoS Packet Scheduler-0000",
+        "HardwareType": "Network",
+        "SensorName": "Network Utilization",
+        "SensorType": "Load",
+        "Value": 0,
+        "Unit": "%",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Local Area Connection* 3-WFP Native MAC Layer LightWeight Filter-0000",
+        "HardwareType": "Network",
+        "SensorName": "Data Uploaded",
+        "SensorType": "Data",
+        "Value": 0,
+        "Unit": "GB",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Local Area Connection* 3-WFP Native MAC Layer LightWeight Filter-0000",
+        "HardwareType": "Network",
+        "SensorName": "Data Downloaded",
+        "SensorType": "Data",
+        "Value": 0,
+        "Unit": "GB",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Local Area Connection* 3-WFP Native MAC Layer LightWeight Filter-0000",
+        "HardwareType": "Network",
+        "SensorName": "Upload Speed",
+        "SensorType": "Throughput",
+        "Value": 0,
+        "Unit": "B/s",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Local Area Connection* 3-WFP Native MAC Layer LightWeight Filter-0000",
+        "HardwareType": "Network",
+        "SensorName": "Download Speed",
+        "SensorType": "Throughput",
+        "Value": 0,
+        "Unit": "B/s",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Local Area Connection* 3-WFP Native MAC Layer LightWeight Filter-0000",
+        "HardwareType": "Network",
+        "SensorName": "Network Utilization",
+        "SensorType": "Load",
+        "Value": 0,
+        "Unit": "%",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Local Area Connection* 4",
+        "HardwareType": "Network",
+        "SensorName": "Data Uploaded",
+        "SensorType": "Data",
+        "Value": 0,
+        "Unit": "GB",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Local Area Connection* 4",
+        "HardwareType": "Network",
+        "SensorName": "Data Downloaded",
+        "SensorType": "Data",
+        "Value": 0,
+        "Unit": "GB",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Local Area Connection* 4",
+        "HardwareType": "Network",
+        "SensorName": "Upload Speed",
+        "SensorType": "Throughput",
+        "Value": 0,
+        "Unit": "B/s",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Local Area Connection* 4",
+        "HardwareType": "Network",
+        "SensorName": "Download Speed",
+        "SensorType": "Throughput",
+        "Value": 0,
+        "Unit": "B/s",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Local Area Connection* 4",
+        "HardwareType": "Network",
+        "SensorName": "Network Utilization",
+        "SensorType": "Load",
+        "Value": 0,
+        "Unit": "%",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Local Area Connection* 4-QoS Packet Scheduler-0000",
+        "HardwareType": "Network",
+        "SensorName": "Data Uploaded",
+        "SensorType": "Data",
+        "Value": 0,
+        "Unit": "GB",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Local Area Connection* 4-QoS Packet Scheduler-0000",
+        "HardwareType": "Network",
+        "SensorName": "Data Downloaded",
+        "SensorType": "Data",
+        "Value": 0,
+        "Unit": "GB",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Local Area Connection* 4-QoS Packet Scheduler-0000",
+        "HardwareType": "Network",
+        "SensorName": "Upload Speed",
+        "SensorType": "Throughput",
+        "Value": 0,
+        "Unit": "B/s",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Local Area Connection* 4-QoS Packet Scheduler-0000",
+        "HardwareType": "Network",
+        "SensorName": "Download Speed",
+        "SensorType": "Throughput",
+        "Value": 0,
+        "Unit": "B/s",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Local Area Connection* 4-QoS Packet Scheduler-0000",
+        "HardwareType": "Network",
+        "SensorName": "Network Utilization",
+        "SensorType": "Load",
+        "Value": 0,
+        "Unit": "%",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Local Area Connection* 4-WFP Native MAC Layer LightWeight Filter-0000",
+        "HardwareType": "Network",
+        "SensorName": "Data Uploaded",
+        "SensorType": "Data",
+        "Value": 0,
+        "Unit": "GB",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Local Area Connection* 4-WFP Native MAC Layer LightWeight Filter-0000",
+        "HardwareType": "Network",
+        "SensorName": "Data Downloaded",
+        "SensorType": "Data",
+        "Value": 0,
+        "Unit": "GB",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Local Area Connection* 4-WFP Native MAC Layer LightWeight Filter-0000",
+        "HardwareType": "Network",
+        "SensorName": "Upload Speed",
+        "SensorType": "Throughput",
+        "Value": 0,
+        "Unit": "B/s",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Local Area Connection* 4-WFP Native MAC Layer LightWeight Filter-0000",
+        "HardwareType": "Network",
+        "SensorName": "Download Speed",
+        "SensorType": "Throughput",
+        "Value": 0,
+        "Unit": "B/s",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Local Area Connection* 4-WFP Native MAC Layer LightWeight Filter-0000",
+        "HardwareType": "Network",
+        "SensorName": "Network Utilization",
+        "SensorType": "Load",
+        "Value": 0,
+        "Unit": "%",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Local Area Connection* 5",
+        "HardwareType": "Network",
+        "SensorName": "Data Uploaded",
+        "SensorType": "Data",
+        "Value": 0,
+        "Unit": "GB",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Local Area Connection* 5",
+        "HardwareType": "Network",
+        "SensorName": "Data Downloaded",
+        "SensorType": "Data",
+        "Value": 0,
+        "Unit": "GB",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Local Area Connection* 5",
+        "HardwareType": "Network",
+        "SensorName": "Upload Speed",
+        "SensorType": "Throughput",
+        "Value": 0,
+        "Unit": "B/s",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Local Area Connection* 5",
+        "HardwareType": "Network",
+        "SensorName": "Download Speed",
+        "SensorType": "Throughput",
+        "Value": 0,
+        "Unit": "B/s",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Local Area Connection* 5",
+        "HardwareType": "Network",
+        "SensorName": "Network Utilization",
+        "SensorType": "Load",
+        "Value": 0,
+        "Unit": "%",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Local Area Connection* 5-QoS Packet Scheduler-0000",
+        "HardwareType": "Network",
+        "SensorName": "Data Uploaded",
+        "SensorType": "Data",
+        "Value": 0,
+        "Unit": "GB",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Local Area Connection* 5-QoS Packet Scheduler-0000",
+        "HardwareType": "Network",
+        "SensorName": "Data Downloaded",
+        "SensorType": "Data",
+        "Value": 0,
+        "Unit": "GB",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Local Area Connection* 5-QoS Packet Scheduler-0000",
+        "HardwareType": "Network",
+        "SensorName": "Upload Speed",
+        "SensorType": "Throughput",
+        "Value": 0,
+        "Unit": "B/s",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Local Area Connection* 5-QoS Packet Scheduler-0000",
+        "HardwareType": "Network",
+        "SensorName": "Download Speed",
+        "SensorType": "Throughput",
+        "Value": 0,
+        "Unit": "B/s",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Local Area Connection* 5-QoS Packet Scheduler-0000",
+        "HardwareType": "Network",
+        "SensorName": "Network Utilization",
+        "SensorType": "Load",
+        "Value": 0,
+        "Unit": "%",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Local Area Connection* 5-WFP Native MAC Layer LightWeight Filter-0000",
+        "HardwareType": "Network",
+        "SensorName": "Data Uploaded",
+        "SensorType": "Data",
+        "Value": 0,
+        "Unit": "GB",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Local Area Connection* 5-WFP Native MAC Layer LightWeight Filter-0000",
+        "HardwareType": "Network",
+        "SensorName": "Data Downloaded",
+        "SensorType": "Data",
+        "Value": 0,
+        "Unit": "GB",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Local Area Connection* 5-WFP Native MAC Layer LightWeight Filter-0000",
+        "HardwareType": "Network",
+        "SensorName": "Upload Speed",
+        "SensorType": "Throughput",
+        "Value": 0,
+        "Unit": "B/s",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Local Area Connection* 5-WFP Native MAC Layer LightWeight Filter-0000",
+        "HardwareType": "Network",
+        "SensorName": "Download Speed",
+        "SensorType": "Throughput",
+        "Value": 0,
+        "Unit": "B/s",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Local Area Connection* 5-WFP Native MAC Layer LightWeight Filter-0000",
+        "HardwareType": "Network",
+        "SensorName": "Network Utilization",
+        "SensorType": "Load",
+        "Value": 0,
+        "Unit": "%",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Local Area Connection* 6",
+        "HardwareType": "Network",
+        "SensorName": "Data Uploaded",
+        "SensorType": "Data",
+        "Value": 0,
+        "Unit": "GB",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Local Area Connection* 6",
+        "HardwareType": "Network",
+        "SensorName": "Data Downloaded",
+        "SensorType": "Data",
+        "Value": 0,
+        "Unit": "GB",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Local Area Connection* 6",
+        "HardwareType": "Network",
+        "SensorName": "Upload Speed",
+        "SensorType": "Throughput",
+        "Value": 0,
+        "Unit": "B/s",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Local Area Connection* 6",
+        "HardwareType": "Network",
+        "SensorName": "Download Speed",
+        "SensorType": "Throughput",
+        "Value": 0,
+        "Unit": "B/s",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Local Area Connection* 6",
+        "HardwareType": "Network",
+        "SensorName": "Network Utilization",
+        "SensorType": "Load",
+        "Value": 0,
+        "Unit": "%",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Local Area Connection* 8",
+        "HardwareType": "Network",
+        "SensorName": "Data Uploaded",
+        "SensorType": "Data",
+        "Value": 0,
+        "Unit": "GB",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Local Area Connection* 8",
+        "HardwareType": "Network",
+        "SensorName": "Data Downloaded",
+        "SensorType": "Data",
+        "Value": 0,
+        "Unit": "GB",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Local Area Connection* 8",
+        "HardwareType": "Network",
+        "SensorName": "Upload Speed",
+        "SensorType": "Throughput",
+        "Value": 0,
+        "Unit": "B/s",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Local Area Connection* 8",
+        "HardwareType": "Network",
+        "SensorName": "Download Speed",
+        "SensorType": "Throughput",
+        "Value": 0,
+        "Unit": "B/s",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Local Area Connection* 8",
+        "HardwareType": "Network",
+        "SensorName": "Network Utilization",
+        "SensorType": "Load",
+        "Value": 0,
+        "Unit": "%",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Local Area Connection* 8-Native WiFi Filter Driver-0000",
+        "HardwareType": "Network",
+        "SensorName": "Data Uploaded",
+        "SensorType": "Data",
+        "Value": 0,
+        "Unit": "GB",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Local Area Connection* 8-Native WiFi Filter Driver-0000",
+        "HardwareType": "Network",
+        "SensorName": "Data Downloaded",
+        "SensorType": "Data",
+        "Value": 0,
+        "Unit": "GB",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Local Area Connection* 8-Native WiFi Filter Driver-0000",
+        "HardwareType": "Network",
+        "SensorName": "Upload Speed",
+        "SensorType": "Throughput",
+        "Value": 0,
+        "Unit": "B/s",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Local Area Connection* 8-Native WiFi Filter Driver-0000",
+        "HardwareType": "Network",
+        "SensorName": "Download Speed",
+        "SensorType": "Throughput",
+        "Value": 0,
+        "Unit": "B/s",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Local Area Connection* 8-Native WiFi Filter Driver-0000",
+        "HardwareType": "Network",
+        "SensorName": "Network Utilization",
+        "SensorType": "Load",
+        "Value": 0,
+        "Unit": "%",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Local Area Connection* 8-QoS Packet Scheduler-0000",
+        "HardwareType": "Network",
+        "SensorName": "Data Uploaded",
+        "SensorType": "Data",
+        "Value": 0,
+        "Unit": "GB",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Local Area Connection* 8-QoS Packet Scheduler-0000",
+        "HardwareType": "Network",
+        "SensorName": "Data Downloaded",
+        "SensorType": "Data",
+        "Value": 0,
+        "Unit": "GB",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Local Area Connection* 8-QoS Packet Scheduler-0000",
+        "HardwareType": "Network",
+        "SensorName": "Upload Speed",
+        "SensorType": "Throughput",
+        "Value": 0,
+        "Unit": "B/s",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Local Area Connection* 8-QoS Packet Scheduler-0000",
+        "HardwareType": "Network",
+        "SensorName": "Download Speed",
+        "SensorType": "Throughput",
+        "Value": 0,
+        "Unit": "B/s",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Local Area Connection* 8-QoS Packet Scheduler-0000",
+        "HardwareType": "Network",
+        "SensorName": "Network Utilization",
+        "SensorType": "Load",
+        "Value": 0,
+        "Unit": "%",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Local Area Connection* 8-WFP 802.3 MAC Layer LightWeight Filter-0000",
+        "HardwareType": "Network",
+        "SensorName": "Data Uploaded",
+        "SensorType": "Data",
+        "Value": 0,
+        "Unit": "GB",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Local Area Connection* 8-WFP 802.3 MAC Layer LightWeight Filter-0000",
+        "HardwareType": "Network",
+        "SensorName": "Data Downloaded",
+        "SensorType": "Data",
+        "Value": 0,
+        "Unit": "GB",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Local Area Connection* 8-WFP 802.3 MAC Layer LightWeight Filter-0000",
+        "HardwareType": "Network",
+        "SensorName": "Upload Speed",
+        "SensorType": "Throughput",
+        "Value": 0,
+        "Unit": "B/s",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Local Area Connection* 8-WFP 802.3 MAC Layer LightWeight Filter-0000",
+        "HardwareType": "Network",
+        "SensorName": "Download Speed",
+        "SensorType": "Throughput",
+        "Value": 0,
+        "Unit": "B/s",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Local Area Connection* 8-WFP 802.3 MAC Layer LightWeight Filter-0000",
+        "HardwareType": "Network",
+        "SensorName": "Network Utilization",
+        "SensorType": "Load",
+        "Value": 0,
+        "Unit": "%",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Local Area Connection* 8-WFP Native MAC Layer LightWeight Filter-0000",
+        "HardwareType": "Network",
+        "SensorName": "Data Uploaded",
+        "SensorType": "Data",
+        "Value": 0,
+        "Unit": "GB",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Local Area Connection* 8-WFP Native MAC Layer LightWeight Filter-0000",
+        "HardwareType": "Network",
+        "SensorName": "Data Downloaded",
+        "SensorType": "Data",
+        "Value": 0,
+        "Unit": "GB",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Local Area Connection* 8-WFP Native MAC Layer LightWeight Filter-0000",
+        "HardwareType": "Network",
+        "SensorName": "Upload Speed",
+        "SensorType": "Throughput",
+        "Value": 0,
+        "Unit": "B/s",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Local Area Connection* 8-WFP Native MAC Layer LightWeight Filter-0000",
+        "HardwareType": "Network",
+        "SensorName": "Download Speed",
+        "SensorType": "Throughput",
+        "Value": 0,
+        "Unit": "B/s",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Local Area Connection* 8-WFP Native MAC Layer LightWeight Filter-0000",
+        "HardwareType": "Network",
+        "SensorName": "Network Utilization",
+        "SensorType": "Load",
+        "Value": 0,
+        "Unit": "%",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Local Area Connection* 9",
+        "HardwareType": "Network",
+        "SensorName": "Data Uploaded",
+        "SensorType": "Data",
+        "Value": 0,
+        "Unit": "GB",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Local Area Connection* 9",
+        "HardwareType": "Network",
+        "SensorName": "Data Downloaded",
+        "SensorType": "Data",
+        "Value": 0,
+        "Unit": "GB",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Local Area Connection* 9",
+        "HardwareType": "Network",
+        "SensorName": "Upload Speed",
+        "SensorType": "Throughput",
+        "Value": 0,
+        "Unit": "B/s",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Local Area Connection* 9",
+        "HardwareType": "Network",
+        "SensorName": "Download Speed",
+        "SensorType": "Throughput",
+        "Value": 0,
+        "Unit": "B/s",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Local Area Connection* 9",
+        "HardwareType": "Network",
+        "SensorName": "Network Utilization",
+        "SensorType": "Load",
+        "Value": 0,
+        "Unit": "%",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Local Area Connection* 9-Native WiFi Filter Driver-0000",
+        "HardwareType": "Network",
+        "SensorName": "Data Uploaded",
+        "SensorType": "Data",
+        "Value": 0,
+        "Unit": "GB",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Local Area Connection* 9-Native WiFi Filter Driver-0000",
+        "HardwareType": "Network",
+        "SensorName": "Data Downloaded",
+        "SensorType": "Data",
+        "Value": 0,
+        "Unit": "GB",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Local Area Connection* 9-Native WiFi Filter Driver-0000",
+        "HardwareType": "Network",
+        "SensorName": "Upload Speed",
+        "SensorType": "Throughput",
+        "Value": 0,
+        "Unit": "B/s",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Local Area Connection* 9-Native WiFi Filter Driver-0000",
+        "HardwareType": "Network",
+        "SensorName": "Download Speed",
+        "SensorType": "Throughput",
+        "Value": 0,
+        "Unit": "B/s",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Local Area Connection* 9-Native WiFi Filter Driver-0000",
+        "HardwareType": "Network",
+        "SensorName": "Network Utilization",
+        "SensorType": "Load",
+        "Value": 0,
+        "Unit": "%",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Local Area Connection* 9-QoS Packet Scheduler-0000",
+        "HardwareType": "Network",
+        "SensorName": "Data Uploaded",
+        "SensorType": "Data",
+        "Value": 0,
+        "Unit": "GB",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Local Area Connection* 9-QoS Packet Scheduler-0000",
+        "HardwareType": "Network",
+        "SensorName": "Data Downloaded",
+        "SensorType": "Data",
+        "Value": 0,
+        "Unit": "GB",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Local Area Connection* 9-QoS Packet Scheduler-0000",
+        "HardwareType": "Network",
+        "SensorName": "Upload Speed",
+        "SensorType": "Throughput",
+        "Value": 0,
+        "Unit": "B/s",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Local Area Connection* 9-QoS Packet Scheduler-0000",
+        "HardwareType": "Network",
+        "SensorName": "Download Speed",
+        "SensorType": "Throughput",
+        "Value": 0,
+        "Unit": "B/s",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Local Area Connection* 9-QoS Packet Scheduler-0000",
+        "HardwareType": "Network",
+        "SensorName": "Network Utilization",
+        "SensorType": "Load",
+        "Value": 0,
+        "Unit": "%",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Local Area Connection* 9-WFP 802.3 MAC Layer LightWeight Filter-0000",
+        "HardwareType": "Network",
+        "SensorName": "Data Uploaded",
+        "SensorType": "Data",
+        "Value": 0,
+        "Unit": "GB",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Local Area Connection* 9-WFP 802.3 MAC Layer LightWeight Filter-0000",
+        "HardwareType": "Network",
+        "SensorName": "Data Downloaded",
+        "SensorType": "Data",
+        "Value": 0,
+        "Unit": "GB",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Local Area Connection* 9-WFP 802.3 MAC Layer LightWeight Filter-0000",
+        "HardwareType": "Network",
+        "SensorName": "Upload Speed",
+        "SensorType": "Throughput",
+        "Value": 0,
+        "Unit": "B/s",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Local Area Connection* 9-WFP 802.3 MAC Layer LightWeight Filter-0000",
+        "HardwareType": "Network",
+        "SensorName": "Download Speed",
+        "SensorType": "Throughput",
+        "Value": 0,
+        "Unit": "B/s",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Local Area Connection* 9-WFP 802.3 MAC Layer LightWeight Filter-0000",
+        "HardwareType": "Network",
+        "SensorName": "Network Utilization",
+        "SensorType": "Load",
+        "Value": 0,
+        "Unit": "%",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Local Area Connection* 9-WFP Native MAC Layer LightWeight Filter-0000",
+        "HardwareType": "Network",
+        "SensorName": "Data Uploaded",
+        "SensorType": "Data",
+        "Value": 0,
+        "Unit": "GB",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Local Area Connection* 9-WFP Native MAC Layer LightWeight Filter-0000",
+        "HardwareType": "Network",
+        "SensorName": "Data Downloaded",
+        "SensorType": "Data",
+        "Value": 0,
+        "Unit": "GB",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Local Area Connection* 9-WFP Native MAC Layer LightWeight Filter-0000",
+        "HardwareType": "Network",
+        "SensorName": "Upload Speed",
+        "SensorType": "Throughput",
+        "Value": 0,
+        "Unit": "B/s",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Local Area Connection* 9-WFP Native MAC Layer LightWeight Filter-0000",
+        "HardwareType": "Network",
+        "SensorName": "Download Speed",
+        "SensorType": "Throughput",
+        "Value": 0,
+        "Unit": "B/s",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Local Area Connection* 9-WFP Native MAC Layer LightWeight Filter-0000",
+        "HardwareType": "Network",
+        "SensorName": "Network Utilization",
+        "SensorType": "Load",
+        "Value": 0,
+        "Unit": "%",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Wi-Fi",
+        "HardwareType": "Network",
+        "SensorName": "Data Uploaded",
+        "SensorType": "Data",
+        "Value": 0,
+        "Unit": "GB",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Wi-Fi",
+        "HardwareType": "Network",
+        "SensorName": "Data Downloaded",
+        "SensorType": "Data",
+        "Value": 0,
+        "Unit": "GB",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Wi-Fi",
+        "HardwareType": "Network",
+        "SensorName": "Upload Speed",
+        "SensorType": "Throughput",
+        "Value": 0,
+        "Unit": "B/s",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Wi-Fi",
+        "HardwareType": "Network",
+        "SensorName": "Download Speed",
+        "SensorType": "Throughput",
+        "Value": 0,
+        "Unit": "B/s",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Wi-Fi",
+        "HardwareType": "Network",
+        "SensorName": "Network Utilization",
+        "SensorType": "Load",
+        "Value": 0,
+        "Unit": "%",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Wi-Fi-Native WiFi Filter Driver-0000",
+        "HardwareType": "Network",
+        "SensorName": "Data Uploaded",
+        "SensorType": "Data",
+        "Value": 0,
+        "Unit": "GB",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Wi-Fi-Native WiFi Filter Driver-0000",
+        "HardwareType": "Network",
+        "SensorName": "Data Downloaded",
+        "SensorType": "Data",
+        "Value": 0,
+        "Unit": "GB",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Wi-Fi-Native WiFi Filter Driver-0000",
+        "HardwareType": "Network",
+        "SensorName": "Upload Speed",
+        "SensorType": "Throughput",
+        "Value": 0,
+        "Unit": "B/s",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Wi-Fi-Native WiFi Filter Driver-0000",
+        "HardwareType": "Network",
+        "SensorName": "Download Speed",
+        "SensorType": "Throughput",
+        "Value": 0,
+        "Unit": "B/s",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Wi-Fi-Native WiFi Filter Driver-0000",
+        "HardwareType": "Network",
+        "SensorName": "Network Utilization",
+        "SensorType": "Load",
+        "Value": 0,
+        "Unit": "%",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Wi-Fi-QoS Packet Scheduler-0000",
+        "HardwareType": "Network",
+        "SensorName": "Data Uploaded",
+        "SensorType": "Data",
+        "Value": 0,
+        "Unit": "GB",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Wi-Fi-QoS Packet Scheduler-0000",
+        "HardwareType": "Network",
+        "SensorName": "Data Downloaded",
+        "SensorType": "Data",
+        "Value": 0,
+        "Unit": "GB",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Wi-Fi-QoS Packet Scheduler-0000",
+        "HardwareType": "Network",
+        "SensorName": "Upload Speed",
+        "SensorType": "Throughput",
+        "Value": 0,
+        "Unit": "B/s",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Wi-Fi-QoS Packet Scheduler-0000",
+        "HardwareType": "Network",
+        "SensorName": "Download Speed",
+        "SensorType": "Throughput",
+        "Value": 0,
+        "Unit": "B/s",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Wi-Fi-QoS Packet Scheduler-0000",
+        "HardwareType": "Network",
+        "SensorName": "Network Utilization",
+        "SensorType": "Load",
+        "Value": 0,
+        "Unit": "%",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Wi-Fi-Virtual WiFi Filter Driver-0000",
+        "HardwareType": "Network",
+        "SensorName": "Data Uploaded",
+        "SensorType": "Data",
+        "Value": 0,
+        "Unit": "GB",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Wi-Fi-Virtual WiFi Filter Driver-0000",
+        "HardwareType": "Network",
+        "SensorName": "Data Downloaded",
+        "SensorType": "Data",
+        "Value": 0,
+        "Unit": "GB",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Wi-Fi-Virtual WiFi Filter Driver-0000",
+        "HardwareType": "Network",
+        "SensorName": "Upload Speed",
+        "SensorType": "Throughput",
+        "Value": 0,
+        "Unit": "B/s",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Wi-Fi-Virtual WiFi Filter Driver-0000",
+        "HardwareType": "Network",
+        "SensorName": "Download Speed",
+        "SensorType": "Throughput",
+        "Value": 0,
+        "Unit": "B/s",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Wi-Fi-Virtual WiFi Filter Driver-0000",
+        "HardwareType": "Network",
+        "SensorName": "Network Utilization",
+        "SensorType": "Load",
+        "Value": 0,
+        "Unit": "%",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Wi-Fi-WFP 802.3 MAC Layer LightWeight Filter-0000",
+        "HardwareType": "Network",
+        "SensorName": "Data Uploaded",
+        "SensorType": "Data",
+        "Value": 0,
+        "Unit": "GB",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Wi-Fi-WFP 802.3 MAC Layer LightWeight Filter-0000",
+        "HardwareType": "Network",
+        "SensorName": "Data Downloaded",
+        "SensorType": "Data",
+        "Value": 0,
+        "Unit": "GB",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Wi-Fi-WFP 802.3 MAC Layer LightWeight Filter-0000",
+        "HardwareType": "Network",
+        "SensorName": "Upload Speed",
+        "SensorType": "Throughput",
+        "Value": 0,
+        "Unit": "B/s",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Wi-Fi-WFP 802.3 MAC Layer LightWeight Filter-0000",
+        "HardwareType": "Network",
+        "SensorName": "Download Speed",
+        "SensorType": "Throughput",
+        "Value": 0,
+        "Unit": "B/s",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Wi-Fi-WFP 802.3 MAC Layer LightWeight Filter-0000",
+        "HardwareType": "Network",
+        "SensorName": "Network Utilization",
+        "SensorType": "Load",
+        "Value": 0,
+        "Unit": "%",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Wi-Fi-WFP Native MAC Layer LightWeight Filter-0000",
+        "HardwareType": "Network",
+        "SensorName": "Data Uploaded",
+        "SensorType": "Data",
+        "Value": 0,
+        "Unit": "GB",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Wi-Fi-WFP Native MAC Layer LightWeight Filter-0000",
+        "HardwareType": "Network",
+        "SensorName": "Data Downloaded",
+        "SensorType": "Data",
+        "Value": 0,
+        "Unit": "GB",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Wi-Fi-WFP Native MAC Layer LightWeight Filter-0000",
+        "HardwareType": "Network",
+        "SensorName": "Upload Speed",
+        "SensorType": "Throughput",
+        "Value": 0,
+        "Unit": "B/s",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Wi-Fi-WFP Native MAC Layer LightWeight Filter-0000",
+        "HardwareType": "Network",
+        "SensorName": "Download Speed",
+        "SensorType": "Throughput",
+        "Value": 0,
+        "Unit": "B/s",
+        "Source": "LibreHardwareMonitorLib"
+      },
+      {
+        "HardwareName": "Wi-Fi-WFP Native MAC Layer LightWeight Filter-0000",
+        "HardwareType": "Network",
+        "SensorName": "Network Utilization",
+        "SensorType": "Load",
+        "Value": 0,
+        "Unit": "%",
+        "Source": "LibreHardwareMonitorLib"
+      }
+    ],
+    "Note": "Non-elevated mode: LibreHardwareMonitorLib (MPL-2.0) read 246 user-mode sensor(s). Ring0 CPU package/die temperature and motherboard SuperIO fans require elevation (PermissionRequired) when not exposed to standard users."
+  },
+  "Facts": [
+    {
+      "Name": "Hardware sensor engine (LibreHardwareMonitorLib)",
+      "Value": "246 live sensor(s) measured (elevated=False, CPU die temp=PermissionRequired, GPU temp=Available)",
+      "Source": "LibreHardwareMonitorLib (MPL-2.0)",
+      "Quality": "Measured",
+      "Availability": "Available"
+    },
+    {
+      "Name": "Sensors \u00B7 11th Gen Intel Core i9-11900F",
+      "Value": "CPU Core #1 Thread #1: 38.9 % \u00B7 CPU Core #1 Thread #2: 11.8 % \u00B7 CPU Core #2 Thread #1: 27.8 % \u00B7 CPU Core #2 Thread #2: 0.0 % \u00B7 CPU Core #3 Thread #1: 38.9 %",
+      "Source": "LibreHardwareMonitorLib",
+      "Quality": "Measured",
+      "Availability": "Available"
+    },
+    {
+      "Name": "Sensors \u00B7 Virtual Memory",
+      "Value": "Memory Used: 22.8 GB \u00B7 Memory Available: 25.1 GB \u00B7 Memory: 47.7 %",
+      "Source": "LibreHardwareMonitorLib",
+      "Quality": "Measured",
+      "Availability": "Available"
+    },
+    {
+      "Name": "Sensors \u00B7 Total Memory",
+      "Value": "Memory Used: 15.2 GB \u00B7 Memory Available: 16.6 GB \u00B7 Memory: 47.8 %",
+      "Source": "LibreHardwareMonitorLib",
+      "Quality": "Measured",
+      "Availability": "Available"
+    },
+    {
+      "Name": "Sensors \u00B7 NVIDIA GeForce RTX 3090 Ti",
+      "Value": "GPU Core: 40.0 C \u00B7 GPU Core: 555.0 MHz \u00B7 GPU Memory: 810.0 MHz \u00B7 GPU Fan 1: 0.0 RPM \u00B7 GPU Fan 2: 0.0 RPM",
+      "Source": "LibreHardwareMonitorLib",
+      "Quality": "Measured",
+      "Availability": "Available"
+    },
+    {
+      "Name": "Sensors \u00B7 Bluetooth Network Connection",
+      "Value": "Data Uploaded: 0.0 GB \u00B7 Data Downloaded: 0.0 GB \u00B7 Network Utilization: 0.0 %",
+      "Source": "LibreHardwareMonitorLib",
+      "Quality": "Measured",
+      "Availability": "Available"
+    },
+    {
+      "Name": "Sensors \u00B7 Ethernet",
+      "Value": "Data Uploaded: 0.8 GB \u00B7 Data Downloaded: 1.7 GB \u00B7 Network Utilization: 0.0 %",
+      "Source": "LibreHardwareMonitorLib",
+      "Quality": "Measured",
+      "Availability": "Available"
+    },
+    {
+      "Name": "Sensors \u00B7 Ethernet (Kernel Debugger)",
+      "Value": "Data Uploaded: 0.0 GB \u00B7 Data Downloaded: 0.0 GB",
+      "Source": "LibreHardwareMonitorLib",
+      "Quality": "Measured",
+      "Availability": "Available"
+    },
+    {
+      "Name": "Sensors \u00B7 Ethernet 2",
+      "Value": "Data Uploaded: 0.0 GB \u00B7 Data Downloaded: 0.0 GB \u00B7 Network Utilization: 0.0 %",
+      "Source": "LibreHardwareMonitorLib",
+      "Quality": "Measured",
+      "Availability": "Available"
+    },
+    {
+      "Name": "CPU die temperature",
+      "Value": "PermissionRequired: CPU MSR/Ring0 die temperature requires Administrator elevation (never substituted with ACPI thermal zone or fake values).",
+      "Source": "LibreHardwareMonitorLib",
+      "Quality": "Unavailable",
+      "Availability": "Unavailable"
+    }
+  ],
+  "Limitation": "Ring0 CPU die / motherboard sensors require elevation.",
+  "TimestampUtc": null,
+  "MeasuredAtUtc": "2026-12-29T17:43:59.8094603+00:00",
+  "IsReady": true
+}

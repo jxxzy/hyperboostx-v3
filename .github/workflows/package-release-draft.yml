@@ -11,6 +11,10 @@ on:
         description: "Create a GitHub DRAFT prerelease (never auto-publishes)"
         type: boolean
         default: false
+      require_signed:
+        description: "Fail build if binaries/installer are not Authenticode signed with HTTPS timestamp"
+        type: boolean
+        default: false
       release_tag:
         description: "Optional tag name when creating a draft prerelease (e.g. v3.0.0-rc.1)"
         type: string
@@ -49,8 +53,15 @@ jobs:
         run: |
           $argsList = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', 'scripts/package.ps1')
           if ('${{ inputs.run_installer_smoke }}' -eq 'true') { $argsList += '-RunInstallerSmoke' }
+          if ('${{ inputs.require_signed }}' -eq 'true') { $argsList += '-RequireSigned' }
           & powershell @argsList
           if ($LASTEXITCODE -ne 0) { throw "package.ps1 failed with exit $LASTEXITCODE" }
+
+      - name: Run Two-Gate Release Validator
+        shell: pwsh
+        run: |
+          python scripts/validate_release_gates.py
+          if ($LASTEXITCODE -ne 0) { throw "validate_release_gates.py failed with exit $LASTEXITCODE" }
 
       - name: Independently Verify SHA256SUMS.txt & Authenticode Status
         shell: pwsh

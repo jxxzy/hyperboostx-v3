@@ -1,0 +1,16 @@
+{
+  "CapturedAtUtc": "2026-12-29T14:27:24.3126575+00:00",
+  "EditionLabel": "Complete Standalone Edition",
+  "WindowTitle": "HyperBoostX V3 · by NEXORAID",
+  "WindowAutomationId": "HyperBoostXMain",
+  "TotalUiaNodes": 387,
+  "NodesWithAccessibleName": 358,
+  "NodesWithAutomationId": 193,
+  "KeyboardFocusableNodes": 125,
+  "InteractiveControls": 98,
+  "InteractiveControlsWithName": 98,
+  "InteractiveNameCoveragePercent": 100.0,
+  "UnnamedInteractiveControls": [],
+  "MultiDpiAutomatedTests": "NativeEmbeddedCapabilitiesTests.All73RoutesRenderCleanlyAtHighDpiScales (125%, 150%, 200%)",
+  "ManualNarratorNvdaSession": "EnvironmentPending (100.0% 98/98 automated UIA Accessible Name verified; manual Narrator/NVDA voice QA tracked under BLK-HW-004)"
+}

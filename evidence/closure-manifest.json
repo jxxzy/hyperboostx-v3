@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "generatedAtUtc": "2026-12-29T17:44:01.005502+00:00",
+  "gitCommit": "4f122a6f23aab1cd7a7a5b3d1f4a655af0d6fdbb",
+  "BLK-SIGN-001": {
+    "status": "BLOCKED_EXTERNAL_CERTIFICATE",
+    "evidence": "evidence/BLK-SIGN-001/",
+    "verified": false,
+    "detail": "Missing production signing evidence (signing-command.txt, signature-report.txt, certificate-chain.txt, require-signed-result.txt, checksums.txt). Requires trusted CA Code Signing certificate + RFC3161 timestamp + -RequireSigned verification."
+  },
+  "BLK-ETW-002": {
+    "status": "BLOCKED_EXTERNAL_ELEVATION_AND_GAME",
+    "evidence": "evidence/BLK-ETW-002/",
+    "verified": false,
+    "detail": "Requires elevated Administrator session + running legally installed DirectX game via scripts/capture-etw-game.ps1."
+  },
+  "BLK-VM-003": {
+    "status": "BLOCKED_EXTERNAL_VM",
+    "evidence": "evidence/BLK-VM-003/",
+    "verified": false,
+    "detail": "Requires disposable clean Windows 10/11 VM running scripts/run-vm-qualification.ps1 -ConfirmDisposableVm on signed build."
+  },
+  "BLK-HW-004": {
+    "status": "BLOCKED_EXTERNAL_HARDWARE",
+    "evidence": "evidence/BLK-HW-004/",
+    "verified": false,
+    "detail": "NVIDIA RTX 3090 Ti baseline collected; Missing required physical devices/conditions: AMD Radeon physical, Intel Arc physical, Laptop AC, Laptop Battery, Signed build execution."
+  },
+  "BLK-SOAK-005": {
+    "status": "BLOCKED_EXTERNAL_SOAK_72H",
+    "evidence": "evidence/BLK-SOAK-005/",
+    "verified": false,
+    "detail": "Requires uninterrupted 72-hour run on final signed build via scripts/soak-test.ps1 -Hours 72."
+  },
+  "final_stable": false,
+  "verdict": "CORE FUNCTIONALLY COMPLETE — ENVIRONMENT QUALIFICATION PENDING"
+}
