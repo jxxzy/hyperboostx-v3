@@ -96,6 +96,8 @@ HyperBoostX tidak boleh menghapus copyright, memalsukan provenance, atau mendist
 
 V3 source is canonical at repository root. Historical V1–V2.10 snapshots are preserved under `legacy/` through non-squashed subtree imports from `jxxzy/HyperBoostX`; see [legacy/README.md](legacy/README.md). Legacy files are reference/provenance material and are not loaded by the V3 runtime.
 
+The complete `main` migration snapshot is preserved at `legacy/original-main/`. See [docs/LEGACY_MIGRATION_MATRIX.md](docs/LEGACY_MIGRATION_MATRIX.md) and [docs/FEATURE_CATALOG.md](docs/FEATURE_CATALOG.md) for provenance, disposition, and the 73-route contract catalog.
+
 ## Route status
 
 Katalog aplikasi memiliki 73 route unik:
