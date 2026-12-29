@@ -1,5 +1,7 @@
 # HyperBoostX V3
 
+![HyperBoostX V3 animated banner](docs/assets/hyperboostx-readme-banner.svg)
+
 HyperBoostX V3 adalah aplikasi desktop Windows mandiri untuk diagnostics, performance profiling, safe reversible Windows configuration, game/performance analysis, recovery, dan evidence reporting.
 
 ## Status terbaru
@@ -16,6 +18,16 @@ HyperBoostX V3 adalah aplikasi desktop Windows mandiri untuk diagnostics, perfor
 Nama workspace `v3 stable final` adalah nama folder kerja, bukan klaim bahwa seluruh release gate sudah selesai.
 
 Legacy V1–V2.10 dipertahankan di folder `legacy/` dengan sejarah subtree non-squash. Source V3 tetap berada di root dan tidak ditimpa oleh source legacy.
+
+## Migrasi dari repo lama
+
+Repo canonical sekarang adalah [`jxxzy/hyperboostx-v3`](https://github.com/jxxzy/hyperboostx-v3). Migrasi dari [`jxxzy/HyperBoostX`](https://github.com/jxxzy/HyperBoostX) dipertahankan tanpa menimpa source V3:
+
+- Source aplikasi lama dan snapshot `main` tersedia di [`legacy/original-main/`](legacy/original-main/).
+- Snapshot versi utama tersedia di [`legacy/v1/`](legacy/v1/), [`legacy/v1.1/`](legacy/v1.1/), [`legacy/v1.2/`](legacy/v1.2/), [`legacy/v1.3/`](legacy/v1.3/), [`legacy/v2.0/`](legacy/v2.0/) dan [`legacy/v2.10/`](legacy/v2.10/).
+- Seluruh **35/35 tag** lama dipertahankan sebagai ref `legacy-old/<tag>`.
+- Seluruh **35/35 GitHub Release** lama sudah diinventarisasi di [`docs/LEGACY_RELEASE_INDEX.md`](docs/LEGACY_RELEASE_INDEX.md), termasuk tanggal, status, jumlah asset, dan tautan release asal.
+- Aplikasi yang digunakan tetap source V3 di [`src/HyperBoostX.App/`](src/HyperBoostX.App/); source legacy hanya arsip/provenance dan tidak dimuat otomatis oleh runtime.
 
 ## Tujuan aplikasi
 
