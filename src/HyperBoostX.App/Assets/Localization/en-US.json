@@ -205,5 +205,7 @@
   "RefreshAudioEndpoints": "Refresh audio endpoints",
   "Severity": "Severity",
   "AllSeverities": "All severities",
-  "NotificationDetail": "Notification detail"
+  "NotificationDetail": "Notification detail",
+  "SfcVerifyOnly": "SFC /verifyonly",
+  "DismRestoreHealth": "DISM /RestoreHealth"
 }

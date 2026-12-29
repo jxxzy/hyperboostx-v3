@@ -205,5 +205,7 @@
   "RefreshAudioEndpoints": "オーディオ一覧を更新",
   "Severity": "重要度",
   "AllSeverities": "すべての重要度",
-  "NotificationDetail": "通知の詳細"
+  "NotificationDetail": "通知の詳細",
+  "SfcVerifyOnly": "SFC /verifyonly",
+  "DismRestoreHealth": "DISM /RestoreHealth"
 }

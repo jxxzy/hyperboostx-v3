@@ -233,6 +233,8 @@ public sealed partial class ShellViewModel
     public ICommand ScanPendingUpdatesCommand { get; private set; } = null!;
     public ICommand RunDismCheckHealthCommand { get; private set; } = null!;
     public ICommand RunDismScanHealthCommand { get; private set; } = null!;
+    public ICommand RunDismRestoreHealthCommand { get; private set; } = null!;
+    public ICommand RunSfcVerifyOnlyCommand { get; private set; } = null!;
     public ICommand RefreshAudioEndpointsCommand { get; private set; } = null!;
 
     private void InitializeEnhancements()
@@ -610,6 +612,26 @@ public sealed partial class ShellViewModel
             Show(report);
             Status = "DISM /ScanHealth finished (allowlisted read-only check).";
         }), () => !Busy && IsRepair);
+
+        RunSfcVerifyOnlyCommand = new Command(() => Run(async token =>
+        {
+            var report = await WindowsOperations.RunSfcVerifyOnlyAsync(token);
+            Runtime.Journal.SaveReport(report);
+            Show(report);
+            Status = "SFC /verifyonly finished or reported unavailable/permission-required.";
+        }), () => !Busy && IsRepair);
+
+        RunDismRestoreHealthCommand = new Command(() =>
+        {
+            if (!Confirm("DISM /RestoreHealth can modify the Windows image and may run for a long time. Save work and confirm stable power before continuing.", "Confirm Windows repair")) return;
+            Run(async token =>
+            {
+                var report = await WindowsOperations.RunDismRestoreHealthAsync(token);
+                Runtime.Journal.SaveReport(report);
+                Show(report);
+                Status = "DISM /RestoreHealth finished or reported unavailable/permission-required.";
+            });
+        }, () => !Busy && IsRepair);
 
         RefreshAudioEndpointsCommand = new Command(() => Run(async token =>
         {

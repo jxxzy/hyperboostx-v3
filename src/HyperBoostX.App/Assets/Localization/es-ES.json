@@ -205,5 +205,7 @@
   "RefreshAudioEndpoints": "Actualizar endpoints de audio",
   "Severity": "Gravedad",
   "AllSeverities": "Todas las gravedades",
-  "NotificationDetail": "Detalle de la notificación"
+  "NotificationDetail": "Detalle de la notificación",
+  "SfcVerifyOnly": "SFC /verifyonly",
+  "DismRestoreHealth": "DISM /RestoreHealth"
 }

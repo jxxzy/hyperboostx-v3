@@ -29,6 +29,12 @@ public static class WindowsOperations
     public static Task<DiagnosticReport> RunDismScanHealthAsync(CancellationToken token) =>
         RunAllowlistedDismAsync("DISM ScanHealth", ["/Online", "/Cleanup-Image", "/ScanHealth"], TimeSpan.FromMinutes(10), token);
 
+    public static Task<DiagnosticReport> RunDismRestoreHealthAsync(CancellationToken token) =>
+        RunAllowlistedDismAsync("DISM RestoreHealth", ["/Online", "/Cleanup-Image", "/RestoreHealth"], TimeSpan.FromMinutes(30), token);
+
+    public static Task<DiagnosticReport> RunSfcVerifyOnlyAsync(CancellationToken token) =>
+        RunAllowlistedExecutableAsync("SFC VerifyOnly", Path.Combine(Environment.SystemDirectory, "sfc.exe"), ["/verifyonly"], TimeSpan.FromMinutes(10), token);
+
     private static async Task<DiagnosticReport> RunAllowlistedDismAsync(string operationName, string[] args, TimeSpan timeout, CancellationToken token)
     {
         var dismPath = Path.Combine(Environment.SystemDirectory, "dism.exe");
@@ -99,6 +105,33 @@ public static class WindowsOperations
                 new("Status", $"Failed: {ex.GetType().Name}", dismPath, "Unavailable", "Unavailable")
             ], []);
         }
+    }
+
+    private static async Task<DiagnosticReport> RunAllowlistedExecutableAsync(string operationName,string executablePath,string[] args,TimeSpan timeout,CancellationToken token)
+    {
+        if(!File.Exists(executablePath))return new(operationName,DateTimeOffset.UtcNow,[
+            new("Operation",operationName,"WindowsOperations allowlist","Direct","Available"),
+            new("Status","Unavailable: executable not found",executablePath,"Unavailable","Unavailable")],[]);
+        if(!IsElevated())return new(operationName,DateTimeOffset.UtcNow,[
+            new("Operation",operationName,"WindowsOperations allowlist","Direct","Available"),
+            new("Status","PermissionRequired: Administrator privileges may be required by Windows.","Windows UAC boundary","Unavailable","Unavailable"),
+            new("Safe manual command",$"{Path.GetFileName(executablePath)} {string.Join(' ',args)}","Run in elevated Windows Terminal if desired","Guidance","Available"),
+            new("Cancellation policy","HyperBoostX never auto-elevates or runs repairs without explicit consent.","Safety Guard","Guidance","Available")],[]);
+        var psi=new ProcessStartInfo(executablePath){UseShellExecute=false,CreateNoWindow=true,RedirectStandardOutput=true,RedirectStandardError=true};
+        foreach(var arg in args)psi.ArgumentList.Add(arg);
+        using var linked=CancellationTokenSource.CreateLinkedTokenSource(token);linked.CancelAfter(timeout);
+        try
+        {
+            using var proc=Process.Start(psi)??throw new HbxException($"Failed to start {Path.GetFileName(executablePath)}.");
+            var stdoutTask=ReadBoundedAsync(proc.StandardOutput,linked.Token);var stderrTask=ReadBoundedAsync(proc.StandardError,linked.Token);
+            await proc.WaitForExitAsync(linked.Token).ConfigureAwait(false);
+            var stdout=await stdoutTask.ConfigureAwait(false);var stderr=await stderrTask.ConfigureAwait(false);
+            var facts=new List<Fact>{new("Operation",operationName,"WindowsOperations allowlist","Direct","Available"),new("Exit code",proc.ExitCode.ToString(),executablePath,"Measured","Available"),new("Output",string.IsNullOrWhiteSpace(stdout)?"(no stdout)":stdout.Trim(),$"{Path.GetFileName(executablePath)} stdout (bounded 16 KiB)","Direct","Available")};
+            if(!string.IsNullOrWhiteSpace(stderr))facts.Add(new("Errors",stderr.Trim(),$"{Path.GetFileName(executablePath)} stderr (bounded 16 KiB)","Direct","Available"));
+            return new(operationName,DateTimeOffset.UtcNow,facts,[]);
+        }
+        catch(OperationCanceledException){return new(operationName,DateTimeOffset.UtcNow,[new("Operation",operationName,"WindowsOperations allowlist","Direct","Available"),new("Status",token.IsCancellationRequested?"Cancelled by user":"Timed out waiting for process",executablePath,"Unavailable","Unavailable")],[]);}
+        catch(Exception ex)when(ex is System.ComponentModel.Win32Exception or IOException or InvalidOperationException){return new(operationName,DateTimeOffset.UtcNow,[new("Operation",operationName,"WindowsOperations allowlist","Direct","Available"),new("Status",$"Failed: {ex.GetType().Name}",executablePath,"Unavailable","Unavailable")],[]);}
     }
 
     private static async Task<string> ReadBoundedAsync(StreamReader reader, CancellationToken token)

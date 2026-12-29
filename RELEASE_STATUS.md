@@ -157,3 +157,7 @@ Verification on the working branch:
 - No installer/package was rebuilt in this wave; local `dist/`, `bin/`, `obj/`, `publish/`, and `artifacts/` remain build outputs and are not source inputs.
 
 **Verdict remains `DEVELOPMENT INCOMPLETE`.** Open work includes the remaining 11 Limited routes, granular UI Automation, PresentMon/ETW live capture, elevated VM validation, signing, and the mandatory traceability gaps.
+
+### Repair probe continuation — 2026-12-29
+
+The working branch now includes typed, allowlisted SFC `/verifyonly` and DISM `/RestoreHealth` probes. Non-elevated execution reports `PermissionRequired`; `/RestoreHealth` requires explicit UI consent and still does not auto-elevate. Verification: solution build **0 warnings / 0 errors**, focused repair/localization checks **2/2**, full suite **256/256** using the built binaries. Repair and Windows Update remain Limited pending disposable-VM elevation, exit-code, cancellation, CBS correlation, and recovery evidence.

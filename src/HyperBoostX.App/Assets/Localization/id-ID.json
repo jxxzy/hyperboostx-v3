@@ -205,5 +205,7 @@
   "RefreshAudioEndpoints": "Segarkan endpoint audio",
   "Severity": "Tingkat keparahan",
   "AllSeverities": "Semua tingkat",
-  "NotificationDetail": "Detail pemberitahuan"
+  "NotificationDetail": "Detail pemberitahuan",
+  "SfcVerifyOnly": "SFC /verifyonly",
+  "DismRestoreHealth": "DISM /RestoreHealth"
 }

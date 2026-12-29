@@ -577,8 +577,10 @@
         <TextBox Text="{Binding ErrorCodeInput,UpdateSourceTrigger=PropertyChanged}" Width="240" ToolTip="e.g., 0x80070005, 0x800F081F, HBX-SAFE-0006" AutomationProperties.Name="Error code" AutomationProperties.AutomationId="ErrorCodeInput"/>
         <Button Content="Analyze error code" Command="{Binding AnalyzeErrorCodeCommand}" Background="{DynamicResource AccentBrush}" Foreground="{DynamicResource AccentForegroundBrush}" BorderBrush="{DynamicResource AccentBrush}" AutomationProperties.AutomationId="AnalyzeErrorCodeButton"/>
         <Button Content="Scan CBS.log &amp; 48h System errors" Command="{Binding ScanSystemEventsCommand}" AutomationProperties.AutomationId="ScanSystemEventsButton"/>
+        <Button Content="{Binding Localization[SfcVerifyOnly]}" Command="{Binding RunSfcVerifyOnlyCommand}" AutomationProperties.AutomationId="SfcVerifyOnlyButton"/>
         <Button Content="DISM /CheckHealth" Command="{Binding RunDismCheckHealthCommand}" AutomationProperties.AutomationId="DismCheckHealthButton"/>
         <Button Content="DISM /ScanHealth" Command="{Binding RunDismScanHealthCommand}" AutomationProperties.AutomationId="DismScanHealthButton"/>
+        <Button Content="{Binding Localization[DismRestoreHealth]}" Command="{Binding RunDismRestoreHealthCommand}" AutomationProperties.AutomationId="DismRestoreHealthButton"/>
        </WrapPanel>
       </StackPanel>
      </Border>

@@ -205,5 +205,7 @@
   "RefreshAudioEndpoints": "刷新音频端点",
   "Severity": "严重性",
   "AllSeverities": "所有严重性",
-  "NotificationDetail": "通知详情"
+  "NotificationDetail": "通知详情",
+  "SfcVerifyOnly": "SFC /verifyonly",
+  "DismRestoreHealth": "DISM /RestoreHealth"
 }

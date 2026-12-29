@@ -298,6 +298,13 @@ Run `dotnet test HyperBoostX.sln -c Release` after feature tests and use the iso
 - Added `IntegrationProviderTests.NotificationSeverityDedupAndRedactedExportRemainTypedAndSafe`; focused Activity tests passed **2/2**. Full `dotnet test HyperBoostX.sln -c Release --no-restore --disable-build-servers -p:UseSharedCompilation=false -m:1 --verbosity minimal` passed **256/256**, 0 failed, 0 skipped. `dotnet build HyperBoostX.sln -c Release --no-restore --disable-build-servers -p:UseSharedCompilation=false -m:1 --verbosity minimal` passed with **0 warnings / 0 errors**.
 - Updated `docs/ARCHITECTURE.md`, `docs/SAFETY_CONTRACT.md`, `docs/SECURITY_THREAT_MODEL.md`, and `docs/FEATURE_ACCEPTANCE_MATRIX.md` to describe the actual typed worker/IPC source and current external qualification boundary. No route status or Stable claim was fabricated.
 
+### 2026-12-29 Feature maturation wave 2 — allowlisted SFC/DISM repair probes
+
+- Added `WindowsOperations.RunSfcVerifyOnlyAsync` and `RunDismRestoreHealthAsync` using trusted System32 paths, `ProcessStartInfo.ArgumentList`, bounded stdout/stderr, timeout/cancellation handling, explicit `PermissionRequired` on non-elevated hosts, and typed exit-code/output facts. `/RestoreHealth` is exposed only behind an explicit consent dialog; no auto-elevation or silent repair was added.
+- Added localized Repair UI controls (`SfcVerifyOnlyButton`, `DismRestoreHealthButton`) and command bindings. The existing `/CheckHealth` and `/ScanHealth` controls remain allowlisted and consent-aware.
+- Extended `MasterFeatureAcceptanceTests.DxgiCoreAudioWindowsOpsAndNotificationDedupWorkSafely` to assert non-elevated SFC and RestoreHealth boundaries; localization parity now includes the new controls. Focused verification passed **2/2**; full `dotnet test ... --no-build` passed **256/256** after a successful solution build (**0 warnings / 0 errors**).
+- Repair remains Limited: elevated execution, exit-code qualification across Windows editions, cancellation after mutation begins, CBS correlation, and rollback/recovery require a disposable VM. No route status was promoted.
+
 ### Activity command persistence verification — 2026-12-28
 
 - Added `ShellTests.ActivityNotificationCommandsPersistReadStateAcrossViewModelRestart`: two offline-only notifications flow through Activity view-model selection, search, unread filtering, mark-selected-read, mark-all-read, and a reopened view-model using the same isolated data root. The test asserts persisted read state and no external delivery; it does not substitute for desktop UI Automation.

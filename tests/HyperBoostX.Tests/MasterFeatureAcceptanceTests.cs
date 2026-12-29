@@ -161,6 +161,7 @@ public sealed class MasterFeatureAcceptanceTests
             "InspectOptionalFeatures", "ExportActivityHistory",
             "WindowsUpdatePanelTitle", "WindowsUpdatePanelIntro", "LoadUpdateHistory", "CheckPendingUpdates",
             "AudioEndpointsTitle", "AudioEndpointsIntro", "RefreshAudioEndpoints",
+            "Severity", "NotificationDetail", "SfcVerifyOnly", "DismRestoreHealth",
             "Dashboard", "Settings", "RestoreHistory"
         };
         foreach (var lang in LocalizationService.Languages)
@@ -508,6 +509,8 @@ public sealed class MasterFeatureAcceptanceTests
                 Assert.True(vm.IsRepair);
                 Assert.True(vm.RunDismCheckHealthCommand.CanExecute(null));
                 Assert.True(vm.RunDismScanHealthCommand.CanExecute(null));
+                Assert.True(vm.RunSfcVerifyOnlyCommand.CanExecute(null));
+                Assert.True(vm.RunDismRestoreHealthCommand.CanExecute(null));
 
                 vm.Navigate("Audio & DJ Performance");
                 Assert.True(vm.IsAudioDjRoute);
@@ -544,6 +547,10 @@ public sealed class MasterFeatureAcceptanceTests
         {
             var dism = await WindowsOperations.RunDismCheckHealthAsync(CancellationToken.None);
             Assert.Contains(dism.Facts, f => f.Name == "Status" && f.Value.Contains("PermissionRequired", StringComparison.Ordinal));
+            var sfc = await WindowsOperations.RunSfcVerifyOnlyAsync(CancellationToken.None);
+            Assert.Contains(sfc.Facts, f => f.Name == "Status" && f.Value.Contains("PermissionRequired", StringComparison.Ordinal));
+            var restore = await WindowsOperations.RunDismRestoreHealthAsync(CancellationToken.None);
+            Assert.Contains(restore.Facts, f => f.Name == "Status" && f.Value.Contains("PermissionRequired", StringComparison.Ordinal));
         }
 
         // 4. Activity notification deduplication persists across restart
