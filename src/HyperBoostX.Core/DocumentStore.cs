@@ -19,7 +19,7 @@ public sealed class DocumentStore(Journal journal,IStateProtector protector)
     }
     public T Update<T>(string name,T fallback,Func<T,T> update)
     {
-        using var gate=journal.Acquire();var result=update(Read(name,fallback));
+        using var gate=journal.AcquireForDocumentStore();var result=update(Read(name,fallback));
         SafePaths.AtomicWrite(PathFor(name),protector.Protect(Encoding.UTF8.GetBytes(Json.Write(result))));return result;
     }
     public IReadOnlyList<string> InspectIntegrity()

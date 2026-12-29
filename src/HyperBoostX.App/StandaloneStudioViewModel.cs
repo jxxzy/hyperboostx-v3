@@ -356,7 +356,11 @@ public sealed partial class ShellViewModel
             using var p = System.Diagnostics.Process.GetProcessById(target.Pid);
             startUtc = p.StartTime.ToUniversalTime();
         }
-        catch { }
+        catch (Exception ex) when (ex is ArgumentException or InvalidOperationException or System.ComponentModel.Win32Exception)
+        {
+            Status = $"Process identity check blocked ({ex.GetType().Name}): {ReportExport.Redact(ex.Message)}";
+            return;
+        }
 
         var outcome = ProcessControlGuard.Execute(
             new ProcessControlRequest(target.Pid, startUtc, op, ExplicitUserConfirmation: true),

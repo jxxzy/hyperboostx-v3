@@ -55,13 +55,13 @@ try
             hbx updates                        Native WUA + QFE + WSUS + pending-restart diagnostics
             hbx repair                         Native CBS.log correlation + 48h System Event Log diagnostics
             hbx vendors                        Native 8-vendor hardware suite inventory (cooling protected)
-            hbx trust-audit                    Native Authenticode, SBOM, SQLite integrity, 37 actions & 21 tools audit
+            hbx trust-audit                    Native Authenticode, SBOM, SQLite integrity, 69 actions & 21 tools audit
             hbx verify-signed [dir] [--require-signed] Verify Authenticode signatures on HyperBoostX binaries (exit 2 if unsigned with --require-signed)
             hbx benchmark cpu                  Three-second SHA-256 throughput test
             hbx benchmark memory               Two-second 32 MiB sequential memory copy test
             hbx benchmark stability            Bounded 16 MiB RAM pattern + SHA-256 compute consistency check
             hbx benchmark storage --yes        64 MiB scratch-file write/read test
-            hbx actions                        Registered 37 typed ActionIds
+            hbx actions                        Registered 69 typed ActionIds
             hbx registry                       Runtime feature and handoff inventory
             hbx reports                        Saved local reports (may contain private data)
             hbx games                          Local registered games

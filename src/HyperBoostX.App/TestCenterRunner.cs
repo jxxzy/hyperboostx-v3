@@ -140,7 +140,34 @@ public static class TestCenterRunner
             return Task.FromResult(new Check("PASS",$"{audit.Count} encrypted worker audit record(s) passed hash-chain verification; raw targets are stored only as SHA-256 subject identifiers."));
         });
         await Add("application.file-integrity","Application file integrity",_ =>
-            Task.FromResult(new Check("UNSUPPORTED","No signed file-integrity manifest is installed; runtime trust is not asserted.")));
+        {
+            var appExe=Path.Combine(AppContext.BaseDirectory,"HyperBoostX.exe");
+            var worker=Path.Combine(AppContext.BaseDirectory,"HyperBoostX.Worker.exe");
+            var exe=File.Exists(appExe)?appExe:(File.Exists(worker)?worker:Process.GetCurrentProcess().MainModule?.FileName);
+            var manifestPath=Path.Combine(AppContext.BaseDirectory,"worker-manifest.json");
+            if(string.IsNullOrWhiteSpace(exe)||!File.Exists(exe))
+                return Task.FromResult(new Check("FAIL","Current executable path unavailable.","HBX-FILE-MISSING"));
+            var sig=ReleasePackageInspection.VerifyAuthenticode(exe);
+            var workerMsg="worker-manifest.json absent in dev bin";
+            if(File.Exists(worker)&&File.Exists(manifestPath))
+            {
+                var wv=PrivilegedWorkerClient.ValidateWorkerBinary(worker,WorkerTrustPolicy.SameElevation());
+                workerMsg=wv.Code;
+            }
+            var status=sig.Trusted&&File.Exists(manifestPath)?"PASS":"UNSUPPORTED";
+            var ev=status=="PASS"
+                ?$"Authenticode valid for HyperBoostX.exe; worker check={workerMsg}."
+                :$"No signed Authenticode release certificate attached ({sig.Detail}); worker check={workerMsg}.";
+            return Task.FromResult(new Check(status,ev));
+        });
+        await Add("script.backend.integrity","Allowlisted script backend manifest & reject test",async cancellation =>
+        {
+            var ok=runtime.Scripts.ValidateManifestIntegrity(out var issues);
+            var reject=await runtime.Scripts.ExecuteAsync(new ScriptExecutionRequest("shell.arbitrary.cmd","whoami"),cancellation);
+            if(!ok||reject.ExitCode!=ScriptExitCode.UnauthorizedAction)
+                return new Check("FAIL",$"Script manifest ok={ok}, unauthorizedExit={reject.ExitCode}; issues={string.Join("; ",issues.Take(3))}", "HBX-SCRIPT-CHECK");
+            return new Check("PASS",$"{ScriptAllowlistCatalog.All.Count} allowlisted scripts matched script-backend-manifest.json SHA-256 and blocked unauthorized ActionId with exit {(int)reject.ExitCode}.");
+        });
         await Add("ai.connection","AI provider connection",_ =>
             Task.FromResult(new Check("SKIPPED","No network request was made. Run the provider test explicitly after reviewing data-sharing consent.")));
         await Add("webhook.connection","Webhook connection",_ =>

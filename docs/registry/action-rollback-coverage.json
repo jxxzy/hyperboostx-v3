@@ -1,0 +1,414 @@
+{
+  "schemaVersion": 1,
+  "generatedBy": "HyperBoostX.App.FeatureContractRegistry",
+  "summary": {
+    "totalRoutes": 73,
+    "actionableRoutes": 40,
+    "routesWithRollback": 40,
+    "zeroRollbackRoutes": 0,
+    "actionEngineRoutes": 35,
+    "localStateUndoRoutes": 5
+  },
+  "routes": [
+    {
+      "Route": "dashboard",
+      "RouteName": "Dashboard",
+      "ActionCount": 1,
+      "PrimaryCommand": "CreateDashboardSnapshotCommand",
+      "PrimaryActionId": "application.snapshot.create",
+      "SupportsRollback": true,
+      "RollbackClassification": "ActionEngine",
+      "RollbackMechanism": "ActionEngine DPAPI backup \u002B read-back verification \u002B rollback (application.snapshot.create)"
+    },
+    {
+      "Route": "one-click-boost",
+      "RouteName": "One Click Boost",
+      "ActionCount": 5,
+      "PrimaryCommand": "PreviewAndApplyProfileCommand",
+      "PrimaryActionId": "windows.visual.transparency.disable",
+      "SupportsRollback": true,
+      "RollbackClassification": "ActionEngine",
+      "RollbackMechanism": "ActionEngine DPAPI backup \u002B read-back verification \u002B rollback (windows.visual.transparency.disable)"
+    },
+    {
+      "Route": "activity-notifications",
+      "RouteName": "Activity \u0026 Notifications",
+      "ActionCount": 1,
+      "PrimaryCommand": "MarkNotificationReadCommand",
+      "PrimaryActionId": "notifications.state.mark_read",
+      "SupportsRollback": true,
+      "RollbackClassification": "ActionEngine",
+      "RollbackMechanism": "ActionEngine DPAPI backup \u002B read-back verification \u002B rollback (notifications.state.mark_read)"
+    },
+    {
+      "Route": "performance-profiles",
+      "RouteName": "Performance Profiles",
+      "ActionCount": 10,
+      "PrimaryCommand": "PreviewAndApplyProfileCommand",
+      "PrimaryActionId": "windows.visual.transparency.enable",
+      "SupportsRollback": true,
+      "RollbackClassification": "ActionEngine",
+      "RollbackMechanism": "ActionEngine DPAPI backup \u002B read-back verification \u002B rollback (windows.visual.transparency.enable)"
+    },
+    {
+      "Route": "safe-tweak-library",
+      "RouteName": "Safe Tweak Library",
+      "ActionCount": 7,
+      "PrimaryCommand": "ApplyCommand",
+      "PrimaryActionId": "process.priority.set",
+      "SupportsRollback": true,
+      "RollbackClassification": "ActionEngine",
+      "RollbackMechanism": "ActionEngine DPAPI backup \u002B read-back verification \u002B rollback (process.priority.set)"
+    },
+    {
+      "Route": "advanced-tweaks",
+      "RouteName": "Advanced Tweaks",
+      "ActionCount": 1,
+      "PrimaryCommand": "ScanCommand",
+      "PrimaryActionId": "windows.visual.selection_shadow.disable",
+      "SupportsRollback": true,
+      "RollbackClassification": "ActionEngine",
+      "RollbackMechanism": "ActionEngine DPAPI backup \u002B read-back verification \u002B rollback (windows.visual.selection_shadow.disable)"
+    },
+    {
+      "Route": "cpu-optimization",
+      "RouteName": "CPU Optimization",
+      "ActionCount": 2,
+      "PrimaryCommand": "RefreshSafeProcessesCommand",
+      "PrimaryActionId": "process.priority.set",
+      "SupportsRollback": true,
+      "RollbackClassification": "ActionEngine",
+      "RollbackMechanism": "ActionEngine DPAPI backup \u002B read-back verification \u002B rollback (process.priority.set)"
+    },
+    {
+      "Route": "smart-memory-guard",
+      "RouteName": "Smart Memory Guard",
+      "ActionCount": 4,
+      "PrimaryCommand": "MemoryGuardEnabled",
+      "PrimaryActionId": "memory.guard.policy.apply",
+      "SupportsRollback": true,
+      "RollbackClassification": "ActionEngine",
+      "RollbackMechanism": "ActionEngine DPAPI backup \u002B read-back verification \u002B rollback (memory.guard.policy.apply)"
+    },
+    {
+      "Route": "power-optimization",
+      "RouteName": "Power Optimization",
+      "ActionCount": 1,
+      "PrimaryCommand": "ApplyCommand",
+      "PrimaryActionId": "windows.power.set_plan",
+      "SupportsRollback": true,
+      "RollbackClassification": "ActionEngine",
+      "RollbackMechanism": "ActionEngine DPAPI backup \u002B read-back verification \u002B rollback (windows.power.set_plan)"
+    },
+    {
+      "Route": "game-boost-engine",
+      "RouteName": "Game Boost Engine",
+      "ActionCount": 1,
+      "PrimaryCommand": "StartGameCommand",
+      "PrimaryActionId": "windows.gamemode.enable",
+      "SupportsRollback": true,
+      "RollbackClassification": "ActionEngine",
+      "RollbackMechanism": "ActionEngine DPAPI backup \u002B read-back verification \u002B rollback (windows.gamemode.enable)"
+    },
+    {
+      "Route": "game-library",
+      "RouteName": "Game Library",
+      "ActionCount": 1,
+      "PrimaryCommand": "AddGameCommand",
+      "PrimaryActionId": null,
+      "SupportsRollback": true,
+      "RollbackClassification": "LocalStateUndo",
+      "RollbackMechanism": "GameLibrary.RemoveLastAdded \u002B DPAPI DocumentStore (UndoLastGameLibraryChangeCommand)"
+    },
+    {
+      "Route": "per-game-profiles",
+      "RouteName": "Per-Game Profiles",
+      "ActionCount": 4,
+      "PrimaryCommand": "StartGameCommand",
+      "PrimaryActionId": "windows.power.set_plan",
+      "SupportsRollback": true,
+      "RollbackClassification": "ActionEngine",
+      "RollbackMechanism": "ActionEngine DPAPI backup \u002B read-back verification \u002B rollback (windows.power.set_plan)"
+    },
+    {
+      "Route": "auto-gaming-mode",
+      "RouteName": "Auto Gaming Mode",
+      "ActionCount": 1,
+      "PrimaryCommand": "RestoreGameCommand",
+      "PrimaryActionId": "gaming.capture.disable",
+      "SupportsRollback": true,
+      "RollbackClassification": "ActionEngine",
+      "RollbackMechanism": "ActionEngine DPAPI backup \u002B read-back verification \u002B rollback (gaming.capture.disable)"
+    },
+    {
+      "Route": "gpu-center",
+      "RouteName": "GPU Center",
+      "ActionCount": 1,
+      "PrimaryCommand": "ApplyCommand",
+      "PrimaryActionId": "graphics.gpu_preference.set",
+      "SupportsRollback": true,
+      "RollbackClassification": "ActionEngine",
+      "RollbackMechanism": "ActionEngine DPAPI backup \u002B read-back verification \u002B rollback (graphics.gpu_preference.set)"
+    },
+    {
+      "Route": "laptop-battery",
+      "RouteName": "Laptop \u0026 Battery",
+      "ActionCount": 1,
+      "PrimaryCommand": "ApplyCommand",
+      "PrimaryActionId": "windows.power.set_plan",
+      "SupportsRollback": true,
+      "RollbackClassification": "ActionEngine",
+      "RollbackMechanism": "ActionEngine DPAPI backup \u002B read-back verification \u002B rollback (windows.power.set_plan)"
+    },
+    {
+      "Route": "windows-optimization",
+      "RouteName": "Windows Optimization",
+      "ActionCount": 4,
+      "PrimaryCommand": "ApplyCommand",
+      "PrimaryActionId": "windows.visual.transparency.disable",
+      "SupportsRollback": true,
+      "RollbackClassification": "ActionEngine",
+      "RollbackMechanism": "ActionEngine DPAPI backup \u002B read-back verification \u002B rollback (windows.visual.transparency.disable)"
+    },
+    {
+      "Route": "startup-manager",
+      "RouteName": "Startup Manager",
+      "ActionCount": 3,
+      "PrimaryCommand": "ApplyCommand",
+      "PrimaryActionId": "startup.folder.disable",
+      "SupportsRollback": true,
+      "RollbackClassification": "ActionEngine",
+      "RollbackMechanism": "ActionEngine DPAPI backup \u002B read-back verification \u002B rollback (startup.folder.disable)"
+    },
+    {
+      "Route": "process-task-manager",
+      "RouteName": "Process \u0026 Task Manager",
+      "ActionCount": 1,
+      "PrimaryCommand": "RefreshSafeProcessesCommand",
+      "PrimaryActionId": "process.priority.set",
+      "SupportsRollback": true,
+      "RollbackClassification": "ActionEngine",
+      "RollbackMechanism": "ActionEngine DPAPI backup \u002B read-back verification \u002B rollback (process.priority.set)"
+    },
+    {
+      "Route": "windows-services",
+      "RouteName": "Windows Services",
+      "ActionCount": 2,
+      "PrimaryCommand": "PreviewStartServiceCommand",
+      "PrimaryActionId": "windows.service.stop",
+      "SupportsRollback": true,
+      "RollbackClassification": "ActionEngine",
+      "RollbackMechanism": "ActionEngine DPAPI backup \u002B read-back verification \u002B rollback (windows.service.stop)"
+    },
+    {
+      "Route": "scheduled-tasks",
+      "RouteName": "Scheduled Tasks",
+      "ActionCount": 2,
+      "PrimaryCommand": "PreviewDisableTaskCommand",
+      "PrimaryActionId": "windows.task.disable",
+      "SupportsRollback": true,
+      "RollbackClassification": "ActionEngine",
+      "RollbackMechanism": "ActionEngine DPAPI backup \u002B read-back verification \u002B rollback (windows.task.disable)"
+    },
+    {
+      "Route": "debloat-center",
+      "RouteName": "Debloat Center",
+      "ActionCount": 1,
+      "PrimaryCommand": "AddDebloatExclusionCommand",
+      "PrimaryActionId": "debloat.exclusion.toggle",
+      "SupportsRollback": true,
+      "RollbackClassification": "ActionEngine",
+      "RollbackMechanism": "ActionEngine DPAPI backup \u002B read-back verification \u002B rollback (debloat.exclusion.toggle)"
+    },
+    {
+      "Route": "repair-troubleshooting",
+      "RouteName": "Repair \u0026 Troubleshooting",
+      "ActionCount": 1,
+      "PrimaryCommand": "FlushDnsCacheCommand",
+      "PrimaryActionId": "network.dns.flush_cache",
+      "SupportsRollback": true,
+      "RollbackClassification": "ActionEngine",
+      "RollbackMechanism": "ActionEngine DPAPI backup \u002B read-back verification \u002B rollback (network.dns.flush_cache)"
+    },
+    {
+      "Route": "storage-center",
+      "RouteName": "Storage Center",
+      "ActionCount": 1,
+      "PrimaryCommand": "ScanCommand",
+      "PrimaryActionId": "windows.storage.storage_sense_temp.enable",
+      "SupportsRollback": true,
+      "RollbackClassification": "ActionEngine",
+      "RollbackMechanism": "ActionEngine DPAPI backup \u002B read-back verification \u002B rollback (windows.storage.storage_sense_temp.enable)"
+    },
+    {
+      "Route": "cleanup-center",
+      "RouteName": "Cleanup Center",
+      "ActionCount": 1,
+      "PrimaryCommand": "ScanCleanupCommand",
+      "PrimaryActionId": "storage.temp.quarantine",
+      "SupportsRollback": true,
+      "RollbackClassification": "ActionEngine",
+      "RollbackMechanism": "ActionEngine DPAPI backup \u002B read-back verification \u002B rollback (storage.temp.quarantine)"
+    },
+    {
+      "Route": "duplicate-large-files",
+      "RouteName": "Duplicate \u0026 Large Files",
+      "ActionCount": 2,
+      "PrimaryCommand": "RunFileAnalysisCommand",
+      "PrimaryActionId": "storage.duplicate.quarantine",
+      "SupportsRollback": true,
+      "RollbackClassification": "ActionEngine",
+      "RollbackMechanism": "ActionEngine DPAPI backup \u002B read-back verification \u002B rollback (storage.duplicate.quarantine)"
+    },
+    {
+      "Route": "network-center",
+      "RouteName": "Network Center",
+      "ActionCount": 1,
+      "PrimaryCommand": "ScanCommand",
+      "PrimaryActionId": "network.dns.flush_cache",
+      "SupportsRollback": true,
+      "RollbackClassification": "ActionEngine",
+      "RollbackMechanism": "ActionEngine DPAPI backup \u002B read-back verification \u002B rollback (network.dns.flush_cache)"
+    },
+    {
+      "Route": "dns-latency",
+      "RouteName": "DNS \u0026 Latency",
+      "ActionCount": 1,
+      "PrimaryCommand": "ApplyCommand",
+      "PrimaryActionId": "network.dns.set_profile",
+      "SupportsRollback": true,
+      "RollbackClassification": "ActionEngine",
+      "RollbackMechanism": "ActionEngine DPAPI backup \u002B read-back verification \u002B rollback (network.dns.set_profile)"
+    },
+    {
+      "Route": "network-profiles",
+      "RouteName": "Network Profiles",
+      "ActionCount": 2,
+      "PrimaryCommand": "ScanCommand",
+      "PrimaryActionId": "network.dns.set_profile",
+      "SupportsRollback": true,
+      "RollbackClassification": "ActionEngine",
+      "RollbackMechanism": "ActionEngine DPAPI backup \u002B read-back verification \u002B rollback (network.dns.set_profile)"
+    },
+    {
+      "Route": "audio-dj-performance",
+      "RouteName": "Audio \u0026 DJ Performance",
+      "ActionCount": 1,
+      "PrimaryCommand": "RefreshAudioEndpointsCommand",
+      "PrimaryActionId": "audio.communications_ducking.disable",
+      "SupportsRollback": true,
+      "RollbackClassification": "ActionEngine",
+      "RollbackMechanism": "ActionEngine DPAPI backup \u002B read-back verification \u002B rollback (audio.communications_ducking.disable)"
+    },
+    {
+      "Route": "privacy-center",
+      "RouteName": "Privacy Center",
+      "ActionCount": 2,
+      "PrimaryCommand": "ApplyCommand",
+      "PrimaryActionId": "windows.privacy.advertising_id.disable",
+      "SupportsRollback": true,
+      "RollbackClassification": "ActionEngine",
+      "RollbackMechanism": "ActionEngine DPAPI backup \u002B read-back verification \u002B rollback (windows.privacy.advertising_id.disable)"
+    },
+    {
+      "Route": "trust-center",
+      "RouteName": "Trust Center",
+      "ActionCount": 1,
+      "PrimaryCommand": "RunTrustIntegrityRepairCommand",
+      "PrimaryActionId": "trust.integrity.audit_repair",
+      "SupportsRollback": true,
+      "RollbackClassification": "ActionEngine",
+      "RollbackMechanism": "ActionEngine DPAPI backup \u002B read-back verification \u002B rollback (trust.integrity.audit_repair)"
+    },
+    {
+      "Route": "scheduled-automation",
+      "RouteName": "Scheduled Automation",
+      "ActionCount": 5,
+      "PrimaryCommand": "AddAutomationRuleCommand",
+      "PrimaryActionId": null,
+      "SupportsRollback": true,
+      "RollbackClassification": "LocalStateUndo",
+      "RollbackMechanism": "AutomationRules.RemoveLastRule \u002B EmergencyStop \u002B DPAPI DocumentStore (UndoLastAutomationChangeCommand)"
+    },
+    {
+      "Route": "task-rule-system",
+      "RouteName": "Task \u0026 Rule System",
+      "ActionCount": 4,
+      "PrimaryCommand": "AddAutomationRuleCommand",
+      "PrimaryActionId": null,
+      "SupportsRollback": true,
+      "RollbackClassification": "LocalStateUndo",
+      "RollbackMechanism": "AutomationRules.RemoveLastRule \u002B RemoveAutomationRule (UndoLastAutomationChangeCommand)"
+    },
+    {
+      "Route": "backup-snapshot-center",
+      "RouteName": "Backup Snapshot Center",
+      "ActionCount": 3,
+      "PrimaryCommand": "RestoreSnapshotCommand",
+      "PrimaryActionId": "backup.snapshot.restore",
+      "SupportsRollback": true,
+      "RollbackClassification": "ActionEngine",
+      "RollbackMechanism": "ActionEngine DPAPI backup \u002B read-back verification \u002B rollback (backup.snapshot.restore)"
+    },
+    {
+      "Route": "restore-rollback",
+      "RouteName": "Restore \u0026 Rollback",
+      "ActionCount": 2,
+      "PrimaryCommand": "VerifyCommand",
+      "PrimaryActionId": "windows.visual.transparency.disable",
+      "SupportsRollback": true,
+      "RollbackClassification": "ActionEngine",
+      "RollbackMechanism": "ActionEngine DPAPI backup \u002B read-back verification \u002B rollback (windows.visual.transparency.disable)"
+    },
+    {
+      "Route": "emergency-recovery",
+      "RouteName": "Emergency Recovery",
+      "ActionCount": 3,
+      "PrimaryCommand": "RunEmergencyReconcileCommand",
+      "PrimaryActionId": "application.journal.cleanup_orphans",
+      "SupportsRollback": true,
+      "RollbackClassification": "ActionEngine",
+      "RollbackMechanism": "ActionEngine DPAPI backup \u002B read-back verification \u002B rollback (application.journal.cleanup_orphans)"
+    },
+    {
+      "Route": "benchmark-center",
+      "RouteName": "Benchmark Center",
+      "ActionCount": 1,
+      "PrimaryCommand": "AddBenchmarkCommand",
+      "PrimaryActionId": null,
+      "SupportsRollback": true,
+      "RollbackClassification": "LocalStateUndo",
+      "RollbackMechanism": "Benchmarks.RemoveLastEntry \u002B DPAPI DocumentStore (RemoveLastBenchmarkCommand)"
+    },
+    {
+      "Route": "research-mode",
+      "RouteName": "Research Mode",
+      "ActionCount": 4,
+      "PrimaryCommand": "AddResearchTrialCommand",
+      "PrimaryActionId": null,
+      "SupportsRollback": true,
+      "RollbackClassification": "LocalStateUndo",
+      "RollbackMechanism": "ResearchExperiments.RemoveLastTrial \u002B DPAPI DocumentStore (RemoveLastResearchTrialCommand)"
+    },
+    {
+      "Route": "application-health",
+      "RouteName": "Application Health",
+      "ActionCount": 2,
+      "PrimaryCommand": "RepairAppConfigCommand",
+      "PrimaryActionId": "application.config.repair",
+      "SupportsRollback": true,
+      "RollbackClassification": "ActionEngine",
+      "RollbackMechanism": "ActionEngine DPAPI backup \u002B read-back verification \u002B rollback (application.config.repair)"
+    },
+    {
+      "Route": "settings",
+      "RouteName": "Settings",
+      "ActionCount": 5,
+      "PrimaryCommand": "Theme",
+      "PrimaryActionId": "settings.preferences.apply",
+      "SupportsRollback": true,
+      "RollbackClassification": "ActionEngine",
+      "RollbackMechanism": "ActionEngine DPAPI backup \u002B read-back verification \u002B rollback (settings.preferences.apply)"
+    }
+  ]
+}

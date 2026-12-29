@@ -194,8 +194,13 @@ public sealed class PrivilegedWorkerClient : IAsyncDisposable
         }
     }
 
+    public static string? LastManifestReadError { get; private set; }
+    public string? LastShutdownDiagnostic { get; private set; }
+    public bool CleanShutdownVerified { get; private set; }
+
     private static string? TryReadManifestWorkerHash(string workerDir)
     {
+        LastManifestReadError = null;
         try
         {
             var candidates = new[]
@@ -211,7 +216,11 @@ public sealed class PrivilegedWorkerClient : IAsyncDisposable
                     return el.GetString();
             }
         }
-        catch { }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
+        {
+            LastManifestReadError = ReportExport.Redact($"HBX-WORKER-MANIFEST-READ: {ex.GetType().Name}: {ex.Message}");
+            Trace.TraceWarning($"[HyperBoostX] {LastManifestReadError}");
+        }
         return null;
     }
 
@@ -263,11 +272,22 @@ public sealed class PrivilegedWorkerClient : IAsyncDisposable
             sessionKey = await PrivilegedBootstrap.EstablishClientAsync(pipe, (uint)process.Id, (uint)process.SessionId, pipeName, timeout.Token);
             return new(process, pipe, sessionKey, sessionId, sid);
         }
-        catch
+        catch (Exception startEx)
         {
             if (sessionKey is not null) CryptographicOperations.ZeroMemory(sessionKey);
             pipe.Dispose();
-            if (!process.HasExited) try { process.Kill(true); } catch { }
+            if (!process.HasExited)
+            {
+                try
+                {
+                    process.Kill(true);
+                    process.WaitForExit(2000);
+                }
+                catch (Exception killEx) when (killEx is InvalidOperationException or Win32Exception or NotSupportedException)
+                {
+                    Trace.TraceWarning($"[HyperBoostX] Worker process cleanup after handshake failure ({ReportExport.Redact(startEx.Message)}) reported: {killEx.GetType().Name}: {ReportExport.Redact(killEx.Message)}");
+                }
+            }
             process.Dispose();
             throw;
         }
@@ -304,18 +324,55 @@ public sealed class PrivilegedWorkerClient : IAsyncDisposable
     public async ValueTask DisposeAsync()
     {
         if (_disposed) return;
+        var issues = new List<string>();
         try
         {
             if (_pipe.IsConnected && !_process.HasExited)
             {
                 using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(3));
-                try { await SendAsync("worker.shutdown", "", "{}", timeout.Token); await _process.WaitForExitAsync(timeout.Token); } catch { }
+                try
+                {
+                    await SendAsync("worker.shutdown", "", "{}", timeout.Token).ConfigureAwait(false);
+                    await _process.WaitForExitAsync(timeout.Token).ConfigureAwait(false);
+                }
+                catch (Exception ex) when (ex is OperationCanceledException or IOException or ObjectDisposedException or InvalidOperationException or HbxException)
+                {
+                    issues.Add($"Graceful shutdown notice: {ex.GetType().Name}: {ReportExport.Redact(ex.Message)}");
+                    Trace.TraceWarning($"[HyperBoostX] Privileged worker graceful shutdown did not complete cleanly: {issues[^1]}");
+                }
             }
-            if (!_process.HasExited) try { _process.Kill(true); } catch { }
+            if (!_process.HasExited)
+            {
+                try
+                {
+                    _process.Kill(true);
+                    _process.WaitForExit(2000);
+                }
+                catch (Exception killEx) when (killEx is InvalidOperationException or Win32Exception or NotSupportedException)
+                {
+                    issues.Add($"Forced termination failed: {killEx.GetType().Name}: {ReportExport.Redact(killEx.Message)}");
+                    Trace.TraceError($"[HyperBoostX] {issues[^1]}");
+                }
+            }
+            try
+            {
+                CleanShutdownVerified = _process.HasExited;
+                if (!CleanShutdownVerified)
+                    issues.Add($"Worker PID {ProcessId} did not exit within timeout.");
+            }
+            catch (InvalidOperationException ex)
+            {
+                issues.Add($"Exit status check unavailable: {ex.Message}");
+            }
+            LastShutdownDiagnostic = issues.Count == 0 ? null : string.Join(" | ", issues);
         }
         finally
         {
-            _disposed = true; CryptographicOperations.ZeroMemory(_sessionKey); _pipe.Dispose(); _process.Dispose(); _requestLock.Dispose();
+            _disposed = true;
+            CryptographicOperations.ZeroMemory(_sessionKey);
+            _pipe.Dispose();
+            _process.Dispose();
+            _requestLock.Dispose();
         }
     }
 }

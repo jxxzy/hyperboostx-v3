@@ -162,10 +162,44 @@ public partial class App:System.Windows.Application
         Set("AccentBrush",light?"#087E72":"#5EEAD4");Set("AccentForegroundBrush",light?"#FFFFFF":"#062622");Set("AccentSurfaceBrush",light?"#DEF6EF":"#173C3B");
         Set("BlueBrush",light?"#1769BC":"#67A9FF");Set("WarningBrush",light?"#98600A":"#F6C16B");Set("DangerBrush",light?"#B32642":"#FC8493");
     }
-    private void Log(Exception e)
+    public static bool CrashLogFallbackUsed { get; private set; }
+    public static string? LastCrashLogError { get; private set; }
+
+    internal static bool WriteCrashLog(string? root, Exception e, out string? fallbackPath)
     {
-        try{if(_root==null)return;var p=SafePaths.Under(_root,"application.log");if(File.Exists(p)&&new FileInfo(p).Length>1024*1024)File.Move(p,p+".previous",true);File.AppendAllText(p,$"{DateTimeOffset.UtcNow:O} HBX-APP-0001 {ReportExport.Redact(e.ToString())}\n");}catch(IOException){}
+        fallbackPath = null;
+        var entry = $"{DateTimeOffset.UtcNow:O} HBX-APP-0001 {ReportExport.Redact(e.ToString())}\n";
+        try
+        {
+            if (root == null) return false;
+            var p = SafePaths.Under(root, "application.log");
+            if (File.Exists(p) && new FileInfo(p).Length > 1024 * 1024) File.Move(p, p + ".previous", true);
+            File.AppendAllText(p, entry);
+            return true;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or HbxException)
+        {
+            CrashLogFallbackUsed = true;
+            LastCrashLogError = ReportExport.Redact($"{ex.GetType().Name}: {ex.Message}");
+            System.Diagnostics.Trace.TraceError($"[HyperBoostX] application.log write failed ({LastCrashLogError}); using fallback channel. Original error: {ReportExport.Redact(e.Message)}");
+            try
+            {
+                fallbackPath = Path.Combine(Path.GetTempPath(), "HyperBoostX-v3-crash-fallback.log");
+                if (File.Exists(fallbackPath) && new FileInfo(fallbackPath).Length > 512 * 1024)
+                    File.WriteAllText(fallbackPath, "");
+                File.AppendAllText(fallbackPath, $"[FALLBACK primary-log-failed={LastCrashLogError}] {entry}");
+                return false;
+            }
+            catch (Exception fbEx) when (fbEx is IOException or UnauthorizedAccessException)
+            {
+                System.Diagnostics.Trace.TraceError($"[HyperBoostX] Fallback crash log also unavailable: {ReportExport.Redact(fbEx.Message)}");
+                fallbackPath = null;
+                return false;
+            }
+        }
     }
+
+    private void Log(Exception e) => WriteCrashLog(_root, e, out _);
     protected override void OnExit(ExitEventArgs e)
     {
         _activationShutdown?.Cancel();

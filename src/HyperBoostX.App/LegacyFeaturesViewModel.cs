@@ -218,6 +218,9 @@ public sealed partial class ShellViewModel
         if(ProfileUsePowerPlan&&SelectedPlan==null)throw new HbxException("Pilih power plan yang tersedia.");
         Runtime.Games.SaveProfile(game.Id,new(ProfileUsePowerPlan?SelectedPlan?.Id:null,ProfileDisableCapture,ProfileDisableTransparency));RefreshGames(game.Id);
     }
+    private CancellationTokenSource? _gameWatchCts;
+    private Task? _activeGameWatchTask;
+
     private async Task StartGame(CancellationToken token)
     {
         SaveGameProfile();if(SelectedGame is not {} game)return;
@@ -228,16 +231,24 @@ public sealed partial class ShellViewModel
         var session=await Task.Run(()=>Runtime.GamingSessions.StartAsync(game,previews,true,token),token);
         NotifyGamingSession();
         if(session.Status!="Active"){Status=session.Status+": "+session.Message;return;}
-        try{var launched=GameProcesses.LaunchVerified(game);Status="Game dijalankan. Auto-restore menunggu executable game selesai.";WatchGame(launched,game,session.Id);}
+        try
+        {
+            var launched=GameProcesses.LaunchVerified(game);
+            Status="Game dijalankan. Auto-restore menunggu executable game selesai.";
+            _gameWatchCts?.Cancel();
+            _gameWatchCts?.Dispose();
+            _gameWatchCts=new CancellationTokenSource();
+            _activeGameWatchTask=ObserveBackgroundTask(WatchGameAsync(launched,game,session.Id,_gameWatchCts.Token),"GameSessionWatcher");
+        }
         catch{await RestoreGaming(CancellationToken.None);throw;}
     }
-    private async void WatchGame(LaunchedGameProcess launched,GameEntry game,string sessionId)
+    internal async Task WatchGameAsync(LaunchedGameProcess launched,GameEntry game,string sessionId,CancellationToken token)
     {
         try
         {
-            using(launched.Process)await launched.Process.WaitForExitAsync();
-            while(Busy)await Task.Delay(250);
-            if(Runtime.GamingSessions.Current is {Status:"Active"} session&&session.Id==sessionId)
+            using(launched.Process)await launched.Process.WaitForExitAsync(token);
+            while(Busy&&!token.IsCancellationRequested)await Task.Delay(250,token);
+            if(!token.IsCancellationRequested&&Runtime.GamingSessions.Current is {Status:"Active"} session&&session.Id==sessionId)
             {
                 await Execute(RestoreGaming);
                 var current=Runtime.GamingSessions.Current;
@@ -245,7 +256,17 @@ public sealed partial class ShellViewModel
                 Runtime.Journal.SaveReport(report);
             }
         }
-        catch(Exception e){Status="Auto-restore membutuhkan pemeriksaan: "+ReportExport.Redact(e.Message);NotifyGamingSession();}
+        catch(OperationCanceledException)when(token.IsCancellationRequested)
+        {
+            Status="Pemantauan sesi game dibatalkan; gunakan Restore session untuk memulihkan perubahan.";
+            NotifyGamingSession();
+        }
+        catch(Exception e)
+        {
+            Status="Auto-restore membutuhkan pemeriksaan: "+ReportExport.Redact(e.Message);
+            await RecordOperationFailure(e);
+            NotifyGamingSession();
+        }
     }
     private async Task RestoreGaming(CancellationToken token)
     {

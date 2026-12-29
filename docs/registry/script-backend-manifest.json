@@ -1,0 +1,496 @@
+{
+  "schemaVersion": 1,
+  "generatedAtUtc": "2026-12-29T19:02:29.904604Z",
+  "helperRelativePath": "_common.ps1",
+  "helperSha256": "F6C352F79D350102196783B9AC1A28655B692ACAA87F909D272E4E4C5AE4D10A",
+  "scripts": [
+    {
+      "actionId": "script.service.list",
+      "relativePath": "service.list.ps1",
+      "sha256": "9EECF03CFEE06347AB53EB4504812FF5EE0CC9A933CE66983631ED26F7CC2D7F",
+      "requiresElevation": false,
+      "mutatesSystem": false,
+      "supportsRollback": false
+    },
+    {
+      "actionId": "script.service.start",
+      "relativePath": "service.start.ps1",
+      "sha256": "6E0BA067F73AB748BF3C5AA1D08DF0EE2C214D84C4F283BF41029582B84368A0",
+      "requiresElevation": true,
+      "mutatesSystem": true,
+      "supportsRollback": true
+    },
+    {
+      "actionId": "script.service.stop",
+      "relativePath": "service.stop.ps1",
+      "sha256": "1DB111C38AE2E9B1A41F4B61C585674D8DF2C721ED82F951EF7E1ED155DEC381",
+      "requiresElevation": true,
+      "mutatesSystem": true,
+      "supportsRollback": true
+    },
+    {
+      "actionId": "script.service.restart",
+      "relativePath": "service.restart.ps1",
+      "sha256": "A4704B428D0BFC63F39756FBD3EDBCF872E8530BE4DF6B1BCD198D8416883A25",
+      "requiresElevation": true,
+      "mutatesSystem": true,
+      "supportsRollback": true
+    },
+    {
+      "actionId": "script.service.set_startup",
+      "relativePath": "service.set-startup.ps1",
+      "sha256": "DC1D27C47EC5EB350AE62B564AA23473CEA338098C2A8766F1D1A7199CE3B9A5",
+      "requiresElevation": true,
+      "mutatesSystem": true,
+      "supportsRollback": true
+    },
+    {
+      "actionId": "script.service.restore",
+      "relativePath": "service.restore.ps1",
+      "sha256": "8A098756F91D3D8E776375A76CEDB5358889FE979C257A4858C1C8D2EFE3C71E",
+      "requiresElevation": true,
+      "mutatesSystem": true,
+      "supportsRollback": true
+    },
+    {
+      "actionId": "script.task.list",
+      "relativePath": "task.list.ps1",
+      "sha256": "0A988A3FADE7FDCCCFBF30C0209E755F069920BDABA29CECF13E8CFB1312AE2D",
+      "requiresElevation": false,
+      "mutatesSystem": false,
+      "supportsRollback": false
+    },
+    {
+      "actionId": "script.task.run",
+      "relativePath": "task.run.ps1",
+      "sha256": "CA58C93326511D96D84B7AA5EB9B24E78F16A10698EA7A347DCE536703EBC831",
+      "requiresElevation": true,
+      "mutatesSystem": true,
+      "supportsRollback": false
+    },
+    {
+      "actionId": "script.task.enable",
+      "relativePath": "task.enable.ps1",
+      "sha256": "6E0C419624760E2C060ADA42882759410C2773670EC1874BC450D3292E355B0C",
+      "requiresElevation": true,
+      "mutatesSystem": true,
+      "supportsRollback": true
+    },
+    {
+      "actionId": "script.task.disable",
+      "relativePath": "task.disable.ps1",
+      "sha256": "4F15B6C8EDAA5DE913227F87EB8E9BB8D0F6B7EC881B985D1A8061111D0E575D",
+      "requiresElevation": true,
+      "mutatesSystem": true,
+      "supportsRollback": true
+    },
+    {
+      "actionId": "script.task.export",
+      "relativePath": "task.export.ps1",
+      "sha256": "63C926F4637DB92548842F2511442F041FF86025488080AE92E2B9D3349F54CF",
+      "requiresElevation": false,
+      "mutatesSystem": false,
+      "supportsRollback": false
+    },
+    {
+      "actionId": "script.task.restore",
+      "relativePath": "task.restore.ps1",
+      "sha256": "079A80AC92B582089E089E9EDBC56B31EF639D0C173341723A7D8404569F98EF",
+      "requiresElevation": true,
+      "mutatesSystem": true,
+      "supportsRollback": true
+    },
+    {
+      "actionId": "script.repair.sfc",
+      "relativePath": "repair.sfc.ps1",
+      "sha256": "35D44E0ACC8A37D2E536B45859398D07B4CC99894C3144EA60EC773FC3BF7D9C",
+      "requiresElevation": false,
+      "mutatesSystem": false,
+      "supportsRollback": false
+    },
+    {
+      "actionId": "script.repair.dism_check",
+      "relativePath": "repair.dism-check.ps1",
+      "sha256": "20FC1D84B18270343858340DF37323C64F3C20663690DF1306F4B525A912E876",
+      "requiresElevation": true,
+      "mutatesSystem": false,
+      "supportsRollback": false
+    },
+    {
+      "actionId": "script.repair.dism_scan",
+      "relativePath": "repair.dism-scan.ps1",
+      "sha256": "924AC4253737EDF0E7590EA9D5540DAB82AD12BBF5BF4B466B761B0724856B34",
+      "requiresElevation": true,
+      "mutatesSystem": false,
+      "supportsRollback": false
+    },
+    {
+      "actionId": "script.repair.dism_restore",
+      "relativePath": "repair.dism-restore.ps1",
+      "sha256": "F603149777446D55EB70B01CE1923E6BC2C9677A82312B903005BD3CF2C9525E",
+      "requiresElevation": true,
+      "mutatesSystem": true,
+      "supportsRollback": false
+    },
+    {
+      "actionId": "script.repair.chkdsk_readonly",
+      "relativePath": "repair.chkdsk-readonly.ps1",
+      "sha256": "527BF9B32D9E89592DCD19987272F6BE536BB381EDE943E004ADCD4680199A1D",
+      "requiresElevation": true,
+      "mutatesSystem": false,
+      "supportsRollback": false
+    },
+    {
+      "actionId": "script.repair.network_reset",
+      "relativePath": "repair.network-reset.ps1",
+      "sha256": "906727E854A840D8336A0903A8A66CB2DD78AE34F78758FA79563931FAB2DB68",
+      "requiresElevation": true,
+      "mutatesSystem": true,
+      "supportsRollback": true
+    },
+    {
+      "actionId": "script.repair.cbs_report",
+      "relativePath": "repair.cbs-report.ps1",
+      "sha256": "3A358B176F1669D30292E1B49F07EC651BE0EF48ABAD3C1EDF8B1B318641E5B7",
+      "requiresElevation": false,
+      "mutatesSystem": false,
+      "supportsRollback": false
+    },
+    {
+      "actionId": "script.repair.event_report",
+      "relativePath": "repair.event-report.ps1",
+      "sha256": "8980C8ED7B6E93379F3DAE9F44E6B54BBEB3C5B2E9D712E018F0BDD0D2B083BE",
+      "requiresElevation": false,
+      "mutatesSystem": false,
+      "supportsRollback": false
+    },
+    {
+      "actionId": "script.cpu.power_plan",
+      "relativePath": "cpu.power-plan.ps1",
+      "sha256": "10DB65687A5903D0DB71E10ACC9902CE894A3286CAB75E267D8971C07A94D998",
+      "requiresElevation": false,
+      "mutatesSystem": true,
+      "supportsRollback": true
+    },
+    {
+      "actionId": "script.cpu.processor_state",
+      "relativePath": "cpu.processor-state.ps1",
+      "sha256": "3CB0AC1C1ED3CB45AE6A1B3F830F3F14997419FF7B45E2A560208DB8DD1744CB",
+      "requiresElevation": false,
+      "mutatesSystem": true,
+      "supportsRollback": true
+    },
+    {
+      "actionId": "script.cpu.boost_mode",
+      "relativePath": "cpu.boost-mode.ps1",
+      "sha256": "3F9A1A6C8B81838728E8B003B4E89712A313026F92DB2B35CDFA9A3260B58FCB",
+      "requiresElevation": false,
+      "mutatesSystem": true,
+      "supportsRollback": true
+    },
+    {
+      "actionId": "script.cpu.restore_policy",
+      "relativePath": "cpu.restore-policy.ps1",
+      "sha256": "3119F1C0BFE673DE395986393DA870D61B155B406CE5CF33E1AF3009D8C0B4B8",
+      "requiresElevation": false,
+      "mutatesSystem": true,
+      "supportsRollback": true
+    },
+    {
+      "actionId": "script.network.flush_dns",
+      "relativePath": "network.flush-dns.ps1",
+      "sha256": "AF57A97B28E1184A07D7518ABDDDEAD7986571F8D6635BD205360F0054647F31",
+      "requiresElevation": false,
+      "mutatesSystem": true,
+      "supportsRollback": false
+    },
+    {
+      "actionId": "script.network.reset_adapter",
+      "relativePath": "network.reset-adapter.ps1",
+      "sha256": "F2BF23896721388149C5351AAF6D6B8F19A8FF3282E3C8F66AA74A2AD1DA1610",
+      "requiresElevation": true,
+      "mutatesSystem": true,
+      "supportsRollback": true
+    },
+    {
+      "actionId": "script.network.set_dns",
+      "relativePath": "network.set-dns.ps1",
+      "sha256": "ADC15445D0E2D8E8B3F980D03C5774A489E936F845A54EDA729F2FE8A1B9A4F8",
+      "requiresElevation": true,
+      "mutatesSystem": true,
+      "supportsRollback": true
+    },
+    {
+      "actionId": "script.network.restore_dns",
+      "relativePath": "network.restore-dns.ps1",
+      "sha256": "DA885BD28AEC5CD2099FCAA73829320D4B45A432F384BED48200060D3995F7A8",
+      "requiresElevation": true,
+      "mutatesSystem": true,
+      "supportsRollback": true
+    },
+    {
+      "actionId": "script.network.traceroute",
+      "relativePath": "network.traceroute.ps1",
+      "sha256": "57EB5EAEB5FAA7004170F492668201E64869224A5018DAF14F1CD9575F200FBD",
+      "requiresElevation": false,
+      "mutatesSystem": false,
+      "supportsRollback": false
+    },
+    {
+      "actionId": "script.network.tcp_probe",
+      "relativePath": "network.tcp-probe.ps1",
+      "sha256": "499F2C95FC3903CCE7E0CF948720CC3DBFC384E4A02AB1CDC75E8515AAF6E360",
+      "requiresElevation": false,
+      "mutatesSystem": false,
+      "supportsRollback": false
+    },
+    {
+      "actionId": "script.network.mtu_check",
+      "relativePath": "network.mtu-check.ps1",
+      "sha256": "DD3ACFFFBE596A751C1246E338433394540DE9A2D28B3F983F84A0DA42BFC6A8",
+      "requiresElevation": false,
+      "mutatesSystem": false,
+      "supportsRollback": false
+    },
+    {
+      "actionId": "script.device.scan",
+      "relativePath": "device.scan.ps1",
+      "sha256": "51D47D69FAF17356ECFE1B78A93D20697AEEF91E1A0AAA866E4BE44131229414",
+      "requiresElevation": false,
+      "mutatesSystem": false,
+      "supportsRollback": false
+    },
+    {
+      "actionId": "script.device.rescan",
+      "relativePath": "device.rescan.ps1",
+      "sha256": "0CF32C4ABE080A4D8FA59AFE09E009644319EB28070511A7DBF3C33D1EC0FF15",
+      "requiresElevation": true,
+      "mutatesSystem": true,
+      "supportsRollback": false
+    },
+    {
+      "actionId": "script.device.driver_health",
+      "relativePath": "device.driver-health.ps1",
+      "sha256": "8EE2647C3923C6E6F69172E525D41B22D5DAC204820BA52FB789D2B1E0AACA8E",
+      "requiresElevation": false,
+      "mutatesSystem": false,
+      "supportsRollback": false
+    },
+    {
+      "actionId": "script.device.official_update_handoff",
+      "relativePath": "device.official-update-handoff.ps1",
+      "sha256": "4E1A40D146E38C6BF0F56052EC48225D7DB1C109FB8C63CB9B0A4A3E862D18D7",
+      "requiresElevation": false,
+      "mutatesSystem": false,
+      "supportsRollback": false
+    },
+    {
+      "actionId": "script.debloat.scan_appx",
+      "relativePath": "debloat.scan-appx.ps1",
+      "sha256": "F3E7A21C6B083115FCF1CD93F321CE2ADE1969624904981F7315CF03240063B6",
+      "requiresElevation": false,
+      "mutatesSystem": false,
+      "supportsRollback": false
+    },
+    {
+      "actionId": "script.debloat.scan_win32",
+      "relativePath": "debloat.scan-win32.ps1",
+      "sha256": "46A1348ADB7A554F532C07D1CA9B2825DA23DC3B779EE97AC2D00A7E74EADA84",
+      "requiresElevation": false,
+      "mutatesSystem": false,
+      "supportsRollback": false
+    },
+    {
+      "actionId": "script.debloat.preview",
+      "relativePath": "debloat.preview.ps1",
+      "sha256": "C28DFBDCE18C0AB7C4A5C45DFB60986567ADD41C65E7D5FBC07B3A867D4624E2",
+      "requiresElevation": false,
+      "mutatesSystem": false,
+      "supportsRollback": false
+    },
+    {
+      "actionId": "script.debloat.uninstall_allowlisted",
+      "relativePath": "debloat.uninstall-allowlisted.ps1",
+      "sha256": "70AD34892FB571B0CF34BD0BD9DA4BCF242618B65C79E20FE1B634C0B85DBB97",
+      "requiresElevation": false,
+      "mutatesSystem": true,
+      "supportsRollback": false
+    },
+    {
+      "actionId": "script.debloat.restore_point",
+      "relativePath": "debloat.restore-point.ps1",
+      "sha256": "D08E10C42C28662DEEDF81B803FF33CB7C02C71348DF41AFE2FA23A6EE5A866B",
+      "requiresElevation": true,
+      "mutatesSystem": true,
+      "supportsRollback": false
+    },
+    {
+      "actionId": "script.debloat.leftover_scan",
+      "relativePath": "debloat.leftover-scan.ps1",
+      "sha256": "03A77C8629E8AE711D5E3B948843C34FD5F8C0C9453ADC68A07B53FFFB8890C6",
+      "requiresElevation": false,
+      "mutatesSystem": false,
+      "supportsRollback": false
+    },
+    {
+      "actionId": "script.storage.scan_folder",
+      "relativePath": "storage.scan-folder.ps1",
+      "sha256": "ABD029A70539850438F42DE9C975B8902A18EDE4BE4056AD18DBC53531174F1E",
+      "requiresElevation": false,
+      "mutatesSystem": false,
+      "supportsRollback": false
+    },
+    {
+      "actionId": "script.storage.duplicate_hash",
+      "relativePath": "storage.duplicate-hash.ps1",
+      "sha256": "4C7165D81725D4073AA4BC215BA3A0D5A7AE46A1E5BDF0262C27BBF233EB4A02",
+      "requiresElevation": false,
+      "mutatesSystem": false,
+      "supportsRollback": false
+    },
+    {
+      "actionId": "script.storage.quarantine",
+      "relativePath": "storage.quarantine.ps1",
+      "sha256": "138874EDE52190FC2AB9D099F3CBD1A6DF5B848EE261848EAA445877C7102617",
+      "requiresElevation": false,
+      "mutatesSystem": true,
+      "supportsRollback": true
+    },
+    {
+      "actionId": "script.storage.restore_quarantine",
+      "relativePath": "storage.restore-quarantine.ps1",
+      "sha256": "C2AC5CAAFDF4E9D5EE06BFF193B4FA4304D23D91BCE284D4EA23C6EF89293FBB",
+      "requiresElevation": false,
+      "mutatesSystem": true,
+      "supportsRollback": true
+    },
+    {
+      "actionId": "script.storage.cleanup_safe_cache",
+      "relativePath": "storage.cleanup-safe-cache.ps1",
+      "sha256": "3296AEB4BAD862D63320026A2D4D0BCBC9D4ACD08934E784DF71554EA969BF5C",
+      "requiresElevation": false,
+      "mutatesSystem": true,
+      "supportsRollback": true
+    },
+    {
+      "actionId": "script.trust.verify_signature",
+      "relativePath": "trust.verify-signature.ps1",
+      "sha256": "2054A662731A4A31E0EFBA2C208982A4D4B813D573E0945CF32F4728A9AA1355",
+      "requiresElevation": false,
+      "mutatesSystem": false,
+      "supportsRollback": false
+    },
+    {
+      "actionId": "script.trust.verify_hash",
+      "relativePath": "trust.verify-hash.ps1",
+      "sha256": "31E5C08499068143783B4E18C852EF8145B2F9390774B9E283313FCE44288EA6",
+      "requiresElevation": false,
+      "mutatesSystem": false,
+      "supportsRollback": false
+    },
+    {
+      "actionId": "script.trust.verify_acl",
+      "relativePath": "trust.verify-acl.ps1",
+      "sha256": "546AD5842AD3139E0B53287EEA85046AF1C237638763347E547FA9F8318B5023",
+      "requiresElevation": false,
+      "mutatesSystem": false,
+      "supportsRollback": false
+    },
+    {
+      "actionId": "script.trust.verify_worker_manifest",
+      "relativePath": "trust.verify-worker-manifest.ps1",
+      "sha256": "6BEA809048B16DDBE5256E0A4F5F03DCDE8FA197B288F23B161752333F7D3046",
+      "requiresElevation": false,
+      "mutatesSystem": false,
+      "supportsRollback": false
+    },
+    {
+      "actionId": "script.trust.repair_from_trusted_package",
+      "relativePath": "trust.repair-from-trusted-package.ps1",
+      "sha256": "EC41F327BFF0C4807917E45E78A8DC7D416753023E0D6906C7499FE7512E6A1F",
+      "requiresElevation": true,
+      "mutatesSystem": true,
+      "supportsRollback": true
+    },
+    {
+      "actionId": "script.trust.sqlite_integrity",
+      "relativePath": "trust.sqlite-integrity.ps1",
+      "sha256": "2C1D56CD7707CE9CC65DDCCE8FFD356AA8BE9557C9F9A8FCF81D0E6044073FB3",
+      "requiresElevation": false,
+      "mutatesSystem": false,
+      "supportsRollback": false
+    },
+    {
+      "actionId": "script.recovery.create_snapshot",
+      "relativePath": "recovery.create-snapshot.ps1",
+      "sha256": "2A415A2FB3AE66230CDF65ADB827CCCA2A4F0095CD1DC35E6BBE3AC101238A98",
+      "requiresElevation": false,
+      "mutatesSystem": false,
+      "supportsRollback": false
+    },
+    {
+      "actionId": "script.recovery.restore_snapshot",
+      "relativePath": "recovery.restore-snapshot.ps1",
+      "sha256": "1C2260E351418565051082E8106201057A48D5E2F66DB143A01EA029BE376DE6",
+      "requiresElevation": false,
+      "mutatesSystem": true,
+      "supportsRollback": true
+    },
+    {
+      "actionId": "script.recovery.backup_database",
+      "relativePath": "recovery.backup-database.ps1",
+      "sha256": "0767EB4F8AFD8F7AA850B18034E7A22DEB16F1D4AAB5B992803577D2A1B0D0CC",
+      "requiresElevation": false,
+      "mutatesSystem": true,
+      "supportsRollback": true
+    },
+    {
+      "actionId": "script.recovery.restore_database",
+      "relativePath": "recovery.restore-database.ps1",
+      "sha256": "31B408F0B22B7A6962A0B1C5896E1F499FE78D4711530E264A818AB137D2B8B8",
+      "requiresElevation": false,
+      "mutatesSystem": true,
+      "supportsRollback": true
+    },
+    {
+      "actionId": "script.recovery.cleanup_orphans",
+      "relativePath": "recovery.cleanup-orphans.ps1",
+      "sha256": "70E5EACDD59FE283DF56EBBD8E9DE5BA869C594CC20193958E92E2FA398FB1B8",
+      "requiresElevation": false,
+      "mutatesSystem": true,
+      "supportsRollback": true
+    },
+    {
+      "actionId": "script.recovery.verify_audit_chain",
+      "relativePath": "recovery.verify-audit-chain.ps1",
+      "sha256": "0084E82C2DAF2F640B5E42009202F94414A18E4F441B10AF0D65F0848C674B4E",
+      "requiresElevation": false,
+      "mutatesSystem": false,
+      "supportsRollback": false
+    },
+    {
+      "actionId": "script.update.scan",
+      "relativePath": "update.scan.ps1",
+      "sha256": "B5E92166C395E06330C2120D8EDFF6ECAD04793FD231567B949AF1410A396D7B",
+      "requiresElevation": false,
+      "mutatesSystem": false,
+      "supportsRollback": false
+    },
+    {
+      "actionId": "script.update.history",
+      "relativePath": "update.history.ps1",
+      "sha256": "0119EB51AB3F003350023C0C856383EBD6DFD6F2DA3EF811D0EC7B7CF2F61D42",
+      "requiresElevation": false,
+      "mutatesSystem": false,
+      "supportsRollback": false
+    },
+    {
+      "actionId": "script.update.recovery_report",
+      "relativePath": "update.recovery-report.ps1",
+      "sha256": "02AFC628FEEC05E63E5D8971BE4FF49F67BB47995BC178CC9C13A7CDE2DC8AB1",
+      "requiresElevation": false,
+      "mutatesSystem": false,
+      "supportsRollback": false
+    }
+  ]
+}

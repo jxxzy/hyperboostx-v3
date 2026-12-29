@@ -207,6 +207,7 @@ public sealed partial class ShellViewModel:INotifyPropertyChanged
     {
         IsSafeRecoveryMode=true;
         Runtime.Automation.EmergencyStop();
+        SyncAutomationTimerState();
         Navigate("Emergency Recovery");
         Status="Safe Recovery Mode active (--safe-mode). Background automation paused; journal reconciliation and rollback ready.";
     }
@@ -419,7 +420,7 @@ public sealed partial class ShellViewModel:INotifyPropertyChanged
         RelaunchSafeRecoveryCommand=new Command(EnterSafeRecoveryMode,()=>!Busy);
         ToggleAllFeaturesCommand=new Command(()=>ShowAllFeatures=!ShowAllFeatures,()=>!Busy);
         InvokePrimaryActionCommand=new Command(InvokePrimaryAction,()=>!Busy);
-        NavigateRouteCommand=new Command(() => {}, () => !Busy);
+        NavigateRouteCommand=new Command(()=>{if(Selected is {} cur)LoadPage();},()=>!Busy);
         RebuildSidebarNavigation();
         InitializeLegacyFeatures();
         InitializeIntegrations();
@@ -676,7 +677,16 @@ public sealed partial class ShellViewModel:INotifyPropertyChanged
         token.ThrowIfCancellationRequested();Runtime.Journal.SaveReport(report);
         _routeReportCache[Title]=report;
         if(Title=="HyperBoost Score")UpdateDashboardScore(report);
-        else if(Title=="Dashboard"){try{var scoreReport=await SystemHealthScore.MeasureAsync(token);UpdateDashboardScore(scoreReport);}catch(OperationCanceledException){throw;}catch{}}
+        else if(Title=="Dashboard")
+        {
+            try
+            {
+                var scoreReport=await SystemHealthScore.MeasureAsync(token);
+                UpdateDashboardScore(scoreReport);
+            }
+            catch(OperationCanceledException){throw;}
+            catch(Exception scoreEx){ApplyDashboardScoreFailure(scoreEx);}
+        }
         if(SurfaceTitle==center){Show(report);RefreshTargets();}Status=$"{Title}: {report.Facts.Count} observasi terbaca. Tidak ada konfigurasi Windows yang diubah.";
     }
     private void Show(DiagnosticReport report)
@@ -686,7 +696,7 @@ public sealed partial class ShellViewModel:INotifyPropertyChanged
     }
     private async Task Apply(CancellationToken token)
     {
-        if(SelectedAction==null)return;var a=SelectedAction;var target=a.Id switch{"windows.power.set_plan"=>SelectedPlan?.Id??"","cpu.processor.min_state.set"=>"5","cpu.processor.max_state.set"=>"100","cpu.processor.boost_mode.set"=>SelectedCpuBoostMode,"startup.current_user.disable"=>SelectedStartup?.Name??"","startup.folder.disable"=>SelectedStartupFolderItem?.FullPath??"","storage.temp.quarantine"=>SelectedCleanup?.Path??"","storage.duplicate.quarantine"=>SelectedDuplicateGroup is {Files.Count:>=2} dg?dg.Files[^1].Path:"","network.dns.set_profile"=>DnsProfileAction.Target(SelectedDnsAdapter?.Id??"",SelectedDnsPreset),"process.priority.set"=>SelectedSafeProcess is {} sp?ProcessPriorityAction.Target(sp.Pid,sp.StartTimeUtcTicks,sp.SessionId,SelectedPriorityClass):"","process.affinity.set"=>SelectedSafeProcess is {} sp2?ProcessAffinityAction.Target(sp2.Pid,sp2.StartTimeUtcTicks,sp2.SessionId,SelectedAffinityPreset):"","memory.process.trim_working_set"=>SelectedSafeProcess is {} sp3?ProcessWorkingSetTrimAction.Target(sp3.Pid,sp3.StartTimeUtcTicks,sp3.SessionId):"","windows.service.start" or "windows.service.stop" or "windows.service.restart"=>SelectedService?.Name??"","windows.service.set_startup"=>SelectedService is {} svc?$"{svc.Name}|Manual":"","windows.task.enable" or "windows.task.disable" or "windows.task.run"=>SelectedTask?.Path??"","graphics.gpu_preference.set"=>ResolveGpuPreferenceTarget(),_=>""};
+        if(SelectedAction==null)return;var a=SelectedAction;var target=a.Id switch{"windows.power.set_plan"=>SelectedPlan?.Id??"","cpu.processor.min_state.set"=>"5","cpu.processor.max_state.set"=>"100","cpu.processor.boost_mode.set"=>SelectedCpuBoostMode,"startup.current_user.disable"=>SelectedStartup?.Name??"","startup.folder.disable"=>SelectedStartupFolderItem?.FullPath??"","storage.temp.quarantine"=>SelectedCleanup?.Path??"","storage.duplicate.quarantine"=>SelectedDuplicateGroup is {Files.Count:>=2} dg?dg.Files[^1].Path:"","network.dns.set_profile"=>DnsProfileAction.Target(SelectedDnsAdapter?.Id??"",SelectedDnsPreset),"process.priority.set"=>SelectedSafeProcess is {} sp?ProcessPriorityAction.Target(sp.Pid,sp.StartTimeUtcTicks,sp.SessionId,SelectedPriorityClass):"","process.affinity.set"=>SelectedSafeProcess is {} sp2?ProcessAffinityAction.Target(sp2.Pid,sp2.StartTimeUtcTicks,sp2.SessionId,SelectedAffinityPreset):"","memory.process.trim_working_set"=>SelectedSafeProcess is {} sp3?ProcessWorkingSetTrimAction.Target(sp3.Pid,sp3.StartTimeUtcTicks,sp3.SessionId):"","windows.service.start" or "windows.service.stop" or "windows.service.restart"=>SelectedService?.Name??"","windows.service.set_startup"=>SelectedService is {} svc?$"{svc.Name}|Manual":"","windows.task.enable" or "windows.task.disable" or "windows.task.run"=>SelectedTask?.Path??"","windows.task.restore_xml"=>"","application.snapshot.create"=>"Dashboard Baseline","backup.snapshot.restore"=>SelectedSnapshot?.Id??"","application.config.repair"=>"normalize","debloat.exclusion.toggle"=>!string.IsNullOrWhiteSpace(NewDebloatExclusion)?NewDebloatExclusion.Trim():(SelectedClassifiedApp?.Name??""),"memory.guard.policy.apply"=>$"{MemoryGuardEnabled}|{MemoryGuardThreshold}|{MemoryGuardCooldownMinutes}","settings.preferences.apply"=>$"{Theme}|{Goal}|{Mode}|{Language}|{SidebarCollapsed}","notifications.state.mark_read"=>SelectedNotification?.Id??"","trust.integrity.audit_repair"=>"","graphics.gpu_preference.set"=>ResolveGpuPreferenceTarget(),_=>""};
         if(a.Id=="graphics.gpu_preference.set"&&string.IsNullOrWhiteSpace(target))return;
         var preview=await Task.Run(()=>Runtime.Engine.PreviewAsync(a.Id,target,token),token);
         if(!Confirm($"{a.Name}\n\n{a.Description}\n\nScope: {a.Scope}\nRisk: {a.Risk}\nTarget: {(target==""?"Current user's Windows preference":target)}\nBefore: {preview.Before}\nAfter: {preview.Desired}\nRestart: {a.Restart}\n\nBackup disimpan sebelum perubahan. Tidak ada klaim kenaikan FPS.\n\nTerapkan perubahan ini?","Preview perubahan"))return;
@@ -840,14 +850,32 @@ public sealed partial class ShellViewModel:INotifyPropertyChanged
         }catch(Exception e){Status="Support bundle gagal: "+e.Message;}
     }
     private static bool Confirm(string text,string title)=>MessageBox.Show(text,title,MessageBoxButton.YesNo,MessageBoxImage.Question,MessageBoxResult.No)==MessageBoxResult.Yes;
-    private async void Run(Func<CancellationToken,Task> task)=>await Execute(task);
+    public string? LastUnhandledTaskError { get; private set; }
+    private Task? _lastObservedTask;
+    internal Task RunAsync(Func<CancellationToken,Task> task)=>Execute(task);
+    private void Run(Func<CancellationToken,Task> task)=>ObserveBackgroundTask(Execute(task),"ShellCommand");
+    private Task ObserveBackgroundTask(Task task,string source)
+    {
+        _lastObservedTask=task;
+        _ = task.ContinueWith(t =>
+        {
+            if (t.Exception is null) return;
+            var baseEx = t.Exception.GetBaseException();
+            LastUnhandledTaskError = ReportExport.Redact($"HBX-ASYNC-{source.ToUpperInvariant()}: {baseEx.GetType().Name}: {baseEx.Message}");
+            System.Diagnostics.Trace.TraceError($"[HyperBoostX] {LastUnhandledTaskError}");
+            var dispatcher = System.Windows.Application.Current?.Dispatcher;
+            if (dispatcher is not null && !dispatcher.HasShutdownStarted)
+                dispatcher.BeginInvoke(() => { Status = LastUnhandledTaskError; Notify(nameof(LastUnhandledTaskError)); });
+        }, CancellationToken.None, TaskContinuationOptions.OnlyOnFaulted | TaskContinuationOptions.ExecuteSynchronously, TaskScheduler.Default);
+        return task;
+    }
     private async Task Execute(Func<CancellationToken,Task> task)
     {
         if(Busy)return;Busy=true;using var cts=new CancellationTokenSource(TimeSpan.FromMinutes(3));_cts=cts;
         try{await task(cts.Token);}catch(OperationCanceledException){Status="Operasi dibatalkan pada batas aman. Periksa Restore jika perubahan sempat dimulai.";}catch(Exception e){Status=ReportExport.Redact(e.Message);Detail=Expert?ReportExport.Redact(e.ToString()):"Periksa target dan izin Windows, lalu ulangi scan. Tidak ada keberhasilan yang diasumsikan.";await RecordOperationFailure(e);}
         finally{_cts=null;Busy=false;}
     }
-    public void Stop()=>_cts?.Cancel();
+    public void Stop(){_cts?.Cancel();_gameWatchCts?.Cancel();_automationEvalCts?.Cancel();}
     public event PropertyChangedEventHandler? PropertyChanged;
     private void Notify([CallerMemberName]string? name=null)=>PropertyChanged?.Invoke(this,new PropertyChangedEventArgs(name));
 }

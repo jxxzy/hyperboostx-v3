@@ -34,15 +34,17 @@ public sealed class Notifications(DocumentStore store,HttpClient http)
         item.CreatedAt,item.Category,item.Code,item.Delivery,item.IsRead,item.Severity,
         Detail=ReportExport.Redact(item.Detail)
     }).Cast<object>().ToArray();
-    public bool MarkRead(string id)
+    public bool MarkRead(string id) => SetRead(id, true);
+
+    public bool SetRead(string id, bool isRead)
     {
         if(!Guid.TryParseExact(id,"N",out _))throw new HbxException("HBX-NOTIFY-0002: Invalid notification ID.");
         var changed=false;
         store.Update("notifications",new List<NotificationEvent>(),items=>
         {
             var index=items.FindIndex(item=>item.Id==id);
-            if(index<0||items[index].IsRead)return items;
-            items[index]=items[index] with{IsRead=true};changed=true;return items;
+            if(index<0||items[index].IsRead==isRead)return items;
+            items[index]=items[index] with{IsRead=isRead};changed=true;return items;
         });
         return changed;
     }

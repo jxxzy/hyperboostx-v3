@@ -77,6 +77,17 @@ public sealed partial class ShellViewModel
             catch(HbxException){return false;}
         }
     }
+    public string AiConfigurationStateBadge
+    {
+        get
+        {
+            var hasKey = !string.IsNullOrWhiteSpace(AiKey());
+            return hasKey
+                ? "READY — Local BYOK key configured (DPAPI); Offline Rules active. Managed Gateway is inactive."
+                : Localization["AiConfigurationRequiredBadge"];
+        }
+    }
+
     public string IntegrationCredentialStatus
     {
         get
@@ -144,13 +155,13 @@ public sealed partial class ShellViewModel
         OfflineAdviceCommand=new Command(()=>{DisplayAdvice(NvidiaProvider.Offline(_report));Status="Analisis aturan lokal. Tidak ada data dikirim.";},()=>!Busy);
         ReviewAiActionCommand=new Command(()=>{if(SelectedAiAction is {} action){Navigate(action.Center);SelectedAction=Actions.FirstOrDefault(a=>a.Id==action.Id);Status="Tinjau target, risiko, dan Preview & Apply. AI belum mengubah Windows.";}},()=>!Busy&&SelectedAiAction!=null);
         TestWebhookCommand=new Command(()=>Run(async t=>{Status=await Runtime.Notifications.ReportAsync("ConnectionTest","HBX-TEST",true,t);RefreshNotifications();}),()=>!Busy&&WebhookEnabled&&HasValidWebhook);
-        ClearAiSecretCommand=new Command(()=>Run(_=>{Runtime.Documents.Update("integration-secrets",new IntegrationSecrets(),s=>s with{NvidiaApiKey=""});AiModels.Clear();SelectedAiModel=null;Notify(nameof(IntegrationCredentialStatus));Status="API key lokal dihapus.";return Task.CompletedTask;}),()=>!Busy);
+        ClearAiSecretCommand=new Command(()=>Run(_=>{Runtime.Documents.Update("integration-secrets",new IntegrationSecrets(),s=>s with{NvidiaApiKey=""});AiModels.Clear();SelectedAiModel=null;Notify(nameof(IntegrationCredentialStatus));Notify(nameof(AiConfigurationStateBadge));Status="API key lokal dihapus.";return Task.CompletedTask;}),()=>!Busy);
         ClearWebhookCommand=new Command(()=>Run(_=>{Runtime.Notifications.SetEnabled(false);Runtime.Documents.Update("integration-secrets",new IntegrationSecrets(),s=>s with{DiscordWebhook=""});Notify(nameof(WebhookEnabled));Notify(nameof(CanToggleWebhook));Notify(nameof(IntegrationCredentialStatus));CommandManager.InvalidateRequerySuggested();Status=Localization["WebhookRemovedStatus"];return Task.CompletedTask;}),()=>!Busy);
     }
     public void SaveAiSecret(string key)=>Run(_=>
     {
         NvidiaProvider.ValidateKey(key.Trim());
-        Runtime.Documents.Update("integration-secrets",new IntegrationSecrets(),s=>s with{NvidiaApiKey=key.Trim()});Notify(nameof(IntegrationCredentialStatus));Status="API key tersimpan dengan DPAPI. Belum ada koneksi provider.";return Task.CompletedTask;
+        Runtime.Documents.Update("integration-secrets",new IntegrationSecrets(),s=>s with{NvidiaApiKey=key.Trim()});Notify(nameof(IntegrationCredentialStatus));Notify(nameof(AiConfigurationStateBadge));Status="API key tersimpan dengan DPAPI. Belum ada koneksi provider.";return Task.CompletedTask;
     });
     public void SaveWebhookSecret(string webhook)=>Run(_=>
     {

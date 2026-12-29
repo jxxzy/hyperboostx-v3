@@ -30,6 +30,7 @@ public sealed class Runtime
     public ExternalToolConfigStore ExternalTools {get;}
     public TempCleanupAction Cleanup {get;}
     public StartupFolderDisableAction StartupFolder {get;}
+    public SecureScriptRunner Scripts {get;}
     private static readonly System.Net.Http.HttpClient ProviderHttp=BoundedHttp.CreateClient();
     public IAiProvider Ai {get;}=new NvidiaProvider(ProviderHttp);
     public Notifications Notifications {get;}
@@ -42,11 +43,16 @@ public sealed class Runtime
         var owner=Json.Hash($"{identity.User?.Value}|{machine?.GetValue("MachineGuid")}");
         Cleanup=new TempCleanupAction(Path.GetTempPath(),Journal.Root);
         StartupFolder=new StartupFolderDisableAction(Environment.GetFolderPath(Environment.SpecialFolder.Startup),Journal.Root);
+        Documents=new DocumentStore(Journal,new WindowsProtector());Research=new ResearchExperiments(Documents);Automation=new AutomationRules(Documents);Profiles=new PerformanceProfiles(Documents);Snapshots=new ConfigurationSnapshots(Documents);Debloat=new DebloatPolicy(Documents);Games=new GameLibrary(Documents);
+        Benchmarks=new Benchmarks(Documents);
+        ExternalTools=new ExternalToolConfigStore(Documents);
+        Notifications=new Notifications(Documents,ProviderHttp);
+        Scripts=new SecureScriptRunner(defaultEvidenceRoot:Journal.Root,journal:Journal);
         _allActions=RegistryAction.CreateAll().Concat<ISystemAction>([
             new PowerAction(),new StartupDisableAction(),StartupFolder,Cleanup,new DnsProfileAction(),
             new ProcessPriorityAction(),new ProcessAffinityAction(),
             new WindowsServiceAction(true),new WindowsServiceAction(false),new WindowsServiceRestartAction(),new WindowsServiceStartupAction(),
-            new WindowsScheduledTaskAction(true),new WindowsScheduledTaskAction(false),new WindowsScheduledTaskRunAction(),
+            new WindowsScheduledTaskAction(true),new WindowsScheduledTaskAction(false),new WindowsScheduledTaskRunAction(),new WindowsScheduledTaskRestoreXmlAction(Journal.Root),
             new UserGpuPreferenceAction(),new AudioDuckingAction(true),new AudioDuckingAction(false),
             new CpuPowerPolicyAction(CpuPowerPolicyAction.SettingKind.MinProcessorState),
             new CpuPowerPolicyAction(CpuPowerPolicyAction.SettingKind.MaxProcessorState),
@@ -54,15 +60,20 @@ public sealed class Runtime
             new DuplicateQuarantineAction(Journal.Root),
             new DnsCacheFlushAction(),
             new ProcessWorkingSetTrimAction(),
-            new JournalOrphanCleanupAction(Journal)
+            new JournalOrphanCleanupAction(Journal),
+            new ApplicationSnapshotCreateAction(Snapshots),
+            new BackupSnapshotRestoreAction(Journal,Snapshots),
+            new ApplicationConfigRepairAction(Journal),
+            new DebloatExclusionToggleAction(Debloat),
+            new MemoryGuardPolicyAction(Journal),
+            new SettingsPreferencesAction(Journal),
+            new NotificationMarkReadAction(Notifications),
+            new TrustIntegrityAuditRepairAction(Journal,Scripts)
         ]).ToArray();
         _owner=owner;
         Engine=new ActionEngine(_allActions,Journal,new SafetyGuard(EnvironmentBlock),owner);
         Workflow=new ActionEngineFeatureWorkflow(Engine,Journal);
-        Documents=new DocumentStore(Journal,new WindowsProtector());Research=new ResearchExperiments(Documents);Automation=new AutomationRules(Documents);Profiles=new PerformanceProfiles(Documents);Snapshots=new ConfigurationSnapshots(Documents);Debloat=new DebloatPolicy(Documents);Games=new GameLibrary(Documents);GamingSessions=new GameSessions(Engine,Journal,Documents);
-        Benchmarks=new Benchmarks(Documents);
-        ExternalTools=new ExternalToolConfigStore(Documents);
-        Notifications=new Notifications(Documents,ProviderHttp);
+        GamingSessions=new GameSessions(Engine,Journal,Documents);
     }
     private readonly IReadOnlyList<ISystemAction> _allActions;
     private readonly string _owner;

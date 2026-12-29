@@ -1,4 +1,4 @@
-param(
+﻿param(
     [switch]$SkipTests,
     [switch]$SkipPortableSmoke,
     [switch]$RunInstallerSmoke,
@@ -114,9 +114,18 @@ try {
   'docs/FEATURE_COMPLETENESS_BACKLOG.md',
   'docs/FEATURE_MATURITY_MATRIX.md',
   'docs/ROUTE_BEHAVIOR_MATRIX.md',
-  'docs/registry/release-blockers.json'
+  'docs/READ_ONLY_ROUTE_REMEDIATION_MATRIX.md',
+  'docs/WORKFLOW_ACTION_COVERAGE.md',
+  'docs/SCRIPT_BACKEND_SECURITY.md'
  )
  Copy-Item -LiteralPath $docFiles -Destination $publishDocs
+ $publishRegistry=Join-Path $publishDocs 'registry'
+ New-Item -ItemType Directory -Force -Path $publishRegistry | Out-Null
+ Get-ChildItem -LiteralPath (Join-Path $root 'docs\registry') -Filter '*.json' -File | Copy-Item -Destination $publishRegistry -Force
+ $publishBackend=Join-Path $publish 'scripts\backend'
+ New-Item -ItemType Directory -Force -Path $publishBackend | Out-Null
+ Get-ChildItem -LiteralPath (Join-Path $root 'scripts\backend') -Filter '*.ps1' -File | Copy-Item -Destination $publishBackend -Force
+ if(!(Test-Path -LiteralPath (Join-Path $publishBackend '_common.ps1')) -or !(Test-Path -LiteralPath (Join-Path $publishRegistry 'script-backend-manifest.json'))){throw 'Failed to copy script backend or manifest into publish directory.'}
  Copy-Item -LiteralPath $sbomPath -Destination (Join-Path $publishDocs 'SBOM.cdx.json')
  Copy-Item -LiteralPath packaging/licenses -Destination $publish -Recurse -Force
  $publishAssets=Join-Path $publish 'Assets'
@@ -219,9 +228,11 @@ try {
   try {
    Expand-Archive -LiteralPath $portablePath -DestinationPath $smokeExtract -Force
    $requiredInZip=@(
-    'HyperBoostX.exe','HyperBoostX.Worker.exe','hbx.exe',
+    'HyperBoostX.exe','HyperBoostX.Worker.exe','hbx.exe','worker-manifest.json',
+    'scripts\backend\_common.ps1','docs\registry\script-backend-manifest.json',
     'docs\SBOM.cdx.json','docs\EXTERNAL_TOOLS.md','docs\LICENSE_MATRIX.md',
-    'docs\SOURCE_PROVENANCE.md','docs\THIRD_PARTY_MODIFICATIONS.md','docs\FINAL_ACCEPTANCE.md'
+    'docs\SOURCE_PROVENANCE.md','docs\THIRD_PARTY_MODIFICATIONS.md','docs\FINAL_ACCEPTANCE.md',
+    'docs\SCRIPT_BACKEND_SECURITY.md','docs\READ_ONLY_ROUTE_REMEDIATION_MATRIX.md','docs\WORKFLOW_ACTION_COVERAGE.md'
    )
    foreach($rel in $requiredInZip){
     if(!(Test-Path -LiteralPath (Join-Path $smokeExtract $rel))){throw "Portable archive missing required file: $rel"}

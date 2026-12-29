@@ -13,24 +13,31 @@
   ],
   "summary": {
     "totalRoutes": 73,
-    "routesWithExecutableActions": 39,
-    "routesWithRollback": 26,
-    "routesReadOnlyDiagnostic": 34,
+    "primaryNavigationRoutes": 8,
+    "primaryRoutesWithoutAction": 0,
+    "primaryRoutesWithoutRollback": 0,
+    "routesWithExecutableActions": 40,
+    "routesWithRollback": 40,
+    "actionableRoutesWithoutRollback": 0,
+    "routesWithPreviewAndVerify": 40,
+    "routesReadOnlyDiagnostic": 33,
+    "actionEngineRoutes": 35,
+    "localStateUndoRoutes": 5,
     "byWorkspace": {
       "Dashboard": {
         "routes": 5,
-        "actionableRoutes": 2,
-        "rollbackRoutes": 1
+        "actionableRoutes": 3,
+        "rollbackRoutes": 3
       },
       "Optimize": {
         "routes": 13,
-        "actionableRoutes": 9,
-        "rollbackRoutes": 5
+        "actionableRoutes": 8,
+        "rollbackRoutes": 8
       },
       "Gaming \u0026 Frame Time": {
         "routes": 7,
-        "actionableRoutes": 5,
-        "rollbackRoutes": 3
+        "actionableRoutes": 4,
+        "rollbackRoutes": 4
       },
       "Hardware": {
         "routes": 8,
@@ -49,13 +56,13 @@
       },
       "Privacy, Startup \u0026 System": {
         "routes": 14,
-        "actionableRoutes": 7,
-        "rollbackRoutes": 6
+        "actionableRoutes": 9,
+        "rollbackRoutes": 9
       },
       "Creator, Recovery \u0026 Settings": {
         "routes": 19,
         "actionableRoutes": 8,
-        "rollbackRoutes": 3
+        "rollbackRoutes": 8
       }
     }
   },
@@ -64,15 +71,19 @@
       "Route": "dashboard",
       "RouteName": "Dashboard",
       "Workspace": "Dashboard",
-      "PrimaryAction": "Scan \u0026 export Dashboard diagnostics",
-      "PrimaryCommand": "ScanCommand",
-      "ActionCount": 0,
-      "Provider": "Telemetry (GetSystemTimes)",
-      "SupportsPreview": false,
-      "SupportsVerification": false,
-      "SupportsRollback": false,
+      "PrimaryAction": "Apply \u0026 verify Storage health (reversible)",
+      "PrimaryCommand": "CreateDashboardSnapshotCommand",
+      "ActionCount": 1,
+      "Provider": "DriveInfo \u002B SystemHealthScore \u002B ApplicationSnapshotCreateAction",
+      "SupportsPreview": true,
+      "SupportsVerification": true,
+      "SupportsRollback": true,
       "UiTest": "TelemetryBenchmarkTests.WindowsTelemetryReportsMeasuredMemoryAndBoundedCpu",
-      "HonestStatus": "REAL_ANALYSIS"
+      "HonestStatus": "REVERSIBLE_WORKFLOW",
+      "PrimaryActionId": "application.snapshot.create",
+      "RollbackClassification": "ActionEngine",
+      "RemediationCategory": "ACTIONABLE",
+      "IsPrimaryNavigation": true
     },
     {
       "Route": "smart-scan",
@@ -86,7 +97,11 @@
       "SupportsVerification": false,
       "SupportsRollback": false,
       "UiTest": "MasterFeatureAcceptanceTests.SmartScanScopesAndActionFilterAreBoundOnShell",
-      "HonestStatus": "REAL_ANALYSIS"
+      "HonestStatus": "REAL_ANALYSIS",
+      "PrimaryActionId": null,
+      "RollbackClassification": "None",
+      "RemediationCategory": "DIAGNOSTIC_SUBMODULE",
+      "IsPrimaryNavigation": false
     },
     {
       "Route": "one-click-boost",
@@ -100,7 +115,11 @@
       "SupportsVerification": true,
       "SupportsRollback": true,
       "UiTest": "EnhancementsTests.BuiltInProfilesUseRegisteredNonConflictingActionsAndCustomProfilesValidate",
-      "HonestStatus": "REVERSIBLE_WORKFLOW"
+      "HonestStatus": "REVERSIBLE_WORKFLOW",
+      "PrimaryActionId": "windows.visual.transparency.disable",
+      "RollbackClassification": "ActionEngine",
+      "RemediationCategory": "ACTIONABLE",
+      "IsPrimaryNavigation": true
     },
     {
       "Route": "hyperboost-score",
@@ -114,21 +133,29 @@
       "SupportsVerification": false,
       "SupportsRollback": false,
       "UiTest": "ShellTests.HyperBoostScoreProvidesMeasuredSixComponentScan",
-      "HonestStatus": "REAL_ANALYSIS"
+      "HonestStatus": "REAL_ANALYSIS",
+      "PrimaryActionId": null,
+      "RollbackClassification": "None",
+      "RemediationCategory": "DIAGNOSTIC_SUBMODULE",
+      "IsPrimaryNavigation": false
     },
     {
       "Route": "activity-notifications",
       "RouteName": "Activity \u0026 Notifications",
       "Workspace": "Dashboard",
-      "PrimaryAction": "Run Alerts workflow",
+      "PrimaryAction": "Apply \u0026 verify Alerts (reversible)",
       "PrimaryCommand": "MarkNotificationReadCommand",
       "ActionCount": 1,
-      "Provider": "Notifications (DPAPI local history)",
+      "Provider": "Notifications \u002B NotificationMarkReadAction",
       "SupportsPreview": true,
       "SupportsVerification": true,
-      "SupportsRollback": false,
+      "SupportsRollback": true,
       "UiTest": "LimitedRoutesMaturationTests.ActivityNotificationsSupportsFilterMarkReadDetailClearAndRedactedExport",
-      "HonestStatus": "EXTERNAL_QUALIFICATION_REQUIRED"
+      "HonestStatus": "EXTERNAL_QUALIFICATION_REQUIRED",
+      "PrimaryActionId": "notifications.state.mark_read",
+      "RollbackClassification": "ActionEngine",
+      "RemediationCategory": "ACTIONABLE",
+      "IsPrimaryNavigation": false
     },
     {
       "Route": "ai-assistant",
@@ -142,21 +169,29 @@
       "SupportsVerification": false,
       "SupportsRollback": false,
       "UiTest": "FeatureContractRegistryTests.AiAssistantOfflineAdvisorDiagnosesExplainsAndSuggestsOnlyRegisteredActions",
-      "HonestStatus": "REAL_ANALYSIS"
+      "HonestStatus": "REAL_ANALYSIS",
+      "PrimaryActionId": null,
+      "RollbackClassification": "None",
+      "RemediationCategory": "DIAGNOSTIC_SUBMODULE",
+      "IsPrimaryNavigation": false
     },
     {
       "Route": "ai-provider-center",
       "RouteName": "AI Provider Center",
       "Workspace": "Optimize",
-      "PrimaryAction": "Run NVIDIA BYOK workflow",
-      "PrimaryCommand": "TestAiCommand",
-      "ActionCount": 1,
-      "Provider": "NvidiaProvider \u002B DocumentStore (DPAPI)",
-      "SupportsPreview": true,
-      "SupportsVerification": true,
+      "PrimaryAction": "Scan \u0026 export AI Provider Center diagnostics",
+      "PrimaryCommand": "OfflineAdviceCommand",
+      "ActionCount": 0,
+      "Provider": "NvidiaProvider.Offline",
+      "SupportsPreview": false,
+      "SupportsVerification": false,
       "SupportsRollback": false,
       "UiTest": "FeatureContractRegistryTests.AiAssistantOfflineAdvisorDiagnosesExplainsAndSuggestsOnlyRegisteredActions",
-      "HonestStatus": "REAL_ANALYSIS"
+      "HonestStatus": "REAL_ANALYSIS",
+      "PrimaryActionId": null,
+      "RollbackClassification": "None",
+      "RemediationCategory": "DIAGNOSTIC_SUBMODULE",
+      "IsPrimaryNavigation": false
     },
     {
       "Route": "gpu-ai-assistant",
@@ -170,7 +205,11 @@
       "SupportsVerification": false,
       "SupportsRollback": false,
       "UiTest": "EnhancementsTests.GpuTelemetryClassifiesVendorsAndParsesNvidiaSmiWithoutFabrication",
-      "HonestStatus": "REAL_ANALYSIS"
+      "HonestStatus": "REAL_ANALYSIS",
+      "PrimaryActionId": null,
+      "RollbackClassification": "None",
+      "RemediationCategory": "DIAGNOSTIC_SUBMODULE",
+      "IsPrimaryNavigation": false
     },
     {
       "Route": "performance-profiles",
@@ -184,7 +223,11 @@
       "SupportsVerification": true,
       "SupportsRollback": true,
       "UiTest": "EnhancementsTests.BuiltInProfilesUseRegisteredNonConflictingActionsAndCustomProfilesValidate",
-      "HonestStatus": "REVERSIBLE_WORKFLOW"
+      "HonestStatus": "REVERSIBLE_WORKFLOW",
+      "PrimaryActionId": "windows.visual.transparency.enable",
+      "RollbackClassification": "ActionEngine",
+      "RemediationCategory": "ACTIONABLE",
+      "IsPrimaryNavigation": false
     },
     {
       "Route": "safe-tweak-library",
@@ -198,7 +241,11 @@
       "SupportsVerification": true,
       "SupportsRollback": true,
       "UiTest": "EnhancementsTests.ProcessPriorityActionVerifiesAndRollsBackSafeChildProcessAndRejectsPidReuse",
-      "HonestStatus": "REAL_ANALYSIS"
+      "HonestStatus": "REAL_ANALYSIS",
+      "PrimaryActionId": "process.priority.set",
+      "RollbackClassification": "ActionEngine",
+      "RemediationCategory": "ACTIONABLE",
+      "IsPrimaryNavigation": false
     },
     {
       "Route": "advanced-tweaks",
@@ -212,7 +259,11 @@
       "SupportsVerification": true,
       "SupportsRollback": true,
       "UiTest": "MasterFeatureAcceptanceTests.AdvancedTweaksAndHardwareTunerUseDedicatedCapabilityReports",
-      "HonestStatus": "EXTERNAL_QUALIFICATION_REQUIRED"
+      "HonestStatus": "EXTERNAL_QUALIFICATION_REQUIRED",
+      "PrimaryActionId": "windows.visual.selection_shadow.disable",
+      "RollbackClassification": "ActionEngine",
+      "RemediationCategory": "ACTIONABLE",
+      "IsPrimaryNavigation": false
     },
     {
       "Route": "cpu-optimization",
@@ -226,7 +277,11 @@
       "SupportsVerification": true,
       "SupportsRollback": true,
       "UiTest": "MasterFeatureAcceptanceTests.CpuTurboDiagnosticsIncludesBoundedClockLoadTimelineWithoutOverclaiming",
-      "HonestStatus": "REVERSIBLE_WORKFLOW"
+      "HonestStatus": "REVERSIBLE_WORKFLOW",
+      "PrimaryActionId": "process.priority.set",
+      "RollbackClassification": "ActionEngine",
+      "RemediationCategory": "ACTIONABLE",
+      "IsPrimaryNavigation": false
     },
     {
       "Route": "cpu-turbo-diagnostics",
@@ -240,21 +295,29 @@
       "SupportsVerification": false,
       "SupportsRollback": false,
       "UiTest": "MasterFeatureAcceptanceTests.CpuTurboDiagnosticsIncludesBoundedClockLoadTimelineWithoutOverclaiming",
-      "HonestStatus": "EXTERNAL_QUALIFICATION_REQUIRED"
+      "HonestStatus": "EXTERNAL_QUALIFICATION_REQUIRED",
+      "PrimaryActionId": null,
+      "RollbackClassification": "None",
+      "RemediationCategory": "EXTERNAL_QUALIFICATION",
+      "IsPrimaryNavigation": false
     },
     {
       "Route": "smart-memory-guard",
       "RouteName": "Smart Memory Guard",
       "Workspace": "Optimize",
-      "PrimaryAction": "Run Thresholds workflow",
+      "PrimaryAction": "Apply \u0026 verify Thresholds (reversible)",
       "PrimaryCommand": "MemoryGuardEnabled",
       "ActionCount": 4,
-      "Provider": "LiveTelemetryViewModel \u002B SQLite Settings",
+      "Provider": "LiveTelemetryViewModel \u002B MemoryGuardPolicyAction",
       "SupportsPreview": true,
       "SupportsVerification": true,
-      "SupportsRollback": false,
+      "SupportsRollback": true,
       "UiTest": "EnhancementsTests.ShellExposesCommandPaletteProfilesAndNewRouteWorkflows",
-      "HonestStatus": "COMPLETE_WORKFLOW"
+      "HonestStatus": "REVERSIBLE_WORKFLOW",
+      "PrimaryActionId": "memory.guard.policy.apply",
+      "RollbackClassification": "ActionEngine",
+      "RemediationCategory": "ACTIONABLE",
+      "IsPrimaryNavigation": false
     },
     {
       "Route": "power-optimization",
@@ -268,7 +331,11 @@
       "SupportsVerification": true,
       "SupportsRollback": true,
       "UiTest": "MaturationWaveTests.PowerPolicyDiagnosticsReadsEppAndPowerSourceFacts",
-      "HonestStatus": "REVERSIBLE_WORKFLOW"
+      "HonestStatus": "REVERSIBLE_WORKFLOW",
+      "PrimaryActionId": "windows.power.set_plan",
+      "RollbackClassification": "ActionEngine",
+      "RemediationCategory": "ACTIONABLE",
+      "IsPrimaryNavigation": false
     },
     {
       "Route": "hardware-tuner",
@@ -282,7 +349,11 @@
       "SupportsVerification": false,
       "SupportsRollback": false,
       "UiTest": "MasterFeatureAcceptanceTests.AdvancedTweaksAndHardwareTunerUseDedicatedCapabilityReports",
-      "HonestStatus": "EXTERNAL_QUALIFICATION_REQUIRED"
+      "HonestStatus": "EXTERNAL_QUALIFICATION_REQUIRED",
+      "PrimaryActionId": null,
+      "RollbackClassification": "None",
+      "RemediationCategory": "EXTERNAL_QUALIFICATION",
+      "IsPrimaryNavigation": false
     },
     {
       "Route": "game-boost-engine",
@@ -296,21 +367,29 @@
       "SupportsVerification": true,
       "SupportsRollback": true,
       "UiTest": "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations",
-      "HonestStatus": "REVERSIBLE_WORKFLOW"
+      "HonestStatus": "REVERSIBLE_WORKFLOW",
+      "PrimaryActionId": "windows.gamemode.enable",
+      "RollbackClassification": "ActionEngine",
+      "RemediationCategory": "ACTIONABLE",
+      "IsPrimaryNavigation": true
     },
     {
       "Route": "game-library",
       "RouteName": "Game Library",
       "Workspace": "Gaming \u0026 Frame Time",
-      "PrimaryAction": "Run Manual game workflow",
+      "PrimaryAction": "Run Manual game workflow (local undo)",
       "PrimaryCommand": "AddGameCommand",
       "ActionCount": 1,
       "Provider": "GameLibrary (DPAPI DocumentStore)",
       "SupportsPreview": true,
       "SupportsVerification": true,
-      "SupportsRollback": false,
+      "SupportsRollback": true,
       "UiTest": "EnhancementsTests.GameDiscoveryParsersHandleSteamAndEpicFormats",
-      "HonestStatus": "COMPLETE_WORKFLOW"
+      "HonestStatus": "COMPLETE_WORKFLOW",
+      "PrimaryActionId": null,
+      "RollbackClassification": "LocalStateUndo",
+      "RemediationCategory": "ACTIONABLE",
+      "IsPrimaryNavigation": false
     },
     {
       "Route": "per-game-profiles",
@@ -324,7 +403,11 @@
       "SupportsVerification": true,
       "SupportsRollback": true,
       "UiTest": "LegacyFeatureTests.SessionAppliesAndRestoresThroughSharedJournalAcrossRestart",
-      "HonestStatus": "REVERSIBLE_WORKFLOW"
+      "HonestStatus": "REVERSIBLE_WORKFLOW",
+      "PrimaryActionId": "windows.power.set_plan",
+      "RollbackClassification": "ActionEngine",
+      "RemediationCategory": "ACTIONABLE",
+      "IsPrimaryNavigation": false
     },
     {
       "Route": "auto-gaming-mode",
@@ -338,21 +421,29 @@
       "SupportsVerification": true,
       "SupportsRollback": true,
       "UiTest": "LegacyFeatureTests.SessionAppliesAndRestoresThroughSharedJournalAcrossRestart",
-      "HonestStatus": "REVERSIBLE_WORKFLOW"
+      "HonestStatus": "REVERSIBLE_WORKFLOW",
+      "PrimaryActionId": "gaming.capture.disable",
+      "RollbackClassification": "ActionEngine",
+      "RemediationCategory": "ACTIONABLE",
+      "IsPrimaryNavigation": false
     },
     {
       "Route": "fps-frame-time",
       "RouteName": "FPS \u0026 Frame Time",
       "Workspace": "Gaming \u0026 Frame Time",
-      "PrimaryAction": "Run Session history workflow",
-      "PrimaryCommand": "RefreshCaptureProcessesCommand",
-      "ActionCount": 1,
-      "Provider": "DocumentStore (frame-capture-history) \u002B PresentMonCapture",
-      "SupportsPreview": true,
-      "SupportsVerification": true,
+      "PrimaryAction": "Scan \u0026 export FPS \u0026 Frame Time diagnostics",
+      "PrimaryCommand": "SampleDwmFrameTimingCommand",
+      "ActionCount": 0,
+      "Provider": "NativeFrameTimingProvider (DWM) \u002B PresentMonCapture \u002B FrameTimeAnalysis",
+      "SupportsPreview": false,
+      "SupportsVerification": false,
       "SupportsRollback": false,
       "UiTest": "NativeEmbeddedCapabilitiesTests.NativeDwmFrameTimingWorksWithoutExternalTools",
-      "HonestStatus": "EXTERNAL_QUALIFICATION_REQUIRED"
+      "HonestStatus": "EXTERNAL_QUALIFICATION_REQUIRED",
+      "PrimaryActionId": null,
+      "RollbackClassification": "None",
+      "RemediationCategory": "EXTERNAL_QUALIFICATION",
+      "IsPrimaryNavigation": false
     },
     {
       "Route": "stutter-analyzer",
@@ -366,7 +457,11 @@
       "SupportsVerification": false,
       "SupportsRollback": false,
       "UiTest": "EngineTests.FrametimeCsvCalculatesLowsSpikesAndOptionalCorrelations",
-      "HonestStatus": "REAL_ANALYSIS"
+      "HonestStatus": "REAL_ANALYSIS",
+      "PrimaryActionId": null,
+      "RollbackClassification": "None",
+      "RemediationCategory": "DIAGNOSTIC_SUBMODULE",
+      "IsPrimaryNavigation": false
     },
     {
       "Route": "overlay-conflict-detector",
@@ -380,7 +475,11 @@
       "SupportsVerification": false,
       "SupportsRollback": false,
       "UiTest": "IntegrationProviderTests.OverlayInventoryMeasuresRunningProcessAndCombinedLoad",
-      "HonestStatus": "REAL_ANALYSIS"
+      "HonestStatus": "REAL_ANALYSIS",
+      "PrimaryActionId": null,
+      "RollbackClassification": "None",
+      "RemediationCategory": "DIAGNOSTIC_SUBMODULE",
+      "IsPrimaryNavigation": false
     },
     {
       "Route": "hardware-inventory",
@@ -394,7 +493,11 @@
       "SupportsVerification": false,
       "SupportsRollback": false,
       "UiTest": "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations",
-      "HonestStatus": "REAL_ANALYSIS"
+      "HonestStatus": "REAL_ANALYSIS",
+      "PrimaryActionId": null,
+      "RollbackClassification": "None",
+      "RemediationCategory": "DIAGNOSTIC_SUBMODULE",
+      "IsPrimaryNavigation": false
     },
     {
       "Route": "gpu-center",
@@ -408,7 +511,11 @@
       "SupportsVerification": true,
       "SupportsRollback": true,
       "UiTest": "EnhancementsTests.GpuTelemetryClassifiesVendorsAndParsesNvidiaSmiWithoutFabrication",
-      "HonestStatus": "REVERSIBLE_WORKFLOW"
+      "HonestStatus": "REVERSIBLE_WORKFLOW",
+      "PrimaryActionId": "graphics.gpu_preference.set",
+      "RollbackClassification": "ActionEngine",
+      "RemediationCategory": "ACTIONABLE",
+      "IsPrimaryNavigation": true
     },
     {
       "Route": "hardware-vendor-center",
@@ -422,7 +529,11 @@
       "SupportsVerification": false,
       "SupportsRollback": false,
       "UiTest": "MaturationWaveTests.HardwareVendorScanCoversAllEightVendorsWithCoolingProtectionAndHttpsLinks",
-      "HonestStatus": "EXTERNAL_QUALIFICATION_REQUIRED"
+      "HonestStatus": "EXTERNAL_QUALIFICATION_REQUIRED",
+      "PrimaryActionId": null,
+      "RollbackClassification": "None",
+      "RemediationCategory": "EXTERNAL_QUALIFICATION",
+      "IsPrimaryNavigation": false
     },
     {
       "Route": "driver-health",
@@ -436,7 +547,11 @@
       "SupportsVerification": false,
       "SupportsRollback": false,
       "UiTest": "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations",
-      "HonestStatus": "REAL_ANALYSIS"
+      "HonestStatus": "REAL_ANALYSIS",
+      "PrimaryActionId": null,
+      "RollbackClassification": "None",
+      "RemediationCategory": "DIAGNOSTIC_SUBMODULE",
+      "IsPrimaryNavigation": false
     },
     {
       "Route": "device-manager",
@@ -450,7 +565,11 @@
       "SupportsVerification": false,
       "SupportsRollback": false,
       "UiTest": "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations",
-      "HonestStatus": "REAL_ANALYSIS"
+      "HonestStatus": "REAL_ANALYSIS",
+      "PrimaryActionId": null,
+      "RollbackClassification": "None",
+      "RemediationCategory": "DIAGNOSTIC_SUBMODULE",
+      "IsPrimaryNavigation": false
     },
     {
       "Route": "rgb-software-detector",
@@ -464,7 +583,11 @@
       "SupportsVerification": false,
       "SupportsRollback": false,
       "UiTest": "IntegrationProviderTests.RgbInventoryMeasuresRunningControllerCpuAndMemory",
-      "HonestStatus": "REAL_ANALYSIS"
+      "HonestStatus": "REAL_ANALYSIS",
+      "PrimaryActionId": null,
+      "RollbackClassification": "None",
+      "RemediationCategory": "DIAGNOSTIC_SUBMODULE",
+      "IsPrimaryNavigation": false
     },
     {
       "Route": "msi-safe-optimizer",
@@ -478,7 +601,11 @@
       "SupportsVerification": false,
       "SupportsRollback": false,
       "UiTest": "IntegrationProviderTests.MsiSafeOptimizerMeasuresARealNamedProcessWithoutStoppingIt",
-      "HonestStatus": "REAL_ANALYSIS"
+      "HonestStatus": "REAL_ANALYSIS",
+      "PrimaryActionId": null,
+      "RollbackClassification": "None",
+      "RemediationCategory": "DIAGNOSTIC_SUBMODULE",
+      "IsPrimaryNavigation": false
     },
     {
       "Route": "laptop-battery",
@@ -492,7 +619,11 @@
       "SupportsVerification": true,
       "SupportsRollback": true,
       "UiTest": "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations",
-      "HonestStatus": "REVERSIBLE_WORKFLOW"
+      "HonestStatus": "REVERSIBLE_WORKFLOW",
+      "PrimaryActionId": "windows.power.set_plan",
+      "RollbackClassification": "ActionEngine",
+      "RemediationCategory": "ACTIONABLE",
+      "IsPrimaryNavigation": false
     },
     {
       "Route": "windows-optimization",
@@ -506,7 +637,11 @@
       "SupportsVerification": true,
       "SupportsRollback": true,
       "UiTest": "RuntimeRegistryTests.RuntimeActionRegistryMatchesTheExecutableActionHandlers",
-      "HonestStatus": "REVERSIBLE_WORKFLOW"
+      "HonestStatus": "REVERSIBLE_WORKFLOW",
+      "PrimaryActionId": "windows.visual.transparency.disable",
+      "RollbackClassification": "ActionEngine",
+      "RemediationCategory": "ACTIONABLE",
+      "IsPrimaryNavigation": false
     },
     {
       "Route": "startup-manager",
@@ -520,7 +655,11 @@
       "SupportsVerification": true,
       "SupportsRollback": true,
       "UiTest": "MasterFeatureAcceptanceTests.StartupFolderDisableActionQuarantinesAndRestoresWithSha256Verification",
-      "HonestStatus": "REVERSIBLE_WORKFLOW"
+      "HonestStatus": "REVERSIBLE_WORKFLOW",
+      "PrimaryActionId": "startup.folder.disable",
+      "RollbackClassification": "ActionEngine",
+      "RemediationCategory": "ACTIONABLE",
+      "IsPrimaryNavigation": true
     },
     {
       "Route": "boot-optimizer",
@@ -534,7 +673,11 @@
       "SupportsVerification": false,
       "SupportsRollback": false,
       "UiTest": "IntegrationProviderTests.BootDiagnosticsReturnsHistoryImpactAndDependencyEvidenceOrExplicitAvailability",
-      "HonestStatus": "REAL_ANALYSIS"
+      "HonestStatus": "REAL_ANALYSIS",
+      "PrimaryActionId": null,
+      "RollbackClassification": "None",
+      "RemediationCategory": "DIAGNOSTIC_SUBMODULE",
+      "IsPrimaryNavigation": false
     },
     {
       "Route": "app-load-optimizer",
@@ -548,7 +691,11 @@
       "SupportsVerification": false,
       "SupportsRollback": false,
       "UiTest": "IntegrationProviderTests.InstalledApplicationInventoryIsBoundedAndReportsCoverage",
-      "HonestStatus": "REAL_ANALYSIS"
+      "HonestStatus": "REAL_ANALYSIS",
+      "PrimaryActionId": null,
+      "RollbackClassification": "None",
+      "RemediationCategory": "DIAGNOSTIC_SUBMODULE",
+      "IsPrimaryNavigation": false
     },
     {
       "Route": "process-task-manager",
@@ -562,7 +709,11 @@
       "SupportsVerification": true,
       "SupportsRollback": true,
       "UiTest": "TelemetryBenchmarkTests.ProcessCpuDeltaIsNormalizedToLogicalProcessorsAndClamped",
-      "HonestStatus": "REVERSIBLE_WORKFLOW"
+      "HonestStatus": "REVERSIBLE_WORKFLOW",
+      "PrimaryActionId": "process.priority.set",
+      "RollbackClassification": "ActionEngine",
+      "RemediationCategory": "ACTIONABLE",
+      "IsPrimaryNavigation": false
     },
     {
       "Route": "windows-services",
@@ -576,7 +727,11 @@
       "SupportsVerification": true,
       "SupportsRollback": true,
       "UiTest": "LimitedRoutesMaturationTests.WindowsServicesAndTasksEnforceProtectedGuardsAndElevationBoundary",
-      "HonestStatus": "EXTERNAL_QUALIFICATION_REQUIRED"
+      "HonestStatus": "EXTERNAL_QUALIFICATION_REQUIRED",
+      "PrimaryActionId": "windows.service.stop",
+      "RollbackClassification": "ActionEngine",
+      "RemediationCategory": "ACTIONABLE",
+      "IsPrimaryNavigation": false
     },
     {
       "Route": "scheduled-tasks",
@@ -590,21 +745,29 @@
       "SupportsVerification": true,
       "SupportsRollback": true,
       "UiTest": "LimitedRoutesMaturationTests.WindowsServicesAndTasksEnforceProtectedGuardsAndElevationBoundary",
-      "HonestStatus": "EXTERNAL_QUALIFICATION_REQUIRED"
+      "HonestStatus": "EXTERNAL_QUALIFICATION_REQUIRED",
+      "PrimaryActionId": "windows.task.disable",
+      "RollbackClassification": "ActionEngine",
+      "RemediationCategory": "ACTIONABLE",
+      "IsPrimaryNavigation": false
     },
     {
       "Route": "debloat-center",
       "RouteName": "Debloat Center",
       "Workspace": "Privacy, Startup \u0026 System",
-      "PrimaryAction": "Run Exclusions workflow",
+      "PrimaryAction": "Apply \u0026 verify Exclusions (reversible)",
       "PrimaryCommand": "AddDebloatExclusionCommand",
       "ActionCount": 1,
-      "Provider": "DebloatPolicy \u002B DocumentStore",
+      "Provider": "DebloatPolicy \u002B DebloatExclusionToggleAction \u002B DocumentStore",
       "SupportsPreview": true,
       "SupportsVerification": true,
-      "SupportsRollback": false,
+      "SupportsRollback": true,
       "UiTest": "LimitedRoutesMaturationTests.DebloatClassificationExclusionsAndDependencyPreviewWorkHonesty",
-      "HonestStatus": "EXTERNAL_QUALIFICATION_REQUIRED"
+      "HonestStatus": "EXTERNAL_QUALIFICATION_REQUIRED",
+      "PrimaryActionId": "debloat.exclusion.toggle",
+      "RollbackClassification": "ActionEngine",
+      "RemediationCategory": "ACTIONABLE",
+      "IsPrimaryNavigation": false
     },
     {
       "Route": "windows-update",
@@ -618,21 +781,29 @@
       "SupportsVerification": false,
       "SupportsRollback": false,
       "UiTest": "LimitedRoutesMaturationTests.WindowsUpdateDistinguishesWuaQfeChannelsAndRestartState",
-      "HonestStatus": "EXTERNAL_QUALIFICATION_REQUIRED"
+      "HonestStatus": "EXTERNAL_QUALIFICATION_REQUIRED",
+      "PrimaryActionId": null,
+      "RollbackClassification": "None",
+      "RemediationCategory": "EXTERNAL_QUALIFICATION",
+      "IsPrimaryNavigation": false
     },
     {
       "Route": "repair-troubleshooting",
       "RouteName": "Repair \u0026 Troubleshooting",
       "Workspace": "Privacy, Startup \u0026 System",
-      "PrimaryAction": "Scan \u0026 export Repair \u0026 Troubleshooting diagnostics",
-      "PrimaryCommand": "RunSfcVerifyOnlyCommand",
-      "ActionCount": 0,
-      "Provider": "WindowsOperations.RunSfcVerifyOnlyAsync",
-      "SupportsPreview": false,
-      "SupportsVerification": false,
-      "SupportsRollback": false,
+      "PrimaryAction": "Apply \u0026 verify Update diagnostics (reversible)",
+      "PrimaryCommand": "FlushDnsCacheCommand",
+      "ActionCount": 1,
+      "Provider": "WindowsOperations \u002B DnsCacheFlushAction \u002B StorageAndCreatorDiagnostics",
+      "SupportsPreview": true,
+      "SupportsVerification": true,
+      "SupportsRollback": true,
       "UiTest": "LimitedRoutesMaturationTests.RepairExitCodeInterpreterAndCbsTailCorrelationWorkOnFixtures",
-      "HonestStatus": "EXTERNAL_QUALIFICATION_REQUIRED"
+      "HonestStatus": "EXTERNAL_QUALIFICATION_REQUIRED",
+      "PrimaryActionId": "network.dns.flush_cache",
+      "RollbackClassification": "ActionEngine",
+      "RemediationCategory": "ACTIONABLE",
+      "IsPrimaryNavigation": false
     },
     {
       "Route": "storage-center",
@@ -646,7 +817,11 @@
       "SupportsVerification": true,
       "SupportsRollback": true,
       "UiTest": "IntegrationProviderTests.DriveDiagnosticsReturnsMediaVolumeScheduleAndTrimEvidenceWithoutMutation",
-      "HonestStatus": "REVERSIBLE_WORKFLOW"
+      "HonestStatus": "REVERSIBLE_WORKFLOW",
+      "PrimaryActionId": "windows.storage.storage_sense_temp.enable",
+      "RollbackClassification": "ActionEngine",
+      "RemediationCategory": "ACTIONABLE",
+      "IsPrimaryNavigation": false
     },
     {
       "Route": "cleanup-center",
@@ -660,7 +835,11 @@
       "SupportsVerification": true,
       "SupportsRollback": true,
       "UiTest": "CleanupTests.RealFileQuarantineAndRestorePreserveBytesAndTimestamp",
-      "HonestStatus": "REVERSIBLE_WORKFLOW"
+      "HonestStatus": "REVERSIBLE_WORKFLOW",
+      "PrimaryActionId": "storage.temp.quarantine",
+      "RollbackClassification": "ActionEngine",
+      "RemediationCategory": "ACTIONABLE",
+      "IsPrimaryNavigation": true
     },
     {
       "Route": "duplicate-large-files",
@@ -674,7 +853,11 @@
       "SupportsVerification": true,
       "SupportsRollback": true,
       "UiTest": "ShellTests.DuplicateAndLargeFileRouteRunsRealReadOnlyAnalysis",
-      "HonestStatus": "REVERSIBLE_WORKFLOW"
+      "HonestStatus": "REVERSIBLE_WORKFLOW",
+      "PrimaryActionId": "storage.duplicate.quarantine",
+      "RollbackClassification": "ActionEngine",
+      "RemediationCategory": "ACTIONABLE",
+      "IsPrimaryNavigation": false
     },
     {
       "Route": "drive-optimization",
@@ -688,7 +871,11 @@
       "SupportsVerification": false,
       "SupportsRollback": false,
       "UiTest": "IntegrationProviderTests.DriveDiagnosticsReturnsMediaVolumeScheduleAndTrimEvidenceWithoutMutation",
-      "HonestStatus": "REAL_ANALYSIS"
+      "HonestStatus": "REAL_ANALYSIS",
+      "PrimaryActionId": null,
+      "RollbackClassification": "None",
+      "RemediationCategory": "OFFICIAL_HANDOFF",
+      "IsPrimaryNavigation": false
     },
     {
       "Route": "network-center",
@@ -702,7 +889,11 @@
       "SupportsVerification": true,
       "SupportsRollback": true,
       "UiTest": "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations",
-      "HonestStatus": "REVERSIBLE_WORKFLOW"
+      "HonestStatus": "REVERSIBLE_WORKFLOW",
+      "PrimaryActionId": "network.dns.flush_cache",
+      "RollbackClassification": "ActionEngine",
+      "RemediationCategory": "ACTIONABLE",
+      "IsPrimaryNavigation": true
     },
     {
       "Route": "dns-latency",
@@ -716,7 +907,11 @@
       "SupportsVerification": true,
       "SupportsRollback": true,
       "UiTest": "ShellTests.DnsDiagnosticsHandleIpInputsAndRejectUrls",
-      "HonestStatus": "REVERSIBLE_WORKFLOW"
+      "HonestStatus": "REVERSIBLE_WORKFLOW",
+      "PrimaryActionId": "network.dns.set_profile",
+      "RollbackClassification": "ActionEngine",
+      "RemediationCategory": "ACTIONABLE",
+      "IsPrimaryNavigation": false
     },
     {
       "Route": "network-profiles",
@@ -730,7 +925,11 @@
       "SupportsVerification": true,
       "SupportsRollback": true,
       "UiTest": "IntegrationProviderTests.NetworkProfilePreviewReturnsAdaptersDnsPolicyProfilesAndExplicitNoChangeState",
-      "HonestStatus": "REVERSIBLE_WORKFLOW"
+      "HonestStatus": "REVERSIBLE_WORKFLOW",
+      "PrimaryActionId": "network.dns.set_profile",
+      "RollbackClassification": "ActionEngine",
+      "RemediationCategory": "ACTIONABLE",
+      "IsPrimaryNavigation": false
     },
     {
       "Route": "streaming-center",
@@ -744,7 +943,11 @@
       "SupportsVerification": false,
       "SupportsRollback": false,
       "UiTest": "NativeEmbeddedCapabilitiesTests.NativeCreatorProvidersReadAsioAndObsProfilesReadOnly",
-      "HonestStatus": "REAL_ANALYSIS"
+      "HonestStatus": "REAL_ANALYSIS",
+      "PrimaryActionId": null,
+      "RollbackClassification": "None",
+      "RemediationCategory": "DIAGNOSTIC_SUBMODULE",
+      "IsPrimaryNavigation": false
     },
     {
       "Route": "audio-dj-performance",
@@ -758,7 +961,11 @@
       "SupportsVerification": true,
       "SupportsRollback": true,
       "UiTest": "MasterFeatureAcceptanceTests.HighMemoryProcessScanAndAudioDjDetectionReturnReadOnlyEvidence",
-      "HonestStatus": "REVERSIBLE_WORKFLOW"
+      "HonestStatus": "REVERSIBLE_WORKFLOW",
+      "PrimaryActionId": "audio.communications_ducking.disable",
+      "RollbackClassification": "ActionEngine",
+      "RemediationCategory": "ACTIONABLE",
+      "IsPrimaryNavigation": true
     },
     {
       "Route": "webcam-diagnostics",
@@ -772,7 +979,11 @@
       "SupportsVerification": false,
       "SupportsRollback": false,
       "UiTest": "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations",
-      "HonestStatus": "REAL_ANALYSIS"
+      "HonestStatus": "REAL_ANALYSIS",
+      "PrimaryActionId": null,
+      "RollbackClassification": "None",
+      "RemediationCategory": "DIAGNOSTIC_SUBMODULE",
+      "IsPrimaryNavigation": false
     },
     {
       "Route": "privacy-center",
@@ -786,7 +997,11 @@
       "SupportsVerification": true,
       "SupportsRollback": true,
       "UiTest": "RuntimeRegistryTests.RuntimeActionRegistryMatchesTheExecutableActionHandlers",
-      "HonestStatus": "REVERSIBLE_WORKFLOW"
+      "HonestStatus": "REVERSIBLE_WORKFLOW",
+      "PrimaryActionId": "windows.privacy.advertising_id.disable",
+      "RollbackClassification": "ActionEngine",
+      "RemediationCategory": "ACTIONABLE",
+      "IsPrimaryNavigation": false
     },
     {
       "Route": "security-health",
@@ -800,7 +1015,11 @@
       "SupportsVerification": false,
       "SupportsRollback": false,
       "UiTest": "ShellTests.SecurityHealthIsImplementedAsReadOnlyProtectionEvidence",
-      "HonestStatus": "REAL_ANALYSIS"
+      "HonestStatus": "REAL_ANALYSIS",
+      "PrimaryActionId": null,
+      "RollbackClassification": "None",
+      "RemediationCategory": "DIAGNOSTIC_SUBMODULE",
+      "IsPrimaryNavigation": false
     },
     {
       "Route": "lcd-performance-guard",
@@ -814,63 +1033,83 @@
       "SupportsVerification": false,
       "SupportsRollback": false,
       "UiTest": "IntegrationProviderTests.LcdGuardMeasuresARealUtilityNamedProcessAndHonorsGamingAlertGate",
-      "HonestStatus": "REAL_ANALYSIS"
+      "HonestStatus": "REAL_ANALYSIS",
+      "PrimaryActionId": null,
+      "RollbackClassification": "None",
+      "RemediationCategory": "DIAGNOSTIC_SUBMODULE",
+      "IsPrimaryNavigation": false
     },
     {
       "Route": "trust-center",
       "RouteName": "Trust Center",
       "Workspace": "Privacy, Startup \u0026 System",
-      "PrimaryAction": "Scan \u0026 export Trust Center diagnostics",
-      "PrimaryCommand": "RunTrustAuditCommand",
-      "ActionCount": 0,
-      "Provider": "SystemManagementProviders.RunUnifiedTrustAuditAsync",
-      "SupportsPreview": false,
-      "SupportsVerification": false,
-      "SupportsRollback": false,
+      "PrimaryAction": "Apply \u0026 verify Permissions (reversible)",
+      "PrimaryCommand": "RunTrustIntegrityRepairCommand",
+      "ActionCount": 1,
+      "Provider": "SystemManagementProviders.RunUnifiedTrustAuditAsync \u002B TrustIntegrityAuditRepairAction",
+      "SupportsPreview": true,
+      "SupportsVerification": true,
+      "SupportsRollback": true,
       "UiTest": "MaturationWaveTests.TrustAuditReports37ActionIdsAnd21ExternalToolsAndSqliteIntegrity",
-      "HonestStatus": "EXTERNAL_QUALIFICATION_REQUIRED"
+      "HonestStatus": "EXTERNAL_QUALIFICATION_REQUIRED",
+      "PrimaryActionId": "trust.integrity.audit_repair",
+      "RollbackClassification": "ActionEngine",
+      "RemediationCategory": "ACTIONABLE",
+      "IsPrimaryNavigation": false
     },
     {
       "Route": "scheduled-automation",
       "RouteName": "Scheduled Automation",
       "Workspace": "Optimize",
-      "PrimaryAction": "Run Scheduled scans workflow",
+      "PrimaryAction": "Run Scheduled scans workflow (local undo)",
       "PrimaryCommand": "AddAutomationRuleCommand",
       "ActionCount": 5,
       "Provider": "AutomationRules (SmartScan)",
       "SupportsPreview": true,
       "SupportsVerification": true,
-      "SupportsRollback": false,
+      "SupportsRollback": true,
       "UiTest": "EngineTests.AutomationRulesAreOptInAllowlistedDueAndEmergencyStoppable",
-      "HonestStatus": "COMPLETE_WORKFLOW"
+      "HonestStatus": "COMPLETE_WORKFLOW",
+      "PrimaryActionId": null,
+      "RollbackClassification": "LocalStateUndo",
+      "RemediationCategory": "ACTIONABLE",
+      "IsPrimaryNavigation": false
     },
     {
       "Route": "task-rule-system",
       "RouteName": "Task \u0026 Rule System",
       "Workspace": "Optimize",
-      "PrimaryAction": "Run Triggers workflow",
+      "PrimaryAction": "Run Triggers workflow (local undo)",
       "PrimaryCommand": "AddAutomationRuleCommand",
       "ActionCount": 4,
       "Provider": "AutomationRules (interval/alert triggers)",
       "SupportsPreview": true,
       "SupportsVerification": true,
-      "SupportsRollback": false,
+      "SupportsRollback": true,
       "UiTest": "EngineTests.AutomationRulesAreOptInAllowlistedDueAndEmergencyStoppable",
-      "HonestStatus": "COMPLETE_WORKFLOW"
+      "HonestStatus": "COMPLETE_WORKFLOW",
+      "PrimaryActionId": null,
+      "RollbackClassification": "LocalStateUndo",
+      "RemediationCategory": "ACTIONABLE",
+      "IsPrimaryNavigation": false
     },
     {
       "Route": "backup-snapshot-center",
       "RouteName": "Backup Snapshot Center",
       "Workspace": "Creator, Recovery \u0026 Settings",
-      "PrimaryAction": "Run Registry workflow",
-      "PrimaryCommand": "CreateSnapshotCommand",
+      "PrimaryAction": "Apply \u0026 verify Registry (reversible)",
+      "PrimaryCommand": "RestoreSnapshotCommand",
       "ActionCount": 3,
-      "Provider": "ConfigurationSnapshots",
+      "Provider": "ConfigurationSnapshots \u002B BackupSnapshotRestoreAction",
       "SupportsPreview": true,
       "SupportsVerification": true,
-      "SupportsRollback": false,
+      "SupportsRollback": true,
       "UiTest": "MasterFeatureAcceptanceTests.ConfigurationSnapshotsPersistAndDiffAgainstLiveState",
-      "HonestStatus": "COMPLETE_WORKFLOW"
+      "HonestStatus": "REVERSIBLE_WORKFLOW",
+      "PrimaryActionId": "backup.snapshot.restore",
+      "RollbackClassification": "ActionEngine",
+      "RemediationCategory": "ACTIONABLE",
+      "IsPrimaryNavigation": false
     },
     {
       "Route": "restore-rollback",
@@ -884,7 +1123,11 @@
       "SupportsVerification": true,
       "SupportsRollback": true,
       "UiTest": "EngineTests.ApplyPersistsBeforeAndVerifiesRollback",
-      "HonestStatus": "REVERSIBLE_WORKFLOW"
+      "HonestStatus": "REVERSIBLE_WORKFLOW",
+      "PrimaryActionId": "windows.visual.transparency.disable",
+      "RollbackClassification": "ActionEngine",
+      "RemediationCategory": "ACTIONABLE",
+      "IsPrimaryNavigation": false
     },
     {
       "Route": "emergency-recovery",
@@ -898,21 +1141,29 @@
       "SupportsVerification": true,
       "SupportsRollback": true,
       "UiTest": "EngineTests.DatabaseAndEncryptedDocumentsExposeReadOnlyIntegrityChecks",
-      "HonestStatus": "REVERSIBLE_WORKFLOW"
+      "HonestStatus": "REVERSIBLE_WORKFLOW",
+      "PrimaryActionId": "application.journal.cleanup_orphans",
+      "RollbackClassification": "ActionEngine",
+      "RemediationCategory": "ACTIONABLE",
+      "IsPrimaryNavigation": false
     },
     {
       "Route": "benchmark-center",
       "RouteName": "Benchmark Center",
       "Workspace": "Creator, Recovery \u0026 Settings",
-      "PrimaryAction": "Run FPS workflow",
+      "PrimaryAction": "Run FPS workflow (local undo)",
       "PrimaryCommand": "AddBenchmarkCommand",
       "ActionCount": 1,
       "Provider": "Benchmarks (user-reported FPS \u002B CSV)",
       "SupportsPreview": true,
       "SupportsVerification": true,
-      "SupportsRollback": false,
+      "SupportsRollback": true,
       "UiTest": "TelemetryBenchmarkTests.StorageBenchmarkUsesAndRemovesOnlyItsScratchFile",
-      "HonestStatus": "COMPLETE_WORKFLOW"
+      "HonestStatus": "COMPLETE_WORKFLOW",
+      "PrimaryActionId": null,
+      "RollbackClassification": "LocalStateUndo",
+      "RemediationCategory": "ACTIONABLE",
+      "IsPrimaryNavigation": false
     },
     {
       "Route": "before-after-report",
@@ -926,21 +1177,29 @@
       "SupportsVerification": false,
       "SupportsRollback": false,
       "UiTest": "EnhancementsTests.ReportComparisonIdentifiesChangedAndUnchangedObservations",
-      "HonestStatus": "REAL_ANALYSIS"
+      "HonestStatus": "REAL_ANALYSIS",
+      "PrimaryActionId": null,
+      "RollbackClassification": "None",
+      "RemediationCategory": "DIAGNOSTIC_SUBMODULE",
+      "IsPrimaryNavigation": false
     },
     {
       "Route": "research-mode",
       "RouteName": "Research Mode",
       "Workspace": "Creator, Recovery \u0026 Settings",
-      "PrimaryAction": "Run A Windows default workflow",
+      "PrimaryAction": "Run A Windows default workflow (local undo)",
       "PrimaryCommand": "AddResearchTrialCommand",
       "ActionCount": 4,
       "Provider": "ResearchExperiments (DPAPI)",
       "SupportsPreview": true,
       "SupportsVerification": true,
-      "SupportsRollback": false,
+      "SupportsRollback": true,
       "UiTest": "EngineTests.ResearchTrialsPersistRepeatVariantsAndCalculateDeltaAgainstA",
-      "HonestStatus": "COMPLETE_WORKFLOW"
+      "HonestStatus": "COMPLETE_WORKFLOW",
+      "PrimaryActionId": null,
+      "RollbackClassification": "LocalStateUndo",
+      "RemediationCategory": "ACTIONABLE",
+      "IsPrimaryNavigation": false
     },
     {
       "Route": "reports-center",
@@ -954,7 +1213,11 @@
       "SupportsVerification": false,
       "SupportsRollback": false,
       "UiTest": "TelemetryBenchmarkTests.HtmlExportEscapesUntrustedContentAndRedactsTokens",
-      "HonestStatus": "REAL_ANALYSIS"
+      "HonestStatus": "REAL_ANALYSIS",
+      "PrimaryActionId": null,
+      "RollbackClassification": "None",
+      "RemediationCategory": "DIAGNOSTIC_SUBMODULE",
+      "IsPrimaryNavigation": false
     },
     {
       "Route": "test-center",
@@ -968,21 +1231,29 @@
       "SupportsVerification": false,
       "SupportsRollback": false,
       "UiTest": "ShellTests.SafeTestCenterRunsAndPersistsHonestTimestampedResults",
-      "HonestStatus": "REAL_ANALYSIS"
+      "HonestStatus": "REAL_ANALYSIS",
+      "PrimaryActionId": null,
+      "RollbackClassification": "None",
+      "RemediationCategory": "DIAGNOSTIC_SUBMODULE",
+      "IsPrimaryNavigation": false
     },
     {
       "Route": "application-health",
       "RouteName": "Application Health",
       "Workspace": "Creator, Recovery \u0026 Settings",
-      "PrimaryAction": "Scan \u0026 export Application Health diagnostics",
-      "PrimaryCommand": "RunSafeTestsCommand",
-      "ActionCount": 0,
-      "Provider": "TestCenterRunner (application.runtime \u002B resources.process)",
-      "SupportsPreview": false,
-      "SupportsVerification": false,
-      "SupportsRollback": false,
+      "PrimaryAction": "Apply \u0026 verify Database (reversible)",
+      "PrimaryCommand": "RepairAppConfigCommand",
+      "ActionCount": 2,
+      "Provider": "TestCenterRunner \u002B ApplicationConfigRepairAction",
+      "SupportsPreview": true,
+      "SupportsVerification": true,
+      "SupportsRollback": true,
       "UiTest": "ShellTests.SafeTestCenterRunsAndPersistsHonestTimestampedResults",
-      "HonestStatus": "REAL_ANALYSIS"
+      "HonestStatus": "REAL_ANALYSIS",
+      "PrimaryActionId": "application.config.repair",
+      "RollbackClassification": "ActionEngine",
+      "RemediationCategory": "ACTIONABLE",
+      "IsPrimaryNavigation": false
     },
     {
       "Route": "plugin-manager",
@@ -996,21 +1267,29 @@
       "SupportsVerification": false,
       "SupportsRollback": false,
       "UiTest": "IntegrationProviderTests.PluginManifestInspectionValidatesHashPermissionsCompatibilityAndNeverLoadsCode",
-      "HonestStatus": "REAL_ANALYSIS"
+      "HonestStatus": "REAL_ANALYSIS",
+      "PrimaryActionId": null,
+      "RollbackClassification": "None",
+      "RemediationCategory": "DIAGNOSTIC_SUBMODULE",
+      "IsPrimaryNavigation": false
     },
     {
       "Route": "discord-webhook",
       "RouteName": "Discord Webhook",
       "Workspace": "Creator, Recovery \u0026 Settings",
-      "PrimaryAction": "Run Connection workflow",
+      "PrimaryAction": "Scan \u0026 export Discord Webhook diagnostics",
       "PrimaryCommand": "TestWebhookCommand",
-      "ActionCount": 1,
+      "ActionCount": 0,
       "Provider": "Notifications (HTTPS \u002B DPAPI)",
-      "SupportsPreview": true,
-      "SupportsVerification": true,
+      "SupportsPreview": false,
+      "SupportsVerification": false,
       "SupportsRollback": false,
       "UiTest": "IntegrationProviderTests.NotificationsSuppressMentionsAndEnforceLocalRateLimit",
-      "HonestStatus": "COMPLETE_WORKFLOW"
+      "HonestStatus": "REAL_ANALYSIS",
+      "PrimaryActionId": null,
+      "RollbackClassification": "None",
+      "RemediationCategory": "DIAGNOSTIC_SUBMODULE",
+      "IsPrimaryNavigation": false
     },
     {
       "Route": "license-center",
@@ -1024,7 +1303,11 @@
       "SupportsVerification": false,
       "SupportsRollback": false,
       "UiTest": "ShellTests.EveryNavigationPageHasItsExpectedCommands",
-      "HonestStatus": "REAL_ANALYSIS"
+      "HonestStatus": "REAL_ANALYSIS",
+      "PrimaryActionId": null,
+      "RollbackClassification": "None",
+      "RemediationCategory": "DIAGNOSTIC_SUBMODULE",
+      "IsPrimaryNavigation": false
     },
     {
       "Route": "update-center",
@@ -1038,7 +1321,11 @@
       "SupportsVerification": false,
       "SupportsRollback": false,
       "UiTest": "IntegrationProviderTests.ReleasePackageInspectionHashesAndTrustChecksWithoutExecutingTheCandidate",
-      "HonestStatus": "REAL_ANALYSIS"
+      "HonestStatus": "REAL_ANALYSIS",
+      "PrimaryActionId": null,
+      "RollbackClassification": "None",
+      "RemediationCategory": "DIAGNOSTIC_SUBMODULE",
+      "IsPrimaryNavigation": false
     },
     {
       "Route": "knowledge-base",
@@ -1052,21 +1339,29 @@
       "SupportsVerification": false,
       "SupportsRollback": false,
       "UiTest": "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations",
-      "HonestStatus": "REAL_ANALYSIS"
+      "HonestStatus": "REAL_ANALYSIS",
+      "PrimaryActionId": null,
+      "RollbackClassification": "None",
+      "RemediationCategory": "DIAGNOSTIC_SUBMODULE",
+      "IsPrimaryNavigation": false
     },
     {
       "Route": "settings",
       "RouteName": "Settings",
       "Workspace": "Creator, Recovery \u0026 Settings",
-      "PrimaryAction": "Run Theme workflow",
+      "PrimaryAction": "Apply \u0026 verify Theme (reversible)",
       "PrimaryCommand": "Theme",
       "ActionCount": 5,
-      "Provider": "ShellViewModel \u002B App.SetTheme \u002B SQLite Settings",
+      "Provider": "ShellViewModel \u002B App.SetTheme \u002B SettingsPreferencesAction",
       "SupportsPreview": true,
       "SupportsVerification": true,
-      "SupportsRollback": false,
+      "SupportsRollback": true,
       "UiTest": "ShellTests.VersionedSettingsDocumentsValidateBeforeImport",
-      "HonestStatus": "COMPLETE_WORKFLOW"
+      "HonestStatus": "REVERSIBLE_WORKFLOW",
+      "PrimaryActionId": "settings.preferences.apply",
+      "RollbackClassification": "ActionEngine",
+      "RemediationCategory": "ACTIONABLE",
+      "IsPrimaryNavigation": false
     },
     {
       "Route": "about-hyperboostx",
@@ -1080,7 +1375,11 @@
       "SupportsVerification": false,
       "SupportsRollback": false,
       "UiTest": "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations",
-      "HonestStatus": "REAL_ANALYSIS"
+      "HonestStatus": "REAL_ANALYSIS",
+      "PrimaryActionId": null,
+      "RollbackClassification": "None",
+      "RemediationCategory": "DIAGNOSTIC_SUBMODULE",
+      "IsPrimaryNavigation": false
     }
   ]
 }

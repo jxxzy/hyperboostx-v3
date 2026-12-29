@@ -603,6 +603,18 @@
       "RequiresElevation": true
     },
     {
+      "Id": "windows.task.restore_xml",
+      "Name": "Restore scheduled task definition from XML backup",
+      "Center": "Windows",
+      "Description": "Restore a validated non-protected scheduled task definition from a local XML backup via Task Scheduler 2.0 COM after administrator approval, backing up prior XML for rollback.",
+      "Scope": "Administrator \u00B7 non-protected task",
+      "Risk": "High \u00B7 reversible",
+      "Restart": "Immediate",
+      "Source": "Task Scheduler 2.0 COM",
+      "Reversible": true,
+      "RequiresElevation": true
+    },
+    {
       "Id": "graphics.gpu_preference.set",
       "Name": "Set Windows per-app GPU preference",
       "Center": "GPU",
@@ -719,6 +731,102 @@
       "Risk": "Low \u00B7 safe maintenance",
       "Restart": "Immediate",
       "Source": "HyperBoostX Journal (SQLite)",
+      "Reversible": true,
+      "RequiresElevation": false
+    },
+    {
+      "Id": "application.snapshot.create",
+      "Name": "Capture configuration baseline snapshot",
+      "Center": "Dashboard",
+      "Description": "Capture a DPAPI-encrypted baseline snapshot of managed HKCU preferences, active power plan, and startup count. Rollback removes the created snapshot.",
+      "Scope": "Current user \u00B7 local DPAPI",
+      "Risk": "Low \u00B7 reversible snapshot",
+      "Restart": "Immediate",
+      "Source": "ConfigurationSnapshots \u002B PowerAction",
+      "Reversible": true,
+      "RequiresElevation": false
+    },
+    {
+      "Id": "backup.snapshot.restore",
+      "Name": "Restore safe HKCU preferences from snapshot",
+      "Center": "Restore",
+      "Description": "Restore safe reversible HKCU preference toggles captured inside a DPAPI configuration snapshot, backing up prior live states for rollback.",
+      "Scope": "Current user \u00B7 HKCU preferences",
+      "Risk": "Low \u00B7 reversible restore",
+      "Restart": "Immediate",
+      "Source": "ConfigurationSnapshots \u002B RegistryAction",
+      "Reversible": true,
+      "RequiresElevation": false
+    },
+    {
+      "Id": "application.config.repair",
+      "Name": "Repair \u0026 normalize application preferences",
+      "Center": "Application Health",
+      "Description": "Inspect local theme, goal, mode, language, and Memory Guard settings in SQLite and repair any corrupt or out-of-range values with full rollback.",
+      "Scope": "Current user \u00B7 SQLite Settings",
+      "Risk": "Low \u00B7 reversible repair",
+      "Restart": "Immediate",
+      "Source": "HyperBoostX Journal (Settings)",
+      "Reversible": true,
+      "RequiresElevation": false
+    },
+    {
+      "Id": "debloat.exclusion.toggle",
+      "Name": "Toggle protected application exclusion (DPAPI)",
+      "Center": "Apps",
+      "Description": "Add or remove an application exclusion entry in local DPAPI DebloatPolicy with read-back verification and rollback.",
+      "Scope": "Current user \u00B7 DPAPI DocumentStore",
+      "Risk": "Low \u00B7 reversible preference",
+      "Restart": "Immediate",
+      "Source": "DebloatPolicy (DPAPI)",
+      "Reversible": true,
+      "RequiresElevation": false
+    },
+    {
+      "Id": "memory.guard.policy.apply",
+      "Name": "Apply Smart Memory Guard policy \u0026 thresholds",
+      "Center": "Optimize",
+      "Description": "Update Smart Memory Guard monitoring toggle, alert threshold (60\u201398%), and cooldown (1\u201360 min) in SQLite with rollback to prior values.",
+      "Scope": "Current user \u00B7 SQLite Settings",
+      "Risk": "Low \u00B7 reversible policy",
+      "Restart": "Immediate",
+      "Source": "HyperBoostX Journal (Memory Guard)",
+      "Reversible": true,
+      "RequiresElevation": false
+    },
+    {
+      "Id": "settings.preferences.apply",
+      "Name": "Apply validated HyperBoostX UI preferences",
+      "Center": "Settings",
+      "Description": "Update theme, goal, detail mode, language, and sidebar state atomically in SQLite with full prior-preference rollback.",
+      "Scope": "Current user \u00B7 SQLite Settings",
+      "Risk": "Low \u00B7 reversible preference",
+      "Restart": "Immediate",
+      "Source": "HyperBoostX Journal (Settings)",
+      "Reversible": true,
+      "RequiresElevation": false
+    },
+    {
+      "Id": "notifications.state.mark_read",
+      "Name": "Mark persisted notification read/unread (DPAPI)",
+      "Center": "Notifications",
+      "Description": "Update read status of a persisted DPAPI notification event with read-back verification and rollback to prior unread/read state.",
+      "Scope": "Current user \u00B7 DPAPI Notifications",
+      "Risk": "Low \u00B7 reversible state",
+      "Restart": "Immediate",
+      "Source": "Notifications (DPAPI DocumentStore)",
+      "Reversible": true,
+      "RequiresElevation": false
+    },
+    {
+      "Id": "trust.integrity.audit_repair",
+      "Name": "Verify manifests \u0026 refresh trusted SQLite backup",
+      "Center": "License Center",
+      "Description": "Verify script backend SHA-256 manifest, run SQLite quick_check, and refresh the local SQLite integrity backup safely.",
+      "Scope": "Current user \u00B7 Trust Center",
+      "Risk": "Low \u00B7 safe trust remediation",
+      "Restart": "Immediate",
+      "Source": "Trust Center \u002B SecureScriptRunner \u002B SQLite",
       "Reversible": true,
       "RequiresElevation": false
     }

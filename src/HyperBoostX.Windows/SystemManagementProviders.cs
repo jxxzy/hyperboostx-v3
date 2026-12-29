@@ -364,6 +364,8 @@ public static class SystemManagementProviders
             facts.Add(new("SBOM (CycloneDX)", "Not present beside current executable (distributed as dist/SBOM.cdx.json and docs/SBOM.cdx.json in release packages)", baseDir, "Unavailable", "Unavailable"));
         }
         facts.Add(new("SQLite integrity", runtime.Journal.IntegrityCheck(), "PRAGMA quick_check", "Direct", "Available"));
+        var scriptOk = runtime.Scripts.ValidateManifestIntegrity(out var scriptIssues);
+        facts.Add(new("Script backend allowlist & SHA-256", scriptOk ? $"{ScriptAllowlistCatalog.All.Count} allowlisted PS1 scripts verified against script-backend-manifest.json" : $"{scriptIssues.Count} issue(s): {string.Join("; ", scriptIssues.Take(3))}", "SecureScriptRunner", scriptOk ? "Verified" : "Warning", scriptOk ? "Available" : "Limited"));
         facts.Add(new("Plugin execution policy", "Fail-closed: manifest/hash/permission review only; untrusted assemblies are never loaded", "PluginManifestInspection", "Direct", "Available"));
         facts.Add(new("Certificate revocation status", "Unavailable: local offline WinVerifyTrust inspection only; online CRL/OCSP revocation feeds are not queried.", "ReleasePackageInspection", "Unavailable", "Unavailable"));
         facts.Add(new("Data sharing & credential boundary", "Local-only by default; credentials protected with DPAPI CurrentUser; explicit user consent required before AI or Discord webhook requests.", "PRIVACY.md / SafetyGuard", "Direct", "Available"));

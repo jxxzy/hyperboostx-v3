@@ -61,6 +61,7 @@ public sealed class ActionEngine
             throw new HbxException("HBX-ACTION-0003: Preview expired. Scan and review again.");
         var p=pending.Preview; var action=Get(p.ActionId); _safety.Check(action,p.Target);
         using var gate=_journal.Acquire(); // Cross-process, covers preview recheck, backup, mutation and verification.
+        using var docScope=_journal.BeginActionLockScope();
         var current=await action.ReadAsync(p.Target,token);
         if(current!=p.Before) throw new HbxException("HBX-ACTION-0004: State changed after preview. Nothing was applied.");
         var c=new Change { ActionId=p.ActionId,Target=p.Target,Before=current,Desired=p.Desired,Owner=_owner,Session=session??Guid.NewGuid().ToString("N") };
@@ -107,7 +108,7 @@ public sealed class ActionEngine
     public async Task<Change> RollbackAsync(string id,bool consent,CancellationToken token)
     {
         if(!consent) throw new HbxException("HBX-RESTORE-0003: Restore requires explicit approval.");
-        using var gate=_journal.Acquire();var c=_journal.Find(id);
+        using var gate=_journal.Acquire();using var docScope=_journal.BeginActionLockScope();var c=_journal.Find(id);
         if(c.Owner!=_owner) throw new HbxException("HBX-RESTORE-0004: This record belongs to a different machine or Windows user.");
         if(!c.Recoverable) throw new HbxException("HBX-RESTORE-0005: This record does not require rollback.");
         var action=Get(c.ActionId);action.ValidateRestore(c.Target,c.Before);

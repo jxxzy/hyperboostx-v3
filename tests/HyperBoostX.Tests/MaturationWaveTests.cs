@@ -97,7 +97,7 @@ public sealed class MaturationWaveTests
             var rt = new Runtime(dir);
             var report = await SystemManagementProviders.RunUnifiedTrustAuditAsync(rt, CancellationToken.None);
             Assert.Equal("Trust Center", report.Center);
-            Assert.Contains(report.Facts, f => f.Name == "ActionEngine allowlist" && f.Value.Contains("60 registered", StringComparison.Ordinal));
+            Assert.Contains(report.Facts, f => f.Name == "ActionEngine allowlist" && f.Value.Contains("69 registered", StringComparison.Ordinal));
             Assert.Contains(report.Facts, f => f.Name == "External tool provenance" && f.Value.Contains("21 allowlisted", StringComparison.Ordinal) && f.Value.Contains("0 bundled", StringComparison.Ordinal) && f.Value.Contains("License Required", StringComparison.Ordinal));
             Assert.Contains(report.Facts, f => f.Name == "SQLite integrity" && f.Value.Contains("ok", StringComparison.OrdinalIgnoreCase));
         }

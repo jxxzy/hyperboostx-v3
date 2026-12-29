@@ -141,4 +141,29 @@ public sealed record RouteActionMetadata(
     bool SupportsVerification,
     bool SupportsRollback,
     string UiTest,
-    HonestFeatureStatus HonestStatus);
+    HonestFeatureStatus HonestStatus,
+    string? PrimaryActionId = null,
+    string RollbackClassification = "None",
+    string RemediationCategory = "DIAGNOSTIC_SUBMODULE",
+    bool IsPrimaryNavigation = false);
+
+public sealed record ReadOnlyRouteRemediationEntry(
+    string Route,
+    string RouteName,
+    string Workspace,
+    string RemediationCategory,
+    string TargetSubmodule,
+    string PrimaryCommand,
+    string? ActionId,
+    string Provider,
+    string Justification);
+
+public sealed record ActionRollbackCoverageEntry(
+    string Route,
+    string RouteName,
+    int ActionCount,
+    string PrimaryCommand,
+    string? PrimaryActionId,
+    bool SupportsRollback,
+    string RollbackClassification,
+    string RollbackMechanism);

@@ -13,21 +13,20 @@
     "unsupportedSubfeatures": 0,
     "maturityCounts": {
       "M0_RouteShell": 1,
-      "M1_RealRead": 53,
-      "M2_RealAnalysis": 223,
-      "M3_RealAction": 3,
-      "M5_ReversibleAction": 5,
-      "M6_CompleteWorkflow": 86
+      "M1_RealRead": 52,
+      "M2_RealAnalysis": 222,
+      "M5_ReversibleAction": 9,
+      "M6_CompleteWorkflow": 87
     },
     "honestStatusCounts": {
-      "COMPLETE_WORKFLOW": 38,
-      "EXTERNAL_QUALIFICATION_REQUIRED": 16,
+      "COMPLETE_WORKFLOW": 32,
+      "EXTERNAL_QUALIFICATION_REQUIRED": 17,
       "IMPORTED_EVIDENCE_ONLY": 4,
       "NOT_IMPLEMENTED": 1,
       "OFFICIAL_HANDOFF_ONLY": 6,
-      "REAL_ANALYSIS": 223,
-      "REAL_READ_ONLY": 35,
-      "REVERSIBLE_WORKFLOW": 48
+      "REAL_ANALYSIS": 222,
+      "REAL_READ_ONLY": 34,
+      "REVERSIBLE_WORKFLOW": 55
     },
     "routesWithHiddenLimitedSubfeatures": [
       "AI Provider Center",
@@ -125,28 +124,29 @@
         {
           "Id": "ui.command-center.dashboard.storage-health-004",
           "Name": "Storage health",
-          "Provider": "DriveInfo \u002B SystemHealthScore",
-          "Command": "ScanCommand",
-          "ReadOnly": true,
-          "ActionId": null,
-          "RequiredPermission": "Standard user (read-only)",
+          "Provider": "DriveInfo \u002B SystemHealthScore \u002B ApplicationSnapshotCreateAction",
+          "Command": "CreateDashboardSnapshotCommand / ScanCommand",
+          "ReadOnly": false,
+          "ActionId": "application.snapshot.create",
+          "RequiredPermission": "Current user (explicit preview \u0026 approval)",
           "SupportedWindows": "Windows 10/11 x64; provider availability observed at runtime",
-          "Verification": "Fixed-volume capacity and 5 GiB threshold observations.",
-          "Recovery": "Read-only; no Windows mutation performed; unavailable providers reported explicitly.",
+          "Verification": "Measures fixed-volume storage headroom and captures DPAPI baseline configuration snapshots with rollback.",
+          "Recovery": "ActionEngine DPAPI backup, read-back verification, and conflict-aware rollback.",
           "Evidence": {
-            "VerificationMethod": "Fixed-volume capacity and 5 GiB threshold observations.",
+            "VerificationMethod": "Measures fixed-volume storage headroom and captures DPAPI baseline configuration snapshots with rollback.",
             "TestIds": [
-              "ShellTests.HyperBoostScoreProvidesMeasuredSixComponentScan"
+              "ShellTests.HyperBoostScoreProvidesMeasuredSixComponentScan",
+              "WorkflowMaturationTests.NewReversibleWorkflowActionsExecutePreviewApplyVerifyAndRollback"
             ],
             "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
             "VerifiedAt": null
           },
           "Status": "Implemented",
-          "Handler": "SystemHealthScore.MeasureAsync / Diagnostics.Drives",
+          "Handler": "ApplicationSnapshotCreateAction / SystemHealthScore.MeasureAsync",
           "Limitation": null,
-          "Capability": "EmbeddedNativeReady",
-          "Maturity": "M2_RealAnalysis",
-          "HonestStatus": "REAL_ANALYSIS"
+          "Capability": "EmbeddedWithRollback",
+          "Maturity": "M6_CompleteWorkflow",
+          "HonestStatus": "REVERSIBLE_WORKFLOW"
         }
       ],
       "Limitation": "Live CPU, physical memory and network readings are available. GPU sensors and a readiness score are not provided by a validated source.",
@@ -156,13 +156,14 @@
           "TelemetryBenchmarkTests.WindowsTelemetryReportsMeasuredMemoryAndBoundedCpu",
           "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations",
           "EnhancementsTests.GpuTelemetryClassifiesVendorsAndParsesNvidiaSmiWithoutFabrication",
-          "ShellTests.HyperBoostScoreProvidesMeasuredSixComponentScan"
+          "ShellTests.HyperBoostScoreProvidesMeasuredSixComponentScan",
+          "WorkflowMaturationTests.NewReversibleWorkflowActionsExecutePreviewApplyVerifyAndRollback"
         ],
         "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
         "VerifiedAt": null
       },
-      "Maturity": "M2_RealAnalysis",
-      "HonestStatus": "REAL_ANALYSIS",
+      "Maturity": "M6_CompleteWorkflow",
+      "HonestStatus": "REVERSIBLE_WORKFLOW",
       "HasLimitedSubfeatures": false
     },
     {
@@ -703,27 +704,28 @@
         {
           "Id": "ui.command-center.activity-notifications.alerts-002",
           "Name": "Alerts",
-          "Provider": "Notifications (DPAPI local history)",
-          "Command": "MarkNotificationReadCommand / MarkAllNotificationsReadCommand / ClearNotificationFiltersCommand",
+          "Provider": "Notifications \u002B NotificationMarkReadAction",
+          "Command": "MarkNotificationReadCommand / MarkNotificationUnreadCommand / MarkAllNotificationsReadCommand / ClearNotificationFiltersCommand",
           "ReadOnly": false,
-          "ActionId": null,
+          "ActionId": "notifications.state.mark_read",
           "RequiredPermission": "Current user (explicit preview \u0026 approval)",
           "SupportedWindows": "Windows 10/11 x64; provider availability observed at runtime",
-          "Verification": "Persisted severity, unread filter, search, detail view, deduplication, and mark-read.",
+          "Verification": "Persisted severity, unread filter, search, detail view, deduplication, and reversible ActionEngine mark-read/unread workflow.",
           "Recovery": "Encrypted local DPAPI DocumentStore / SQLite state; reversible without mutating Windows.",
           "Evidence": {
-            "VerificationMethod": "Persisted severity, unread filter, search, detail view, deduplication, and mark-read.",
+            "VerificationMethod": "Persisted severity, unread filter, search, detail view, deduplication, and reversible ActionEngine mark-read/unread workflow.",
             "TestIds": [
-              "LimitedRoutesMaturationTests.ActivityNotificationsSupportsFilterMarkReadDetailClearAndRedactedExport"
+              "LimitedRoutesMaturationTests.ActivityNotificationsSupportsFilterMarkReadDetailClearAndRedactedExport",
+              "WorkflowMaturationTests.NewReversibleWorkflowActionsExecutePreviewApplyVerifyAndRollback"
             ],
             "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
             "VerifiedAt": null
           },
           "Status": "Limited",
-          "Handler": "Notifications.MarkRead / Notifications.RecordDedupedLocal",
+          "Handler": "NotificationMarkReadAction / Notifications.RecordDedupedLocal",
           "Limitation": "Route remains Limited pending broader notice sources and full UI qualification.",
-          "Capability": "EmbeddedNativeReady",
-          "Maturity": "M3_RealAction",
+          "Capability": "EmbeddedWithRollback",
+          "Maturity": "M5_ReversibleAction",
           "HonestStatus": "EXTERNAL_QUALIFICATION_REQUIRED"
         },
         {
@@ -786,7 +788,7 @@
         "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
         "VerifiedAt": null
       },
-      "Maturity": "M3_RealAction",
+      "Maturity": "M5_ReversibleAction",
       "HonestStatus": "EXTERNAL_QUALIFICATION_REQUIRED",
       "HasLimitedSubfeatures": true
     },
@@ -951,14 +953,14 @@
           "Name": "NVIDIA BYOK",
           "Provider": "NvidiaProvider \u002B DocumentStore (DPAPI)",
           "Command": "TestAiCommand / ClearAiSecretCommand",
-          "ReadOnly": false,
+          "ReadOnly": true,
           "ActionId": null,
-          "RequiredPermission": "Current user (explicit preview \u0026 approval)",
+          "RequiredPermission": "Standard user (read-only)",
           "SupportedWindows": "Windows 10/11 x64; provider availability observed at runtime",
-          "Verification": "DPAPI-encrypted API key storage, HTTPS endpoint validation, and explicit consent.",
-          "Recovery": "Encrypted local DPAPI DocumentStore / SQLite state; reversible without mutating Windows.",
+          "Verification": "DPAPI-encrypted API key storage, HTTPS endpoint validation, and explicit consent without reversible Windows mutation.",
+          "Recovery": "Read-only; no Windows mutation performed; unavailable providers reported explicitly.",
           "Evidence": {
-            "VerificationMethod": "DPAPI-encrypted API key storage, HTTPS endpoint validation, and explicit consent.",
+            "VerificationMethod": "DPAPI-encrypted API key storage, HTTPS endpoint validation, and explicit consent without reversible Windows mutation.",
             "TestIds": [
               "IntegrationProviderTests.UnsafeProviderEndpointsAreRejected"
             ],
@@ -969,8 +971,8 @@
           "Handler": "ShellViewModel.SaveAiSecret / NvidiaProvider.AdviseAsync",
           "Limitation": null,
           "Capability": "EmbeddedNativeReady",
-          "Maturity": "M6_CompleteWorkflow",
-          "HonestStatus": "COMPLETE_WORKFLOW"
+          "Maturity": "M2_RealAnalysis",
+          "HonestStatus": "REAL_ANALYSIS"
         },
         {
           "Id": "ui.ai-intelligence.ai-provider-center.model-discovery-003",
@@ -1033,7 +1035,7 @@
         "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
         "VerifiedAt": null
       },
-      "Maturity": "M6_CompleteWorkflow",
+      "Maturity": "M2_RealAnalysis",
       "HonestStatus": "REAL_ANALYSIS",
       "HasLimitedSubfeatures": true
     },
@@ -2114,28 +2116,29 @@
         {
           "Id": "ui.optimization.smart-memory-guard.thresholds-001",
           "Name": "Thresholds",
-          "Provider": "LiveTelemetryViewModel \u002B SQLite Settings",
-          "Command": "MemoryGuardEnabled / MemoryGuardThreshold",
+          "Provider": "LiveTelemetryViewModel \u002B MemoryGuardPolicyAction",
+          "Command": "MemoryGuardEnabled / MemoryGuardThreshold / MemoryGuardCooldownMinutes / ResetMemoryGuardPolicyCommand",
           "ReadOnly": false,
-          "ActionId": null,
+          "ActionId": "memory.guard.policy.apply",
           "RequiredPermission": "Current user (explicit preview \u0026 approval)",
           "SupportedWindows": "Windows 10/11 x64; provider availability observed at runtime",
-          "Verification": "Persisted 60\u201398% RAM pressure threshold without automatic RAM purging.",
-          "Recovery": "Encrypted local DPAPI DocumentStore / SQLite state; reversible without mutating Windows.",
+          "Verification": "Reversible ActionEngine policy transaction updating Memory Guard toggle, 60\u201398% RAM threshold, and 1\u201360m cooldown.",
+          "Recovery": "ActionEngine DPAPI backup, read-back verification, and conflict-aware rollback.",
           "Evidence": {
-            "VerificationMethod": "Persisted 60\u201398% RAM pressure threshold without automatic RAM purging.",
+            "VerificationMethod": "Reversible ActionEngine policy transaction updating Memory Guard toggle, 60\u201398% RAM threshold, and 1\u201360m cooldown.",
             "TestIds": [
-              "EnhancementsTests.ShellExposesCommandPaletteProfilesAndNewRouteWorkflows"
+              "EnhancementsTests.ShellExposesCommandPaletteProfilesAndNewRouteWorkflows",
+              "WorkflowMaturationTests.NewReversibleWorkflowActionsExecutePreviewApplyVerifyAndRollback"
             ],
             "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
             "VerifiedAt": null
           },
           "Status": "Implemented",
-          "Handler": "LiveTelemetryViewModel.MemoryGuardThreshold",
+          "Handler": "MemoryGuardPolicyAction / LiveTelemetryViewModel.MemoryGuardThreshold",
           "Limitation": null,
-          "Capability": "EmbeddedNativeReady",
+          "Capability": "EmbeddedWithRollback",
           "Maturity": "M6_CompleteWorkflow",
-          "HonestStatus": "COMPLETE_WORKFLOW"
+          "HonestStatus": "REVERSIBLE_WORKFLOW"
         },
         {
           "Id": "ui.optimization.smart-memory-guard.process-exclusions-002",
@@ -2247,6 +2250,7 @@
         "VerificationMethod": "Verified via concrete provider/behavioral tests and route subfeature contracts.",
         "TestIds": [
           "EnhancementsTests.ShellExposesCommandPaletteProfilesAndNewRouteWorkflows",
+          "WorkflowMaturationTests.NewReversibleWorkflowActionsExecutePreviewApplyVerifyAndRollback",
           "WorkflowMaturationTests.ShellViewModelExposesHonestBehaviorBadgesExclusionsAndSafeRecoveryMode",
           "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations",
           "MasterFeatureAcceptanceTests.HighMemoryProcessScanAndAudioDjDetectionReturnReadOnlyEvidence"
@@ -2255,7 +2259,7 @@
         "VerifiedAt": null
       },
       "Maturity": "M6_CompleteWorkflow",
-      "HonestStatus": "COMPLETE_WORKFLOW",
+      "HonestStatus": "REVERSIBLE_WORKFLOW",
       "HasLimitedSubfeatures": false
     },
     {
@@ -2879,15 +2883,15 @@
           "Id": "ui.gaming.game-library.manual-game-007",
           "Name": "Manual game",
           "Provider": "GameLibrary (DPAPI DocumentStore)",
-          "Command": "AddGameCommand / RenameGameCommand / RemoveGameCommand",
+          "Command": "AddGameCommand / RenameGameCommand / RemoveGameCommand / UndoLastGameLibraryChangeCommand",
           "ReadOnly": false,
           "ActionId": null,
           "RequiredPermission": "Current user (explicit preview \u0026 approval)",
           "SupportedWindows": "Windows 10/11 x64; provider availability observed at runtime",
-          "Verification": "Validates existing direct .exe, blocks duplicates, persists encrypted profile.",
+          "Verification": "Validates existing direct .exe, blocks duplicates, persists encrypted profile, and supports local undo.",
           "Recovery": "Encrypted local DPAPI DocumentStore / SQLite state; reversible without mutating Windows.",
           "Evidence": {
-            "VerificationMethod": "Validates existing direct .exe, blocks duplicates, persists encrypted profile.",
+            "VerificationMethod": "Validates existing direct .exe, blocks duplicates, persists encrypted profile, and supports local undo.",
             "TestIds": [
               "MasterFeatureAcceptanceTests.GameLibraryRenameUpdatesDisplayNameAndValidatesInput"
             ],
@@ -2895,7 +2899,7 @@
             "VerifiedAt": null
           },
           "Status": "Implemented",
-          "Handler": "GameLibrary.Add / Rename / Remove",
+          "Handler": "GameLibrary.Add / Rename / Remove / RemoveLastAdded",
           "Limitation": null,
           "Capability": "EmbeddedNativeReady",
           "Maturity": "M6_CompleteWorkflow",
@@ -3338,14 +3342,14 @@
           "Name": "Session history",
           "Provider": "DocumentStore (frame-capture-history) \u002B PresentMonCapture",
           "Command": "RefreshCaptureProcessesCommand / StopFrameCaptureCommand",
-          "ReadOnly": false,
+          "ReadOnly": true,
           "ActionId": null,
-          "RequiredPermission": "Current user (explicit preview \u0026 approval)",
+          "RequiredPermission": "Standard user (read-only)",
           "SupportedWindows": "Windows 10/11 x64; provider availability observed at runtime",
-          "Verification": "Persists capture session provenance, status, and interrupted-restart recovery records.",
+          "Verification": "Persists capture session provenance, status, and interrupted-restart recovery records without mutating Windows.",
           "Recovery": "Encrypted local DPAPI DocumentStore / SQLite state; reversible without mutating Windows.",
           "Evidence": {
-            "VerificationMethod": "Persists capture session provenance, status, and interrupted-restart recovery records.",
+            "VerificationMethod": "Persists capture session provenance, status, and interrupted-restart recovery records without mutating Windows.",
             "TestIds": [
               "LimitedRoutesMaturationTests.PresentMonCaptureHandlesMissingExePidMismatchExitCorruptCsvCancelAndRestartRecovery"
             ],
@@ -3356,8 +3360,8 @@
           "Handler": "PresentMonCapture / LegacyFeaturesViewModel",
           "Limitation": "Live capture sessions remain pending external PresentMon.exe host testing.",
           "Capability": "EmbeddedNativeReady",
-          "Maturity": "M3_RealAction",
-          "HonestStatus": "EXTERNAL_QUALIFICATION_REQUIRED"
+          "Maturity": "M1_RealRead",
+          "HonestStatus": "REAL_READ_ONLY"
         }
       ],
       "Limitation": "Supports imported frametime CSV analysis (Stutter Analyzer) and user-reported FPS logging. Live PresentMon/ETW frame capture is unavailable.",
@@ -3367,7 +3371,7 @@
         "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
         "VerifiedAt": null
       },
-      "Maturity": "M3_RealAction",
+      "Maturity": "M1_RealRead",
       "HonestStatus": "EXTERNAL_QUALIFICATION_REQUIRED",
       "HasLimitedSubfeatures": true
     },
@@ -5972,25 +5976,26 @@
         {
           "Id": "ui.windows.scheduled-tasks.restore-005",
           "Name": "Restore",
-          "Provider": "WindowsScheduledTaskAction \u002B ActionEngine",
-          "Command": "RollbackCommand / PreviewEnableTaskCommand",
+          "Provider": "WindowsScheduledTaskRestoreXmlAction \u002B WindowsScheduledTaskAction \u002B ActionEngine",
+          "Command": "RestoreSelectedTaskXmlCommand / RollbackCommand / PreviewEnableTaskCommand",
           "ReadOnly": false,
-          "ActionId": "windows.task.enable",
-          "RequiredPermission": "Administrator (UAC via PrivilegedWorkerClient)",
+          "ActionId": "windows.task.restore_xml",
+          "RequiredPermission": "Current user (explicit preview \u0026 approval)",
           "SupportedWindows": "Windows 10/11 x64; provider availability observed at runtime",
-          "Verification": "Conflict-aware rollback restores prior task enabled state.",
+          "Verification": "Reversible Task Scheduler 2.0 XML restore with SHA-256 backup and prior enabled-state rollback.",
           "Recovery": "Elevated worker preview, DPAPI backup, read-back verification, and rollback (VM qualification pending).",
           "Evidence": {
-            "VerificationMethod": "Conflict-aware rollback restores prior task enabled state.",
+            "VerificationMethod": "Reversible Task Scheduler 2.0 XML restore with SHA-256 backup and prior enabled-state rollback.",
             "TestIds": [
-              "LimitedRoutesMaturationTests.WindowsServicesAndTasksEnforceProtectedGuardsAndElevationBoundary"
+              "LimitedRoutesMaturationTests.WindowsServicesAndTasksEnforceProtectedGuardsAndElevationBoundary",
+              "WorkflowMaturationTests.WindowsScheduledTaskRestoreXmlValidatesAndRejectsProtectedTasks"
             ],
             "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
             "VerifiedAt": null
           },
           "Status": "Limited",
-          "Handler": "WindowsScheduledTaskAction / ActionEngine.RollbackAsync",
-          "Limitation": "Elevated rollback verification requires a disposable Windows VM.",
+          "Handler": "WindowsScheduledTaskRestoreXmlAction / ActionEngine.RollbackAsync",
+          "Limitation": "Elevated XML restore/rollback verification requires a disposable Windows VM.",
           "Capability": "PermissionRequired",
           "Maturity": "M5_ReversibleAction",
           "HonestStatus": "EXTERNAL_QUALIFICATION_REQUIRED"
@@ -6094,27 +6099,28 @@
         {
           "Id": "ui.windows.debloat-center.exclusions-004",
           "Name": "Exclusions",
-          "Provider": "DebloatPolicy \u002B DocumentStore",
-          "Command": "AddDebloatExclusionCommand / RemoveDebloatExclusionCommand / ExcludeSelectedAppCommand",
+          "Provider": "DebloatPolicy \u002B DebloatExclusionToggleAction \u002B DocumentStore",
+          "Command": "AddDebloatExclusionCommand / RemoveDebloatExclusionCommand / ExcludeSelectedAppCommand / ScanDebloatLeftoversCommand",
           "ReadOnly": false,
-          "ActionId": null,
+          "ActionId": "debloat.exclusion.toggle",
           "RequiredPermission": "Current user (explicit preview \u0026 approval)",
           "SupportedWindows": "Windows 10/11 x64; provider availability observed at runtime",
-          "Verification": "DPAPI-persisted user exclusions plus built-in essential/security/driver app protection.",
+          "Verification": "DPAPI-persisted user exclusions via reversible ActionEngine workflow plus built-in essential/security/driver app protection.",
           "Recovery": "Encrypted local DPAPI DocumentStore / SQLite state; reversible without mutating Windows.",
           "Evidence": {
-            "VerificationMethod": "DPAPI-persisted user exclusions plus built-in essential/security/driver app protection.",
+            "VerificationMethod": "DPAPI-persisted user exclusions via reversible ActionEngine workflow plus built-in essential/security/driver app protection.",
             "TestIds": [
-              "LimitedRoutesMaturationTests.DebloatClassificationExclusionsAndDependencyPreviewWorkHonesty"
+              "LimitedRoutesMaturationTests.DebloatClassificationExclusionsAndDependencyPreviewWorkHonesty",
+              "WorkflowMaturationTests.NewReversibleWorkflowActionsExecutePreviewApplyVerifyAndRollback"
             ],
             "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
             "VerifiedAt": null
           },
           "Status": "Limited",
-          "Handler": "DebloatPolicy / DocumentStore",
+          "Handler": "DebloatExclusionToggleAction / DebloatPolicy",
           "Limitation": "Preserves user exclusions cleanly.",
-          "Capability": "EmbeddedNativeReady",
-          "Maturity": "M3_RealAction",
+          "Capability": "EmbeddedWithRollback",
+          "Maturity": "M5_ReversibleAction",
           "HonestStatus": "EXTERNAL_QUALIFICATION_REQUIRED"
         },
         {
@@ -6152,7 +6158,7 @@
         "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
         "VerifiedAt": null
       },
-      "Maturity": "M3_RealAction",
+      "Maturity": "M5_ReversibleAction",
       "HonestStatus": "EXTERNAL_QUALIFICATION_REQUIRED",
       "HasLimitedSubfeatures": true
     },
@@ -6365,28 +6371,29 @@
         {
           "Id": "ui.windows.repair-troubleshooting.update-diagnostics-004",
           "Name": "Update diagnostics",
-          "Provider": "StorageAndCreatorDiagnostics.AnalyzeErrorCode \u002B WindowsOperations",
-          "Command": "AnalyzeErrorCodeCommand / ScanSystemEventsCommand",
-          "ReadOnly": true,
-          "ActionId": null,
-          "RequiredPermission": "Standard user (read-only)",
+          "Provider": "WindowsOperations \u002B DnsCacheFlushAction \u002B StorageAndCreatorDiagnostics",
+          "Command": "FlushDnsCacheCommand / AnalyzeErrorCodeCommand / RunNetworkResetPreviewCommand",
+          "ReadOnly": false,
+          "ActionId": "network.dns.flush_cache",
+          "RequiredPermission": "Current user (explicit preview \u0026 approval)",
           "SupportedWindows": "Windows 10/11 x64; provider availability observed at runtime",
-          "Verification": "Offline Windows/HBX error-code analyzer plus bounded read-only CBS.log tail correlation.",
-          "Recovery": "Read-only; no Windows mutation performed; unavailable providers reported explicitly.",
+          "Verification": "Executes safe Win32 dnsapi.dll DNS resolver cache flush with journaled backup/verification alongside offline error-code and CBS.log correlation.",
+          "Recovery": "Encrypted local DPAPI DocumentStore / SQLite state; reversible without mutating Windows.",
           "Evidence": {
-            "VerificationMethod": "Offline Windows/HBX error-code analyzer plus bounded read-only CBS.log tail correlation.",
+            "VerificationMethod": "Executes safe Win32 dnsapi.dll DNS resolver cache flush with journaled backup/verification alongside offline error-code and CBS.log correlation.",
             "TestIds": [
-              "LimitedRoutesMaturationTests.RepairExitCodeInterpreterAndCbsTailCorrelationWorkOnFixtures"
+              "LimitedRoutesMaturationTests.RepairExitCodeInterpreterAndCbsTailCorrelationWorkOnFixtures",
+              "WorkflowMaturationTests.DuplicateQuarantineBlocksSystemAndExecutableFilesAndSafeRemediationsRunCleanly"
             ],
             "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
             "VerifiedAt": null
           },
           "Status": "Limited",
-          "Handler": "StorageAndCreatorDiagnostics.AnalyzeErrorCode / WindowsOperations.ReadCbsTailSummary",
-          "Limitation": "Read-only diagnostics; elevated component repair requires VM verification.",
-          "Capability": "EmbeddedReadOnly",
-          "Maturity": "M1_RealRead",
-          "HonestStatus": "REAL_READ_ONLY"
+          "Handler": "DnsCacheFlushAction / StorageAndCreatorDiagnostics.AnalyzeErrorCode / WindowsOperations.ReadCbsTailSummary",
+          "Limitation": "Read-only diagnostics and safe DNS cache flush available; elevated component store repair requires VM verification.",
+          "Capability": "EmbeddedWithRollback",
+          "Maturity": "M5_ReversibleAction",
+          "HonestStatus": "EXTERNAL_QUALIFICATION_REQUIRED"
         },
         {
           "Id": "ui.windows.repair-troubleshooting.event-logs-005",
@@ -6422,7 +6429,7 @@
         "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
         "VerifiedAt": null
       },
-      "Maturity": "M1_RealRead",
+      "Maturity": "M5_ReversibleAction",
       "HonestStatus": "EXTERNAL_QUALIFICATION_REQUIRED",
       "HasLimitedSubfeatures": true
     },
@@ -6577,7 +6584,7 @@
             "VerificationMethod": "Queries NTFS/ReFS TRIM status and provides reversible Windows Storage Sense temporary-file policy toggle with backup \u0026 rollback.",
             "TestIds": [
               "IntegrationProviderTests.DriveDiagnosticsReturnsMediaVolumeScheduleAndTrimEvidenceWithoutMutation",
-              "WorkflowMaturationTests.RuntimeRegistersAll60TypedActionsWhileKeepingWorkerElevatedOnly"
+              "WorkflowMaturationTests.RuntimeRegistersAll69TypedActionsWhileKeepingWorkerElevatedOnly"
             ],
             "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
             "VerifiedAt": null
@@ -6596,7 +6603,7 @@
         "TestIds": [
           "IntegrationProviderTests.DriveDiagnosticsReturnsMediaVolumeScheduleAndTrimEvidenceWithoutMutation",
           "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations",
-          "WorkflowMaturationTests.RuntimeRegistersAll60TypedActionsWhileKeepingWorkerElevatedOnly"
+          "WorkflowMaturationTests.RuntimeRegistersAll69TypedActionsWhileKeepingWorkerElevatedOnly"
         ],
         "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
         "VerifiedAt": null
@@ -8362,28 +8369,29 @@
         {
           "Id": "ui.privacy-security.trust-center.permissions-001",
           "Name": "Permissions",
-          "Provider": "SystemManagementProviders.RunUnifiedTrustAuditAsync",
-          "Command": "RunTrustAuditCommand",
-          "ReadOnly": true,
-          "ActionId": null,
-          "RequiredPermission": "Standard user (read-only)",
+          "Provider": "SystemManagementProviders.RunUnifiedTrustAuditAsync \u002B TrustIntegrityAuditRepairAction",
+          "Command": "RunTrustIntegrityRepairCommand / RunTrustAuditCommand / RunScriptVerifyHashesCommand",
+          "ReadOnly": false,
+          "ActionId": "trust.integrity.audit_repair",
+          "RequiredPermission": "Current user (explicit preview \u0026 approval)",
           "SupportedWindows": "Windows 10/11 x64; provider availability observed at runtime",
-          "Verification": "Audits 60 registered ActionIds, 0 arbitrary shell/registry endpoints, and fail-closed plugin policy.",
-          "Recovery": "Read-only; no Windows mutation performed; unavailable providers reported explicitly.",
+          "Verification": "Audits 69 registered ActionIds, 0 arbitrary shell/registry endpoints, script backend SHA-256 manifest, and runs reversible SQLite backup/integrity repair.",
+          "Recovery": "Encrypted local DPAPI DocumentStore / SQLite state; reversible without mutating Windows.",
           "Evidence": {
-            "VerificationMethod": "Audits 60 registered ActionIds, 0 arbitrary shell/registry endpoints, and fail-closed plugin policy.",
+            "VerificationMethod": "Audits 69 registered ActionIds, 0 arbitrary shell/registry endpoints, script backend SHA-256 manifest, and runs reversible SQLite backup/integrity repair.",
             "TestIds": [
-              "MaturationWaveTests.TrustAuditReports37ActionIdsAnd21ExternalToolsAndSqliteIntegrity"
+              "MaturationWaveTests.TrustAuditReports37ActionIdsAnd21ExternalToolsAndSqliteIntegrity",
+              "WorkflowMaturationTests.NewReversibleWorkflowActionsExecutePreviewApplyVerifyAndRollback"
             ],
             "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
             "VerifiedAt": null
           },
           "Status": "Limited",
-          "Handler": "SystemManagementProviders.RunUnifiedTrustAuditAsync",
+          "Handler": "TrustIntegrityAuditRepairAction / SystemManagementProviders.RunUnifiedTrustAuditAsync",
           "Limitation": "Online revocation feeds and sandboxed plugin runtime isolation remain unavailable.",
-          "Capability": "EmbeddedReadOnly",
-          "Maturity": "M1_RealRead",
-          "HonestStatus": "REAL_READ_ONLY"
+          "Capability": "EmbeddedWithRollback",
+          "Maturity": "M5_ReversibleAction",
+          "HonestStatus": "EXTERNAL_QUALIFICATION_REQUIRED"
         },
         {
           "Id": "ui.privacy-security.trust-center.signed-components-002",
@@ -8473,7 +8481,7 @@
         "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
         "VerifiedAt": null
       },
-      "Maturity": "M1_RealRead",
+      "Maturity": "M5_ReversibleAction",
       "HonestStatus": "EXTERNAL_QUALIFICATION_REQUIRED",
       "HasLimitedSubfeatures": true
     },
@@ -8565,15 +8573,15 @@
           "Id": "ui.automation.scheduled-automation.pause-004",
           "Name": "Pause",
           "Provider": "AutomationRules.SetEnabled",
-          "Command": "PauseAutomationRuleCommand / RemoveAutomationRuleCommand",
+          "Command": "PauseAutomationRuleCommand / RemoveAutomationRuleCommand / UndoLastAutomationChangeCommand",
           "ReadOnly": false,
           "ActionId": null,
           "RequiredPermission": "Current user (explicit preview \u0026 approval)",
           "SupportedWindows": "Windows 10/11 x64; provider availability observed at runtime",
-          "Verification": "Rules start paused and can be paused or removed immediately.",
+          "Verification": "Rules start paused and can be paused or removed immediately with local undo.",
           "Recovery": "Encrypted local DPAPI DocumentStore / SQLite state; reversible without mutating Windows.",
           "Evidence": {
-            "VerificationMethod": "Rules start paused and can be paused or removed immediately.",
+            "VerificationMethod": "Rules start paused and can be paused or removed immediately with local undo.",
             "TestIds": [
               "EngineTests.AutomationRulesAreOptInAllowlistedDueAndEmergencyStoppable"
             ],
@@ -8581,7 +8589,7 @@
             "VerifiedAt": null
           },
           "Status": "Implemented",
-          "Handler": "AutomationRules.SetEnabled",
+          "Handler": "AutomationRules.SetEnabled / RemoveLastRule",
           "Limitation": null,
           "Capability": "EmbeddedNativeReady",
           "Maturity": "M6_CompleteWorkflow",
@@ -8637,15 +8645,15 @@
           "Id": "ui.automation.task-rule-system.triggers-001",
           "Name": "Triggers",
           "Provider": "AutomationRules (interval/alert triggers)",
-          "Command": "AddAutomationRuleCommand",
+          "Command": "AddAutomationRuleCommand / UndoLastAutomationChangeCommand",
           "ReadOnly": false,
           "ActionId": null,
           "RequiredPermission": "Current user (explicit preview \u0026 approval)",
           "SupportedWindows": "Windows 10/11 x64; provider availability observed at runtime",
-          "Verification": "Bounded interval, MemoryPressureAlert, and ThermalAlert triggers.",
+          "Verification": "Bounded interval, MemoryPressureAlert, and ThermalAlert triggers with local undo.",
           "Recovery": "Encrypted local DPAPI DocumentStore / SQLite state; reversible without mutating Windows.",
           "Evidence": {
-            "VerificationMethod": "Bounded interval, MemoryPressureAlert, and ThermalAlert triggers.",
+            "VerificationMethod": "Bounded interval, MemoryPressureAlert, and ThermalAlert triggers with local undo.",
             "TestIds": [
               "EngineTests.AutomationRulesAreOptInAllowlistedDueAndEmergencyStoppable"
             ],
@@ -8653,7 +8661,7 @@
             "VerifiedAt": null
           },
           "Status": "Implemented",
-          "Handler": "AutomationRules.Add",
+          "Handler": "AutomationRules.Add / RemoveLastRule",
           "Limitation": null,
           "Capability": "EmbeddedNativeReady",
           "Maturity": "M6_CompleteWorkflow",
@@ -8786,28 +8794,29 @@
         {
           "Id": "ui.backup-recovery.backup-snapshot-center.registry-001",
           "Name": "Registry",
-          "Provider": "ConfigurationSnapshots",
-          "Command": "CreateSnapshotCommand / CompareSnapshotCommand",
+          "Provider": "ConfigurationSnapshots \u002B BackupSnapshotRestoreAction",
+          "Command": "RestoreSnapshotCommand / CreateSnapshotCommand / CompareSnapshotCommand",
           "ReadOnly": false,
-          "ActionId": null,
+          "ActionId": "backup.snapshot.restore",
           "RequiredPermission": "Current user (explicit preview \u0026 approval)",
           "SupportedWindows": "Windows 10/11 x64; provider availability observed at runtime",
-          "Verification": "Captures HKCU managed registry states in DPAPI snapshot and diffs live state.",
-          "Recovery": "Encrypted local DPAPI DocumentStore / SQLite state; reversible without mutating Windows.",
+          "Verification": "Captures HKCU managed registry states in DPAPI snapshot, diffs live state, and restores safe toggles with rollback.",
+          "Recovery": "ActionEngine DPAPI backup, read-back verification, and conflict-aware rollback.",
           "Evidence": {
-            "VerificationMethod": "Captures HKCU managed registry states in DPAPI snapshot and diffs live state.",
+            "VerificationMethod": "Captures HKCU managed registry states in DPAPI snapshot, diffs live state, and restores safe toggles with rollback.",
             "TestIds": [
-              "MasterFeatureAcceptanceTests.ConfigurationSnapshotsPersistAndDiffAgainstLiveState"
+              "MasterFeatureAcceptanceTests.ConfigurationSnapshotsPersistAndDiffAgainstLiveState",
+              "WorkflowMaturationTests.NewReversibleWorkflowActionsExecutePreviewApplyVerifyAndRollback"
             ],
             "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
             "VerifiedAt": null
           },
           "Status": "Implemented",
-          "Handler": "ConfigurationSnapshots.Capture / Diff",
+          "Handler": "BackupSnapshotRestoreAction / ConfigurationSnapshots.Capture / Diff",
           "Limitation": null,
-          "Capability": "EmbeddedNativeReady",
+          "Capability": "EmbeddedWithRollback",
           "Maturity": "M6_CompleteWorkflow",
-          "HonestStatus": "COMPLETE_WORKFLOW"
+          "HonestStatus": "REVERSIBLE_WORKFLOW"
         },
         {
           "Id": "ui.backup-recovery.backup-snapshot-center.services-002",
@@ -8838,28 +8847,29 @@
         {
           "Id": "ui.backup-recovery.backup-snapshot-center.power-plan-003",
           "Name": "Power plan",
-          "Provider": "ConfigurationSnapshots (PowrProf)",
+          "Provider": "ConfigurationSnapshots \u002B ApplicationSnapshotCreateAction",
           "Command": "CreateSnapshotCommand / CompareSnapshotCommand",
           "ReadOnly": false,
-          "ActionId": null,
+          "ActionId": "application.snapshot.create",
           "RequiredPermission": "Current user (explicit preview \u0026 approval)",
           "SupportedWindows": "Windows 10/11 x64; provider availability observed at runtime",
-          "Verification": "Captures active Windows power plan GUID in snapshot and detects drift.",
-          "Recovery": "Encrypted local DPAPI DocumentStore / SQLite state; reversible without mutating Windows.",
+          "Verification": "Captures active Windows power plan GUID and managed states in reversible DPAPI snapshot.",
+          "Recovery": "ActionEngine DPAPI backup, read-back verification, and conflict-aware rollback.",
           "Evidence": {
-            "VerificationMethod": "Captures active Windows power plan GUID in snapshot and detects drift.",
+            "VerificationMethod": "Captures active Windows power plan GUID and managed states in reversible DPAPI snapshot.",
             "TestIds": [
-              "MasterFeatureAcceptanceTests.ConfigurationSnapshotsPersistAndDiffAgainstLiveState"
+              "MasterFeatureAcceptanceTests.ConfigurationSnapshotsPersistAndDiffAgainstLiveState",
+              "WorkflowMaturationTests.NewReversibleWorkflowActionsExecutePreviewApplyVerifyAndRollback"
             ],
             "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
             "VerifiedAt": null
           },
           "Status": "Implemented",
-          "Handler": "ConfigurationSnapshots.Capture / Diff",
+          "Handler": "ApplicationSnapshotCreateAction / ConfigurationSnapshots.Capture",
           "Limitation": null,
-          "Capability": "EmbeddedNativeReady",
+          "Capability": "EmbeddedWithRollback",
           "Maturity": "M6_CompleteWorkflow",
-          "HonestStatus": "COMPLETE_WORKFLOW"
+          "HonestStatus": "REVERSIBLE_WORKFLOW"
         },
         {
           "Id": "ui.backup-recovery.backup-snapshot-center.startup-004",
@@ -8945,13 +8955,14 @@
         "VerificationMethod": "Verified via concrete provider/behavioral tests and route subfeature contracts.",
         "TestIds": [
           "MasterFeatureAcceptanceTests.ConfigurationSnapshotsPersistAndDiffAgainstLiveState",
+          "WorkflowMaturationTests.NewReversibleWorkflowActionsExecutePreviewApplyVerifyAndRollback",
           "MasterFeatureAcceptanceTests.DxgiCoreAudioWindowsOpsAndNotificationDedupWorkSafely"
         ],
         "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
         "VerifiedAt": null
       },
       "Maturity": "M6_CompleteWorkflow",
-      "HonestStatus": "COMPLETE_WORKFLOW",
+      "HonestStatus": "REVERSIBLE_WORKFLOW",
       "HasLimitedSubfeatures": false
     },
     {
@@ -9351,15 +9362,15 @@
           "Id": "ui.reports-tests.benchmark-center.fps-005",
           "Name": "FPS",
           "Provider": "Benchmarks (user-reported FPS \u002B CSV)",
-          "Command": "AddBenchmarkCommand / ImportBenchmarkCommand / CompareBenchmarksCommand",
+          "Command": "AddBenchmarkCommand / ImportBenchmarkCommand / CompareBenchmarksCommand / RemoveLastBenchmarkCommand",
           "ReadOnly": false,
           "ActionId": null,
           "RequiredPermission": "Current user (explicit preview \u0026 approval)",
           "SupportedWindows": "Windows 10/11 x64; provider availability observed at runtime",
-          "Verification": "Validates and stores user-reported FPS/frametime entries cleanly labeled User Reported.",
+          "Verification": "Validates and stores user-reported FPS/frametime entries cleanly labeled User Reported with local undo.",
           "Recovery": "Encrypted local DPAPI DocumentStore / SQLite state; reversible without mutating Windows.",
           "Evidence": {
-            "VerificationMethod": "Validates and stores user-reported FPS/frametime entries cleanly labeled User Reported.",
+            "VerificationMethod": "Validates and stores user-reported FPS/frametime entries cleanly labeled User Reported with local undo.",
             "TestIds": [
               "LegacyFeatureTests.BenchmarkImportIsAtomicAndSupportsQuotedCsv"
             ],
@@ -9367,7 +9378,7 @@
             "VerifiedAt": null
           },
           "Status": "Implemented",
-          "Handler": "Benchmarks.Add / ImportCsv / Compare",
+          "Handler": "Benchmarks.Add / ImportCsv / Compare / RemoveLastEntry",
           "Limitation": null,
           "Capability": "EmbeddedNativeReady",
           "Maturity": "M6_CompleteWorkflow",
@@ -9604,15 +9615,15 @@
           "Id": "ui.reports-tests.research-mode.a-windows-default-001",
           "Name": "A Windows default",
           "Provider": "ResearchExperiments (DPAPI)",
-          "Command": "AddResearchTrialCommand / AnalyzeResearchCommand",
+          "Command": "AddResearchTrialCommand / AnalyzeResearchCommand / RemoveLastResearchTrialCommand",
           "ReadOnly": false,
           "ActionId": null,
           "RequiredPermission": "Current user (explicit preview \u0026 approval)",
           "SupportedWindows": "Windows 10/11 x64; provider availability observed at runtime",
-          "Verification": "Records baseline variant A repeat trials and computes mean/median/P95/std-dev.",
+          "Verification": "Records baseline variant A repeat trials, computes mean/median/P95/std-dev, and supports local undo.",
           "Recovery": "Encrypted local DPAPI DocumentStore / SQLite state; reversible without mutating Windows.",
           "Evidence": {
-            "VerificationMethod": "Records baseline variant A repeat trials and computes mean/median/P95/std-dev.",
+            "VerificationMethod": "Records baseline variant A repeat trials, computes mean/median/P95/std-dev, and supports local undo.",
             "TestIds": [
               "EngineTests.ResearchTrialsPersistRepeatVariantsAndCalculateDeltaAgainstA"
             ],
@@ -9620,7 +9631,7 @@
             "VerifiedAt": null
           },
           "Status": "Implemented",
-          "Handler": "ResearchExperiments.Add / Report",
+          "Handler": "ResearchExperiments.Add / Report / RemoveLastTrial",
           "Limitation": null,
           "Capability": "EmbeddedNativeReady",
           "Maturity": "M6_CompleteWorkflow",
@@ -10211,28 +10222,29 @@
         {
           "Id": "ui.reports-tests.application-health.database-003",
           "Name": "Database",
-          "Provider": "TestCenterRunner (database.integrity \u002B configuration.integrity)",
-          "Command": "RunSafeTestsCommand",
-          "ReadOnly": true,
-          "ActionId": null,
-          "RequiredPermission": "Standard user (read-only)",
+          "Provider": "TestCenterRunner \u002B ApplicationConfigRepairAction",
+          "Command": "RepairAppConfigCommand / RunSafeTestsCommand",
+          "ReadOnly": false,
+          "ActionId": "application.config.repair",
+          "RequiredPermission": "Current user (explicit preview \u0026 approval)",
           "SupportedWindows": "Windows 10/11 x64; provider availability observed at runtime",
-          "Verification": "Verifies SQLite quick_check, saved settings validity, and DPAPI document decryption.",
-          "Recovery": "Read-only; no Windows mutation performed; unavailable providers reported explicitly.",
+          "Verification": "Backs up and normalizes SQLite settings, verifies quick_check, and restores prior config on rollback.",
+          "Recovery": "Encrypted local DPAPI DocumentStore / SQLite state; reversible without mutating Windows.",
           "Evidence": {
-            "VerificationMethod": "Verifies SQLite quick_check, saved settings validity, and DPAPI document decryption.",
+            "VerificationMethod": "Backs up and normalizes SQLite settings, verifies quick_check, and restores prior config on rollback.",
             "TestIds": [
-              "EngineTests.DatabaseAndEncryptedDocumentsExposeReadOnlyIntegrityChecks"
+              "EngineTests.DatabaseAndEncryptedDocumentsExposeReadOnlyIntegrityChecks",
+              "WorkflowMaturationTests.NewReversibleWorkflowActionsExecutePreviewApplyVerifyAndRollback"
             ],
             "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
             "VerifiedAt": null
           },
           "Status": "Implemented",
-          "Handler": "TestCenterRunner.RunAsync",
+          "Handler": "ApplicationConfigRepairAction / TestCenterRunner.RunAsync",
           "Limitation": null,
-          "Capability": "EmbeddedNativeReady",
-          "Maturity": "M2_RealAnalysis",
-          "HonestStatus": "REAL_ANALYSIS"
+          "Capability": "EmbeddedWithRollback",
+          "Maturity": "M6_CompleteWorkflow",
+          "HonestStatus": "REVERSIBLE_WORKFLOW"
         },
         {
           "Id": "ui.reports-tests.application-health.file-integrity-004",
@@ -10263,42 +10275,45 @@
         {
           "Id": "ui.reports-tests.application-health.recovery-005",
           "Name": "Recovery",
-          "Provider": "TestCenterRunner (recovery.journal \u002B errors.history)",
-          "Command": "RunSafeTestsCommand",
-          "ReadOnly": true,
-          "ActionId": null,
-          "RequiredPermission": "Standard user (read-only)",
+          "Provider": "TestCenterRunner \u002B JournalOrphanCleanupAction",
+          "Command": "CleanupOrphanTransactionsCommand / RunSafeTestsCommand",
+          "ReadOnly": false,
+          "ActionId": "application.journal.cleanup_orphans",
+          "RequiredPermission": "Current user (explicit preview \u0026 approval)",
           "SupportedWindows": "Windows 10/11 x64; provider availability observed at runtime",
-          "Verification": "Verifies journal readability, pending recovery count, and error history.",
-          "Recovery": "Read-only; no Windows mutation performed; unavailable providers reported explicitly.",
+          "Verification": "Reconciles interrupted journal transactions with non-reentrant verification and rollback.",
+          "Recovery": "Encrypted local DPAPI DocumentStore / SQLite state; reversible without mutating Windows.",
           "Evidence": {
-            "VerificationMethod": "Verifies journal readability, pending recovery count, and error history.",
+            "VerificationMethod": "Reconciles interrupted journal transactions with non-reentrant verification and rollback.",
             "TestIds": [
-              "ShellTests.SafeTestCenterRunsAndPersistsHonestTimestampedResults"
+              "EngineTests.DatabaseAndEncryptedDocumentsExposeReadOnlyIntegrityChecks",
+              "WorkflowMaturationTests.DuplicateQuarantineBlocksSystemAndExecutableFilesAndSafeRemediationsRunCleanly"
             ],
             "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
             "VerifiedAt": null
           },
           "Status": "Implemented",
-          "Handler": "TestCenterRunner.RunAsync",
+          "Handler": "JournalOrphanCleanupAction / TestCenterRunner.RunAsync",
           "Limitation": null,
-          "Capability": "EmbeddedNativeReady",
-          "Maturity": "M2_RealAnalysis",
-          "HonestStatus": "REAL_ANALYSIS"
+          "Capability": "EmbeddedWithRollback",
+          "Maturity": "M6_CompleteWorkflow",
+          "HonestStatus": "REVERSIBLE_WORKFLOW"
         }
       ],
-      "Limitation": "Reports actual runtime, 73-route bindings, 60-action registry, database, configuration, recovery, telemetry, and packaged worker health checks.",
+      "Limitation": "Reports actual runtime, 73-route bindings, 69-action registry, database, configuration, recovery, telemetry, and packaged worker health checks.",
       "Evidence": {
         "VerificationMethod": "Verified via concrete provider/behavioral tests and route subfeature contracts.",
         "TestIds": [
           "ShellTests.SafeTestCenterRunsAndPersistsHonestTimestampedResults",
           "WorkerProcessTests.ProductionClientOwnsWorkerHealthAndShutdownLifecycle",
-          "EngineTests.DatabaseAndEncryptedDocumentsExposeReadOnlyIntegrityChecks"
+          "EngineTests.DatabaseAndEncryptedDocumentsExposeReadOnlyIntegrityChecks",
+          "WorkflowMaturationTests.NewReversibleWorkflowActionsExecutePreviewApplyVerifyAndRollback",
+          "WorkflowMaturationTests.DuplicateQuarantineBlocksSystemAndExecutableFilesAndSafeRemediationsRunCleanly"
         ],
         "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
         "VerifiedAt": null
       },
-      "Maturity": "M2_RealAnalysis",
+      "Maturity": "M6_CompleteWorkflow",
       "HonestStatus": "REAL_ANALYSIS",
       "HasLimitedSubfeatures": true
     },
@@ -10437,14 +10452,14 @@
           "Name": "Connection",
           "Provider": "Notifications (HTTPS \u002B DPAPI)",
           "Command": "TestWebhookCommand / ClearWebhookCommand",
-          "ReadOnly": false,
+          "ReadOnly": true,
           "ActionId": null,
-          "RequiredPermission": "Current user (explicit preview \u0026 approval)",
+          "RequiredPermission": "Standard user (read-only)",
           "SupportedWindows": "Windows 10/11 x64; provider availability observed at runtime",
-          "Verification": "Validates HTTPS Discord webhook URL, stores via DPAPI, and requires explicit consent.",
-          "Recovery": "Encrypted local DPAPI DocumentStore / SQLite state; reversible without mutating Windows.",
+          "Verification": "Validates HTTPS Discord webhook URL, stores via DPAPI, and performs consented redacted connectivity test without mutating Windows.",
+          "Recovery": "Read-only; no Windows mutation performed; unavailable providers reported explicitly.",
           "Evidence": {
-            "VerificationMethod": "Validates HTTPS Discord webhook URL, stores via DPAPI, and requires explicit consent.",
+            "VerificationMethod": "Validates HTTPS Discord webhook URL, stores via DPAPI, and performs consented redacted connectivity test without mutating Windows.",
             "TestIds": [
               "IntegrationProviderTests.NotificationsSuppressMentionsAndEnforceLocalRateLimit"
             ],
@@ -10455,8 +10470,8 @@
           "Handler": "Notifications.ValidateWebhook / ReportAsync",
           "Limitation": null,
           "Capability": "EmbeddedNativeReady",
-          "Maturity": "M6_CompleteWorkflow",
-          "HonestStatus": "COMPLETE_WORKFLOW"
+          "Maturity": "M2_RealAnalysis",
+          "HonestStatus": "REAL_ANALYSIS"
         },
         {
           "Id": "ui.tools-settings.discord-webhook.payload-preview-002",
@@ -10573,8 +10588,8 @@
         "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
         "VerifiedAt": null
       },
-      "Maturity": "M6_CompleteWorkflow",
-      "HonestStatus": "COMPLETE_WORKFLOW",
+      "Maturity": "M2_RealAnalysis",
+      "HonestStatus": "REAL_ANALYSIS",
       "HasLimitedSubfeatures": false
     },
     {
@@ -10961,28 +10976,29 @@
         {
           "Id": "ui.tools-settings.settings.theme-001",
           "Name": "Theme",
-          "Provider": "ShellViewModel \u002B App.SetTheme \u002B SQLite Settings",
-          "Command": "Theme / ExportSettingsCommand / ImportSettingsCommand",
+          "Provider": "ShellViewModel \u002B App.SetTheme \u002B SettingsPreferencesAction",
+          "Command": "Theme / UndoLastSettingsChangeCommand / ExportSettingsCommand / ImportSettingsCommand",
           "ReadOnly": false,
-          "ActionId": null,
+          "ActionId": "settings.preferences.apply",
           "RequiredPermission": "Current user (explicit preview \u0026 approval)",
           "SupportedWindows": "Windows 10/11 x64; provider availability observed at runtime",
-          "Verification": "Persists Dark/Light theme and includes it in versioned settings import/export.",
+          "Verification": "Persists Dark/Light theme, goal, mode, language, and sidebar layout in reversible ActionEngine transaction.",
           "Recovery": "Encrypted local DPAPI DocumentStore / SQLite state; reversible without mutating Windows.",
           "Evidence": {
-            "VerificationMethod": "Persists Dark/Light theme and includes it in versioned settings import/export.",
+            "VerificationMethod": "Persists Dark/Light theme, goal, mode, language, and sidebar layout in reversible ActionEngine transaction.",
             "TestIds": [
-              "ShellTests.VersionedSettingsDocumentsValidateBeforeImport"
+              "ShellTests.VersionedSettingsDocumentsValidateBeforeImport",
+              "WorkflowMaturationTests.NewReversibleWorkflowActionsExecutePreviewApplyVerifyAndRollback"
             ],
             "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
             "VerifiedAt": null
           },
           "Status": "Implemented",
-          "Handler": "ShellViewModel.ApplySettingsDocument",
+          "Handler": "SettingsPreferencesAction / ShellViewModel.ApplySettingsDocument",
           "Limitation": null,
-          "Capability": "EmbeddedNativeReady",
+          "Capability": "EmbeddedWithRollback",
           "Maturity": "M6_CompleteWorkflow",
-          "HonestStatus": "COMPLETE_WORKFLOW"
+          "HonestStatus": "REVERSIBLE_WORKFLOW"
         },
         {
           "Id": "ui.tools-settings.settings.language-002",
@@ -11094,6 +11110,7 @@
         "VerificationMethod": "Verified via concrete provider/behavioral tests and route subfeature contracts.",
         "TestIds": [
           "ShellTests.VersionedSettingsDocumentsValidateBeforeImport",
+          "WorkflowMaturationTests.NewReversibleWorkflowActionsExecutePreviewApplyVerifyAndRollback",
           "MasterFeatureAcceptanceTests.AllSixLocalizationPacksHaveExactKeyParity",
           "EnhancementsTests.ShellExposesCommandPaletteProfilesAndNewRouteWorkflows"
         ],
@@ -11101,7 +11118,7 @@
         "VerifiedAt": null
       },
       "Maturity": "M6_CompleteWorkflow",
-      "HonestStatus": "COMPLETE_WORKFLOW",
+      "HonestStatus": "REVERSIBLE_WORKFLOW",
       "HasLimitedSubfeatures": false
     },
     {

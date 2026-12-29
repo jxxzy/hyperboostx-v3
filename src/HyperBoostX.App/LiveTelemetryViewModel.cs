@@ -90,6 +90,8 @@ public sealed partial class ShellViewModel
         : Localization["NoValidatedProvider"];
     public string LiveScoreDisplay => _liveScoreDisplay;
     public string LiveScoreSubtitle => string.IsNullOrEmpty(_liveScoreSubtitle) ? Localization["NotScored"] : _liveScoreSubtitle;
+    public string? DashboardScoreDiagnostic { get; private set; }
+    public int ActiveBackgroundTimerCount => (_telemetryStop is not null ? 1 : 0) + (IsAutomationTimerActive ? 1 : 0);
     public int MemoryGuardThreshold
     {
         get => _memoryGuardThreshold;
@@ -102,6 +104,7 @@ public sealed partial class ShellViewModel
             Notify();
         }
     }
+
     public void UpdateDashboardScore(DiagnosticReport report)
     {
         var scoreFact = report.Facts.FirstOrDefault(f => f.Name == "HyperBoost Score");
@@ -109,9 +112,23 @@ public sealed partial class ShellViewModel
         {
             _liveScoreDisplay = scoreFact.Value.Split('/')[0].Trim();
             _liveScoreSubtitle = scoreFact.Availability;
+            DashboardScoreDiagnostic = null;
             Notify(nameof(LiveScoreDisplay));
             Notify(nameof(LiveScoreSubtitle));
+            Notify(nameof(DashboardScoreDiagnostic));
         }
+    }
+
+    internal void ApplyDashboardScoreFailure(Exception ex)
+    {
+        _liveScoreDisplay = Localization["Unavailable"];
+        _liveScoreSubtitle = Localization["Limited"];
+        DashboardScoreDiagnostic = ReportExport.Redact($"HBX-SCORE-FAIL: {ex.GetType().Name}: {ex.Message}");
+        System.Diagnostics.Trace.TraceWarning($"[HyperBoostX] Dashboard score measurement failed: {DashboardScoreDiagnostic}");
+        if (string.IsNullOrWhiteSpace(Detail)) Detail = DashboardScoreDiagnostic;
+        Notify(nameof(LiveScoreDisplay));
+        Notify(nameof(LiveScoreSubtitle));
+        Notify(nameof(DashboardScoreDiagnostic));
     }
     public string LiveNetwork
     {
@@ -171,14 +188,15 @@ public sealed partial class ShellViewModel
         _livePollingEnabled=bool.TryParse(Runtime.Journal.GetSetting("live-polling-enabled"),out var live)&&live;Notify(nameof(LivePollingEnabled));
         if(int.TryParse(Runtime.Journal.GetSetting("memory-guard-threshold","90"),out var threshold))_memoryGuardThreshold=Math.Clamp(threshold,60,98);Notify(nameof(MemoryGuardThreshold));
         // Lightweight single snapshot at startup; ZERO background polling timer unless user opts into LivePollingEnabled or MemoryGuardEnabled!
-        _ = SampleOnceAsync(CancellationToken.None);
+        ObserveBackgroundTask(SampleOnceAsync(CancellationToken.None),"InitialTelemetrySnapshot");
         if(_livePollingEnabled || _memoryGuard) EnsurePollingLoopStarted();
     }
     private void EnsurePollingLoopStarted()
     {
         if(_telemetryStop!=null)return;
         _telemetryStop=new CancellationTokenSource();
-        _ = PollTelemetry(_telemetryStop.Token);
+        ObserveBackgroundTask(PollTelemetry(_telemetryStop.Token),"TelemetryPolling");
+        Notify(nameof(ActiveBackgroundTimerCount));
     }
     public async Task SampleOnceAsync(CancellationToken token)
     {
@@ -252,5 +270,12 @@ public sealed partial class ShellViewModel
         }
         catch(OperationCanceledException)when(token.IsCancellationRequested){}
     }
-    public void StopTelemetry(){_telemetryStop?.Cancel();_telemetryStop?.Dispose();_telemetryStop=null;}
+    public void StopTelemetry()
+    {
+        _telemetryStop?.Cancel();_telemetryStop?.Dispose();_telemetryStop=null;
+        _automationTimer?.Stop();_automationEvalCts?.Cancel();
+        _gameWatchCts?.Cancel();_gameWatchCts?.Dispose();_gameWatchCts=null;
+        Notify(nameof(IsAutomationTimerActive));
+        Notify(nameof(ActiveBackgroundTimerCount));
+    }
 }

@@ -32,7 +32,7 @@ public sealed class FeatureContractRegistryTests
         {
             var rt = new Runtime(dir);
             var validActionIds = rt.Engine.Actions.Select(a => a.Id).ToHashSet(StringComparer.Ordinal);
-            Assert.Equal(60, validActionIds.Count);
+            Assert.Equal(69, validActionIds.Count);
 
             var contracts = FeatureContractRegistry.All;
             Assert.Equal(73, contracts.Count);
@@ -83,7 +83,7 @@ public sealed class FeatureContractRegistryTests
                     foreach (var cmd in cmdParts)
                         Assert.True(vmProperties.Contains(cmd), $"ShellViewModel property '{cmd}' referenced by {sub.Id} does not exist.");
 
-                    // Every non-null ActionId must be one of the 37 registered actions
+                    // Every non-null ActionId must be one of the 69 registered actions
                     if (sub.ActionId is not null)
                         Assert.True(validActionIds.Contains(sub.ActionId), $"ActionId '{sub.ActionId}' on {sub.Id} is not registered in Runtime.Engine.");
 
@@ -128,6 +128,25 @@ public sealed class FeatureContractRegistryTests
         Assert.True(File.Exists(covPath), $"Expected canonical route action coverage at {covPath}");
         var actualCov = File.ReadAllText(covPath).Replace("\r\n", "\n");
         Assert.Equal(expectedCov, actualCov);
+
+        var remPath = Path.Combine(repoRoot, "docs", "registry", "read-only-route-remediation.json");
+        var expectedRem = FeatureContractRegistry.ExportReadOnlyRouteRemediationJson().Replace("\r\n", "\n");
+        if (string.Equals(Environment.GetEnvironmentVariable("HBX_SYNC_CONTRACTS"), "1", StringComparison.Ordinal))
+            File.WriteAllText(remPath, expectedRem, new System.Text.UTF8Encoding(false));
+        Assert.True(File.Exists(remPath), $"Expected canonical read-only route remediation at {remPath}");
+        Assert.Equal(expectedRem, File.ReadAllText(remPath).Replace("\r\n", "\n"));
+
+        var rbPath = Path.Combine(repoRoot, "docs", "registry", "action-rollback-coverage.json");
+        var expectedRb = FeatureContractRegistry.ExportActionRollbackCoverageJson().Replace("\r\n", "\n");
+        if (string.Equals(Environment.GetEnvironmentVariable("HBX_SYNC_CONTRACTS"), "1", StringComparison.Ordinal))
+            File.WriteAllText(rbPath, expectedRb, new System.Text.UTF8Encoding(false));
+        Assert.True(File.Exists(rbPath), $"Expected canonical action rollback coverage at {rbPath}");
+        Assert.Equal(expectedRb, File.ReadAllText(rbPath).Replace("\r\n", "\n"));
+
+        Assert.All(FeatureContractRegistry.RouteActionCoverageAll.Where(r => r.IsPrimaryNavigation),
+            r => { Assert.True(r.ActionCount > 0, $"Primary route {r.RouteName} must have ActionCount > 0"); Assert.True(r.SupportsRollback, $"Primary route {r.RouteName} must support rollback"); });
+        Assert.All(FeatureContractRegistry.RouteActionCoverageAll.Where(r => r.ActionCount > 0),
+            r => Assert.True(r.SupportsRollback, $"Actionable route {r.RouteName} must support rollback"));
     }
 
     [Fact]

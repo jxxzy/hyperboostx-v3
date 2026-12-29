@@ -1,4 +1,6 @@
+import hashlib
 import json
+import re
 import struct
 from pathlib import Path
 
@@ -8,6 +10,11 @@ SBOM = ROOT / "dist" / "SBOM.cdx.json"
 MANIFEST = ROOT / "dist" / "release-manifest.json"
 FEATURE_CONTRACTS = ROOT / "docs" / "registry" / "feature-contracts.json"
 ROUTE_ACTION_COVERAGE = ROOT / "docs" / "registry" / "route-action-coverage.json"
+READ_ONLY_REMEDIATION = ROOT / "docs" / "registry" / "read-only-route-remediation.json"
+ACTION_ROLLBACK_COVERAGE = ROOT / "docs" / "registry" / "action-rollback-coverage.json"
+SCRIPT_MANIFEST = ROOT / "docs" / "registry" / "script-backend-manifest.json"
+UI_ACTION_COVERAGE = ROOT / "docs" / "registry" / "ui-action-coverage.json"
+LIGHTWEIGHT_PERF = ROOT / "docs" / "evidence" / "lightweight-performance.json"
 RUNTIME_JSON = ROOT / "docs" / "registry" / "runtime.json"
 TRACEABILITY_JSON = ROOT / "docs" / "registry" / "requirement-traceability.json"
 BRAND_DIR = ROOT / "src" / "HyperBoostX.App" / "Assets" / "Brand"
@@ -70,7 +77,7 @@ def check_count_sync():
     rt_actions = len(rt.get("actions", rt.get("Actions", [])))
     tr_actions = tr.get("inventory", {}).get("runtimeActionIds", 0)
     tr_tools = tr.get("inventory", {}).get("externalToolDefinitions", 0)
-    ok = (rt_actions == 60 and tr_actions == 60 and tr_tools == 21)
+    ok = (rt_actions == 69 and tr_actions == 69 and tr_tools == 21)
     return ok, f"runtime.json actions={rt_actions}, traceability actions={tr_actions}, external tools={tr_tools}"
 
 
@@ -159,10 +166,128 @@ def check_route_action_coverage():
     for w in workspaces:
         if by_ws.get(w, {}).get("actionableRoutes", 0) <= 0:
             errors.append(f"workspace '{w}' has 0 actionable routes")
+    s = data.get("summary", {})
+    if s.get("primaryRoutesWithoutAction", 0) != 0 or s.get("primaryRoutesWithoutRollback", 0) != 0:
+        errors.append("primary sidebar route lacks action or rollback")
+    if s.get("actionableRoutesWithoutRollback", 0) != 0:
+        errors.append(f"{s.get('actionableRoutesWithoutRollback')} actionable routes lack rollback")
     if errors:
         return False, "; ".join(errors[:5])
-    s = data.get("summary", {})
-    return True, f"8 workspaces, 73 routes ({s.get('routesWithExecutableActions', 0)} actionable, {s.get('routesWithRollback', 0)} with rollback, {s.get('routesReadOnlyDiagnostic', 0)} honest read-only diagnostics)"
+    return True, f"8 workspaces ({s.get('primaryNavigationRoutes', 8)} action-only primary routes), 73 routes ({s.get('routesWithExecutableActions', 0)} actionable, {s.get('routesWithRollback', 0)} with rollback, {s.get('routesReadOnlyDiagnostic', 0)} diagnostic/handoff/qualification)"
+
+
+def check_script_backend():
+    if not SCRIPT_MANIFEST.is_file():
+        return False, "docs/registry/script-backend-manifest.json missing"
+    data = json.loads(SCRIPT_MANIFEST.read_text(encoding="utf-8-sig"))
+    scripts = data.get("scripts", [])
+    if len(scripts) != 61:
+        return False, f"expected 61 allowlisted scripts, found {len(scripts)}"
+    common_p = ROOT / "scripts" / "backend" / "_common.ps1"
+    if not common_p.is_file():
+        return False, "scripts/backend/_common.ps1 missing"
+    actual_common = hashlib.sha256(common_p.read_bytes()).hexdigest().upper()
+    if actual_common != (data.get("helperSha256") or data.get("HelperSha256") or "").upper():
+        return False, "common _common.ps1 SHA-256 mismatch vs manifest"
+    issues = []
+    forbidden = re.compile(r"\b(?:Invoke-Expression|iex)\b|-EncodedCommand", re.IGNORECASE)
+    for s in scripts:
+        rel = s["relativePath"].lstrip("/\\")
+        p = ROOT / "scripts" / "backend" / rel if not (ROOT / rel).is_file() else ROOT / rel
+        if not p.is_file():
+            issues.append(f"missing {s['relativePath']}")
+            continue
+        actual_sha = hashlib.sha256(p.read_bytes()).hexdigest().upper()
+        if actual_sha != (s.get("sha256") or "").upper():
+            issues.append(f"sha mismatch {s['actionId']}")
+        txt = p.read_text(encoding="utf-8-sig", errors="replace")
+        if forbidden.search(txt):
+            issues.append(f"forbidden pattern in {s['relativePath']}")
+    if issues:
+        return False, "; ".join(issues[:5])
+    return True, "61 PS1 scripts + _common.ps1 SHA-256 verified against manifest, 0 dynamic-eval patterns"
+
+
+def check_script_security():
+    runner = ROOT / "src" / "HyperBoostX.Windows" / "SecureScriptRunner.cs"
+    contract = ROOT / "src" / "HyperBoostX.Core" / "SecureScriptContract.cs"
+    if not runner.is_file() or not contract.is_file():
+        return False, "SecureScriptRunner.cs or SecureScriptContract.cs missing"
+    txt = runner.read_text(encoding="utf-8-sig")
+    reqs = ("ValidateManifestIntegrity", "ArgumentList", "PSModulePath", "ReportExport.Redact", "ScriptAllowlistCatalog.Find")
+    missing = [r for r in reqs if r not in txt]
+    if "-Command" in txt and "NoArbitraryCommand" not in txt and '"-Command"' in txt:
+        missing.append("unexpected -Command flag reference")
+    if missing:
+        return False, f"SecureScriptRunner missing checks: {', '.join(missing)}"
+    return True, "Allowlist lookup, SHA-256 verification, ArgumentList isolation, PSModulePath reset, and redacted evidence logging verified"
+
+
+def check_script_rollback():
+    if not ACTION_ROLLBACK_COVERAGE.is_file() or not READ_ONLY_REMEDIATION.is_file():
+        return False, "action-rollback-coverage.json or read-only-route-remediation.json missing"
+    rb = json.loads(ACTION_ROLLBACK_COVERAGE.read_text(encoding="utf-8-sig"))
+    rm = json.loads(READ_ONLY_REMEDIATION.read_text(encoding="utf-8-sig"))
+    rb_sum = rb.get("summary", {})
+    rm_sum = rm.get("summary", {})
+    if rb_sum.get("zeroRollbackRoutes", 1) != 0:
+        return False, f"{rb_sum.get('zeroRollbackRoutes')} actionable route(s) without rollback"
+    if rm_sum.get("totalRoutes", 0) != 73:
+        return False, f"remediation ledger covers {rm_sum.get('totalRoutes')} routes instead of 73"
+    return True, f"{rb_sum.get('actionableRoutes', 0)} actionable routes ({rb_sum.get('actionEngineRoutes', 0)} ActionEngine + {rb_sum.get('localStateUndoRoutes', 0)} LocalStateUndo), 0 zero-rollback routes; 73 remediation entries"
+
+
+def check_ui_action_flow():
+    if not UI_ACTION_COVERAGE.is_file():
+        return False, "docs/registry/ui-action-coverage.json missing (run scripts/ui-smoke.ps1)"
+    data = json.loads(UI_ACTION_COVERAGE.read_text(encoding="utf-8-sig"))
+    total = data.get("actionChecksTotal", 0)
+    passed = data.get("actionChecksPassed", 0)
+    routes = data.get("routesSelected", 0)
+    ok = routes == 73 and total >= 5 and passed == total
+    return ok, f"{routes}/73 routes, {passed}/{total} live UI action workflows verified"
+
+
+def check_localization_parity():
+    loc_dir = ROOT / "src" / "HyperBoostX.App" / "Assets" / "Localization"
+    packs = sorted(loc_dir.glob("*.json"))
+    if len(packs) != 6:
+        return False, f"expected 6 localization packs, found {len(packs)}"
+    loaded = {p.name: json.loads(p.read_text(encoding="utf-8-sig")) for p in packs}
+    base_keys = set(loaded["en-US.json"].keys())
+    issues = []
+    ph = re.compile(r"\{\d+(?::[^}]*)?\}")
+    for name, d in loaded.items():
+        if set(d.keys()) != base_keys:
+            issues.append(f"{name} key mismatch")
+            continue
+        for k, v in d.items():
+            if not str(v).strip():
+                issues.append(f"{name}:{k} empty")
+            if sorted(ph.findall(str(loaded["en-US.json"][k]))) != sorted(ph.findall(str(v))):
+                issues.append(f"{name}:{k} placeholder mismatch")
+    if issues:
+        return False, "; ".join(issues[:5])
+    return True, f"6 packs x {len(base_keys)} keys, 100% key and placeholder parity"
+
+
+def check_lightweight_perf():
+    if not LIGHTWEIGHT_PERF.is_file():
+        return False, "docs/evidence/lightweight-performance.json missing (run scripts/measure-lightweight-perf.ps1)"
+    d = json.loads(LIGHTWEIGHT_PERF.read_text(encoding="utf-8-sig"))
+    ok = d.get("startupWindowReadyMs", 99999) < 15000 and d.get("defaultLivePollingEnabled") is False and d.get("activeBackgroundTimerCountIdle", 1) == 0
+    return ok, f"startup={d.get('startupWindowReadyMs')}ms, idleWS={d.get('idleWorkingSetMiB')}MiB, idleCPU={d.get('idleCpuPercent')}%, idleTimers={d.get('activeBackgroundTimerCountIdle')}, cycled={d.get('primaryRoutesCycled')} primary routes"
+
+
+def check_no_placeholder_commands():
+    bad = []
+    for cs in (ROOT / "src" / "HyperBoostX.App").glob("*ViewModel.cs"):
+        txt = cs.read_text(encoding="utf-8-sig", errors="replace")
+        if re.search(r"new Command\(\(\)\s*=>\s*\{\s*\}", txt):
+            bad.append(cs.name)
+    if bad:
+        return False, f"empty placeholder Command found in: {', '.join(bad)}"
+    return True, "0 empty placeholder Command stubs across all ViewModels"
 
 
 def main():
@@ -175,7 +300,28 @@ def main():
     product_checks.append(("PROD-ACTION-COVERAGE", "8-workspace & 73-route actionability metadata coverage", cov_ok, cov_detail))
 
     sync_ok, sync_detail = check_count_sync()
-    product_checks.append(("PROD-SYNC", "Canonical ActionId (60) & ExternalTool (21) count synchronization", sync_ok, sync_detail))
+    product_checks.append(("PROD-SYNC", "Canonical ActionId (69) & ExternalTool (21) count synchronization", sync_ok, sync_detail))
+
+    sb_ok, sb_detail = check_script_backend()
+    product_checks.append(("PROD-SCRIPT-BACKEND", "61 allowlisted PowerShell 5.1 scripts + _common.ps1 SHA-256 manifest", sb_ok, sb_detail))
+
+    ss_ok, ss_detail = check_script_security()
+    product_checks.append(("PROD-SCRIPT-SECURITY", "SecureScriptRunner allowlist, ArgumentList & PSModulePath isolation", ss_ok, ss_detail))
+
+    sr_ok, sr_detail = check_script_rollback()
+    product_checks.append(("PROD-SCRIPT-ROLLBACK", "Zero-rollback route elimination & 73-route remediation ledger", sr_ok, sr_detail))
+
+    ui_ok, ui_detail = check_ui_action_flow()
+    product_checks.append(("PROD-UI-ACTION-FLOW", "Live UI Automation action workflows across desktop routes", ui_ok, ui_detail))
+
+    loc_ok, loc_detail = check_localization_parity()
+    product_checks.append(("PROD-LOCALIZATION-PARITY", "6-language localization key & format-placeholder parity", loc_ok, loc_detail))
+
+    perf_ok, perf_detail = check_lightweight_perf()
+    product_checks.append(("PROD-LIGHTWEIGHT-PERFORMANCE", "Startup latency, idle CPU/RAM, zero idle timers & route-cycle delta", perf_ok, perf_detail))
+
+    np_ok, np_detail = check_no_placeholder_commands()
+    product_checks.append(("PROD-NO-PLACEHOLDER-COMMANDS", "Zero empty placeholder Command stubs in ViewModels", np_ok, np_detail))
 
     sec_ok, sec_detail = check_security_hardening()
     product_checks.append(("PROD-SECURITY", "Worker least-privilege, pre-runas trust, PresentMon policy & HTTPS signing", sec_ok, sec_detail))

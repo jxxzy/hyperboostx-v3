@@ -3,7 +3,7 @@
 Canonical machine-readable source: [`docs/registry/release-blockers.json`](registry/release-blockers.json) · Validator: [`scripts/validate_release_gates.py`](../scripts/validate_release_gates.py).
 
 ## Two-Gate Summary
-- **`PRODUCT_FUNCTIONAL_GATE`**: **PASS (7/7 strict automated checks)**
+- **`PRODUCT_FUNCTIONAL_GATE`**: **PASS (16/16 strict automated checks)** (via [`scripts/validate_release_gates.py`](../scripts/validate_release_gates.py))
 - **`ENVIRONMENT_QUALIFICATION_GATE`**: **PENDING — 5 open physical/external blockers, 2 closed with verified artifacts**
 - **Current Verdict**: **`CORE FUNCTIONALLY COMPLETE — ENVIRONMENT QUALIFICATION PENDING`** (`FINAL STABLE — READY TO PUBLISH` is NOT claimed while any open blocker remains).
 

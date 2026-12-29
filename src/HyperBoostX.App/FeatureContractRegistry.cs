@@ -28,14 +28,6 @@ public static class FeatureContractRegistry
         string? Permission = null,
         string? EvidencePath = null);
 
-    private static readonly IReadOnlyList<FeatureContract> Contracts = Build();
-    private static readonly IReadOnlyList<RouteActionMetadata> ActionCoverage = BuildActionCoverage();
-    private static readonly JsonSerializerOptions ExportOptions = new()
-    {
-        WriteIndented = true,
-        Converters = { new JsonStringEnumConverter() }
-    };
-
     public static readonly string[] EightWorkspaces =
     [
         "Dashboard",
@@ -52,7 +44,7 @@ public static class FeatureContractRegistry
     [
         "Dashboard",
         "One Click Boost",
-        "FPS & Frame Time",
+        "Game Boost Engine",
         "GPU Center",
         "Network Center",
         "Cleanup Center",
@@ -60,8 +52,28 @@ public static class FeatureContractRegistry
         "Audio & DJ Performance"
     ];
 
+    private static readonly IReadOnlyDictionary<string, string> LocalUndoMechanisms = new Dictionary<string, string>(StringComparer.Ordinal)
+    {
+        ["Game Library"] = "GameLibrary.RemoveLastAdded + DPAPI DocumentStore (UndoLastGameLibraryChangeCommand)",
+        ["Scheduled Automation"] = "AutomationRules.RemoveLastRule + EmergencyStop + DPAPI DocumentStore (UndoLastAutomationChangeCommand)",
+        ["Task & Rule System"] = "AutomationRules.RemoveLastRule + RemoveAutomationRule (UndoLastAutomationChangeCommand)",
+        ["Benchmark Center"] = "Benchmarks.RemoveLastEntry + DPAPI DocumentStore (RemoveLastBenchmarkCommand)",
+        ["Research Mode"] = "ResearchExperiments.RemoveLastTrial + DPAPI DocumentStore (RemoveLastResearchTrialCommand)"
+    };
+    private static readonly IReadOnlyList<FeatureContract> Contracts = Build();
+    private static readonly IReadOnlyList<RouteActionMetadata> ActionCoverage = BuildActionCoverage();
+    private static readonly IReadOnlyList<ReadOnlyRouteRemediationEntry> ReadOnlyRemediation = BuildReadOnlyRemediation();
+    private static readonly IReadOnlyList<ActionRollbackCoverageEntry> RollbackCoverage = BuildRollbackCoverage();
+    private static readonly JsonSerializerOptions ExportOptions = new()
+    {
+        WriteIndented = true,
+        Converters = { new JsonStringEnumConverter() }
+    };
+
     public static IReadOnlyList<FeatureContract> All => Contracts;
     public static IReadOnlyList<RouteActionMetadata> RouteActionCoverageAll => ActionCoverage;
+    public static IReadOnlyList<ReadOnlyRouteRemediationEntry> ReadOnlyRemediationAll => ReadOnlyRemediation;
+    public static IReadOnlyList<ActionRollbackCoverageEntry> RollbackCoverageAll => RollbackCoverage;
 
     public static RouteActionMetadata ActionMetadataFor(string routeName) =>
         ActionCoverage.First(item => string.Equals(item.RouteName, routeName, StringComparison.Ordinal));
@@ -96,9 +108,16 @@ public static class FeatureContractRegistry
             summary = new
             {
                 totalRoutes = ActionCoverage.Count,
+                primaryNavigationRoutes = ActionCoverage.Count(r => r.IsPrimaryNavigation),
+                primaryRoutesWithoutAction = ActionCoverage.Count(r => r.IsPrimaryNavigation && r.ActionCount == 0),
+                primaryRoutesWithoutRollback = ActionCoverage.Count(r => r.IsPrimaryNavigation && !r.SupportsRollback),
                 routesWithExecutableActions = ActionCoverage.Count(r => r.ActionCount > 0),
                 routesWithRollback = ActionCoverage.Count(r => r.SupportsRollback),
+                actionableRoutesWithoutRollback = ActionCoverage.Count(r => r.ActionCount > 0 && !r.SupportsRollback),
+                routesWithPreviewAndVerify = ActionCoverage.Count(r => r.SupportsPreview && r.SupportsVerification),
                 routesReadOnlyDiagnostic = ActionCoverage.Count(r => r.ActionCount == 0),
+                actionEngineRoutes = ActionCoverage.Count(r => string.Equals(r.RollbackClassification, "ActionEngine", StringComparison.Ordinal)),
+                localStateUndoRoutes = ActionCoverage.Count(r => string.Equals(r.RollbackClassification, "LocalStateUndo", StringComparison.Ordinal)),
                 byWorkspace = EightWorkspaces.ToDictionary(
                     w => w,
                     w => new
@@ -113,22 +132,85 @@ public static class FeatureContractRegistry
         return JsonSerializer.Serialize(payload, ExportOptions) + "\n";
     }
 
+    public static string ExportReadOnlyRouteRemediationJson()
+    {
+        var payload = new
+        {
+            schemaVersion = 1,
+            generatedBy = "HyperBoostX.App.FeatureContractRegistry",
+            summary = new
+            {
+                totalRoutes = ReadOnlyRemediation.Count,
+                actionable = ReadOnlyRemediation.Count(r => r.RemediationCategory == "ACTIONABLE"),
+                diagnosticSubmodule = ReadOnlyRemediation.Count(r => r.RemediationCategory == "DIAGNOSTIC_SUBMODULE"),
+                officialHandoff = ReadOnlyRemediation.Count(r => r.RemediationCategory == "OFFICIAL_HANDOFF"),
+                externalQualification = ReadOnlyRemediation.Count(r => r.RemediationCategory == "EXTERNAL_QUALIFICATION")
+            },
+            routes = ReadOnlyRemediation
+        };
+        return JsonSerializer.Serialize(payload, ExportOptions) + "\n";
+    }
+
+    public static string ExportActionRollbackCoverageJson()
+    {
+        var payload = new
+        {
+            schemaVersion = 1,
+            generatedBy = "HyperBoostX.App.FeatureContractRegistry",
+            summary = new
+            {
+                totalRoutes = Contracts.Count,
+                actionableRoutes = RollbackCoverage.Count,
+                routesWithRollback = RollbackCoverage.Count(r => r.SupportsRollback),
+                zeroRollbackRoutes = RollbackCoverage.Count(r => !r.SupportsRollback),
+                actionEngineRoutes = RollbackCoverage.Count(r => r.RollbackClassification == "ActionEngine"),
+                localStateUndoRoutes = RollbackCoverage.Count(r => r.RollbackClassification == "LocalStateUndo")
+            },
+            routes = RollbackCoverage
+        };
+        return JsonSerializer.Serialize(payload, ExportOptions) + "\n";
+    }
+
+    private static (string Category, string TargetSubmodule, string Justification) ClassifyRouteRemediation(FeatureContract c, bool hasActions)
+    {
+        if (hasActions)
+            return ("ACTIONABLE", $"{WorkspaceFor(c.RouteName)} workspace", "Exposes concrete UI command(s) backed by a verified ActionEngine or LocalStateUndo lifecycle.");
+
+        var hasExternalQual = c.Support == FeatureSupport.Limited ||
+            c.Subfeatures.Any(s => s.Capability is CapabilityStatus.PermissionRequired or CapabilityStatus.HardwareUnavailable or CapabilityStatus.ImportedEvidenceOnly or CapabilityStatus.Unsigned or CapabilityStatus.LicenseRequired);
+        if (hasExternalQual)
+            return ("EXTERNAL_QUALIFICATION", $"Inspect / Evidence tab ({WorkspaceFor(c.RouteName)})", "Requires elevated host/VM, real DirectX hardware, production code-signing certificate, or third-party license.");
+
+        if (string.Equals(c.RouteName, "Drive Optimization", StringComparison.Ordinal))
+            return ("OFFICIAL_HANDOFF", "Storage & Cleanup -> Drive Health & Windows dfrgui Handoff", "Windows Optimize Drives defrag/TRIM UI is invoked safely through official Microsoft dfrgui.exe handoff.");
+
+        return ("DIAGNOSTIC_SUBMODULE", $"Inspect & Evidence submodule ({WorkspaceFor(c.RouteName)})", "Read-only Windows telemetry, analysis, or local credential verification; excluded from action-only primary sidebar.");
+    }
+
     private static IReadOnlyList<RouteActionMetadata> BuildActionCoverage()
     {
+        var primarySet = new HashSet<string>(PrimaryWorkspaceRoutes, StringComparer.Ordinal);
         var list = new List<RouteActionMetadata>(Contracts.Count);
         foreach (var c in Contracts)
         {
             var mutSubs = c.Subfeatures.Where(s => !s.ReadOnly || !string.IsNullOrWhiteSpace(s.ActionId)).ToArray();
             var rollbackSubs = c.Subfeatures.Where(s => !string.IsNullOrWhiteSpace(s.ActionId)).ToArray();
+            var hasActions = mutSubs.Length > 0;
+            var hasLocalUndo = LocalUndoMechanisms.ContainsKey(c.RouteName);
+            var supportsRollback = rollbackSubs.Length > 0 || (hasActions && hasLocalUndo);
+            var rollbackClassification = rollbackSubs.Length > 0
+                ? "ActionEngine"
+                : supportsRollback ? "LocalStateUndo" : "None";
             var primarySub = rollbackSubs.FirstOrDefault() ?? mutSubs.FirstOrDefault() ?? c.Subfeatures.First();
             var primaryCommand = primarySub.Command.Split('/', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries).FirstOrDefault() ?? "ScanCommand";
             var primaryAction = rollbackSubs.Length > 0
                 ? $"Apply & verify {primarySub.Name} (reversible)"
-                : mutSubs.Length > 0
-                    ? $"Run {primarySub.Name} workflow"
+                : hasActions
+                    ? $"Run {primarySub.Name} workflow (local undo)"
                     : $"Scan & export {c.RouteName} diagnostics";
             var uiTest = c.Subfeatures.SelectMany(s => s.Evidence.TestIds).FirstOrDefault()
                          ?? "RenderTests.AllPagesRenderWithoutBindingErrors";
+            var remediation = ClassifyRouteRemediation(c, hasActions);
             list.Add(new RouteActionMetadata(
                 FeatureRouteCatalog.Slug(c.RouteName),
                 c.RouteName,
@@ -137,11 +219,59 @@ public static class FeatureContractRegistry
                 primaryCommand,
                 mutSubs.Length,
                 primarySub.Provider,
-                rollbackSubs.Length > 0 || mutSubs.Length > 0,
-                rollbackSubs.Length > 0 || mutSubs.Length > 0,
-                rollbackSubs.Length > 0,
+                hasActions && supportsRollback,
+                hasActions && supportsRollback,
+                supportsRollback,
                 uiTest,
-                c.HonestStatus));
+                c.HonestStatus,
+                rollbackSubs.FirstOrDefault()?.ActionId,
+                rollbackClassification,
+                remediation.Category,
+                primarySet.Contains(c.RouteName)));
+        }
+        return list.AsReadOnly();
+    }
+
+    private static IReadOnlyList<ReadOnlyRouteRemediationEntry> BuildReadOnlyRemediation()
+    {
+        var list = new List<ReadOnlyRouteRemediationEntry>(Contracts.Count);
+        foreach (var c in Contracts)
+        {
+            var meta = ActionCoverage.First(m => string.Equals(m.RouteName, c.RouteName, StringComparison.Ordinal));
+            var classification = ClassifyRouteRemediation(c, meta.ActionCount > 0);
+            list.Add(new ReadOnlyRouteRemediationEntry(
+                meta.Route,
+                c.RouteName,
+                meta.Workspace,
+                classification.Category,
+                classification.TargetSubmodule,
+                meta.PrimaryCommand,
+                meta.PrimaryActionId,
+                meta.Provider,
+                classification.Justification));
+        }
+        return list.AsReadOnly();
+    }
+
+    private static IReadOnlyList<ActionRollbackCoverageEntry> BuildRollbackCoverage()
+    {
+        var list = new List<ActionRollbackCoverageEntry>();
+        foreach (var meta in ActionCoverage.Where(m => m.ActionCount > 0))
+        {
+            var mechanism = meta.RollbackClassification == "ActionEngine"
+                ? $"ActionEngine DPAPI backup + read-back verification + rollback ({meta.PrimaryActionId})"
+                : LocalUndoMechanisms.TryGetValue(meta.RouteName, out var localMech)
+                    ? localMech
+                    : "None";
+            list.Add(new ActionRollbackCoverageEntry(
+                meta.Route,
+                meta.RouteName,
+                meta.ActionCount,
+                meta.PrimaryCommand,
+                meta.PrimaryActionId,
+                meta.SupportsRollback,
+                meta.RollbackClassification,
+                mechanism));
         }
         return list.AsReadOnly();
     }
@@ -364,7 +494,7 @@ public static class FeatureContractRegistry
             ("CPU load", ImplRo("Telemetry (GetSystemTimes)", "ScanCommand / LiveCpu", "Telemetry.Sample / LiveTelemetryViewModel", "Two-sample normalized CPU usage with explicit availability.", "TelemetryBenchmarkTests.WindowsTelemetryReportsMeasuredMemoryAndBoundedCpu", "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations")),
             ("GPU load", ImplRo("GpuTelemetryProvider (nvidia-smi + Win32_VideoController)", "ScanCommand / LiveGpuValue", "GpuTelemetryProvider.ReadNvidiaSensorsAsync", "Live NVIDIA utilization/VRAM/temp when present; explicit Unavailable fallback.", "EnhancementsTests.GpuTelemetryClassifiesVendorsAndParsesNvidiaSmiWithoutFabrication")),
             ("Memory pressure", ImplRo("Telemetry (GlobalMemoryStatusEx)", "ScanCommand / LiveMemory", "Telemetry.Sample / Diagnostics.Memory", "Physical RAM utilization and commit capacity measured from Windows.", "TelemetryBenchmarkTests.WindowsTelemetryReportsMeasuredMemoryAndBoundedCpu")),
-            ("Storage health", ImplRo("DriveInfo + SystemHealthScore", "ScanCommand", "SystemHealthScore.MeasureAsync / Diagnostics.Drives", "Fixed-volume capacity and 5 GiB threshold observations.", "ShellTests.HyperBoostScoreProvidesMeasuredSixComponentScan")));
+            ("Storage health", ImplMut("DriveInfo + SystemHealthScore + ApplicationSnapshotCreateAction", "CreateDashboardSnapshotCommand / ScanCommand", "ApplicationSnapshotCreateAction / SystemHealthScore.MeasureAsync", "application.snapshot.create", "Measures fixed-volume storage headroom and captures DPAPI baseline configuration snapshots with rollback.", engineRecovery, "ShellTests.HyperBoostScoreProvidesMeasuredSixComponentScan", "WorkflowMaturationTests.NewReversibleWorkflowActionsExecutePreviewApplyVerifyAndRollback")));
 
         // 2. Smart Scan
         Route("Smart Scan",
@@ -395,7 +525,7 @@ public static class FeatureContractRegistry
         // 5. Activity & Notifications (Limited)
         Route("Activity & Notifications",
             ("Action history", Lim("Journal.History + IntegrationsViewModel", "RefreshActivityCommand / ExportActivityHistoryCommand", "ShellViewModel.RefreshActivityHistory", true, null, "Displays latest 50 journaled actions and redacted JSON export.", roRecovery, "Full per-subfeature UI automation and universal Windows action correlation remain pending.", CapabilityStatus.EmbeddedReadOnly, "LimitedRoutesMaturationTests.ActivityNotificationsSupportsFilterMarkReadDetailClearAndRedactedExport")),
-            ("Alerts", Lim("Notifications (DPAPI local history)", "MarkNotificationReadCommand / MarkAllNotificationsReadCommand / ClearNotificationFiltersCommand", "Notifications.MarkRead / Notifications.RecordDedupedLocal", false, null, "Persisted severity, unread filter, search, detail view, deduplication, and mark-read.", localRecovery, "Route remains Limited pending broader notice sources and full UI qualification.", CapabilityStatus.EmbeddedNativeReady, "LimitedRoutesMaturationTests.ActivityNotificationsSupportsFilterMarkReadDetailClearAndRedactedExport")),
+            ("Alerts", Lim("Notifications + NotificationMarkReadAction", "MarkNotificationReadCommand / MarkNotificationUnreadCommand / MarkAllNotificationsReadCommand / ClearNotificationFiltersCommand", "NotificationMarkReadAction / Notifications.RecordDedupedLocal", false, "notifications.state.mark_read", "Persisted severity, unread filter, search, detail view, deduplication, and reversible ActionEngine mark-read/unread workflow.", localRecovery, "Route remains Limited pending broader notice sources and full UI qualification.", CapabilityStatus.EmbeddedWithRollback, "LimitedRoutesMaturationTests.ActivityNotificationsSupportsFilterMarkReadDetailClearAndRedactedExport", "WorkflowMaturationTests.NewReversibleWorkflowActionsExecutePreviewApplyVerifyAndRollback")),
             ("Pending restart", Lim("Diagnostics.ScanPendingRestartAsync", "RefreshActivityCommand", "Diagnostics.ScanPendingRestartAsync", true, null, "Inspects CBS RebootPending and WindowsUpdate RebootRequired registry indicators.", roRecovery, "Other OS/third-party reboot reasons outside CBS/WU keys may exist.", CapabilityStatus.EmbeddedReadOnly, "IntegrationProviderTests.PendingRestartDiagnosticsReportObservedIndicatorsOrExplicitUnavailable")),
             ("System notices", Lim("Diagnostics.ScanSystemNoticesAsync", "RefreshActivityCommand", "Diagnostics.ScanSystemNoticesAsync", true, null, "Bounded 24-hour System/Application Critical/Error Event Log metadata query.", roRecovery, "Bounded metadata-only Event Log query; does not replace full Windows Notification Center.", CapabilityStatus.EmbeddedReadOnly, "IntegrationProviderTests.SystemNoticesBoundEventLogReadsAndReportProviderAvailability")));
 
@@ -409,7 +539,7 @@ public static class FeatureContractRegistry
         // 7. AI Provider Center
         Route("AI Provider Center",
             ("Offline rules", ImplRo("NvidiaProvider.Offline", "OfflineAdviceCommand", "NvidiaProvider.Offline", "Deterministic local rule advisor works with zero network or API key.", "FeatureContractRegistryTests.AiAssistantOfflineAdvisorDiagnosesExplainsAndSuggestsOnlyRegisteredActions")),
-            ("NVIDIA BYOK", ImplMut("NvidiaProvider + DocumentStore (DPAPI)", "TestAiCommand / ClearAiSecretCommand", "ShellViewModel.SaveAiSecret / NvidiaProvider.AdviseAsync", null, "DPAPI-encrypted API key storage, HTTPS endpoint validation, and explicit consent.", localRecovery, "IntegrationProviderTests.UnsafeProviderEndpointsAreRejected")),
+            ("NVIDIA BYOK", ImplRo("NvidiaProvider + DocumentStore (DPAPI)", "TestAiCommand / ClearAiSecretCommand", "ShellViewModel.SaveAiSecret / NvidiaProvider.AdviseAsync", "DPAPI-encrypted API key storage, HTTPS endpoint validation, and explicit consent without reversible Windows mutation.", "IntegrationProviderTests.UnsafeProviderEndpointsAreRejected")),
             ("Model discovery", ImplRo("NvidiaProvider.ModelsAsync", "DiscoverModelsCommand / AiModelFilter", "NvidiaProvider.ModelsAsync", "Fetches provider model catalog only after explicit consent confirmation.", "IntegrationProviderTests.UnsafeProviderEndpointsAreRejected")),
             ("Managed gateway", Lim("NvidiaProvider (HTTPS endpoint validator)", "DiscoverModelsCommand / TestAiCommand", "NvidiaProvider.ValidateEndpoint", true, null, "Custom HTTPS gateway endpoint validation is supported; no HyperBoostX-hosted cloud relay exists.", roRecovery, "No vendor-hosted managed cloud gateway is provisioned; BYOK HTTPS endpoint or offline rules are used.", CapabilityStatus.NotImplemented)));
 
@@ -469,7 +599,7 @@ public static class FeatureContractRegistry
 
         // 14. Smart Memory Guard
         Route("Smart Memory Guard",
-            ("Thresholds", ImplMut("LiveTelemetryViewModel + SQLite Settings", "MemoryGuardEnabled / MemoryGuardThreshold", "LiveTelemetryViewModel.MemoryGuardThreshold", null, "Persisted 60–98% RAM pressure threshold without automatic RAM purging.", localRecovery, "EnhancementsTests.ShellExposesCommandPaletteProfilesAndNewRouteWorkflows")),
+            ("Thresholds", ImplMut("LiveTelemetryViewModel + MemoryGuardPolicyAction", "MemoryGuardEnabled / MemoryGuardThreshold / MemoryGuardCooldownMinutes / ResetMemoryGuardPolicyCommand", "MemoryGuardPolicyAction / LiveTelemetryViewModel.MemoryGuardThreshold", "memory.guard.policy.apply", "Reversible ActionEngine policy transaction updating Memory Guard toggle, 60–98% RAM threshold, and 1–60m cooldown.", engineRecovery, "EnhancementsTests.ShellExposesCommandPaletteProfilesAndNewRouteWorkflows", "WorkflowMaturationTests.NewReversibleWorkflowActionsExecutePreviewApplyVerifyAndRollback")),
             ("Process exclusions", ImplMut("ShellViewModel.MemoryGuardExclusions + SQLite Settings", "MemoryGuardExclusions / ScanHighMemoryProcessesCommand", "ShellViewModel.MemoryGuardExclusions / StorageAndCreatorDiagnostics.ScanHighMemoryProcesses", null, "Persisted process-name exclusions for Memory Guard alerts alongside read-only high-memory process inventory (zero forced process kills).", localRecovery, "WorkflowMaturationTests.ShellViewModelExposesHonestBehaviorBadgesExclusionsAndSafeRecoveryMode")),
             ("Commit charge", ImplRo("Diagnostics.Memory (GlobalMemoryStatusEx)", "ScanCommand / ScanHighMemoryProcessesCommand", "Diagnostics.Memory / StorageAndCreatorDiagnostics.ScanHighMemoryProcesses", "Reports physical RAM in use and Windows commit/pagefile capacity.", "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations")),
             ("Notifications", ImplMut("LiveTelemetryViewModel + DocumentStore", "ClearMemoryAlertsCommand / MemoryGuardEnabled", "LiveTelemetryViewModel.RefreshMemoryAlerts", null, "DPAPI-persisted memory pressure alert history with explicit clear command.", localRecovery, "MasterFeatureAcceptanceTests.HighMemoryProcessScanAndAudioDjDetectionReturnReadOnlyEvidence")),
@@ -507,7 +637,7 @@ public static class FeatureContractRegistry
             ("Roblox", ImplRo("GameDiscovery.DiscoverLocalClients + GameLibrary", "DiscoverInstalledGamesCommand / AddGameCommand", "GameDiscovery.DiscoverLocalClients / GameLibrary.Add", "Detects %LOCALAPPDATA%\\Roblox\\Versions\\*\\RobloxPlayerBeta.exe read-only without modifying FastFlags.", "FeatureContractRegistryTests.GameDiscoveryFindsLocalFiveMAndRobloxClientsSafely")),
             ("Steam", ImplRo("GameDiscovery (Steam VDF/ACF)", "DiscoverInstalledGamesCommand / AddDiscoveredGameCommand", "GameDiscovery.DiscoverAsync", "Parses Steam libraryfolders.vdf and appmanifest_*.acf manifests.", "EnhancementsTests.GameDiscoveryParsersHandleSteamAndEpicFormats")),
             ("Epic games", ImplRo("GameDiscovery (Epic *.item manifests)", "DiscoverInstalledGamesCommand / AddDiscoveredGameCommand", "GameDiscovery.DiscoverAsync", "Parses EpicGamesLauncher JSON manifests cleanly.", "EnhancementsTests.GameDiscoveryParsersHandleSteamAndEpicFormats")),
-            ("Manual game", ImplMut("GameLibrary (DPAPI DocumentStore)", "AddGameCommand / RenameGameCommand / RemoveGameCommand", "GameLibrary.Add / Rename / Remove", null, "Validates existing direct .exe, blocks duplicates, persists encrypted profile.", localRecovery, "MasterFeatureAcceptanceTests.GameLibraryRenameUpdatesDisplayNameAndValidatesInput")));
+            ("Manual game", ImplMut("GameLibrary (DPAPI DocumentStore)", "AddGameCommand / RenameGameCommand / RemoveGameCommand / UndoLastGameLibraryChangeCommand", "GameLibrary.Add / Rename / Remove / RemoveLastAdded", null, "Validates existing direct .exe, blocks duplicates, persists encrypted profile, and supports local undo.", localRecovery, "MasterFeatureAcceptanceTests.GameLibraryRenameUpdatesDisplayNameAndValidatesInput")));
 
         // 19. Per-Game Profiles
         Route("Per-Game Profiles",
@@ -531,7 +661,7 @@ public static class FeatureContractRegistry
             ("Frame time", Lim("NativeFrameTimingProvider (dwmapi.dll) + PresentMonCapture + FrameTimeAnalysis", "SampleDwmFrameTimingCommand / StartFrameCaptureCommand / StopFrameCaptureCommand", "NativeFrameTimingProvider.SampleDwmTimingAsync / FrameTimeAnalysis.AnalyzeCsv", true, null, "Samples native DWM refresh period/dropped frames and calculates mean/median/P95/P99/P99.9 from captured CSVs.", roRecovery, "Live per-game ETW/PresentMon capture requires host qualification with PresentMon.exe.", CapabilityStatus.ImportedEvidenceOnly, "NativeEmbeddedCapabilitiesTests.NativeDwmFrameTimingWorksWithoutExternalTools", "LimitedRoutesMaturationTests.PresentMonCaptureHandlesMissingExePidMismatchExitCorruptCsvCancelAndRestartRecovery")),
             ("1% low", Lim("FrameTimeAnalysis", "StartFrameCaptureCommand / StopFrameCaptureCommand", "FrameTimeAnalysis.AnalyzeCsv", true, null, "Calculates 1% low FPS from worst 1% frame-time samples.", roRecovery, "Requires live PresentMon capture qualification or imported CSV evidence.", CapabilityStatus.ImportedEvidenceOnly, "LimitedRoutesMaturationTests.PresentMonCaptureHandlesMissingExePidMismatchExitCorruptCsvCancelAndRestartRecovery")),
             ("0.1% low", Lim("FrameTimeAnalysis", "StartFrameCaptureCommand / StopFrameCaptureCommand", "FrameTimeAnalysis.AnalyzeCsv", true, null, "Calculates 0.1% low FPS from worst 0.1% frame-time samples.", roRecovery, "Requires live PresentMon capture qualification or imported CSV evidence.", CapabilityStatus.ImportedEvidenceOnly, "LimitedRoutesMaturationTests.PresentMonCaptureHandlesMissingExePidMismatchExitCorruptCsvCancelAndRestartRecovery")),
-            ("Session history", Lim("DocumentStore (frame-capture-history) + PresentMonCapture", "RefreshCaptureProcessesCommand / StopFrameCaptureCommand", "PresentMonCapture / LegacyFeaturesViewModel", false, null, "Persists capture session provenance, status, and interrupted-restart recovery records.", localRecovery, "Live capture sessions remain pending external PresentMon.exe host testing.", CapabilityStatus.EmbeddedNativeReady, "LimitedRoutesMaturationTests.PresentMonCaptureHandlesMissingExePidMismatchExitCorruptCsvCancelAndRestartRecovery")));
+            ("Session history", Lim("DocumentStore (frame-capture-history) + PresentMonCapture", "RefreshCaptureProcessesCommand / StopFrameCaptureCommand", "PresentMonCapture / LegacyFeaturesViewModel", true, null, "Persists capture session provenance, status, and interrupted-restart recovery records without mutating Windows.", localRecovery, "Live capture sessions remain pending external PresentMon.exe host testing.", CapabilityStatus.EmbeddedNativeReady, "LimitedRoutesMaturationTests.PresentMonCaptureHandlesMissingExePidMismatchExitCorruptCsvCancelAndRestartRecovery")));
 
         // 22. Stutter Analyzer
         Route("Stutter Analyzer",
@@ -670,14 +800,14 @@ public static class FeatureContractRegistry
             ("Triggers", Lim("SystemManagementProviders.ListScheduledTasksDetailed (Schedule.Service COM)", "LoadScheduledTasksDetailedCommand", "SystemManagementProviders.ListScheduledTasksDetailed", true, null, "Extracts trigger count and trigger types (Event/Time/Daily/Weekly/Boot/Logon/Idle).", roRecovery, "WMI fallback reports Unavailable when COM Schedule.Service is restricted.", CapabilityStatus.EmbeddedReadOnly, "MaturationWaveTests.ViewModelGuardsProtectedServicesAndTasksAndExposesDebloatAndCpuTurboCommands")),
             ("Last result", Lim("SystemManagementProviders.ListScheduledTasksDetailed", "LoadScheduledTasksDetailedCommand", "SystemManagementProviders.ListScheduledTasksDetailed", true, null, "Reports LastRun, NextRun, and LastTaskResult HRESULT.", roRecovery, "Read-only inspection.", CapabilityStatus.EmbeddedReadOnly, "LimitedRoutesMaturationTests.WindowsServicesAndTasksEnforceProtectedGuardsAndElevationBoundary")),
             ("Backup", Lim("WindowsScheduledTaskAction + ActionEngine", "PreviewDisableTaskCommand / PreviewEnableTaskCommand", "WindowsScheduledTaskAction / ActionEngine", false, "windows.task.disable", "Backs up enabled state in DPAPI journal before elevated apply; blocks protected tasks.", elevatedRecovery, "Elevated UAC apply/denial testing requires a disposable Windows VM.", CapabilityStatus.PermissionRequired, "MaturationWaveTests.ViewModelGuardsProtectedServicesAndTasksAndExposesDebloatAndCpuTurboCommands", "LimitedRoutesMaturationTests.WindowsServicesAndTasksEnforceProtectedGuardsAndElevationBoundary")),
-            ("Restore", Lim("WindowsScheduledTaskAction + ActionEngine", "RollbackCommand / PreviewEnableTaskCommand", "WindowsScheduledTaskAction / ActionEngine.RollbackAsync", false, "windows.task.enable", "Conflict-aware rollback restores prior task enabled state.", elevatedRecovery, "Elevated rollback verification requires a disposable Windows VM.", CapabilityStatus.PermissionRequired, "LimitedRoutesMaturationTests.WindowsServicesAndTasksEnforceProtectedGuardsAndElevationBoundary")));
+            ("Restore", Lim("WindowsScheduledTaskRestoreXmlAction + WindowsScheduledTaskAction + ActionEngine", "RestoreSelectedTaskXmlCommand / RollbackCommand / PreviewEnableTaskCommand", "WindowsScheduledTaskRestoreXmlAction / ActionEngine.RollbackAsync", false, "windows.task.restore_xml", "Reversible Task Scheduler 2.0 XML restore with SHA-256 backup and prior enabled-state rollback.", elevatedRecovery, "Elevated XML restore/rollback verification requires a disposable Windows VM.", CapabilityStatus.PermissionRequired, "LimitedRoutesMaturationTests.WindowsServicesAndTasksEnforceProtectedGuardsAndElevationBoundary", "WorkflowMaturationTests.WindowsScheduledTaskRestoreXmlValidatesAndRejectsProtectedTasks")));
 
         // 39. Debloat Center (Limited)
         Route("Debloat Center",
             ("Win32 apps", Lim("InstalledApplicationDetection + SystemManagementProviders", "LoadClassifiedAppsCommand", "InstalledApplicationDetection.ScanAsync / SystemManagementProviders.ClassifyInstalledApps", true, null, "Enumerates 32/64-bit HKCU/HKLM desktop apps with publisher, version, install date, and location.", roRecovery, "Silent raw uninstall-string execution is intentionally blocked; use Windows Settings handoff.", CapabilityStatus.EmbeddedReadOnly, "LimitedRoutesMaturationTests.DebloatClassificationExclusionsAndDependencyPreviewWorkHonesty")),
             ("Store packages", Lim("InstalledApplicationDetection (MSIX/AppX)", "LoadClassifiedAppsCommand", "InstalledApplicationDetection.ScanAsync", true, null, "Enumerates current-user MSIX/AppX packages alongside Win32 apps.", roRecovery, "Read-only inventory; no bulk Appx removal.", CapabilityStatus.EmbeddedReadOnly, "LimitedRoutesMaturationTests.DebloatClassificationExclusionsAndDependencyPreviewWorkHonesty")),
             ("Dependencies", Lim("SystemManagementProviders.BuildUninstallPreview", "PreviewSelectedAppUninstallCommand", "SystemManagementProviders.BuildUninstallPreview", true, null, "Reports essential/protected classification, runtime/driver/security/cooling dependency impact hints, and scope limits.", roRecovery, "Full package-manager dependency graph is limited to registry/Appx metadata heuristics.", CapabilityStatus.EmbeddedReadOnly, "LimitedRoutesMaturationTests.DebloatClassificationExclusionsAndDependencyPreviewWorkHonesty")),
-            ("Exclusions", Lim("DebloatPolicy + DocumentStore", "AddDebloatExclusionCommand / RemoveDebloatExclusionCommand / ExcludeSelectedAppCommand", "DebloatPolicy / DocumentStore", false, null, "DPAPI-persisted user exclusions plus built-in essential/security/driver app protection.", localRecovery, "Preserves user exclusions cleanly.", CapabilityStatus.EmbeddedNativeReady, "LimitedRoutesMaturationTests.DebloatClassificationExclusionsAndDependencyPreviewWorkHonesty")),
+            ("Exclusions", Lim("DebloatPolicy + DebloatExclusionToggleAction + DocumentStore", "AddDebloatExclusionCommand / RemoveDebloatExclusionCommand / ExcludeSelectedAppCommand / ScanDebloatLeftoversCommand", "DebloatExclusionToggleAction / DebloatPolicy", false, "debloat.exclusion.toggle", "DPAPI-persisted user exclusions via reversible ActionEngine workflow plus built-in essential/security/driver app protection.", localRecovery, "Preserves user exclusions cleanly.", CapabilityStatus.EmbeddedWithRollback, "LimitedRoutesMaturationTests.DebloatClassificationExclusionsAndDependencyPreviewWorkHonesty", "WorkflowMaturationTests.NewReversibleWorkflowActionsExecutePreviewApplyVerifyAndRollback")),
             ("Uninstall preview", Lim("SystemManagementProviders.BuildUninstallPreview + Handoffs", "PreviewSelectedAppUninstallCommand / OpenWindowsAppsSettingsCommand", "SystemManagementProviders.BuildUninstallPreview", true, null, "Shows safe non-executing uninstall preview and official ms-settings:appsfeatures handoff.", roRecovery, "Automated bulk uninstall is intentionally prohibited by safety policy.", CapabilityStatus.HandoffOnly, "MaturationWaveTests.ViewModelGuardsProtectedServicesAndTasksAndExposesDebloatAndCpuTurboCommands", "LimitedRoutesMaturationTests.DebloatClassificationExclusionsAndDependencyPreviewWorkHonesty")));
 
         // 40. Windows Update (Limited)
@@ -692,7 +822,7 @@ public static class FeatureContractRegistry
             ("SFC", Lim("WindowsOperations.RunSfcVerifyOnlyAsync", "RunSfcVerifyOnlyCommand", "WindowsOperations.RunSfcVerifyOnlyAsync", true, null, "Allowlisted System32\\sfc.exe /verifyonly probe with exit-code interpretation and PermissionRequired non-elevated reporting.", roRecovery, "Elevated SFC execution and CBS correlation require disposable Windows VM qualification.", CapabilityStatus.PermissionRequired, "LimitedRoutesMaturationTests.RepairExitCodeInterpreterAndCbsTailCorrelationWorkOnFixtures")),
             ("DISM", Lim("WindowsOperations (CheckHealth/ScanHealth/RestoreHealth)", "RunDismCheckHealthCommand / RunDismScanHealthCommand / RunDismRestoreHealthCommand", "WindowsOperations.RunDismCheckHealthAsync", true, null, "Allowlisted System32\\dism.exe ArgumentList probes with bounded stdout/stderr, timeout, cancellation, and explicit consent.", roRecovery, "Elevated DISM repair execution requires disposable Windows VM qualification.", CapabilityStatus.PermissionRequired, "LimitedRoutesMaturationTests.RepairExitCodeInterpreterAndCbsTailCorrelationWorkOnFixtures")),
             ("Disk diagnostics", Lim("DriveDiagnostics + Handoffs", "OpenToolCommand / ScanSystemEventsCommand", "DriveDiagnostics.ScanAsync / Handoffs.Open", true, null, "Read-only storage health/event inspection plus official Windows recovery/dfrgui handoffs.", roRecovery, "Offline chkdsk/repair mutations are intentionally deferred to official Windows tools.", CapabilityStatus.HandoffOnly, "IntegrationProviderTests.DriveDiagnosticsReturnsMediaVolumeScheduleAndTrimEvidenceWithoutMutation")),
-            ("Update diagnostics", Lim("StorageAndCreatorDiagnostics.AnalyzeErrorCode + WindowsOperations", "AnalyzeErrorCodeCommand / ScanSystemEventsCommand", "StorageAndCreatorDiagnostics.AnalyzeErrorCode / WindowsOperations.ReadCbsTailSummary", true, null, "Offline Windows/HBX error-code analyzer plus bounded read-only CBS.log tail correlation.", roRecovery, "Read-only diagnostics; elevated component repair requires VM verification.", CapabilityStatus.EmbeddedReadOnly, "LimitedRoutesMaturationTests.RepairExitCodeInterpreterAndCbsTailCorrelationWorkOnFixtures")),
+            ("Update diagnostics", Lim("WindowsOperations + DnsCacheFlushAction + StorageAndCreatorDiagnostics", "FlushDnsCacheCommand / AnalyzeErrorCodeCommand / RunNetworkResetPreviewCommand", "DnsCacheFlushAction / StorageAndCreatorDiagnostics.AnalyzeErrorCode / WindowsOperations.ReadCbsTailSummary", false, "network.dns.flush_cache", "Executes safe Win32 dnsapi.dll DNS resolver cache flush with journaled backup/verification alongside offline error-code and CBS.log correlation.", localRecovery, "Read-only diagnostics and safe DNS cache flush available; elevated component store repair requires VM verification.", CapabilityStatus.EmbeddedWithRollback, "LimitedRoutesMaturationTests.RepairExitCodeInterpreterAndCbsTailCorrelationWorkOnFixtures", "WorkflowMaturationTests.DuplicateQuarantineBlocksSystemAndExecutableFilesAndSafeRemediationsRunCleanly")),
             ("Event logs", Lim("SystemManagementProviders.ScanSystemIntegrityAndEventsAsync", "ScanSystemEventsCommand", "SystemManagementProviders.ScanSystemIntegrityAndEventsAsync", true, null, "Bounded 48-hour System Critical/Error Event Log query and CBS.log metadata/tail summary.", roRecovery, "Read-only event inspection.", CapabilityStatus.EmbeddedReadOnly, "LimitedRoutesMaturationTests.RepairExitCodeInterpreterAndCbsTailCorrelationWorkOnFixtures")));
 
         // 42. Storage Center
@@ -702,7 +832,7 @@ public static class FeatureContractRegistry
             ("NVMe", ImplRo("Diagnostics (MSFT_PhysicalDisk + MSFT_StorageReliabilityCounter)", "ScanCommand", "Diagnostics.ScanAsync / StorageAndCreatorDiagnostics.ReadStorageReliability", "Identifies NVMe BusType and reliability counters when exposed by driver.", "IntegrationProviderTests.DriveDiagnosticsReturnsMediaVolumeScheduleAndTrimEvidenceWithoutMutation")),
             ("Volumes", ImplRo("Diagnostics (DriveInfo + MSFT_Volume)", "ScanCommand", "Diagnostics.Drives", "Reports filesystem, free space, total capacity, and low-space findings.", "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations")),
             ("SMART", ImplRo("StorageAndCreatorDiagnostics.ReadStorageReliability", "ScanCommand", "StorageAndCreatorDiagnostics.ReadStorageReliability", "Reads MSFT_StorageReliabilityCounter temperature, wear, hours, and errors when exposed.", "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations")),
-            ("TRIM", ImplMut("DriveDiagnostics + RegistryAction (Storage Sense)", "ScanCommand / ApplyCommand", "DriveDiagnostics.ScanAsync / RegistryAction / ActionEngine", "windows.storage.storage_sense_temp.enable", "Queries NTFS/ReFS TRIM status and provides reversible Windows Storage Sense temporary-file policy toggle with backup & rollback.", engineRecovery, "IntegrationProviderTests.DriveDiagnosticsReturnsMediaVolumeScheduleAndTrimEvidenceWithoutMutation", "WorkflowMaturationTests.RuntimeRegistersAll60TypedActionsWhileKeepingWorkerElevatedOnly")));
+            ("TRIM", ImplMut("DriveDiagnostics + RegistryAction (Storage Sense)", "ScanCommand / ApplyCommand", "DriveDiagnostics.ScanAsync / RegistryAction / ActionEngine", "windows.storage.storage_sense_temp.enable", "Queries NTFS/ReFS TRIM status and provides reversible Windows Storage Sense temporary-file policy toggle with backup & rollback.", engineRecovery, "IntegrationProviderTests.DriveDiagnosticsReturnsMediaVolumeScheduleAndTrimEvidenceWithoutMutation", "WorkflowMaturationTests.RuntimeRegistersAll69TypedActionsWhileKeepingWorkerElevatedOnly")));
 
         // 43. Cleanup Center
         Route("Cleanup Center",
@@ -799,7 +929,7 @@ public static class FeatureContractRegistry
 
         // 55. Trust Center (Limited)
         Route("Trust Center",
-            ("Permissions", Lim("SystemManagementProviders.RunUnifiedTrustAuditAsync", "RunTrustAuditCommand", "SystemManagementProviders.RunUnifiedTrustAuditAsync", true, null, "Audits 60 registered ActionIds, 0 arbitrary shell/registry endpoints, and fail-closed plugin policy.", roRecovery, "Online revocation feeds and sandboxed plugin runtime isolation remain unavailable.", CapabilityStatus.EmbeddedReadOnly, "MaturationWaveTests.TrustAuditReports37ActionIdsAnd21ExternalToolsAndSqliteIntegrity")),
+            ("Permissions", Lim("SystemManagementProviders.RunUnifiedTrustAuditAsync + TrustIntegrityAuditRepairAction", "RunTrustIntegrityRepairCommand / RunTrustAuditCommand / RunScriptVerifyHashesCommand", "TrustIntegrityAuditRepairAction / SystemManagementProviders.RunUnifiedTrustAuditAsync", false, "trust.integrity.audit_repair", "Audits 69 registered ActionIds, 0 arbitrary shell/registry endpoints, script backend SHA-256 manifest, and runs reversible SQLite backup/integrity repair.", localRecovery, "Online revocation feeds and sandboxed plugin runtime isolation remain unavailable.", CapabilityStatus.EmbeddedWithRollback, "MaturationWaveTests.TrustAuditReports37ActionIdsAnd21ExternalToolsAndSqliteIntegrity", "WorkflowMaturationTests.NewReversibleWorkflowActionsExecutePreviewApplyVerifyAndRollback")),
             ("Signed components", Lim("ReleasePackageInspection + RunUnifiedTrustAuditAsync", "RunTrustAuditCommand / InspectCurrentPackageCommand", "SystemManagementProviders.RunUnifiedTrustAuditAsync / ReleasePackageInspection.InspectAsync", true, null, "Inspects Authenticode/WinVerifyTrust status and SHA-256 of App, Worker, CLI, and CycloneDX SBOM.", roRecovery, "Current development builds are NotSigned pending production Authenticode certificate; online CRL/OCSP revocation is offline-only.", CapabilityStatus.Unsigned, "MaturationWaveTests.TrustAuditReports37ActionIdsAnd21ExternalToolsAndSqliteIntegrity", "LimitedRoutesMaturationTests.TrustAuditIncludesRevocationPolicyIsolationAndSbomStatus")),
             ("Integrations", Lim("ExternalToolRegistry + ExternalToolDetection", "DetectExternalToolsCommand / RunTrustAuditCommand", "ExternalToolDetection.DetectAsync / SystemManagementProviders.RunUnifiedTrustAuditAsync", true, null, "Audits 21 allowlisted external tools (0 bundled, hwinfo-sdk License Required) with SHA-256 and Authenticode checks.", roRecovery, "External tool detection is local allowlisted read-only; no silent download or DLL injection.", CapabilityStatus.EmbeddedReadOnly, "ExternalToolsTests.RegistryCoversAll21ToolsAndSevenMenuGroupsWithoutBundling", "MaturationWaveTests.TrustAuditReports37ActionIdsAnd21ExternalToolsAndSqliteIntegrity")),
             ("Data sharing", Lim("Notifications + NvidiaProvider + ReportExport.Sanitize", "RunTrustAuditCommand / ExportSettingsCommand", "SystemManagementProviders.RunUnifiedTrustAuditAsync", true, null, "Verifies local-only default posture, DPAPI credential isolation, and explicit consent gates for AI/Webhook.", roRecovery, "No telemetry upload or cloud sync is enabled.", CapabilityStatus.EmbeddedReadOnly, "LimitedRoutesMaturationTests.TrustAuditIncludesRevocationPolicyIsolationAndSbomStatus")));
@@ -809,12 +939,12 @@ public static class FeatureContractRegistry
             ("Scheduled scans", ImplMut("AutomationRules (SmartScan)", "AddAutomationRuleCommand / EnableAutomationRuleCommand", "AutomationRules.Add / EvaluateDue", null, "Opt-in in-app allowlisted SmartScan scheduling with DPAPI persistence.", localRecovery, "EngineTests.AutomationRulesAreOptInAllowlistedDueAndEmergencyStoppable")),
             ("Cleanup", ImplMut("AutomationRules (CleanupScan)", "AddAutomationRuleCommand / EnableAutomationRuleCommand", "AutomationRules.Add / EvaluateDue", null, "Read-only cleanup discovery schedule; never deletes files unattended.", localRecovery, "EngineTests.AutomationRulesAreOptInAllowlistedDueAndEmergencyStoppable")),
             ("Reminders", ImplMut("AutomationRules (Reminder)", "AddAutomationRuleCommand / EnableAutomationRuleCommand", "AutomationRules.Add / EvaluateDue", null, "Local in-app maintenance reminder scheduling.", localRecovery, "EngineTests.AutomationRulesAreOptInAllowlistedDueAndEmergencyStoppable")),
-            ("Pause", ImplMut("AutomationRules.SetEnabled", "PauseAutomationRuleCommand / RemoveAutomationRuleCommand", "AutomationRules.SetEnabled", null, "Rules start paused and can be paused or removed immediately.", localRecovery, "EngineTests.AutomationRulesAreOptInAllowlistedDueAndEmergencyStoppable")),
+            ("Pause", ImplMut("AutomationRules.SetEnabled", "PauseAutomationRuleCommand / RemoveAutomationRuleCommand / UndoLastAutomationChangeCommand", "AutomationRules.SetEnabled / RemoveLastRule", null, "Rules start paused and can be paused or removed immediately with local undo.", localRecovery, "EngineTests.AutomationRulesAreOptInAllowlistedDueAndEmergencyStoppable")),
             ("Emergency stop", ImplMut("AutomationRules.EmergencyStop", "EmergencyStopAutomationCommand", "AutomationRules.EmergencyStop", null, "Immediately pauses all automation rules and records stop event.", localRecovery, "EngineTests.AutomationRulesAreOptInAllowlistedDueAndEmergencyStoppable")));
 
         // 57. Task & Rule System
         Route("Task & Rule System",
-            ("Triggers", ImplMut("AutomationRules (interval/alert triggers)", "AddAutomationRuleCommand", "AutomationRules.Add", null, "Bounded interval, MemoryPressureAlert, and ThermalAlert triggers.", localRecovery, "EngineTests.AutomationRulesAreOptInAllowlistedDueAndEmergencyStoppable")),
+            ("Triggers", ImplMut("AutomationRules (interval/alert triggers)", "AddAutomationRuleCommand / UndoLastAutomationChangeCommand", "AutomationRules.Add / RemoveLastRule", null, "Bounded interval, MemoryPressureAlert, and ThermalAlert triggers with local undo.", localRecovery, "EngineTests.AutomationRulesAreOptInAllowlistedDueAndEmergencyStoppable")),
             ("Conditions", ImplMut("AutomationRules (validated conditions)", "AddAutomationRuleCommand", "AutomationRules.EvaluateDue", null, "Evaluates idle/gaming-session conditions before firing.", localRecovery, "EngineTests.AutomationRulesAreOptInAllowlistedDueAndEmergencyStoppable")),
             ("Approved actions", ImplMut("AutomationRules (strict allowlist)", "AddAutomationRuleCommand", "AutomationRules.Add", null, "Structurally rejects arbitrary commands, scripts, and unattended Windows mutations.", localRecovery, "EngineTests.AutomationRulesAreOptInAllowlistedDueAndEmergencyStoppable")),
             ("Cooldown", ImplMut("AutomationRules (cooldown enforcement)", "AddAutomationRuleCommand", "AutomationRules.EvaluateDue", null, "Enforces minimum cooldown between rule executions and detects conflicts.", localRecovery, "EngineTests.AutomationRulesAreOptInAllowlistedDueAndEmergencyStoppable")),
@@ -822,9 +952,9 @@ public static class FeatureContractRegistry
 
         // 58. Backup Snapshot Center
         Route("Backup Snapshot Center",
-            ("Registry", ImplMut("ConfigurationSnapshots", "CreateSnapshotCommand / CompareSnapshotCommand", "ConfigurationSnapshots.Capture / Diff", null, "Captures HKCU managed registry states in DPAPI snapshot and diffs live state.", localRecovery, "MasterFeatureAcceptanceTests.ConfigurationSnapshotsPersistAndDiffAgainstLiveState")),
+            ("Registry", ImplMut("ConfigurationSnapshots + BackupSnapshotRestoreAction", "RestoreSnapshotCommand / CreateSnapshotCommand / CompareSnapshotCommand", "BackupSnapshotRestoreAction / ConfigurationSnapshots.Capture / Diff", "backup.snapshot.restore", "Captures HKCU managed registry states in DPAPI snapshot, diffs live state, and restores safe toggles with rollback.", engineRecovery, "MasterFeatureAcceptanceTests.ConfigurationSnapshotsPersistAndDiffAgainstLiveState", "WorkflowMaturationTests.NewReversibleWorkflowActionsExecutePreviewApplyVerifyAndRollback")),
             ("Services", ImplRo("SystemManagementProviders + ConfigurationSnapshots", "CreateSnapshotCommand / CompareSnapshotCommand", "ConfigurationSnapshots.Capture / SystemManagementProviders.ListServicesDetailed", "Records managed snapshot metadata and service baseline state read-only.", "MasterFeatureAcceptanceTests.ConfigurationSnapshotsPersistAndDiffAgainstLiveState")),
-            ("Power plan", ImplMut("ConfigurationSnapshots (PowrProf)", "CreateSnapshotCommand / CompareSnapshotCommand", "ConfigurationSnapshots.Capture / Diff", null, "Captures active Windows power plan GUID in snapshot and detects drift.", localRecovery, "MasterFeatureAcceptanceTests.ConfigurationSnapshotsPersistAndDiffAgainstLiveState")),
+            ("Power plan", ImplMut("ConfigurationSnapshots + ApplicationSnapshotCreateAction", "CreateSnapshotCommand / CompareSnapshotCommand", "ApplicationSnapshotCreateAction / ConfigurationSnapshots.Capture", "application.snapshot.create", "Captures active Windows power plan GUID and managed states in reversible DPAPI snapshot.", engineRecovery, "MasterFeatureAcceptanceTests.ConfigurationSnapshotsPersistAndDiffAgainstLiveState", "WorkflowMaturationTests.NewReversibleWorkflowActionsExecutePreviewApplyVerifyAndRollback")),
             ("Startup", ImplMut("ConfigurationSnapshots (HKCU Run)", "CreateSnapshotCommand / CompareSnapshotCommand", "ConfigurationSnapshots.Capture / Diff", null, "Captures managed startup entry states in snapshot and compares against live state.", localRecovery, "MasterFeatureAcceptanceTests.ConfigurationSnapshotsPersistAndDiffAgainstLiveState")),
             ("Network", ImplRo("ConfigurationSnapshots + DnsProfileAction", "CreateSnapshotCommand / CompareSnapshotCommand", "ConfigurationSnapshots.Capture / DnsProfileAction.Adapters", "Records adapter DNS snapshot baseline for drift comparison.", "MasterFeatureAcceptanceTests.ConfigurationSnapshotsPersistAndDiffAgainstLiveState")),
             ("Restore point", ImplRo("SystemManagementProviders.ScanWindowsRestorePointsAsync", "ScanWindowsRestorePointsCommand", "SystemManagementProviders.ScanWindowsRestorePointsAsync", "Enumerates read-only root\\default:SystemRestore points separate from HyperBoostX DPAPI snapshots.", "MasterFeatureAcceptanceTests.DxgiCoreAudioWindowsOpsAndNotificationDedupWorkSafely")));
@@ -850,7 +980,7 @@ public static class FeatureContractRegistry
             ("Storage", ImplRo("LocalBenchmarks.StorageAsync (64 MiB)", "StorageBenchmarkCommand", "LocalBenchmarks.StorageAsync", "Confirmed 64 MiB temp write/read benchmark with self-cleanup and cache disclosure.", "TelemetryBenchmarkTests.StorageBenchmarkUsesAndRemovesOnlyItsScratchFile")),
             ("Memory", ImplRo("LocalBenchmarks.MemoryAsync + NativePerformanceProviders", "MemoryBenchmarkCommand / StabilityCheckCommand", "LocalBenchmarks.MemoryAsync / NativePerformanceProviders.RunBoundedStabilityCheckAsync", "Bounded 32 MiB memory copy throughput plus 16 MiB 3-pass RAM pattern & SHA-256 consistency verification.", "EnhancementsTests.MemoryBenchmarkProducesMeasuredThroughput", "NativeEmbeddedCapabilitiesTests.NativeStabilityCheckVerifiesMemoryPatternsAndSha256Consistency")),
             ("Boot", ImplRo("BootDiagnostics.ScanAsync", "ScanCommand", "BootDiagnostics.ScanAsync", "Measures recorded Windows Diagnostics-Performance Event 100 boot durations.", "IntegrationProviderTests.BootDiagnosticsReturnsHistoryImpactAndDependencyEvidenceOrExplicitAvailability")),
-            ("FPS", ImplMut("Benchmarks (user-reported FPS + CSV)", "AddBenchmarkCommand / ImportBenchmarkCommand / CompareBenchmarksCommand", "Benchmarks.Add / ImportCsv / Compare", null, "Validates and stores user-reported FPS/frametime entries cleanly labeled User Reported.", localRecovery, "LegacyFeatureTests.BenchmarkImportIsAtomicAndSupportsQuotedCsv")),
+            ("FPS", ImplMut("Benchmarks (user-reported FPS + CSV)", "AddBenchmarkCommand / ImportBenchmarkCommand / CompareBenchmarksCommand / RemoveLastBenchmarkCommand", "Benchmarks.Add / ImportCsv / Compare / RemoveLastEntry", null, "Validates and stores user-reported FPS/frametime entries cleanly labeled User Reported with local undo.", localRecovery, "LegacyFeatureTests.BenchmarkImportIsAtomicAndSupportsQuotedCsv")),
             ("Network", ImplRo("Diagnostics.PingAsync + DnsBenchmark", "PingCommand / BenchmarkDnsCommand", "Diagnostics.PingAsync / DnsBenchmark.RunAsync", "6-probe ICMP latency and multi-resolver RFC-1035 UDP/53 DNS timing.", "EnhancementsTests.DnsBenchmarkBuildsValidRfc1035QueryAndRejectsUnsafeInput")));
 
         // 62. Before / After Report
@@ -864,7 +994,7 @@ public static class FeatureContractRegistry
 
         // 63. Research Mode
         Route("Research Mode",
-            ("A Windows default", ImplMut("ResearchExperiments (DPAPI)", "AddResearchTrialCommand / AnalyzeResearchCommand", "ResearchExperiments.Add / Report", null, "Records baseline variant A repeat trials and computes mean/median/P95/std-dev.", localRecovery, "EngineTests.ResearchTrialsPersistRepeatVariantsAndCalculateDeltaAgainstA")),
+            ("A Windows default", ImplMut("ResearchExperiments (DPAPI)", "AddResearchTrialCommand / AnalyzeResearchCommand / RemoveLastResearchTrialCommand", "ResearchExperiments.Add / Report / RemoveLastTrial", null, "Records baseline variant A repeat trials, computes mean/median/P95/std-dev, and supports local undo.", localRecovery, "EngineTests.ResearchTrialsPersistRepeatVariantsAndCalculateDeltaAgainstA")),
             ("B HyperBoostX", ImplMut("ResearchExperiments (DPAPI)", "AddResearchTrialCommand / AnalyzeResearchCommand", "ResearchExperiments.Add / Report", null, "Records variant B trials and calculates delta against measured baseline A.", localRecovery, "EngineTests.ResearchTrialsPersistRepeatVariantsAndCalculateDeltaAgainstA")),
             ("C SSD upgrade", ImplMut("ResearchExperiments (DPAPI)", "AddResearchTrialCommand / ImportResearchDatasetCommand", "ResearchExperiments.Add / PreviewFile", null, "Records actual user measurements for variant C without simulating hardware upgrades.", localRecovery, "MasterFeatureAcceptanceTests.ResearchDatasetCsvImportPreservesActualValuesRepeatRunsAndRejectsMissingValues")),
             ("D RAM upgrade", ImplMut("ResearchExperiments (DPAPI)", "AddResearchTrialCommand / ImportResearchDatasetCommand", "ResearchExperiments.Add / PreviewFile", null, "Records actual user measurements for variant D without simulating hardware upgrades.", localRecovery, "MasterFeatureAcceptanceTests.ResearchDatasetCsvImportPreservesActualValuesRepeatRunsAndRejectsMissingValues")),
@@ -894,9 +1024,9 @@ public static class FeatureContractRegistry
         Route("Application Health",
             ("Runtime", ImplRo("TestCenterRunner (application.runtime + resources.process)", "RunSafeTestsCommand", "TestCenterRunner.RunAsync", "Verifies running executable, .NET 10 runtime, working set, private bytes, and CPU time.", "ShellTests.SafeTestCenterRunsAndPersistsHonestTimestampedResults")),
             ("Worker status", Lim("TestCenterRunner (privileged-worker.ipc + audit)", "RunSafeTestsCommand", "TestCenterRunner.RunAsync / PrivilegedWorkerClient.StartAsync", true, null, "Launches packaged HyperBoostX.Worker.exe non-elevated, performs ECDH + HMAC worker.health and shutdown, and verifies audit hash chain.", roRecovery, "Cross-elevation UAC worker IPC requires disposable Windows VM qualification.", CapabilityStatus.PermissionRequired, "WorkerProcessTests.ProductionClientOwnsWorkerHealthAndShutdownLifecycle")),
-            ("Database", ImplRo("TestCenterRunner (database.integrity + configuration.integrity)", "RunSafeTestsCommand", "TestCenterRunner.RunAsync", "Verifies SQLite quick_check, saved settings validity, and DPAPI document decryption.", "EngineTests.DatabaseAndEncryptedDocumentsExposeReadOnlyIntegrityChecks")),
+            ("Database", ImplMut("TestCenterRunner + ApplicationConfigRepairAction", "RepairAppConfigCommand / RunSafeTestsCommand", "ApplicationConfigRepairAction / TestCenterRunner.RunAsync", "application.config.repair", "Backs up and normalizes SQLite settings, verifies quick_check, and restores prior config on rollback.", localRecovery, "EngineTests.DatabaseAndEncryptedDocumentsExposeReadOnlyIntegrityChecks", "WorkflowMaturationTests.NewReversibleWorkflowActionsExecutePreviewApplyVerifyAndRollback")),
             ("File integrity", Lim("TestCenterRunner (application.file-integrity)", "RunSafeTestsCommand / InspectCurrentPackageCommand", "TestCenterRunner.RunAsync / ReleasePackageInspection.InspectAsync", true, null, "Explicitly reports UNSUPPORTED when no signed file-integrity manifest is installed.", roRecovery, "Production Authenticode signing certificate and signed manifest are required.", CapabilityStatus.Unsigned, "ShellTests.SafeTestCenterRunsAndPersistsHonestTimestampedResults")),
-            ("Recovery", ImplRo("TestCenterRunner (recovery.journal + errors.history)", "RunSafeTestsCommand", "TestCenterRunner.RunAsync", "Verifies journal readability, pending recovery count, and error history.", "ShellTests.SafeTestCenterRunsAndPersistsHonestTimestampedResults")));
+            ("Recovery", ImplMut("TestCenterRunner + JournalOrphanCleanupAction", "CleanupOrphanTransactionsCommand / RunSafeTestsCommand", "JournalOrphanCleanupAction / TestCenterRunner.RunAsync", "application.journal.cleanup_orphans", "Reconciles interrupted journal transactions with non-reentrant verification and rollback.", localRecovery, "EngineTests.DatabaseAndEncryptedDocumentsExposeReadOnlyIntegrityChecks", "WorkflowMaturationTests.DuplicateQuarantineBlocksSystemAndExecutableFilesAndSafeRemediationsRunCleanly")));
 
         // 67. Plugin Manager
         Route("Plugin Manager",
@@ -907,7 +1037,7 @@ public static class FeatureContractRegistry
 
         // 68. Discord Webhook
         Route("Discord Webhook",
-            ("Connection", ImplMut("Notifications (HTTPS + DPAPI)", "TestWebhookCommand / ClearWebhookCommand", "Notifications.ValidateWebhook / ReportAsync", null, "Validates HTTPS Discord webhook URL, stores via DPAPI, and requires explicit consent.", localRecovery, "IntegrationProviderTests.NotificationsSuppressMentionsAndEnforceLocalRateLimit")),
+            ("Connection", ImplRo("Notifications (HTTPS + DPAPI)", "TestWebhookCommand / ClearWebhookCommand", "Notifications.ValidateWebhook / ReportAsync", "Validates HTTPS Discord webhook URL, stores via DPAPI, and performs consented redacted connectivity test without mutating Windows.", "IntegrationProviderTests.NotificationsSuppressMentionsAndEnforceLocalRateLimit")),
             ("Payload preview", ImplRo("Notifications + ReportExport.Redact", "TestWebhookCommand", "Notifications.ReportAsync", "Sends only redacted error-code metadata with zero secrets or raw file paths.", "IntegrationProviderTests.NotificationsSuppressMentionsAndEnforceLocalRateLimit")),
             ("Rate limit", ImplRo("Notifications (1/min limiter)", "TestWebhookCommand", "Notifications.ReportAsync", "Enforces persisted 1-send-per-minute rate limit across restarts.", "IntegrationProviderTests.NotificationsSuppressMentionsAndEnforceLocalRateLimit")),
             ("Categories", ImplRo("Notifications (typed categories + severity)", "RefreshActivityCommand / NotificationSeverity", "Notifications.RecordDedupedLocal / ReportAsync", "Classifies ConnectionTest, OperationFailure, and local system alerts with severity.", "LimitedRoutesMaturationTests.ActivityNotificationsSupportsFilterMarkReadDetailClearAndRedactedExport")),
@@ -936,7 +1066,7 @@ public static class FeatureContractRegistry
 
         // 72. Settings
         Route("Settings",
-            ("Theme", ImplMut("ShellViewModel + App.SetTheme + SQLite Settings", "Theme / ExportSettingsCommand / ImportSettingsCommand", "ShellViewModel.ApplySettingsDocument", null, "Persists Dark/Light theme and includes it in versioned settings import/export.", localRecovery, "ShellTests.VersionedSettingsDocumentsValidateBeforeImport")),
+            ("Theme", ImplMut("ShellViewModel + App.SetTheme + SettingsPreferencesAction", "Theme / UndoLastSettingsChangeCommand / ExportSettingsCommand / ImportSettingsCommand", "SettingsPreferencesAction / ShellViewModel.ApplySettingsDocument", "settings.preferences.apply", "Persists Dark/Light theme, goal, mode, language, and sidebar layout in reversible ActionEngine transaction.", localRecovery, "ShellTests.VersionedSettingsDocumentsValidateBeforeImport", "WorkflowMaturationTests.NewReversibleWorkflowActionsExecutePreviewApplyVerifyAndRollback")),
             ("Language", ImplMut("LocalizationService (6 packs × 231 keys)", "Language / ExportSettingsCommand / ImportSettingsCommand", "LocalizationService.SetLanguage", null, "Persists en-US, id-ID, es-ES, pt-BR, ja-JP, zh-CN with 100% key parity.", localRecovery, "MasterFeatureAcceptanceTests.AllSixLocalizationPacksHaveExactKeyParity")),
             ("User mode", ImplMut("ShellViewModel + SQLite Settings", "Mode / ResetSettingsCommand", "ShellViewModel.ApplySettingsDocument", null, "Persists Beginner/Advanced/Expert detail mode with transactional reset.", localRecovery, "ShellTests.VersionedSettingsDocumentsValidateBeforeImport")),
             ("Monitoring", ImplMut("LiveTelemetryViewModel + SQLite Settings", "MemoryGuardEnabled / MemoryGuardThreshold / MemoryGuardCooldownMinutes", "LiveTelemetryViewModel.StartTelemetry", null, "Persists Memory Guard monitoring toggle, 60–98% threshold, and 1–60m cooldown.", localRecovery, "EnhancementsTests.ShellExposesCommandPaletteProfilesAndNewRouteWorkflows")),

@@ -22,6 +22,18 @@ public sealed class Benchmarks(DocumentStore store)
     {
         var entry=Validate(game,average,low,frametime,notes);Save([entry]);return entry;
     }
+    public BenchmarkEntry? RemoveLastEntry()
+    {
+        BenchmarkEntry? removed = null;
+        store.Update("benchmarks", new List<BenchmarkEntry>(), history =>
+        {
+            if (history.Count == 0) return history;
+            removed = history[^1];
+            history.RemoveAt(history.Count - 1);
+            return history;
+        });
+        return removed;
+    }
     private void Save(IEnumerable<BenchmarkEntry> entries)=>store.Update("benchmarks",new List<BenchmarkEntry>(),history=>history.Concat(entries).TakeLast(200).ToList());
     public int ImportCsv(string content)
     {

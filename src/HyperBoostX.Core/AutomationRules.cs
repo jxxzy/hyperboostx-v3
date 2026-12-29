@@ -35,6 +35,19 @@ public sealed class AutomationRules(DocumentStore store)
     }
     public void SetEnabled(string id,bool enabled)=>Update(id,rule=>rule with{Enabled=enabled});
     public void Remove(string id)=>store.Update("automation-rules",new List<AutomationRule>(),rules=>rules.Where(rule=>rule.Id!=id).ToList());
+
+    public AutomationRule? RemoveLastRule()
+    {
+        AutomationRule? removed = null;
+        store.Update("automation-rules", new List<AutomationRule>(), rules =>
+        {
+            if (rules.Count == 0) return rules;
+            removed = rules[^1];
+            rules.RemoveAt(rules.Count - 1);
+            return rules;
+        });
+        return removed;
+    }
     public int EmergencyStop()
     {
         var count=0;store.Update("automation-rules",new List<AutomationRule>(),rules=>rules.Select(rule=>{if(rule.Enabled)count++;return rule with{Enabled=false};}).ToList());return count;

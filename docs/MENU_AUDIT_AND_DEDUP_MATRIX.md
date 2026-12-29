@@ -6,7 +6,7 @@ Generated directly from `navigation.json`, `FeatureRouteCatalog.cs`, `ShellViewM
 - **Implemented**: 61
 - **Limited (honest provider/elevation/feature boundary)**: 12
 - **Unsupported**: 0
-- **Registered Reversible ActionIds**: 37
+- **Registered Reversible ActionIds**: 69 (60 current-user + 9 elevated-only Worker actions; plus 61 allowlisted PowerShell 5.1 backend scripts)
 - **606 Legacy Actions Reconciled**: 606 (`IMPLEMENTED_VERIFIED`: 540, `PARTIAL_VERIFIED`: 66)
 
 ## Overlapping Menu Groups — Deduplication & Distinct Role Summary
@@ -96,7 +96,7 @@ Generated directly from `navigation.json`, `FeatureRouteCatalog.cs`, `ShellViewM
 | 63 | Research Mode | REPORTS & TESTS | **Implemented** | Benchmark Lab | 5/5 | Records repeat A/B/C/D trials with explicit workload, metric, unit and notes in encrypted local storage, then calculates per-variant means and deltas against A without claiming causation or simulating unmeasured hardware. |
 | 64 | Reports Center | REPORTS & TESTS | **Implemented** | Reports | 6/6 | Saved local reports, export and a redacted support bundle are available. |
 | 65 | Test Center | REPORTS & TESTS | **Implemented** | Test Center | 6/8 | Runs safe, read-only application health, SQLite, DPAPI, telemetry, and packaged worker IPC checks with timestamped persisted results. |
-| 66 | Application Health | REPORTS & TESTS | **Implemented** | Application Health | 3/5 | Reports actual runtime, 73-route bindings, 37-action registry, database, configuration, recovery, telemetry, and packaged worker health checks. |
+| 66 | Application Health | REPORTS & TESTS | **Implemented** | Application Health | 3/5 | Reports actual runtime, 73-route bindings, 69-action registry, database, configuration, recovery, telemetry, and packaged worker health checks. |
 | 67 | Plugin Manager | TOOLS & SETTINGS | **Implemented** | License Center | 4/4 | Reviews bounded local plugin packages using strict manifests, app-version compatibility, SHA-256, an explicit permission allowlist and Windows Authenticode trust. Plugin execution is fail-closed and disabled; untrusted code is never loaded. |
 | 68 | Discord Webhook | TOOLS & SETTINGS | **Implemented** | Notifications | 5/5 | Opt-in redacted Discord error-metadata webhook with HTTPS validation, DPAPI storage, explicit privacy consent, 1/min rate limit, and local history fallback. |
 | 69 | License Center | TOOLS & SETTINGS | **Implemented** | License Center | 4/4 | Version, local entitlement and release limitations are shown. This build has no paid tiers or activation requirement. |

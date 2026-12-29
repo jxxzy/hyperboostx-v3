@@ -6,39 +6,40 @@
 
 ## Active Gate Summary
 
-- **`PRODUCT_FUNCTIONAL_GATE`: PASS (9/9 strict automated checks)**
+- **`PRODUCT_FUNCTIONAL_GATE`: PASS (16/16 strict automated checks)**
   - **Edition & Runtime:** HyperBoostX V3 — Complete Standalone Edition (`.NET 10`, `net10.0-windows`, SDK `10.0.405`, all features free).
-  - **8-Workspace Action-First UX & Lightweight Runtime:** Default **8 Primary Workspaces** sidebar (`All 73 Features` toggle + full search), **Primary Action Bar** & Workspace Module Switcher on every route, `LivePollingEnabled=false` default (0 background polling timers at idle), zero heavy auto-scan on startup, per-route report cache, DataGrid/ListBox recycling virtualization — live measured **81.44 MiB idle Private RAM**, **1.27% idle CPU**, **580 handles**, **21 threads** ([`lightweight-performance.json`](evidence/lightweight-performance.json)).
-  - **Honest Route Action Coverage (`docs/registry/route-action-coverage.json`):** **39 actionable routes** (**26** with preview/verify/rollback) · **34 honest read-only diagnostic routes** across all 8 workspaces.
-  - **Build & Tests:** `0 Warning(s), 0 Error(s)` · **`327/327` automated tests PASS** (`0` failed, `0` skipped).
+  - **8-Workspace Action-Only Sidebar & Lightweight Runtime:** Default **8 Action-Only Primary Workspaces** sidebar (`0` without action, `0` without rollback; `All 73 Features` toggle + full search), **Primary Action Bar** & Workspace Module Switcher on every route, `LivePollingEnabled=false` default (**0 background polling timers at idle**), zero heavy auto-scan on startup, per-route report cache, DataGrid/ListBox recycling virtualization — live measured **92.95 MiB idle Private RAM**, **0.08% idle CPU**, `2,633 ms` startup, `1,816 ms` 8-route navigation cycle ([`lightweight-performance.json`](evidence/lightweight-performance.json)).
+  - **Honest Route Action & Rollback Coverage:** **40 actionable routes** (**40/40** support rollback: `35 ActionEngine` + `5 LocalStateUndo`, **0 zero-rollback mismatches**) and **33 submodule/handoff/qualification routes** (`27 DIAGNOSTIC_SUBMODULE`, `1 OFFICIAL_HANDOFF`, `5 EXTERNAL_QUALIFICATION` — [`route-action-coverage.json`](registry/route-action-coverage.json), [`read-only-route-remediation.json`](registry/read-only-route-remediation.json), [`action-rollback-coverage.json`](registry/action-rollback-coverage.json)).
+  - **Secure Allowlisted PowerShell 5.1 Backend:** **61 allowlisted `.ps1` scripts** + `_common.ps1` SHA-256 verified against `script-backend-manifest.json`, `ProcessStartInfo.ArgumentList` isolation, `PSModulePath` reset, zero arbitrary `-Command`/`cmd /c`, redacted evidence ([`SCRIPT_BACKEND_SECURITY.md`](SCRIPT_BACKEND_SECURITY.md), [`ScriptBackendTests`](../tests/HyperBoostX.Tests/ScriptBackendTests.cs)).
+  - **Static Code & Localization Hardening (`AUD-124..AUD-131`):** Supervised `Task` error handling (zero `async void`), non-overlapping `AutomationViewModel` timer evaluation, explicit provider failure telemetry in audio/worker/crash logs, and **421 keys × 6 language packs** (`100%` key & format-placeholder parity, [`StaticRiskRemediationTests`](../tests/HyperBoostX.Tests/StaticRiskRemediationTests.cs)).
+  - **Build & Tests:** `0 Warning(s), 0 Error(s)` · **`347/347` automated tests PASS** (`0` failed, `0` skipped).
   - **Security Hardening:** Least-privilege elevated Worker (`CreateElevatedOnlyEngine()` + `enforceElevationOnly: true` + `HBX-IPC-LEAST-PRIVILEGE`), pre-`runas` Worker trust/ACL/Authenticode/version/SHA-256 `worker-manifest.json` guard rejecting `%LOCALAPPDATA%`/user-writable folders, PresentMon arbitrary `PATH` lookup removed (Program Files allowlist + signature + explicit consent + provenance), HTTPS RFC3161 timestamping (`https://timestamp.digicert.com`) + `-RequireSigned` gate in `scripts/package.ps1`.
-  - **Granular Maturity Disclosure:** **73 routes** (`61 Implemented / 12 Limited / 0 Unsupported`, each showing its honest behavioral badge in WPF UI) · **371 subfeatures** (`48 REVERSIBLE_WORKFLOW`, `38 COMPLETE_WORKFLOW`, `223 REAL_ANALYSIS`, `35 REAL_READ_ONLY`, `16 EXTERNAL_QUALIFICATION_REQUIRED`, `6 OFFICIAL_HANDOFF_ONLY`, `4 IMPORTED_EVIDENCE_ONLY`, `1 NOT_IMPLEMENTED`) · **60 registered reversible ActionIds** (52 current-user + 8 elevated-only Worker).
+  - **Granular Maturity Disclosure:** **73 routes** (`61 Implemented / 12 Limited / 0 Unsupported`, each showing its honest behavioral badge in WPF UI) · **371 subfeatures** (`55 REVERSIBLE_WORKFLOW`, `32 COMPLETE_WORKFLOW`, `222 REAL_ANALYSIS`, `34 REAL_READ_ONLY`, `17 EXTERNAL_QUALIFICATION_REQUIRED`, `6 OFFICIAL_HANDOFF_ONLY`, `4 IMPORTED_EVIDENCE_ONLY`, `1 NOT_IMPLEMENTED` — **87 `M6_CompleteWorkflow`**) · **69 registered reversible ActionIds** (60 current-user + **9 elevated-only Worker**).
   - **Reference Audit (Honest Taxonomy):** **365/365** technical reference assignments audited with `0` deleted (`213 RUNTIME_VERIFIED`, `92 IMPLEMENTED_CODE`, `60 LIMITED_WITH_GUARD`).
 - **`ENVIRONMENT_QUALIFICATION_GATE`: PENDING (5 open physical/external blockers; 2 closed)**
   - Closed: `BLK-LIC-006` (HWiNFO optional compatibility only), `BLK-DATA-007` (owner actual dataset SHA-256 verified + 365 reference audit).
   - Open: `BLK-SIGN-001`, `BLK-ETW-002`, `BLK-VM-003`, `BLK-HW-004`, `BLK-SOAK-005` ([`docs/registry/release-blockers.json`](registry/release-blockers.json)).
 - **Strict Master Traceability (`scripts/validate_stable_gate.py`):** **FAIL (expected)** — `1,150 IMPLEMENTED_VERIFIED`, `293 PARTIAL_VERIFIED`, `2,902` mandatory items still open across `4,052` total requirements.
 
-## Verified Machine Evidence (2026-12-30 Security Hardening & CI Green Pass)
+## Verified Machine Evidence (2026-12-30 Final Standalone Pass)
 
 | Check | Command | Observed Result |
 |---|---|---|
 | Release Build | `dotnet build HyperBoostX.sln -c Release --no-restore --nologo` | **PASS** — **0 Warning(s), 0 Error(s)** across all 6 projects |
-| Full Automated Test Suite | `dotnet test HyperBoostX.sln -c Release --no-build --nologo` | **PASS** — **327/327 passed**, 0 failed, 0 skipped (34s) |
+| Full Automated Test Suite | `dotnet test HyperBoostX.sln -c Release --no-build --nologo` | **PASS** — **347/347 passed**, 0 failed, 0 skipped |
 | NuGet Vulnerability Audit | `dotnet list HyperBoostX.sln package --vulnerable --include-transitive` | **PASS** — **0 vulnerable packages** across all 6 projects |
-| Packaging, SBOM & Portable Smoke | `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/package.ps1 -SkipTests` | **PASS** — Setup, Portable ZIP, 46-component CycloneDX 1.5 SBOM, `worker-manifest.json`, 3-entry `SHA256SUMS.txt`, Portable ZIP `self-check` PASS, `dist/release-manifest.json` |
-| Two-Gate Release Validator | `python scripts/validate_release_gates.py` | **PASS (9/9 Product Gate)** — `PROD-CONTRACTS`, `PROD-ACTION-COVERAGE`, `PROD-SYNC`, `PROD-SECURITY`, `PROD-ICONS`, `PROD-LICENSES`, `PROD-SBOM`, `PROD-PACKAGE`, `PROD-BLOCKERS` -> `CORE FUNCTIONALLY COMPLETE — ENVIRONMENT QUALIFICATION PENDING` |
-| Lightweight Runtime Measurement | `scripts/measure-lightweight-perf.ps1` | **PASS** — Startup `3,391 ms`, Idle Private RAM `81.44 MiB` (`-9.81 MiB` delta), Idle CPU `1.27%`, `580` handles, `21` threads, `0` idle polling timers (`docs/evidence/lightweight-performance.json`) |
-| Published UI Smoke (73 Routes) | `scripts/ui-smoke.ps1` (full absolute paths) | **PASS** — **73/73 routes**, Settings export/import/reset/restart, single-instance (`artifacts/ui-smoke-20261230-8ws`, exit 0) |
+| Packaging, SBOM & Portable Smoke | `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/package.ps1 -SkipTests` | **PASS** — Setup, Portable ZIP (incl. `scripts/backend/` + `docs/` + `docs/registry/`), 46-component CycloneDX 1.5 SBOM, `worker-manifest.json`, 3-entry `SHA256SUMS.txt`, Portable ZIP `self-check` PASS, `dist/release-manifest.json` |
+| Two-Gate Release Validator | `python scripts/validate_release_gates.py` | **PASS (16/16 Product Gate)** -> `CORE FUNCTIONALLY COMPLETE — ENVIRONMENT QUALIFICATION PENDING` |
+| Closure Evidence Verifier | `python scripts/verify_closure_evidence.py` | **VERIFIED** (`"final_stable": false`, 5 open `BLOCKED_EXTERNAL_*` statuses reported honestly) |
+| Lightweight Runtime Measurement | `scripts/measure-lightweight-perf.ps1` | **PASS** — Startup `2,633 ms`, Idle Private RAM `92.95 MiB`, Idle CPU `0.08%`, `0` idle polling timers, `8` primary routes cycled in `1,816 ms` (`docs/evidence/lightweight-performance.json`) |
+| Published UI Smoke & Action Flows | `scripts/ui-smoke.ps1` (full absolute paths) | **PASS** — **73/73 routes** + live UI action workflows verified (`docs/registry/ui-action-coverage.json`), Settings round-trip/restart, single-instance |
 | Live Published UIA Accessibility | `docs/evidence/dpi-accessibility-uia-audit.json` | **PASS** — **98/98 (100.0%)** interactive controls with `Accessible Name`, 0 unnamed, 125 focusable |
 | Installer Lifecycle Smoke | `scripts/installer-smoke.ps1` | **SKIPPED on host** — preserves active installation at `HKCU:\Software\HyperBoostX-v3` (covered in clean VM via `scripts/run-vm-qualification.ps1`) |
 | Strict Master Stable Gate | `python scripts/validate_stable_gate.py` | **FAIL (expected)** — `1,150 IMPLEMENTED_VERIFIED`, `293 PARTIAL_VERIFIED`, `2,902` mandatory not verified |
 
-## Current Artifact Checksums (SHA-256, 2026-12-30)
+## Current Artifact Checksums
 
-- `dist/HyperBoostX-v3-Setup-x64.exe`: `4C47C56738C45B40E310A934F6538D4342257ADE8CCEA37D6DD7622EFEA9077B` (`NotSigned`; HTTPS RFC3161 signing ready via `-CertificateThumbprint` + `-RequireSigned`)
-- `dist/HyperBoostX-v3-Portable-x64.zip`: `C9043EF5A6DC65CC2BBD4A608B6291F30E7BD6E927581B777AA71DE3A8CCC31B` (`NotSigned`)
-- `dist/SBOM.cdx.json` (46 NuGet components): `EBE7079D6924F5B8033C5DF85D2B2EDE21B2BA4680808A52900234C23F2CCE19`
+Exact artifact file lengths, SHA-256 checksums, CycloneDX SBOM digest, and Authenticode `NotSigned` statuses are recorded after every packaging build in [`dist/SHA256SUMS.txt`](../dist/SHA256SUMS.txt) and [`dist/release-manifest.json`](../dist/release-manifest.json).
 
 ## Open Environment Qualification Blockers (`docs/registry/release-blockers.json`)
 

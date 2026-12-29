@@ -7,6 +7,7 @@ public sealed class Journal
 {
     private readonly string _database;
     private readonly IStateProtector _protector;
+    private readonly AsyncLocal<int> _heldLockDepth = new();
     public string Root { get; }
     public string RecoveryNotice { get; private set; } = "";
     public Journal(string root, IStateProtector protector)
@@ -29,6 +30,31 @@ public sealed class Journal
         }
     }
     public FileStream Acquire() => new(SafePaths.Under(Root,"operation.lock"), FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
+
+    internal IDisposable BeginActionLockScope()
+    {
+        _heldLockDepth.Value++;
+        return new ActionLockScope(_heldLockDepth);
+    }
+
+    internal IDisposable AcquireForDocumentStore() =>
+        _heldLockDepth.Value > 0 ? NoopLockScope.Instance : Acquire();
+
+    private sealed class ActionLockScope(AsyncLocal<int> depth) : IDisposable
+    {
+        private int _disposed;
+        public void Dispose()
+        {
+            if (Interlocked.Exchange(ref _disposed, 1) == 0 && depth.Value > 0)
+                depth.Value--;
+        }
+    }
+
+    private sealed class NoopLockScope : IDisposable
+    {
+        public static readonly NoopLockScope Instance = new();
+        public void Dispose() { }
+    }
     private SqliteConnection Open()
     {
         SafePaths.Local(_database);

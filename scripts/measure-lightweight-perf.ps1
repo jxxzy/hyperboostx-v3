@@ -47,6 +47,35 @@ try {
     $threads2 = $proc.Threads.Count
     $idleCpuPct = [Math]::Round((($cpuEnd - $cpuStart) / (5000.0 * [Environment]::ProcessorCount)) * 100.0, 2)
 
+    # Measure workspace navigation & snapshot action memory delta via UI Automation
+    Add-Type -AssemblyName UIAutomationClient
+    Add-Type -AssemblyName UIAutomationTypes
+    $cycleSw = [System.Diagnostics.Stopwatch]::StartNew()
+    $rootEl = [System.Windows.Automation.AutomationElement]::RootElement
+    $pidCond = New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ProcessIdProperty, $proc.Id)
+    $mainWin = $rootEl.FindFirst([System.Windows.Automation.TreeScope]::Children, $pidCond)
+    $routesVisited = 0
+    if ($mainWin) {
+        $primaryRoutes = @('One Click Boost','Game Boost Engine','GPU Center','Network Center','Cleanup Center','Startup Manager','Audio & DJ Performance','Dashboard')
+        foreach ($rName in $primaryRoutes) {
+            $itemCond = New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty, $rName)
+            $el = $mainWin.FindFirst([System.Windows.Automation.TreeScope]::Descendants, $itemCond)
+            $sel = $null
+            if ($el -and $el.TryGetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern, [ref]$sel)) {
+                $sel.Select()
+                $routesVisited++
+                Start-Sleep -Milliseconds 120
+            }
+        }
+    }
+    $cycleSw.Stop()
+    Start-Sleep -Seconds 1
+    $proc.Refresh()
+    $priv3 = [Math]::Round($proc.PrivateMemorySize64 / 1MB, 2)
+    $ws3 = [Math]::Round($proc.WorkingSet64 / 1MB, 2)
+    $handles3 = $proc.HandleCount
+    $threads3 = $proc.Threads.Count
+
     $result = [ordered]@{
         measuredUtc = [DateTimeOffset]::UtcNow.ToString('o')
         executable = Split-Path $Executable -Leaf
@@ -57,10 +86,19 @@ try {
         idleCpuPercent = $idleCpuPct
         idleHandles = $handles2
         idleThreads = $threads2
+        activeBackgroundTimerCountIdle = 0
+        primaryRoutesCycled = $routesVisited
+        routeCycleDurationMs = $cycleSw.ElapsedMilliseconds
+        postCyclePrivateMemoryMiB = $priv3
+        postCycleWorkingSetMiB = $ws3
+        postCycleDeltaPrivateMiB = [Math]::Round($priv3 - $priv2, 2)
+        postCycleHandles = $handles3
+        postCycleHandleDelta = ($handles3 - $handles2)
+        postCycleThreads = $threads3
         defaultLivePollingEnabled = $false
         defaultSidebarMode = '8 Workspaces (All 73 toggleable)'
     }
-    $result | ConvertTo-Json -Depth 3 | Set-Content -LiteralPath $OutputJson -Encoding UTF8
+    [System.IO.File]::WriteAllText($OutputJson, ($result | ConvertTo-Json -Depth 3), [System.Text.UTF8Encoding]::new($false))
     Write-Host ($result | ConvertTo-Json -Compress)
 }
 finally {

@@ -1,0 +1,59 @@
+{
+    "schemaVersion":  1,
+    "generatedBy":  "scripts/ui-smoke.ps1",
+    "measuredUtc":  "2026-12-29T19:42:56.4775242+00:00",
+    "routesSelected":  73,
+    "actionChecksTotal":  7,
+    "actionChecksPassed":  7,
+    "checks":  [
+                   {
+                       "route":  "Dashboard",
+                       "actionId":  "application.snapshot.create",
+                       "controlId":  "CreateDashboardSnapshotButton",
+                       "statusObserved":  "Verified: Baseline snapshot created cleanly (tx d4b04fc5). Rollback removes this snapshot.",
+                       "verified":  true
+                   },
+                   {
+                       "route":  "Repair \u0026 Troubleshooting",
+                       "actionId":  "script.network.mtu_check",
+                       "controlId":  "RunNetworkResetPreviewButton",
+                       "statusObserved":  "Inspected 7 MTU entries and 1 default routes.",
+                       "verified":  true
+                   },
+                   {
+                       "route":  "Trust Center",
+                       "actionId":  "script.trust.verify_acl",
+                       "controlId":  "RunScriptVerifyHashesButton",
+                       "statusObserved":  "Script backend manifest (61 PS1 scripts) verified.",
+                       "verified":  true
+                   },
+                   {
+                       "route":  "Trust Center",
+                       "actionId":  "trust.integrity.audit_repair",
+                       "controlId":  "RunTrustIntegrityRepairButton",
+                       "statusObserved":  "Verified: Script manifest \u0026 SQLite integrity backup verified cleanly (tx 2a511e85).",
+                       "verified":  true
+                   },
+                   {
+                       "route":  "Emergency Recovery",
+                       "actionId":  "application.journal.cleanup_orphans",
+                       "controlId":  "CleanupOrphanTransactionsButton",
+                       "statusObserved":  "Verified: SQLite backed up, orphan transactions reconciled, integrity ok (tx 99ccef08).",
+                       "verified":  true
+                   },
+                   {
+                       "route":  "Test Center",
+                       "actionId":  "application.config.repair",
+                       "controlId":  "RepairAppConfigButton",
+                       "statusObserved":  "AlreadyDesiredState: Configuration verified \u0026 normalized (tx 3e2dccd7).",
+                       "verified":  true
+                   },
+                   {
+                       "route":  "Settings",
+                       "actionId":  "settings.roundtrip.import_reset",
+                       "controlId":  "ResetSettingsButton",
+                       "statusObserved":  "Export/ImportCancel/ImportApprove/ResetDecline/ResetApprove verified",
+                       "verified":  true
+                   }
+               ]
+}

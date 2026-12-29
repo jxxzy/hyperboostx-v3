@@ -256,6 +256,27 @@ public sealed partial class ShellViewModel
     public ICommand CleanupOrphanTransactionsCommand { get; private set; } = null!;
     public ICommand QuarantineSelectedDuplicateCommand { get; private set; } = null!;
     public ICommand ApplyCpuBoostModeCommand { get; private set; } = null!;
+    public ICommand CreateDashboardSnapshotCommand { get; private set; } = null!;
+    public ICommand MarkNotificationUnreadCommand { get; private set; } = null!;
+    public ICommand UndoLastSettingsChangeCommand { get; private set; } = null!;
+    public ICommand RestoreSnapshotCommand { get; private set; } = null!;
+    public ICommand RepairAppConfigCommand { get; private set; } = null!;
+    public ICommand RestartWorkerHealthCommand { get; private set; } = null!;
+    public ICommand TrimSelectedProcessWorkingSetCommand { get; private set; } = null!;
+    public ICommand ResetMemoryGuardPolicyCommand { get; private set; } = null!;
+    public ICommand RunTrustIntegrityRepairCommand { get; private set; } = null!;
+    public ICommand RunScriptVerifyHashesCommand { get; private set; } = null!;
+    public ICommand RunNetworkResetPreviewCommand { get; private set; } = null!;
+    public ICommand ScanDebloatLeftoversCommand { get; private set; } = null!;
+    public ICommand RestoreSelectedTaskXmlCommand { get; private set; } = null!;
+    public ICommand PreviewRestartServiceCommand { get; private set; } = null!;
+    public ICommand PreviewSetServiceManualCommand { get; private set; } = null!;
+    public ICommand RunSelectedTaskNowCommand { get; private set; } = null!;
+    public ICommand UndoLastGameLibraryChangeCommand { get; private set; } = null!;
+    public ICommand UndoLastAutomationChangeCommand { get; private set; } = null!;
+    public ICommand RemoveLastBenchmarkCommand { get; private set; } = null!;
+    public ICommand RemoveLastResearchTrialCommand { get; private set; } = null!;
+    public bool IsApplicationHealth => Title == "Application Health";
 
     private DuplicateFileGroup? _selectedDuplicateGroup;
     public DuplicateFileGroup? SelectedDuplicateGroup
@@ -838,6 +859,222 @@ public sealed partial class ShellViewModel
             Status = $"CPU Turbo Diagnostics report exported to {dialog.FileName}";
             return Task.CompletedTask;
         }), () => !Busy && IsCpuTurboDiagnostics && _report is not null);
+
+        CreateDashboardSnapshotCommand = new Command(() => Run(async token =>
+        {
+            var res = await Runtime.Workflow.ApplyAsync(new FeatureRequest("application.snapshot.create", "Dashboard Baseline", UserConsented: true), token);
+            RefreshSnapshots();
+            RefreshHistory();
+            Status = $"{res.Status}: Baseline snapshot created cleanly (tx {res.TransactionId[..8]}). Rollback removes this snapshot.";
+        }), () => !Busy);
+
+        MarkNotificationUnreadCommand = new Command(() => Run(async token =>
+        {
+            if (SelectedNotification is not { IsRead: true } n) return;
+            var res = await Runtime.Workflow.ApplyAsync(new FeatureRequest("notifications.state.mark_read", $"{n.Id}|False", UserConsented: true), token);
+            RefreshNotifications();
+            RefreshHistory();
+            Status = $"{res.Status}: Notification marked unread cleanly (tx {res.TransactionId[..8]}).";
+        }), () => !Busy && SelectedNotification is { IsRead: true });
+
+        UndoLastSettingsChangeCommand = new Command(() => Run(async token =>
+        {
+            var last = Runtime.Journal.History(500).FirstOrDefault(c => c.ActionId == "settings.preferences.apply" && c.Recoverable);
+            if (last is null)
+            {
+                if (!Confirm("No prior Settings transaction recorded; restore default preferences cleanly?", "Undo Settings")) return;
+                ApplySettingsDocument(new UserSettingsDocument(1, "Dark", "Everyday", "Beginner", "id-ID", false), true);
+                Status = Localization["SettingsResetStatus"];
+                return;
+            }
+            var rb = await Runtime.Workflow.RollbackAsync(last.Id, token);
+            if (rb.RolledBack)
+            {
+                ApplySettingsDocument(new UserSettingsDocument(
+                    1,
+                    Runtime.Journal.GetSetting("theme", "Dark"),
+                    Runtime.Journal.GetSetting("goal", "Everyday"),
+                    Runtime.Journal.GetSetting("mode", "Beginner"),
+                    Runtime.Journal.GetSetting("language", "id-ID"),
+                    bool.TryParse(Runtime.Journal.GetSetting("sidebar-collapsed", "False"), out var col) && col));
+            }
+            RefreshHistory();
+            Status = $"{rb.Status}: {rb.Message}";
+        }), () => !Busy && IsSettings);
+
+        RestoreSnapshotCommand = new Command(() =>
+        {
+            if (SelectedSnapshot is not {} snap) return;
+            if (!Confirm($"Restore managed HKCU preferences from snapshot '{snap.Name}'? Prior values are backed up for rollback.", "Confirm snapshot restore")) return;
+            Run(async token =>
+            {
+                var res = await Runtime.Workflow.ApplyAsync(new FeatureRequest("backup.snapshot.restore", snap.Id, UserConsented: true), token);
+                RefreshHistory();
+                Status = $"{res.Status}: Snapshot '{snap.Name}' preferences applied cleanly (tx {res.TransactionId[..8]}).";
+            });
+        }, () => !Busy && IsSnapshotCenter && SelectedSnapshot is not null);
+
+        RepairAppConfigCommand = new Command(() => Run(async token =>
+        {
+            var res = await Runtime.Workflow.ApplyAsync(new FeatureRequest("application.config.repair", "normalize", UserConsented: true), token);
+            RefreshHistory();
+            Status = $"{res.Status}: Configuration verified & normalized (tx {res.TransactionId[..8]}).";
+        }), () => !Busy);
+
+        RestartWorkerHealthCommand = new Command(() => Run(async token =>
+        {
+            var workerPath = Path.Combine(AppContext.BaseDirectory, "HyperBoostX.Worker.exe");
+            if (!File.Exists(workerPath))
+                throw new HbxException("HBX-WORKER-MISSING: Packaged worker executable unavailable beside app.");
+            await using var client = await PrivilegedWorkerClient.StartAsync(workerPath, requestElevation: false, WorkerTrustPolicy.SameElevation(), token);
+            var health = await client.SendAsync("worker.health", "", "{}", token);
+            await client.DisposeAsync();
+            var report = new DiagnosticReport("Application Health · Worker IPC", DateTimeOffset.UtcNow,
+            [
+                new("Worker IPC Health", $"{health.Code}: {health.Message}", workerPath, "Verified", health.Success ? "Available" : "Unavailable"),
+                new("Clean Shutdown Verified", client.CleanShutdownVerified ? "Yes (process exited cleanly)" : (client.LastShutdownDiagnostic ?? "Unverified"), "PrivilegedWorkerClient", "Verified", client.CleanShutdownVerified ? "Available" : "Limited")
+            ], []);
+            Runtime.Journal.SaveReport(report);
+            Show(report);
+            Status = $"Worker IPC health & shutdown verified ({health.Code}; cleanExit={client.CleanShutdownVerified}).";
+        }), () => !Busy && IsTestCenter);
+
+        TrimSelectedProcessWorkingSetCommand = new Command(() =>
+        {
+            if (SelectedSafeProcess is not {} proc) return;
+            if (!Confirm($"Trim idle working-set pages of {proc.Name} (PID {proc.Pid}) via EmptyWorkingSet?\n\nProcess will NOT be terminated; Windows repages active pages automatically.", "Confirm opt-in memory trim")) return;
+            Run(async token =>
+            {
+                var target = ProcessWorkingSetTrimAction.Target(proc.Pid, proc.StartTimeUtcTicks, proc.SessionId);
+                var res = await Runtime.Workflow.ApplyAsync(new FeatureRequest("memory.process.trim_working_set", target, UserConsented: true), token);
+                RefreshHistory();
+                Status = $"{res.Status}: Working set trimmed for {proc.Name} (tx {res.TransactionId[..8]}).";
+            });
+        }, () => !Busy && IsProcesses && SelectedSafeProcess is not null);
+
+        ResetMemoryGuardPolicyCommand = new Command(() => Run(async token =>
+        {
+            var res = await Runtime.Workflow.ApplyAsync(new FeatureRequest("memory.guard.policy.apply", "False|90|5", UserConsented: true), token);
+            MemoryGuardEnabled = false;
+            MemoryGuardThreshold = 90;
+            MemoryGuardCooldownMinutes = 5;
+            RefreshHistory();
+            Status = $"{res.Status}: Smart Memory Guard policy reset to safe default (tx {res.TransactionId[..8]}).";
+        }), () => !Busy && IsSmartMemoryGuard);
+
+        RunTrustIntegrityRepairCommand = new Command(() => Run(async token =>
+        {
+            var res = await Runtime.Workflow.ApplyAsync(new FeatureRequest("trust.integrity.audit_repair", "", UserConsented: true), token);
+            RefreshHistory();
+            Status = $"{res.Status}: Script manifest & SQLite integrity backup verified cleanly (tx {res.TransactionId[..8]}).";
+        }), () => !Busy && IsTrustCenter);
+
+        RunScriptVerifyHashesCommand = new Command(() => Run(async token =>
+        {
+            var ok = Runtime.Scripts.ValidateManifestIntegrity(out var issues);
+            var aclRes = await Runtime.Scripts.ExecuteAsync(new ScriptExecutionRequest("script.trust.verify_acl", Runtime.Scripts.ScriptsRoot), token);
+            var facts = new List<Fact>
+            {
+                new("Script Backend Manifest", ok ? $"PASS ({ScriptAllowlistCatalog.All.Count} scripts SHA-256 verified)" : $"FAIL ({issues.Count} issues)", Runtime.Scripts.ManifestPath, "Verified", ok ? "Available" : "Limited"),
+                new("Scripts Directory ACL", aclRes.Message, Runtime.Scripts.ScriptsRoot, "Direct", aclRes.Success ? "Available" : "Limited"),
+                new("Transaction Evidence", aclRes.EvidencePath, "SecureScriptRunner", "Direct", "Available")
+            };
+            var rep = new DiagnosticReport("Trust Center · Script Backend", DateTimeOffset.UtcNow, facts, []);
+            Runtime.Journal.SaveReport(rep);
+            Show(rep);
+            Status = ok ? $"Script backend manifest ({ScriptAllowlistCatalog.All.Count} PS1 scripts) verified." : "Script manifest issue detected.";
+        }), () => !Busy && IsTrustCenter);
+
+        RunNetworkResetPreviewCommand = new Command(() => Run(async token =>
+        {
+            var res = await Runtime.Scripts.ExecuteAsync(new ScriptExecutionRequest("script.network.mtu_check", "IPv4-MTU"), token);
+            var rep = new DiagnosticReport("Repair · Network Stack (PS1 Read-Only)", DateTimeOffset.UtcNow,
+            [
+                new("Network stack preview (MTU & routes)", res.Message, "network.mtu-check.ps1", "Direct", res.Success ? "Available" : "Unavailable"),
+                new("Winsock/TCP reset requirement", "Actual Winsock/TCP/IP reset (script.repair.network_reset) requires Administrator elevation and explicit consent.", "SecureScriptRunner", "Policy", "PermissionRequired"),
+                new("Evidence", res.EvidencePath, "SecureScriptRunner", "Direct", "Available")
+            ], []);
+            Runtime.Journal.SaveReport(rep);
+            Show(rep);
+            Status = res.Message;
+        }), () => !Busy && IsRepair);
+
+        ScanDebloatLeftoversCommand = new Command(() => Run(async token =>
+        {
+            if (SelectedClassifiedApp is not {} app) return;
+            var res = await Runtime.Scripts.ExecuteAsync(new ScriptExecutionRequest("script.debloat.leftover_scan", app.Name, new Dictionary<string, string> { ["AppName"] = app.Name }), token);
+            var rep = new DiagnosticReport("Debloat Leftover Scan (Read-Only)", DateTimeOffset.UtcNow,
+            [
+                new("Target app", app.Name, "debloat.leftover-scan.ps1", "Direct", "Available"),
+                new("Leftover inspection", res.Message, res.EvidencePath, "Direct", res.ExitCode == ScriptExitCode.ProtectedTarget ? "Limited" : "Available")
+            ], []);
+            Runtime.Journal.SaveReport(rep);
+            Show(rep);
+            Status = res.Message;
+        }), () => !Busy && IsDebloat && SelectedClassifiedApp is not null);
+
+        RestoreSelectedTaskXmlCommand = new Command(() =>
+        {
+            if (SelectedTask is not {} task || SystemManagementProviders.IsProtectedScheduledTask(task.Path, task.Name)) return;
+            var dlg = new Microsoft.Win32.OpenFileDialog { Title = $"Select XML backup to restore '{task.Name}'", Filter = "Task XML (*.xml)|*.xml", CheckFileExists = true };
+            if (dlg.ShowDialog() != true) return;
+            Run(async token => await PreviewAndApplyActionByIdAsync("windows.task.restore_xml", $"{task.Path}|{dlg.FileName}", token));
+        }, () => !Busy && IsScheduledTasks && SelectedTask is {} t && !SystemManagementProviders.IsProtectedScheduledTask(t.Path, t.Name));
+
+        PreviewRestartServiceCommand = new Command(() => Run(async token =>
+        {
+            if (SelectedService is not { Protected: false } svc) return;
+            await PreviewAndApplyActionByIdAsync("windows.service.restart", svc.Name, token);
+        }), () => !Busy && IsWindowsServices && SelectedService is { Protected: false });
+
+        PreviewSetServiceManualCommand = new Command(() => Run(async token =>
+        {
+            if (SelectedService is not { Protected: false } svc) return;
+            await PreviewAndApplyActionByIdAsync("windows.service.set_startup", $"{svc.Name}|Manual", token);
+        }), () => !Busy && IsWindowsServices && SelectedService is { Protected: false });
+
+        RunSelectedTaskNowCommand = new Command(() => Run(async token =>
+        {
+            if (SelectedTask is not {} task || SystemManagementProviders.IsProtectedScheduledTask(task.Path, task.Name)) return;
+            await PreviewAndApplyActionByIdAsync("windows.task.run", task.Path, token);
+        }), () => !Busy && IsScheduledTasks && SelectedTask is {} t && !SystemManagementProviders.IsProtectedScheduledTask(t.Path, t.Name));
+
+        UndoLastGameLibraryChangeCommand = new Command(() => Run(_ =>
+        {
+            var removed = Runtime.Games.RemoveLastAdded();
+            if (removed is null) { Status = "No games in library to undo."; return Task.CompletedTask; }
+            RefreshGames();
+            Status = $"Removed last added game '{removed.Name}' cleanly.";
+            return Task.CompletedTask;
+        }), () => !Busy && IsGameLibrary && Games.Count > 0 && !HasGamingSession);
+
+        UndoLastAutomationChangeCommand = new Command(() => Run(_ =>
+        {
+            var removed = Runtime.Automation.RemoveLastRule();
+            if (removed is null) { Status = "No automation rules to undo."; return Task.CompletedTask; }
+            RefreshAutomation();
+            SyncAutomationTimerState();
+            Status = $"Removed last automation rule '{removed.Name}'.";
+            return Task.CompletedTask;
+        }), () => !Busy && IsAutomation && AutomationRuleItems.Count > 0);
+
+        RemoveLastBenchmarkCommand = new Command(() => Run(_ =>
+        {
+            var removed = Runtime.Benchmarks.RemoveLastEntry();
+            if (removed is null) { Status = "No benchmark entries to remove."; return Task.CompletedTask; }
+            RefreshBenchmarks();
+            Status = $"Removed last benchmark entry '{removed.Game}'.";
+            return Task.CompletedTask;
+        }), () => !Busy && IsBenchmark && BenchmarkHistory.Count > 0);
+
+        RemoveLastResearchTrialCommand = new Command(() => Run(_ =>
+        {
+            var removed = Runtime.Research.RemoveLastTrial();
+            if (removed is null) { Status = "No research trials to remove."; return Task.CompletedTask; }
+            RefreshResearch();
+            Status = $"Removed last research trial '{removed.Experiment}'.";
+            return Task.CompletedTask;
+        }), () => !Busy && IsResearchMode && ResearchHistory.Count > 0);
     }
 
     private async Task PreviewAndApplyActionByIdAsync(string actionId, string target, CancellationToken token)
@@ -933,10 +1170,12 @@ public sealed partial class ShellViewModel
         {
             token.ThrowIfCancellationRequested();
             try { states[action.Info.Name] = (await action.ReadAsync("", token)).ToString(); }
-            catch { states[action.Info.Name] = "Unavailable"; }
+            catch (Exception ex) when (ex is not OperationCanceledException) { states[action.Info.Name] = $"Unavailable ({ex.GetType().Name})"; }
         }
-        try { states["Active Power Plan"] = PowerAction.Current(); } catch { states["Active Power Plan"] = "Unavailable"; }
-        try { states["HKCU Startup Entries"] = Diagnostics.StartupEntries().Count.ToString(); } catch { states["HKCU Startup Entries"] = "Unavailable"; }
+        try { states["Active Power Plan"] = PowerAction.Current(); }
+        catch (Exception ex) when (ex is not OperationCanceledException) { states["Active Power Plan"] = $"Unavailable ({ex.GetType().Name})"; }
+        try { states["HKCU Startup Entries"] = Diagnostics.StartupEntries().Count.ToString(); }
+        catch (Exception ex) when (ex is not OperationCanceledException) { states["HKCU Startup Entries"] = $"Unavailable ({ex.GetType().Name})"; }
         return states;
     }
 
@@ -1026,7 +1265,7 @@ public sealed partial class ShellViewModel
             SelectedStartupFolderItem = StartupFolderItems.FirstOrDefault();
         }
         if (IsSnapshotCenter) RefreshSnapshots();
-        foreach (var name in new[] { nameof(IsProfilesPanel), nameof(IsProcesses), nameof(IsBeforeAfterReport), nameof(IsDebloat), nameof(IsSnapshotCenter), nameof(IsEmergencyRecovery), nameof(IsAutoGamingMode), nameof(IsCreatorRoute), nameof(IsWindowsServices), nameof(IsScheduledTasks), nameof(IsTrustCenter), nameof(IsGpuRoute), nameof(IsWindowsOptimization), nameof(IsWindowsUpdate), nameof(IsAudioDjRoute), nameof(IsCpuTurboDiagnostics), nameof(SelectedProfileSummary), nameof(SelectedGpuAdapterDetail), nameof(SelectedProcessDetail) }) Notify(name);
+        foreach (var name in new[] { nameof(IsProfilesPanel), nameof(IsProcesses), nameof(IsBeforeAfterReport), nameof(IsDebloat), nameof(IsSnapshotCenter), nameof(IsEmergencyRecovery), nameof(IsAutoGamingMode), nameof(IsCreatorRoute), nameof(IsWindowsServices), nameof(IsScheduledTasks), nameof(IsTrustCenter), nameof(IsGpuRoute), nameof(IsWindowsOptimization), nameof(IsWindowsUpdate), nameof(IsAudioDjRoute), nameof(IsCpuTurboDiagnostics), nameof(IsApplicationHealth), nameof(SelectedProfileSummary), nameof(SelectedGpuAdapterDetail), nameof(SelectedProcessDetail) }) Notify(name);
     }
 
     private void RefreshDebloatExclusions()

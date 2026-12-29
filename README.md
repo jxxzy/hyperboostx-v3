@@ -64,18 +64,19 @@ All product features remain free. There are no Free/Pro/VIP tiers, paywalls, fab
 | Product | HyperBoostX V3 — Complete Standalone Edition |
 | Target | Windows 10/11 x64 |
 | Runtime | .NET 10, <code>net10.0-windows</code>, SDK <code>10.0.405</code> |
-| Functional gate | **PASS — 9/9 strict automated checks** (incl. `PROD-ACTION-COVERAGE` & `PROD-SECURITY`) |
+| Functional gate | **PASS — 16/16 strict automated checks** (`PROD-CONTRACTS`, `PROD-ACTION-COVERAGE`, `PROD-SYNC`, `PROD-SCRIPT-BACKEND`, `PROD-SCRIPT-SECURITY`, `PROD-SCRIPT-ROLLBACK`, `PROD-UI-ACTION-FLOW`, `PROD-LOCALIZATION-PARITY`, `PROD-LIGHTWEIGHT-PERFORMANCE`, `PROD-NO-PLACEHOLDER-COMMANDS`, `PROD-SECURITY`, `PROD-ICONS`, `PROD-LICENSES`, `PROD-SBOM`, `PROD-PACKAGE`, `PROD-BLOCKERS`) |
 | Release build | **0 warnings, 0 errors** |
-| Automated tests | **327/327 passed**, 0 failed, 0 skipped (incl. reflection `TestId` audit, `SecurityHardeningTests` & `WorkflowMaturationTests`) |
+| Automated tests | **347/347 passed**, 0 failed, 0 skipped (incl. reflection `TestId` audit, `SecurityHardeningTests`, `WorkflowMaturationTests`, `ScriptBackendTests` & `StaticRiskRemediationTests`) |
 | Package audit | **0 vulnerable NuGet packages** |
-| Workspace & route architecture | **8 Primary Workspaces** by default (toggleable `All 73 Features` + full search) · **444 items** (73 routes + 371 subfeatures) |
-| Honest route action coverage | **39 actionable routes** (**26** with preview/verify/rollback) · **34 honest read-only diagnostic routes** ([route-action-coverage.json](docs/registry/route-action-coverage.json)) |
-| Route & subfeature maturity | **Routes:** 61 Implemented / 12 Limited / 0 Unsupported (UI displays honest behavioral badges + Primary Action Bar on every route) · **Subfeatures:** `48 REVERSIBLE_WORKFLOW`, `38 COMPLETE_WORKFLOW`, `223 REAL_ANALYSIS`, `35 REAL_READ_ONLY`, `16 EXTERNAL_QUALIFICATION_REQUIRED`, `6 OFFICIAL_HANDOFF_ONLY`, `4 IMPORTED_EVIDENCE_ONLY`, `1 NOT_IMPLEMENTED` |
-| Lightweight footprint (measured) | **81.44 MiB idle Private RAM**, **1.27% idle CPU**, **580 handles**, **21 threads**, **0 background polling timers** at idle (`LivePollingEnabled=false` default, [lightweight-performance.json](docs/evidence/lightweight-performance.json)) |
-| UI smoke | **73/73 routes passed** on the published executable (`artifacts/ui-smoke-20261230-8ws`) |
+| Workspace & route architecture | **8 Action-Only Primary Workspaces** by default (0 without action, 0 without rollback; toggleable `All 73 Features` + full search) · **444 items** (73 routes + 371 subfeatures) |
+| Honest route & rollback coverage | **40 actionable routes** (**40/40** with rollback: 35 `ActionEngine` + 5 `LocalStateUndo`, **0** zero-rollback routes) · **33 submodule/handoff/qualification routes** (`27 DIAGNOSTIC_SUBMODULE`, `1 OFFICIAL_HANDOFF`, `5 EXTERNAL_QUALIFICATION` — [route-action-coverage.json](docs/registry/route-action-coverage.json), [read-only-route-remediation.json](docs/registry/read-only-route-remediation.json)) |
+| Route & subfeature maturity | **Routes:** 61 Implemented / 12 Limited / 0 Unsupported (UI displays honest behavioral badges + Primary Action Bar on every route) · **Subfeatures:** `55 REVERSIBLE_WORKFLOW`, `32 COMPLETE_WORKFLOW`, `222 REAL_ANALYSIS`, `34 REAL_READ_ONLY`, `17 EXTERNAL_QUALIFICATION_REQUIRED`, `6 OFFICIAL_HANDOFF_ONLY`, `4 IMPORTED_EVIDENCE_ONLY`, `1 NOT_IMPLEMENTED` |
+| Secure PowerShell backend | **61 allowlisted PowerShell 5.1 scripts** + `_common.ps1` SHA-256 verified against `script-backend-manifest.json`, isolated `PSModulePath`, `ArgumentList` only, zero arbitrary `-Command` ([SCRIPT_BACKEND_SECURITY.md](docs/SCRIPT_BACKEND_SECURITY.md)) |
+| Lightweight footprint (measured) | **92.95 MiB idle Private RAM**, **0.08% idle CPU**, **2,633 ms startup**, **0 background polling timers** at idle, `8` primary routes cycled cleanly in `1,816 ms` (`LivePollingEnabled=false` default, [lightweight-performance.json](docs/evidence/lightweight-performance.json)) |
+| UI smoke | **73/73 routes + 7/7 live UIA action workflows passed** on the published executable ([ui-action-coverage.json](docs/registry/ui-action-coverage.json)) |
 | Accessibility | **98/98 interactive controls named**, 0 unnamed, 125 keyboard-focusable controls |
-| Localization | **231 keys × 6 language packs**, 0 key diffs |
-| Typed mutation surface | **60 registered ActionIds** (`IFeatureWorkflow`: 52 current-user reversible + 8 elevated-only Worker actions with pre-`runas` ACL/Authenticode/SHA-256 guard) |
+| Localization | **421 keys × 6 language packs**, 100% key and format-placeholder parity |
+| Typed mutation surface | **69 registered ActionIds** (`IFeatureWorkflow`: 60 current-user reversible + 9 elevated-only Worker actions with pre-`runas` ACL/Authenticode/SHA-256 guard) |
 | External evidence | **21/21 dedicated adapters**, 0 bundled tools (PresentMon PATH search removed; Program Files + signature + consent enforced) |
 | Technical sign-off | **365/365 assignments audited** (`213 RUNTIME_VERIFIED`, `92 IMPLEMENTED_CODE`, `60 LIMITED_WITH_GUARD`; 0 deleted) |
 | Brand assets | **10-size Windows .ico + 9 RGBA PNGs** embedded across binaries, installer, and shortcuts |
@@ -371,7 +372,7 @@ The functional gate is green, but these environment gates remain open:
 | <code>BLK-LIC-006</code> | Closed | Optional HWiNFO compatibility decision |
 | <code>BLK-DATA-007</code> | Closed | Owner actual dataset and 365 technical-reference sign-off |
 
-Strict master traceability still reports **2,815 open mandatory items**. Full 606-entry legacy functional parity is therefore not claimed.
+Strict master traceability still reports **2,902 open mandatory items** across 4,052 total requirements (`1,150 IMPLEMENTED_VERIFIED`, `293 PARTIAL_VERIFIED`). Full 606-entry legacy functional parity is therefore not claimed. See [`dist/SHA256SUMS.txt`](dist/SHA256SUMS.txt) and [`dist/release-manifest.json`](dist/release-manifest.json) for current release package hashes.
 
 Do not call this release Stable until the blockers are closed with reproducible evidence. A successful source build, navigation smoke, unsigned package, or passing unit suite alone is not Stable certification.
 

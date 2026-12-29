@@ -26,29 +26,48 @@ public sealed class AudioMidiProvider : IAudioMidiProvider
         var asioDrivers = new List<string>();
         var midiIns = new List<MidiDeviceSummary>();
         var midiOuts = new List<MidiDeviceSummary>();
+        var diagnostics = new List<string>();
+        var renderAvailable = true;
+        var asioAvailable = true;
+        var midiAvailable = true;
 
         try
         {
             using var enumerator = new MMDeviceEnumerator();
             string? defaultRenderId = null;
             string? defaultCaptureId = null;
-            try { defaultRenderId = enumerator.GetDefaultAudioEndpoint(DataFlow.Render, Role.Multimedia).ID; } catch { }
-            try { defaultCaptureId = enumerator.GetDefaultAudioEndpoint(DataFlow.Capture, Role.Multimedia).ID; } catch { }
+            try { defaultRenderId = enumerator.GetDefaultAudioEndpoint(DataFlow.Render, Role.Multimedia).ID; }
+            catch (Exception ex) when (ex is System.Runtime.InteropServices.COMException or InvalidOperationException)
+            {
+                diagnostics.Add($"Default render endpoint: {ex.GetType().Name}: {ex.Message}");
+                System.Diagnostics.Trace.TraceWarning($"[HyperBoostX] {diagnostics[^1]}");
+            }
+            try { defaultCaptureId = enumerator.GetDefaultAudioEndpoint(DataFlow.Capture, Role.Multimedia).ID; }
+            catch (Exception ex) when (ex is System.Runtime.InteropServices.COMException or InvalidOperationException)
+            {
+                diagnostics.Add($"Default capture endpoint: {ex.GetType().Name}: {ex.Message}");
+                System.Diagnostics.Trace.TraceWarning($"[HyperBoostX] {diagnostics[^1]}");
+            }
 
             foreach (var dev in enumerator.EnumerateAudioEndPoints(DataFlow.Render, DeviceState.Active))
             {
                 token.ThrowIfCancellationRequested();
-                renders.Add(ToSummary(dev, "Render", dev.ID == defaultRenderId));
+                renders.Add(ToSummary(dev, "Render", dev.ID == defaultRenderId, diagnostics));
                 dev.Dispose();
             }
             foreach (var dev in enumerator.EnumerateAudioEndPoints(DataFlow.Capture, DeviceState.Active))
             {
                 token.ThrowIfCancellationRequested();
-                captures.Add(ToSummary(dev, "Capture", dev.ID == defaultCaptureId));
+                captures.Add(ToSummary(dev, "Capture", dev.ID == defaultCaptureId, diagnostics));
                 dev.Dispose();
             }
         }
-        catch { }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            renderAvailable = false;
+            diagnostics.Add($"WASAPI enumeration failed: {ex.GetType().Name}: {ex.Message}");
+            System.Diagnostics.Trace.TraceWarning($"[HyperBoostX] {diagnostics[^1]}");
+        }
 
         try
         {
@@ -56,7 +75,12 @@ public sealed class AudioMidiProvider : IAudioMidiProvider
             if (asioKey is not null)
                 asioDrivers.AddRange(asioKey.GetSubKeyNames().Where(n => !string.IsNullOrWhiteSpace(n)));
         }
-        catch { }
+        catch (Exception ex) when (ex is UnauthorizedAccessException or System.Security.SecurityException or IOException)
+        {
+            asioAvailable = false;
+            diagnostics.Add($"ASIO registry inspection failed: {ex.GetType().Name}: {ex.Message}");
+            System.Diagnostics.Trace.TraceWarning($"[HyperBoostX] {diagnostics[^1]}");
+        }
 
         try
         {
@@ -71,25 +95,33 @@ public sealed class AudioMidiProvider : IAudioMidiProvider
                 midiOuts.Add(new MidiDeviceSummary(i, "Output", caps.ProductName, (int)caps.Manufacturer, caps.ProductId));
             }
         }
-        catch { }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            midiAvailable = false;
+            diagnostics.Add($"MIDI WinMM enumeration failed: {ex.GetType().Name}: {ex.Message}");
+            System.Diagnostics.Trace.TraceWarning($"[HyperBoostX] {diagnostics[^1]}");
+        }
 
         var inventory = new AudioMidiInventory(renders, captures, asioDrivers, midiIns, midiOuts);
         var facts = new List<Fact>
         {
             new("NAudio engine", "NAudio 3.4.0 (MIT) native WASAPI/ASIO/MIDI engine active (zero external DAW/DJ dependency)", "AudioMidiProvider", "Direct", "Available"),
-            new("WASAPI render endpoints", renders.Count == 0 ? "0 active render devices" : $"{renders.Count} active: " + string.Join("; ", renders.Take(5).Select(d => $"{d.Name} ({d.SampleRateHz} Hz/{d.Channels}ch{(d.IsDefault ? ", Default" : "")})")), "NAudio MMDeviceEnumerator", "Direct", "Available"),
-            new("WASAPI capture endpoints", captures.Count == 0 ? "0 active capture devices" : $"{captures.Count} active: " + string.Join("; ", captures.Take(5).Select(d => $"{d.Name} ({d.SampleRateHz} Hz/{d.Channels}ch{(d.IsDefault ? ", Default" : "")})")), "NAudio MMDeviceEnumerator", "Direct", "Available"),
-            new("ASIO drivers (NAudio)", asioDrivers.Count == 0 ? "0 ASIO drivers installed" : $"{asioDrivers.Count}: " + string.Join(", ", asioDrivers.Take(8)), "NAudio AsioOut", "Direct", "Available"),
-            new("MIDI controllers (In / Out)", $"{midiIns.Count} input(s), {midiOuts.Count} output(s)" + (midiIns.Count > 0 ? ": " + string.Join(", ", midiIns.Take(4).Select(m => m.ProductName)) : ""), "NAudio WinMM MIDI", "Direct", "Available"),
+            new("WASAPI render endpoints", !renderAvailable ? "Provider unavailable" : renders.Count == 0 ? "0 active render devices" : $"{renders.Count} active: " + string.Join("; ", renders.Take(5).Select(d => $"{d.Name} ({d.SampleRateHz} Hz/{d.Channels}ch{(d.IsDefault ? ", Default" : "")})")), "NAudio MMDeviceEnumerator", "Direct", renderAvailable ? "Available" : "Unavailable"),
+            new("WASAPI capture endpoints", !renderAvailable ? "Provider unavailable" : captures.Count == 0 ? "0 active capture devices" : $"{captures.Count} active: " + string.Join("; ", captures.Take(5).Select(d => $"{d.Name} ({d.SampleRateHz} Hz/{d.Channels}ch{(d.IsDefault ? ", Default" : "")})")), "NAudio MMDeviceEnumerator", "Direct", renderAvailable ? "Available" : "Unavailable"),
+            new("ASIO drivers (NAudio)", !asioAvailable ? "Provider unavailable" : asioDrivers.Count == 0 ? "0 ASIO drivers installed" : $"{asioDrivers.Count}: " + string.Join(", ", asioDrivers.Take(8)), "NAudio AsioOut", "Direct", asioAvailable ? "Available" : "Unavailable"),
+            new("MIDI controllers (In / Out)", !midiAvailable ? "Provider unavailable" : $"{midiIns.Count} input(s), {midiOuts.Count} output(s)" + (midiIns.Count > 0 ? ": " + string.Join(", ", midiIns.Take(4).Select(m => m.ProductName)) : ""), "NAudio WinMM MIDI", "Direct", midiAvailable ? "Available" : "Unavailable"),
             DjStudioEngine.ControllerProtocolBoundaryFact()
         };
+        if (diagnostics.Count > 0)
+            facts.Add(new("Audio/MIDI provider diagnostics", string.Join(" | ", diagnostics.Select(ReportExport.Redact)), "AudioMidiProvider", "Diagnostic", "Limited"));
 
         return new CapabilityResult<AudioMidiInventory>(
             "AudioMidiProvider (NAudio)",
-            CapabilityStatus.EmbeddedSdkReady,
-            $"NAudio enumerated {renders.Count} render, {captures.Count} capture, {asioDrivers.Count} ASIO, and {midiIns.Count + midiOuts.Count} MIDI device(s).",
+            renderAvailable ? CapabilityStatus.EmbeddedSdkReady : CapabilityStatus.HardwareUnavailable,
+            $"NAudio enumerated {renders.Count} render, {captures.Count} capture, {asioDrivers.Count} ASIO, and {midiIns.Count + midiOuts.Count} MIDI device(s)." + (diagnostics.Count > 0 ? $" ({diagnostics.Count} warning(s))" : ""),
             inventory,
-            facts);
+            facts,
+            diagnostics.Count > 0 ? string.Join(" | ", diagnostics.Select(ReportExport.Redact)) : null);
     }
 
     /// <summary>
@@ -164,7 +196,7 @@ public sealed class AudioMidiProvider : IAudioMidiProvider
         }
     }
 
-    private static AudioDeviceSummary ToSummary(MMDevice dev, string flow, bool isDefault)
+    private static AudioDeviceSummary ToSummary(MMDevice dev, string flow, bool isDefault, List<string> diagnostics)
     {
         var sr = 0;
         var ch = 0;
@@ -180,7 +212,11 @@ public sealed class AudioMidiProvider : IAudioMidiProvider
                 bits = fmt.BitsPerSample;
             }
         }
-        catch { }
+        catch (Exception ex) when (ex is System.Runtime.InteropServices.COMException or InvalidOperationException or NotSupportedException)
+        {
+            diagnostics.Add($"MixFormat ({dev.FriendlyName}): {ex.GetType().Name}");
+            System.Diagnostics.Trace.TraceWarning($"[HyperBoostX] MixFormat unavailable for {dev.FriendlyName}: {ex.Message}");
+        }
         return new AudioDeviceSummary(dev.ID, dev.FriendlyName, flow, dev.State.ToString(), sr, ch, bits, isDefault);
     }
 }
@@ -317,9 +353,17 @@ public sealed class DjPlaybackProvider : IDisposable
         if (_deckBVol is not null) _deckBVol.Volume = gainB;
     }
 
+    public string? LastStopDiagnostic { get; private set; }
+
     public void StopLivePlayback()
     {
-        try { _output?.Stop(); } catch { }
+        LastStopDiagnostic = null;
+        try { _output?.Stop(); }
+        catch (Exception ex) when (ex is InvalidOperationException or System.Runtime.InteropServices.COMException or NAudio.MmException)
+        {
+            LastStopDiagnostic = ReportExport.Redact($"{ex.GetType().Name}: {ex.Message}");
+            System.Diagnostics.Trace.TraceWarning($"[HyperBoostX] DJ WaveOut stop warning: {LastStopDiagnostic}");
+        }
         _output?.Dispose(); _output = null;
         _deckAReader?.Dispose(); _deckAReader = null;
         _deckBReader?.Dispose(); _deckBReader = null;

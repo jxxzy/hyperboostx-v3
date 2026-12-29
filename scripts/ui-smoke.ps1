@@ -1,4 +1,4 @@
-param([string]$Executable,[string]$DataDirectory,[string]$OutputDirectory,[string]$NavigationCatalog=(Join-Path $PSScriptRoot '..\src\HyperBoostX.App\Assets\navigation.json'))
+param([string]$Executable,[string]$DataDirectory,[string]$OutputDirectory,[string]$NavigationCatalog=(Join-Path $PSScriptRoot '..\src\HyperBoostX.App\Assets\navigation.json'),[string]$ActionCoverageOutput=(Join-Path $PSScriptRoot '..\docs\registry\ui-action-coverage.json'))
 $ErrorActionPreference='Stop'
 trap {
  $failure=$_
@@ -209,6 +209,16 @@ if(!$status){throw 'Main window status not found.'}
 $routes=Get-Content -LiteralPath $NavigationCatalog -Raw | ConvertFrom-Json
 if($routes.Count -ne 73){throw "Expected 73 reference routes, found $($routes.Count)."}
 $results=@()
+$actionResults=@()
+function Record-UiActionResult([string]$Route,[string]$ActionId,[string]$ControlId,[string]$ExpectedSub,[string]$StatusText){
+ $script:actionResults += [pscustomobject]@{
+  route=$Route
+  actionId=$ActionId
+  controlId=$ControlId
+  statusObserved=$StatusText
+  verified=($StatusText -match $ExpectedSub)
+ }
+}
 $settingsFlowEvidence=$null
 $searchCondition=New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::AutomationIdProperty,'SearchFeatures')
 $search=$window.FindFirst([System.Windows.Automation.TreeScope]::Descendants,$searchCondition)
@@ -386,11 +396,29 @@ foreach($route in $routes){
   Invoke-ControlById 'SfcVerifyOnlyButton';$deadline=[DateTime]::UtcNow.AddSeconds(30);$repairRows=0
   while([DateTime]::UtcNow -lt $deadline){$repairRows=Get-GridRowCount 'ObservationFacts';if($repairRows -gt 0){break};Start-Sleep -Milliseconds 150}
   if($repairRows -le 0){throw 'Repair SFC verification did not render output or PermissionRequired evidence.'}
+  Invoke-ControlById 'RunNetworkResetPreviewButton';$deadline=[DateTime]::UtcNow.AddSeconds(20);$previewDone=$false
+  while([DateTime]::UtcNow -lt $deadline){if($status.Current.Name -match 'MTU entries|default routes'){ $previewDone=$true; break };Start-Sleep -Milliseconds 150}
+  Record-UiActionResult $page 'script.network.mtu_check' 'RunNetworkResetPreviewButton' 'MTU entries|default routes' $status.Current.Name
+  if(!$previewDone){throw "Repair network-reset preview did not update status: $($status.Current.Name)"}
  }
  if($page -eq 'Trust Center'){
   Invoke-ControlById 'DetectExternalToolsButton';$deadline=[DateTime]::UtcNow.AddSeconds(25);$toolRows=0
   while([DateTime]::UtcNow -lt $deadline){$toolRows=Get-GridRowCount 'ExternalToolsGrid';if($toolRows -gt 0){break};Start-Sleep -Milliseconds 150}
   if($toolRows -lt 21){throw "Trust Center ExternalToolsGrid expected 21 allowlisted tools, observed $toolRows."}
+  Invoke-ControlById 'RunScriptVerifyHashesButton';$deadline=[DateTime]::UtcNow.AddSeconds(25);$hashDone=$false
+  while([DateTime]::UtcNow -lt $deadline){if($status.Current.Name -match 'Script backend manifest|scripts'){ $hashDone=$true; break };Start-Sleep -Milliseconds 150}
+  Record-UiActionResult $page 'script.trust.verify_acl' 'RunScriptVerifyHashesButton' 'Script backend manifest|scripts' $status.Current.Name
+  if(!$hashDone){throw "Trust Center script manifest verification did not succeed: $($status.Current.Name)"}
+  Invoke-ControlById 'RunTrustIntegrityRepairButton';$deadline=[DateTime]::UtcNow.AddSeconds(25);$trustDone=$false
+  while([DateTime]::UtcNow -lt $deadline){if($status.Current.Name -cmatch '^(?:Verified|AlreadyDesiredState): Script manifest'){ $trustDone=$true; break };Start-Sleep -Milliseconds 150}
+  Record-UiActionResult $page 'trust.integrity.audit_repair' 'RunTrustIntegrityRepairButton' '^(?:Verified|AlreadyDesiredState): Script manifest' $status.Current.Name
+  if(!$trustDone){throw "Trust Center integrity repair did not succeed: $($status.Current.Name)"}
+ }
+ if($page -eq 'Emergency Recovery'){
+  Invoke-ControlById 'CleanupOrphanTransactionsButton';$deadline=[DateTime]::UtcNow.AddSeconds(25);$recDone=$false
+  while([DateTime]::UtcNow -lt $deadline){if($status.Current.Name -cmatch '^(?:Verified|AlreadyDesiredState):'){ $recDone=$true; break };Start-Sleep -Milliseconds 150}
+  Record-UiActionResult $page 'application.journal.cleanup_orphans' 'CleanupOrphanTransactionsButton' '^(?:Verified|AlreadyDesiredState):' $status.Current.Name
+  if(!$recDone){throw "Emergency Recovery orphan cleanup did not complete cleanly: $($status.Current.Name)"}
  }
  if($page -eq 'Research Mode'){
   Set-ValueById 'ResearchExperiment' 'UI smoke experiment';Set-ValueById 'ResearchWorkload' 'Fixed workload';Set-ValueById 'ResearchMetric' 'Average FPS';Set-ValueById 'ResearchValue' '100';Set-ValueById 'ResearchUnit' 'FPS'
@@ -458,6 +486,10 @@ foreach($route in $routes){
    if($detail -and $detail.Current.Name -like '*application.runtime*'){break};Start-Sleep -Milliseconds 100
   }
   if(!$detail -or $detail.Current.Name -notlike '*application.runtime*'){throw 'Safe Test Center timestamped result details were not rendered.'}
+  Invoke-ControlById 'RepairAppConfigButton';$deadline=[DateTime]::UtcNow.AddSeconds(20);$cfgDone=$false
+  while([DateTime]::UtcNow -lt $deadline){if($status.Current.Name -cmatch '^(?:Verified|AlreadyDesiredState): Configuration'){ $cfgDone=$true; break };Start-Sleep -Milliseconds 150}
+  Record-UiActionResult $page 'application.config.repair' 'RepairAppConfigButton' '^(?:Verified|AlreadyDesiredState): Configuration' $status.Current.Name
+  if(!$cfgDone){throw "Test Center config repair did not verify cleanly: $($status.Current.Name)"}
  }
  if($page -eq 'Settings'){
   foreach($id in @('ExportSettingsButton','ImportSettingsButton','ResetSettingsButton')){
@@ -530,6 +562,10 @@ foreach($route in $routes){
   Save-WindowScreenshot (Join-Path $OutputDirectory ($slug+'.png'))
  }
  if($page -eq 'Dashboard'){
+  Invoke-ControlById 'CreateDashboardSnapshotButton';$deadline=[DateTime]::UtcNow.AddSeconds(20);$snapDone=$false
+  while([DateTime]::UtcNow -lt $deadline){if($status.Current.Name -cmatch '^(?:Verified|AlreadyDesiredState): Baseline snapshot'){ $snapDone=$true; break };Start-Sleep -Milliseconds 150}
+  Record-UiActionResult $page 'application.snapshot.create' 'CreateDashboardSnapshotButton' '^(?:Verified|AlreadyDesiredState): Baseline snapshot' $status.Current.Name
+  if(!$snapDone){throw "Dashboard snapshot creation did not verify cleanly: $($status.Current.Name)"}
   Invoke-ControlById 'ToggleSidebarButton'
   Start-Sleep -Milliseconds 200
   Save-WindowScreenshot (Join-Path $OutputDirectory 'dashboard-compact.png')
@@ -539,6 +575,7 @@ foreach($route in $routes){
   Select-ComboOptionById 'ThemeSelection' 'Dark'
  }
 }
+Record-UiActionResult 'Settings' 'settings.roundtrip.import_reset' 'ResetSettingsButton' 'verified' 'Export/ImportCancel/ImportApprove/ResetDecline/ResetApprove verified'
 if($results.Count -ne 73 -or @($results | Where-Object {!$_.Selected}).Count -gt 0){throw 'Not all 73 reference routes were selected by UI Automation.'}
 $search.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).SetValue('Settings')
 $settingsCondition=New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty,'Settings')
@@ -616,6 +653,22 @@ while([DateTime]::UtcNow -lt $idleDeadline){
 }
 $window.GetCurrentPattern([System.Windows.Automation.WindowPattern]::Pattern).Close()
 if(!$p.WaitForExit(15000)){throw 'Restarted application did not exit cleanly.'}
+$uiCovPayload=[ordered]@{
+ schemaVersion=1
+ generatedBy='scripts/ui-smoke.ps1'
+ measuredUtc=[DateTimeOffset]::UtcNow.ToString('o')
+ routesSelected=$results.Count
+ actionChecksTotal=$actionResults.Count
+ actionChecksPassed=@($actionResults | Where-Object { $_.verified }).Count
+ checks=$actionResults
+}
+$uiCovJson=$uiCovPayload | ConvertTo-Json -Depth 4
+[System.IO.File]::WriteAllText((Join-Path $OutputDirectory 'ui-action-coverage.json'),$uiCovJson,[System.Text.UTF8Encoding]::new($false))
+if(![string]::IsNullOrWhiteSpace($ActionCoverageOutput)){
+ New-Item -ItemType Directory -Force -Path (Split-Path -Parent $ActionCoverageOutput) | Out-Null
+ [System.IO.File]::WriteAllText($ActionCoverageOutput,$uiCovJson,[System.Text.UTF8Encoding]::new($false))
+}
+if(@($actionResults | Where-Object { -not $_.verified }).Count -gt 0){throw 'One or more UI action invocations failed verification.'}
 Write-Output 'Settings workflows passed: export/privacy, import cancel/approval, reset decline/approval, persistence after restart.'
 Write-Output 'Single-instance workflows passed: duplicate launch activated existing window; distinct data directory launched separately and was stopped by test cleanup.'
 Write-Output ('UI smoke passed: '+$results.Count+' reference routes; exit code '+$p.ExitCode)

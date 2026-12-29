@@ -4,14 +4,16 @@
   <TextBlock Text="{Binding Localization[TestCenterIntro]}" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,8,0,14"/>
   <WrapPanel Margin="0,0,0,10">
    <Button Content="{Binding Localization[RunSafeTests]}" Command="{Binding RunSafeTestsCommand}" AutomationProperties.AutomationId="RunSafeTestsButton"/>
-   <Button Content="Test AI Provider (Explicit Consent)" Command="{Binding TestAiCommand}" Margin="8,0,0,0" AutomationProperties.AutomationId="TestCenterExplicitAiButton"/>
-   <Button Content="Test Webhook (Explicit Consent)" Command="{Binding TestWebhookCommand}" Margin="8,0,0,0" AutomationProperties.AutomationId="TestCenterExplicitWebhookButton"/>
+   <Button Content="{Binding Localization[RepairAppConfigAction]}" Command="{Binding RepairAppConfigCommand}" Margin="8,0,0,0" AutomationProperties.AutomationId="RepairAppConfigButton"/>
+   <Button Content="{Binding Localization[RestartWorkerHealthAction]}" Command="{Binding RestartWorkerHealthCommand}" Margin="8,0,0,0" AutomationProperties.AutomationId="RestartWorkerHealthButton"/>
+   <Button Content="{Binding Localization[TestAiExplicit]}" Command="{Binding TestAiCommand}" Margin="8,0,0,0" AutomationProperties.AutomationId="TestCenterExplicitAiButton"/>
+   <Button Content="{Binding Localization[TestWebhookExplicit]}" Command="{Binding TestWebhookCommand}" Margin="8,0,0,0" AutomationProperties.AutomationId="TestCenterExplicitWebhookButton"/>
    <ComboBox ItemsSource="{Binding TestRuns}" SelectedItem="{Binding SelectedTestRun}" DisplayMemberPath="DisplayName" Width="280" Margin="8,0,0,0" AutomationProperties.Name="{Binding Localization[TestRunHistory]}"/>
   </WrapPanel>
   <TextBlock Text="{Binding TestRunSummary}" Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,10"/>
   <DataGrid ItemsSource="{Binding TestResults}" SelectedItem="{Binding SelectedTestResult}" Height="310" AutomationProperties.Name="{Binding Localization[TestResults]}" AutomationProperties.AutomationId="TestResultsGrid">
    <DataGrid.Columns>
-    <DataGridTextColumn Header="Test ID" Binding="{Binding TestId}" Width="200"/>
+    <DataGridTextColumn Header="{Binding Localization[ColTestId]}" Binding="{Binding TestId}" Width="200"/>
     <DataGridTextColumn Header="{Binding Localization[TestOutcome]}" Binding="{Binding Result}" Width="105"/>
     <DataGridTextColumn Header="{Binding Localization[TestDuration]}" Binding="{Binding DurationMilliseconds}" Width="115"/>
     <DataGridTextColumn Header="{Binding Localization[TestEvidence]}" Binding="{Binding Evidence}" Width="*"/>

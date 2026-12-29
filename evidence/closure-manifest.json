@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "generatedAtUtc": "2026-12-29T17:44:01.005502+00:00",
-  "gitCommit": "4f122a6f23aab1cd7a7a5b3d1f4a655af0d6fdbb",
+  "generatedAtUtc": "2026-12-29T19:45:35.317739+00:00",
+  "gitCommit": "284b8589d8a0c2b2be2371e9e081264d545344dd",
   "BLK-SIGN-001": {
     "status": "BLOCKED_EXTERNAL_CERTIFICATE",
     "evidence": "evidence/BLK-SIGN-001/",

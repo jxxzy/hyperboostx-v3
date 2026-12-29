@@ -56,6 +56,19 @@ public sealed class ResearchExperiments(DocumentStore store)
         return trial;
     }
 
+    public ResearchTrial? RemoveLastTrial()
+    {
+        ResearchTrial? removed = null;
+        store.Update("research-trials", new List<ResearchTrial>(), items =>
+        {
+            if (items.Count == 0) return items;
+            removed = items[^1];
+            items.RemoveAt(items.Count - 1);
+            return items;
+        });
+        return removed;
+    }
+
     public DatasetImportPreview PreviewCsv(string csvText, string fileName, bool markAsActualUserMeasurement = true)
     {
         if (string.IsNullOrWhiteSpace(csvText))

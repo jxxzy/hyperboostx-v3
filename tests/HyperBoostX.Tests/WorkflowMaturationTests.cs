@@ -24,11 +24,11 @@ public sealed class WorkflowMaturationTests : IDisposable
     }
 
     [Fact]
-    public void RuntimeRegistersAll60TypedActionsWhileKeepingWorkerElevatedOnly()
+    public void RuntimeRegistersAll69TypedActionsWhileKeepingWorkerElevatedOnly()
     {
         var rt = new Runtime(_tempDir);
-        Assert.Equal(60, rt.Engine.Actions.Count);
-        Assert.Equal(60, rt.Engine.Actions.Select(a => a.Id).Distinct(StringComparer.Ordinal).Count());
+        Assert.Equal(69, rt.Engine.Actions.Count);
+        Assert.Equal(69, rt.Engine.Actions.Select(a => a.Id).Distinct(StringComparer.Ordinal).Count());
         Assert.Contains(rt.Engine.Actions, a => a.Id == "graphics.gpu_preference.set");
         Assert.Contains(rt.Engine.Actions, a => a.Id == "audio.communications_ducking.disable");
         Assert.Contains(rt.Engine.Actions, a => a.Id == "cpu.processor.boost_mode.set");
@@ -36,13 +36,24 @@ public sealed class WorkflowMaturationTests : IDisposable
         Assert.Contains(rt.Engine.Actions, a => a.Id == "network.dns.flush_cache");
         Assert.Contains(rt.Engine.Actions, a => a.Id == "memory.process.trim_working_set");
         Assert.Contains(rt.Engine.Actions, a => a.Id == "application.journal.cleanup_orphans");
+        Assert.Contains(rt.Engine.Actions, a => a.Id == "application.snapshot.create");
+        Assert.Contains(rt.Engine.Actions, a => a.Id == "backup.snapshot.restore");
+        Assert.Contains(rt.Engine.Actions, a => a.Id == "application.config.repair");
+        Assert.Contains(rt.Engine.Actions, a => a.Id == "debloat.exclusion.toggle");
+        Assert.Contains(rt.Engine.Actions, a => a.Id == "memory.guard.policy.apply");
+        Assert.Contains(rt.Engine.Actions, a => a.Id == "settings.preferences.apply");
+        Assert.Contains(rt.Engine.Actions, a => a.Id == "notifications.state.mark_read");
+        Assert.Contains(rt.Engine.Actions, a => a.Id == "trust.integrity.audit_repair");
+        Assert.Contains(rt.Engine.Actions, a => a.Id == "windows.task.restore_xml");
 
-        // Elevated worker MUST contain ONLY the 8 elevated actions (least privilege preserved!)
+        // Elevated worker MUST contain ONLY the 9 elevated actions (least privilege preserved!)
         var elevatedOnly = rt.CreateElevatedOnlyEngine();
-        Assert.Equal(8, elevatedOnly.Actions.Count);
+        Assert.Equal(9, elevatedOnly.Actions.Count);
         Assert.All(elevatedOnly.Actions, a => Assert.True(a.RequiresElevation));
+        Assert.Contains(elevatedOnly.Actions, a => a.Id == "windows.task.restore_xml");
         Assert.DoesNotContain(elevatedOnly.Actions, a => a.Id == "graphics.gpu_preference.set");
         Assert.DoesNotContain(elevatedOnly.Actions, a => a.Id == "cpu.processor.boost_mode.set");
+        Assert.DoesNotContain(elevatedOnly.Actions, a => a.Id == "application.snapshot.create");
     }
 
     [Fact]
@@ -270,8 +281,97 @@ public sealed class WorkflowMaturationTests : IDisposable
             Assert.False(string.IsNullOrWhiteSpace(meta.UiTest));
             Assert.Contains(meta.PrimaryCommand, vmProps);
         }
-        // Every single one of the 8 workspaces has executable actions
+        // Every single one of the 8 workspaces has executable actions and every primary sidebar route supports rollback
         foreach (var ws in FeatureContractRegistry.EightWorkspaces)
-            Assert.Contains(coverage, m => m.Workspace == ws && m.ActionCount > 0);
+            Assert.Contains(coverage, m => m.Workspace == ws && m.ActionCount > 0 && m.SupportsRollback);
+        Assert.All(coverage.Where(m => m.IsPrimaryNavigation), m => Assert.True(m.ActionCount > 0 && m.SupportsRollback));
+        Assert.All(coverage.Where(m => m.ActionCount > 0), m => Assert.True(m.SupportsRollback));
+    }
+
+    [Fact]
+    public async Task NewReversibleWorkflowActionsExecutePreviewApplyVerifyAndRollback()
+    {
+        var rt = new Runtime(_tempDir);
+
+        async Task RoundTripAsync(string actionId, string target)
+        {
+            var preview = await rt.Workflow.PreviewAsync(new FeatureRequest(actionId, target, UserConsented: true), CancellationToken.None);
+            Assert.Equal(actionId, preview.ActionId);
+            var apply = await rt.Workflow.ApplyAsync(new FeatureRequest(actionId, target, UserConsented: true), CancellationToken.None);
+            Assert.Equal("Verified", apply.Status);
+            var verify = await rt.Workflow.VerifyAsync(apply.TransactionId, CancellationToken.None);
+            Assert.True(verify.Verified, $"Verification failed for {actionId}: {verify.Detail}");
+            var rb = await rt.Workflow.RollbackAsync(apply.TransactionId, CancellationToken.None);
+            Assert.True(rb.RolledBack);
+        }
+
+        // 1. application.snapshot.create (adds snapshot, rollback removes it)
+        await RoundTripAsync("application.snapshot.create", "WF Test Snapshot");
+        Assert.DoesNotContain(rt.Snapshots.List(), s => s.Name == "WF Test Snapshot");
+
+        // 2. Create a baseline snapshot matching live HKCU state so backup.snapshot.restore verifies safely with 0 live host HKCU mutations
+        await rt.Workflow.PreviewAsync(new FeatureRequest("application.snapshot.create", "Live Baseline", UserConsented: true), CancellationToken.None);
+        await rt.Workflow.ApplyAsync(new FeatureRequest("application.snapshot.create", "Live Baseline", UserConsented: true), CancellationToken.None);
+        var snapId = rt.Snapshots.List().First(s => s.Name == "Live Baseline").Id;
+        var bPrev = await rt.Workflow.PreviewAsync(new FeatureRequest("backup.snapshot.restore", snapId, UserConsented: true), CancellationToken.None);
+        Assert.Equal(bPrev.Before, bPrev.Desired);
+        var bApp = await rt.Workflow.ApplyAsync(new FeatureRequest("backup.snapshot.restore", snapId, UserConsented: true), CancellationToken.None);
+        Assert.Equal("AlreadyDesiredState", bApp.Status);
+        var bVer = await rt.Workflow.VerifyAsync(bApp.TransactionId, CancellationToken.None);
+        Assert.True(bVer.Verified);
+
+        // 3. application.config.repair (normalize corrupt setting back to Dark/valid, rollback restores prior)
+        rt.Journal.SetSettings(new Dictionary<string, string> { ["theme"] = "InvalidThemeValue" });
+        await RoundTripAsync("application.config.repair", "normalize");
+        Assert.Equal("InvalidThemeValue", rt.Journal.GetSetting("theme"));
+
+        // 4. debloat.exclusion.toggle
+        await RoundTripAsync("debloat.exclusion.toggle", "ContosoNonCriticalApp");
+        Assert.DoesNotContain("ContosoNonCriticalApp", rt.Debloat.Exclusions(), StringComparer.OrdinalIgnoreCase);
+
+        // 5. memory.guard.policy.apply
+        await RoundTripAsync("memory.guard.policy.apply", "True|82|12");
+        Assert.Equal("False", rt.Journal.GetSetting("memory-guard", "False"));
+
+        // 6. settings.preferences.apply (starts from valid Dark state and rolls back cleanly; also restores corrupt tuple if ever present)
+        await RoundTripAsync("settings.preferences.apply", "Light|Gaming|Advanced|en-US|True");
+        Assert.Equal("InvalidThemeValue", rt.Journal.GetSetting("theme"));
+        rt.Journal.SetSettings(new Dictionary<string, string> { ["theme"] = "Dark" });
+        await RoundTripAsync("settings.preferences.apply", "Light|Gaming|Advanced|en-US|True");
+        Assert.Equal("Dark", rt.Journal.GetSetting("theme"));
+
+        // 7. notifications.state.mark_read
+        Assert.True(rt.Notifications.RecordDedupedLocal("WorkflowTest", "HBX-TEST-01", "wf-notify-roundtrip", "Info", "MarkRead roundtrip"));
+        var alert = rt.Notifications.History.First(n => n.EventKey == "wf-notify-roundtrip");
+        Assert.False(alert.IsRead);
+        await RoundTripAsync("notifications.state.mark_read", $"{alert.Id}|True");
+        Assert.False(rt.Notifications.History.First(n => n.Id == alert.Id).IsRead);
+
+        // 8. trust.integrity.audit_repair
+        await RoundTripAsync("trust.integrity.audit_repair", "");
+        Assert.True(File.Exists(SafePaths.Under(_tempDir, "hyperboostx.backup.db")));
+    }
+
+    [Fact]
+    public void WindowsScheduledTaskRestoreXmlValidatesAndRejectsProtectedTasks()
+    {
+        var act = new WindowsScheduledTaskRestoreXmlAction(_tempDir);
+        Assert.True(act.Info.RequiresElevation);
+        Assert.True(act.Info.Reversible);
+
+        var xmlFile = Path.Combine(_tempDir, "sample-task.xml");
+        File.WriteAllText(xmlFile, "<?xml version=\"1.0\"?><Task version=\"1.2\" xmlns=\"http://schemas.microsoft.com/windows/2004/02/mit/task\"><Actions><Exec><Command>notepad.exe</Command></Exec></Actions></Task>");
+
+        // Protected Defender task must be rejected
+        Assert.ThrowsAny<HbxException>(() => act.Validate($@"\Microsoft\Windows\Defender\DefenderScheduledScan|{xmlFile}"));
+
+        // Missing/traversal/non-XML target must be rejected
+        Assert.ThrowsAny<HbxException>(() => act.Validate($@"\HyperBoostX\UserCustomTask|{Path.Combine(_tempDir, "missing.xml")}"));
+        Assert.ThrowsAny<HbxException>(() => act.Validate(@"\HyperBoostX\UserCustomTask"));
+
+        // Valid custom task path parses cleanly
+        var (taskPath, resolvedXml) = WindowsScheduledTaskRestoreXmlAction.ParseTarget($@"\HyperBoostX\UserCustomTask|{xmlFile}");
+        Assert.Equal(@"\HyperBoostX\UserCustomTask", taskPath);
+        Assert.Equal(Path.GetFullPath(xmlFile), resolvedXml);
     }
 }

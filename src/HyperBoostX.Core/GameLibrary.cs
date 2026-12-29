@@ -62,6 +62,19 @@ public sealed class GameLibrary(DocumentStore store)
         return added;
     }
     public void Remove(string id)=>store.Update("games",new List<GameEntry>(),items=>{items.RemoveAll(g=>g.Id==id);return items;});
+
+    public GameEntry? RemoveLastAdded()
+    {
+        GameEntry? removed = null;
+        store.Update("games", new List<GameEntry>(), items =>
+        {
+            if (items.Count == 0) return items;
+            removed = items[^1];
+            items.RemoveAt(items.Count - 1);
+            return items;
+        });
+        return removed;
+    }
     public void Rename(string id,string newName)
     {
         var valid=ValidateName(newName);
