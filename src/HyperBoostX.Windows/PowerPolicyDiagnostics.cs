@@ -8,6 +8,7 @@ public static class PowerPolicyDiagnostics
     private static readonly Guid SubProcessor = new("54533251-82be-4824-96c1-47b60b740d00");
     private static readonly Guid ProcThrottleMin = new("893dee8e-2bef-41e0-89c6-b55d0929964c");
     private static readonly Guid ProcThrottleMax = new("bc5038f7-23e0-4960-96da-33abaf5935ec");
+    private static readonly Guid PerfEpp = new("36687f9e-e3a5-4dbf-b1dc-15eb381c50ef");
     private static readonly Guid SubSleep = new("238c9fa8-0aad-41ed-83f4-97be242c8f20");
     private static readonly Guid StandbyIdle = new("29f6c1db-86da-48c5-9fdb-f2b67b1f44da");
 
@@ -45,6 +46,7 @@ public static class PowerPolicyDiagnostics
                 var scheme = Marshal.PtrToStructure<Guid>(activePtr);
                 facts.Add(ReadPolicyPair(scheme, SubProcessor, ProcThrottleMin, "Processor minimum state", "%"));
                 facts.Add(ReadPolicyPair(scheme, SubProcessor, ProcThrottleMax, "Processor maximum state", "%"));
+                facts.Add(ReadPolicyPair(scheme, SubProcessor, PerfEpp, "Energy Performance Preference (EPP)", "% (0 = Performance, 100 = Power Saver)"));
                 facts.Add(ReadPolicyPair(scheme, SubSleep, StandbyIdle, "Sleep after timeout", "s (0 = Never)"));
             }
             finally

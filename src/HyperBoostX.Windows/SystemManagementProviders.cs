@@ -28,7 +28,8 @@ public sealed record ScheduledTaskInfo(
     string NextRun,
     string LastResult,
     string Author,
-    string ActionSummary)
+    string ActionSummary,
+    string TriggerSummary = "")
 {
     public override string ToString() => $"{Name} · {State} · Next: {NextRun}";
 }
@@ -39,7 +40,9 @@ public sealed record InstalledAppRow(
     string Version,
     string Scope,
     bool EssentialProtected,
-    bool Excluded)
+    bool Excluded,
+    string InstallDate = "Unknown",
+    string InstallLocation = "")
 {
     public string Classification => EssentialProtected ? "Essential / Protected" : Excluded ? "Excluded by user" : "Optional";
 }
@@ -198,15 +201,32 @@ public static class SystemManagementProviders
                     string lastResText = lastRes == 0 ? "0x0 (Success)" : $"0x{lastRes:X8}";
                     string author = "Unavailable";
                     string actionSummary = "Unavailable";
+                    string triggerSummary = "Unavailable";
                     try
                     {
                         dynamic def = task.Definition;
                         author = Convert.ToString(def.RegistrationInfo.Author) ?? "Unavailable";
                         int actCount = (int)def.Actions.Count;
                         actionSummary = $"{actCount} action(s)";
+                        int trigCount = (int)def.Triggers.Count;
+                        if (trigCount == 0)
+                        {
+                            triggerSummary = "None";
+                        }
+                        else
+                        {
+                            var kinds = new List<string>();
+                            for (int t = 1; t <= Math.Min(trigCount, 6); t++)
+                            {
+                                dynamic trig = def.Triggers[t];
+                                int tt = Convert.ToInt32(trig.Type);
+                                kinds.Add(tt switch { 0 => "Event", 1 => "Time", 2 => "Daily", 3 => "Weekly", 4 => "Monthly", 7 => "Idle", 8 => "Boot", 9 => "Logon", 11 => "Session", _ => $"Type {tt}" });
+                            }
+                            triggerSummary = $"{trigCount} ({string.Join(", ", kinds.Distinct())})";
+                        }
                     }
                     catch { }
-                    list.Add(new(name, path, state, enabled, lastRun, nextRun, lastResText, author, actionSummary));
+                    list.Add(new(name, path, state, enabled, lastRun, nextRun, lastResText, author, actionSummary, triggerSummary));
                 }
                 catch { }
             }
@@ -323,6 +343,17 @@ public static class SystemManagementProviders
             facts.Add(new($"Binary · {bin}", $"Trust: {sigFact?.Value ?? "Inspected"} · SHA-256: {hashFact?.Value ?? "Calculated"}", full, "Measured", "Available"));
         }
         facts.Add(new("ActionEngine allowlist", $"{runtime.Engine.Actions.Count} registered typed ActionId(s); 0 arbitrary shell/registry endpoints", "Runtime.Engine", "Direct", "Available"));
+        facts.Add(new("External tool provenance", $"{ExternalToolRegistry.Definitions.Count} allowlisted definitions · 0 bundled · hwinfo-sdk: License Required", "ExternalToolRegistry", "Direct", "Available"));
+        var sbomPath = new[] { Path.Combine(baseDir, "SBOM.cdx.json"), Path.Combine(baseDir, "dist", "SBOM.cdx.json") }.FirstOrDefault(File.Exists);
+        if (sbomPath is not null)
+        {
+            var sbomHash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(File.ReadAllBytes(sbomPath)));
+            facts.Add(new("SBOM (CycloneDX)", $"Present · SHA-256: {sbomHash}", sbomPath, "Measured", "Available"));
+        }
+        else
+        {
+            facts.Add(new("SBOM (CycloneDX)", "Not present beside current executable (distributed as dist/SBOM.cdx.json)", baseDir, "Unavailable", "Unavailable"));
+        }
         facts.Add(new("SQLite integrity", runtime.Journal.IntegrityCheck(), "PRAGMA quick_check", "Direct", "Available"));
         facts.Add(new("Plugin execution policy", "Fail-closed: manifest/hash/permission review only; untrusted assemblies are never loaded", "PluginManifestInspection", "Direct", "Available"));
         return new DiagnosticReport("Trust Center", DateTimeOffset.UtcNow, facts, []);

@@ -1,9 +1,16 @@
+using System.Buffers.Binary;
 using System.Runtime.InteropServices;
 using HyperBoostX.Core;
 
 namespace HyperBoostX.Windows;
 
-public sealed record AudioEndpointInfo(string Flow, string Id, string FriendlyName, bool IsDefault);
+public sealed record AudioEndpointInfo(
+    string Flow,
+    string Id,
+    string FriendlyName,
+    bool IsDefault,
+    string FormatSummary = "Unavailable",
+    bool IsUsb = false);
 
 /// <summary>
 /// Read-only Windows Core Audio (WASAPI) endpoint enumeration using MMDeviceEnumerator.
@@ -14,12 +21,29 @@ public static class AudioEndpointDiagnostics
     private static readonly Guid ClsidMMDeviceEnumerator = new("BCDE0395-E52F-467C-8E3D-C4579291692E");
     private static readonly Guid IidIMMDeviceEnumerator = new("A95664D2-9614-4F35-A746-DE8DB63617E6");
     private static readonly PropertyKey PkeyDeviceFriendlyName = new(new("A45C254E-DF1C-4EFD-8020-67D146A850E0"), 14);
+    private static readonly PropertyKey PkeyDeviceEnumeratorName = new(new("A45C254E-DF1C-4EFD-8020-67D146A850E0"), 24);
+    private static readonly PropertyKey PkeyAudioEngineDeviceFormat = new(new("F19F064D-082C-4E27-BC73-6882A1BB8E4C"), 0);
     private const uint ClsctxAll = 0x17;
     private const int ERender = 0;
     private const int ECapture = 1;
     private const int EConsole = 0;
     private const uint DeviceStateActive = 0x00000001;
     private const uint StgmRead = 0x00000000;
+    private const ushort VtLpwstr = 31;
+    private const ushort VtBlob = 65;
+
+    public static string ParseWaveFormatEx(byte[]? blob)
+    {
+        if (blob is null || blob.Length < 16) return "Unavailable";
+        var formatTag = BinaryPrimitives.ReadUInt16LittleEndian(blob.AsSpan(0, 2));
+        var channels = BinaryPrimitives.ReadUInt16LittleEndian(blob.AsSpan(2, 2));
+        var sampleRate = BinaryPrimitives.ReadUInt32LittleEndian(blob.AsSpan(4, 4));
+        var bitsPerSample = BinaryPrimitives.ReadUInt16LittleEndian(blob.AsSpan(14, 2));
+        if (channels == 0 || sampleRate == 0) return "Unavailable";
+        var bitLabel = bitsPerSample > 0 ? $" · {bitsPerSample}-bit" : "";
+        var floatTag = formatTag == 3 ? " float" : "";
+        return $"{sampleRate} Hz · {channels} ch{bitLabel}{floatTag}";
+    }
 
     public static IReadOnlyList<AudioEndpointInfo> ListActiveEndpoints()
     {
@@ -53,14 +77,18 @@ public static class AudioEndpointDiagnostics
         if (endpoints.Count == 0)
             return [new("Core Audio (WASAPI) endpoints", "Unavailable or no active audio endpoints exposed", "MMDeviceEnumerator", "Unavailable", "Unavailable")];
 
+        var usbCount = endpoints.Count(ep => ep.IsUsb);
         var facts = new List<Fact>
         {
-            new("Core Audio privacy boundary", "Enumerated via read-only IMMDeviceEnumerator / IPropertyStore. No microphone or audio stream was opened.", "Windows Core Audio (WASAPI)", "Guidance", "Available")
+            new("Core Audio privacy boundary", "Enumerated via read-only IMMDeviceEnumerator / IPropertyStore. No microphone or audio stream was opened.", "Windows Core Audio (WASAPI)", "Guidance", "Available"),
+            new("USB audio endpoints", $"{usbCount} active USB audio device(s) detected across {endpoints.Count} endpoint(s)", "WASAPI MMDeviceEnumerator", "Calculated", "Available")
         };
         foreach (var ep in endpoints.Take(40))
         {
             var def = ep.IsDefault ? " · Default" : "";
-            facts.Add(new($"Audio endpoint ({ep.Flow}) · {ep.FriendlyName}", $"Active{def}", "WASAPI MMDeviceEnumerator", "Direct", "Available"));
+            var usb = ep.IsUsb ? " · USB" : "";
+            var fmt = ep.FormatSummary != "Unavailable" ? $" · {ep.FormatSummary}" : "";
+            facts.Add(new($"Audio endpoint ({ep.Flow}) · {ep.FriendlyName}", $"Active{def}{usb}{fmt}", "WASAPI MMDeviceEnumerator", "Direct", "Available"));
         }
         return facts;
     }
@@ -98,8 +126,8 @@ public static class AudioEndpointDiagnostics
                 try
                 {
                     var id = ReadDeviceId(devPtr) ?? $"device-{i}";
-                    var name = ReadFriendlyName(devPtr) ?? id;
-                    results.Add(new AudioEndpointInfo(label, id, name, string.Equals(id, defaultId, StringComparison.OrdinalIgnoreCase)));
+                    var (name, formatSummary, isUsb) = ReadDeviceProperties(devPtr, id);
+                    results.Add(new AudioEndpointInfo(label, id, name, string.Equals(id, defaultId, StringComparison.OrdinalIgnoreCase), formatSummary, isUsb));
                 }
                 finally { Marshal.Release(devPtr); }
             }
@@ -119,31 +147,68 @@ public static class AudioEndpointDiagnostics
         finally { Marshal.FreeCoTaskMem(strPtr); }
     }
 
-    private static string? ReadFriendlyName(IntPtr devPtr)
+    private static (string Name, string FormatSummary, bool IsUsb) ReadDeviceProperties(IntPtr devPtr, string fallbackId)
     {
         var vtbl = Marshal.ReadIntPtr(devPtr);
         var openStore = Marshal.GetDelegateForFunctionPointer<OpenPropertyStoreDelegate>(Marshal.ReadIntPtr(vtbl, 4 * IntPtr.Size));
-        if (openStore(devPtr, StgmRead, out var storePtr) != 0 || storePtr == IntPtr.Zero) return null;
+        if (openStore(devPtr, StgmRead, out var storePtr) != 0 || storePtr == IntPtr.Zero)
+            return (fallbackId, "Unavailable", fallbackId.Contains("USB", StringComparison.OrdinalIgnoreCase));
+
         try
         {
             var sVtbl = Marshal.ReadIntPtr(storePtr);
             var getValue = Marshal.GetDelegateForFunctionPointer<GetValueDelegate>(Marshal.ReadIntPtr(sVtbl, 5 * IntPtr.Size));
-            var key = PkeyDeviceFriendlyName;
-            if (getValue(storePtr, ref key, out var pv) != 0) return null;
+
+            var name = ReadStringProperty(storePtr, getValue, PkeyDeviceFriendlyName) ?? fallbackId;
+            var enumerator = ReadStringProperty(storePtr, getValue, PkeyDeviceEnumeratorName) ?? "";
+            var isUsb = enumerator.Contains("USB", StringComparison.OrdinalIgnoreCase) ||
+                        name.Contains("USB", StringComparison.OrdinalIgnoreCase) ||
+                        fallbackId.Contains("USB", StringComparison.OrdinalIgnoreCase);
+
+            string formatSummary = "Unavailable";
             try
             {
-                // VT_LPWSTR == 31
-                return pv.vt == 31 && pv.ptrVal != IntPtr.Zero ? Marshal.PtrToStringUni(pv.ptrVal) : null;
+                var fmtKey = PkeyAudioEngineDeviceFormat;
+                if (getValue(storePtr, ref fmtKey, out var pv) == 0)
+                {
+                    try
+                    {
+                        if (pv.vt == VtBlob && pv.blobSize >= 16 && pv.blobSize <= 4096 && pv.blobPtr != IntPtr.Zero)
+                        {
+                            var buffer = new byte[pv.blobSize];
+                            Marshal.Copy(pv.blobPtr, buffer, 0, (int)pv.blobSize);
+                            formatSummary = ParseWaveFormatEx(buffer);
+                        }
+                    }
+                    finally { PropVariantClear(ref pv); }
+                }
             }
-            finally
+            catch (Exception ex) when (ex is COMException or SEHException or AccessViolationException)
             {
-                PropVariantClear(ref pv);
+                formatSummary = "Unavailable";
             }
+
+            return (name, formatSummary, isUsb);
         }
         finally
         {
             Marshal.Release(storePtr);
         }
+    }
+
+    private static string? ReadStringProperty(IntPtr storePtr, GetValueDelegate getValue, PropertyKey key)
+    {
+        try
+        {
+            var k = key;
+            if (getValue(storePtr, ref k, out var pv) != 0) return null;
+            try
+            {
+                return pv.vt == VtLpwstr && pv.lpwstrVal != IntPtr.Zero ? Marshal.PtrToStringUni(pv.lpwstrVal) : null;
+            }
+            finally { PropVariantClear(ref pv); }
+        }
+        catch (Exception ex) when (ex is COMException or SEHException) { return null; }
     }
 
     [DllImport("ole32.dll", ExactSpelling = true)]
@@ -184,6 +249,8 @@ public static class AudioEndpointDiagnostics
     private struct PropVariant
     {
         [FieldOffset(0)] public ushort vt;
-        [FieldOffset(8)] public IntPtr ptrVal;
+        [FieldOffset(8)] public IntPtr lpwstrVal;
+        [FieldOffset(8)] public uint blobSize;
+        [FieldOffset(16)] public IntPtr blobPtr;
     }
 }
