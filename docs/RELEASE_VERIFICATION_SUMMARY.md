@@ -3,7 +3,7 @@
 **Current verdict: `DEVELOPMENT INCOMPLETE`.**
 
 Current checkpoint (`net10.0-windows`, SDK `10.0.405`, 2026-12-29 Wave 2):
-- **Build & Automated Tests**: `dotnet build` **0 Warning(s), 0 Error(s)**; `dotnet test` **255/255 PASS** (0 failed, 0 skipped, 21s).
+- **Build & Automated Tests (historical Wave 2 evidence)**: `dotnet build` **0 Warning(s), 0 Error(s)**; `dotnet test` **255/255 PASS** (0 failed, 0 skipped). The current feature-maturation branch supersedes this with **37 ActionIds** and **261/261 PASS**; see `DEVELOPMENT_PROGRESS.md` and `RELEASE_STATUS.md`.
 - **Localization Parity**: **204 keys** each across 6 language packs (`en-US`, `id-ID`, `es-ES`, `pt-BR`, `ja-JP`, `zh-CN`), 0 diffs.
 - **Supply Chain**: `dotnet list HyperBoostX.sln package --vulnerable --include-transitive` — **0 vulnerable packages** across all 6 projects; `dist/SBOM.cdx.json` (6,047 bytes).
 - **Published UI Smoke (`scripts/ui-smoke.ps1`)**: **PASS** — 73/73 routes, Settings round-trip/restart persistence, single-instance duplicate activation & isolation (`artifacts/ui-smoke-20261229-w2`, exit 0).
