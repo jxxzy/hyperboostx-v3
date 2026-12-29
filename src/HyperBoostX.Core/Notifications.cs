@@ -6,7 +6,7 @@ namespace HyperBoostX.Core;
 
 public sealed record IntegrationSecrets(string NvidiaApiKey="",string DiscordWebhook="");
 public sealed record NotificationRateLimit(DateTimeOffset LastAttempt);
-public sealed record NotificationEvent(DateTimeOffset CreatedAt,string Category,string Code,string Delivery,string Id="",bool IsRead=false);
+public sealed record NotificationEvent(DateTimeOffset CreatedAt,string Category,string Code,string Delivery,string Id="",bool IsRead=false,string EventKey="");
 public sealed class Notifications(DocumentStore store,HttpClient http)
 {
     private static readonly TimeSpan MinimumAttemptInterval=TimeSpan.FromMinutes(1);
@@ -50,6 +50,21 @@ public sealed class Notifications(DocumentStore store,HttpClient http)
         if(!Uri.TryCreate(text,UriKind.Absolute,out var uri)||uri.Scheme!="https"||!uri.IsDefaultPort||uri.Host!="discord.com"||uri.UserInfo!=""||uri.Query!=""||uri.Fragment!=""||
             !Regex.IsMatch(uri.AbsolutePath,@"^/api(?:/v\d+)?/webhooks/\d+/[A-Za-z0-9_-]+$"))throw new HbxException("HBX-NOTIFY-0001: Enter an HTTPS Discord webhook URL on discord.com.");
         return uri;
+    }
+    public bool RecordDedupedLocal(string category,string code,string eventKey)
+    {
+        if(string.IsNullOrWhiteSpace(eventKey))throw new HbxException("HBX-NOTIFY-0003: Event deduplication key is required.");
+        category=Regex.Replace(category,@"[^A-Za-z0-9 ._-]","");code=Regex.Replace(code,@"[^A-Za-z0-9._-]","");
+        category=category[..Math.Min(category.Length,60)];code=code[..Math.Min(code.Length,80)];
+        var key=eventKey.Trim()[..Math.Min(eventKey.Trim().Length,120)];
+        var added=false;
+        store.Update("notifications",new List<NotificationEvent>(),items=>
+        {
+            if(items.Any(item=>string.Equals(item.EventKey,key,StringComparison.Ordinal)))return items;
+            added=true;
+            return items.Append(new(DateTimeOffset.UtcNow,category,code,"Local only — deduplicated",Guid.NewGuid().ToString("N"),false,key)).TakeLast(200).ToList();
+        });
+        return added;
     }
     private void Record(string category,string code,string delivery)=>store.Update("notifications",new List<NotificationEvent>(),items=>items.Append(new(DateTimeOffset.UtcNow,category,code,delivery,Guid.NewGuid().ToString("N"))).TakeLast(200).ToList());
     public async Task<string> ReportAsync(string category,string code,bool test,CancellationToken token)

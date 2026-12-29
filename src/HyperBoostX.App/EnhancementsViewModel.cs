@@ -43,6 +43,9 @@ public sealed partial class ShellViewModel
     public bool IsTrustCenter => Title == "Trust Center";
     public bool IsGpuRoute => SurfaceTitle == "GPU";
     public bool IsWindowsOptimization => Title == "Windows Optimization";
+    public bool IsWindowsUpdate => Title == "Windows Update";
+    public bool IsAudioDjRoute => Title == "Audio & DJ Performance";
+    public ObservableCollection<AudioEndpointInfo> AudioEndpoints { get; } = [];
 
     public sealed record GpuAdapterOption(string Name, string Vendor, string Driver, string Status, string TelemetrySummary)
     {
@@ -226,6 +229,11 @@ public sealed partial class ShellViewModel
     public ICommand ScanWindowsOptionalFeaturesCommand { get; private set; } = null!;
     public ICommand RefreshGpuAdaptersCommand { get; private set; } = null!;
     public ICommand ExportActivityHistoryCommand { get; private set; } = null!;
+    public ICommand LoadUpdateHistoryCommand { get; private set; } = null!;
+    public ICommand ScanPendingUpdatesCommand { get; private set; } = null!;
+    public ICommand RunDismCheckHealthCommand { get; private set; } = null!;
+    public ICommand RunDismScanHealthCommand { get; private set; } = null!;
+    public ICommand RefreshAudioEndpointsCommand { get; private set; } = null!;
 
     private void InitializeEnhancements()
     {
@@ -560,6 +568,47 @@ public sealed partial class ShellViewModel
             Status = $"Exported activity & notification history to {dialog.FileName}";
             return Task.CompletedTask;
         }), () => !Busy && IsNotifications);
+
+        LoadUpdateHistoryCommand = new Command(() => Run(async token =>
+        {
+            var report = await AdvancedDiagnostics.ScanWindowsUpdateHistoryAsync(token);
+            Runtime.Journal.SaveReport(report);
+            Show(report);
+            Status = "Loaded Windows Update policy, wuauserv status, WUA QueryHistory, and supplementary QFE.";
+        }), () => !Busy && IsWindowsUpdate);
+
+        ScanPendingUpdatesCommand = new Command(() => Run(async token =>
+        {
+            var report = await WindowsOperations.ScanPendingUpdatesAsync(token);
+            Runtime.Journal.SaveReport(report);
+            Show(report);
+            Status = "Completed on-demand WUA pending software update search (read-only; nothing downloaded/installed).";
+        }), () => !Busy && IsWindowsUpdate);
+
+        RunDismCheckHealthCommand = new Command(() => Run(async token =>
+        {
+            var report = await WindowsOperations.RunDismCheckHealthAsync(token);
+            Runtime.Journal.SaveReport(report);
+            Show(report);
+            Status = "DISM /CheckHealth finished (allowlisted read-only check).";
+        }), () => !Busy && IsRepair);
+
+        RunDismScanHealthCommand = new Command(() => Run(async token =>
+        {
+            if (!Confirm("Run allowlisted read-only DISM /Online /Cleanup-Image /ScanHealth? This checks component store integrity and may take several minutes. No files are deleted or repaired automatically.", "Confirm DISM ScanHealth")) return;
+            var report = await WindowsOperations.RunDismScanHealthAsync(token);
+            Runtime.Journal.SaveReport(report);
+            Show(report);
+            Status = "DISM /ScanHealth finished (allowlisted read-only check).";
+        }), () => !Busy && IsRepair);
+
+        RefreshAudioEndpointsCommand = new Command(() => Run(async token =>
+        {
+            var eps = await Task.Run(AudioEndpointDiagnostics.ListActiveEndpoints, token);
+            AudioEndpoints.Clear();
+            foreach (var ep in eps) AudioEndpoints.Add(ep);
+            Status = $"Enumerated {AudioEndpoints.Count} active Core Audio (WASAPI) endpoint(s). No microphone or audio stream was opened.";
+        }), () => !Busy && IsAudioDjRoute);
     }
 
     private void ApplyProcessFilter()
@@ -575,10 +624,20 @@ public sealed partial class ShellViewModel
     public async Task RefreshGpuAdaptersAsync(CancellationToken token)
     {
         var adapters = await Task.Run(GpuTelemetryProvider.DetectAdapters, token);
+        var dxgiList = await Task.Run(GpuDxgiDiagnostics.EnumerateAdapters, token);
         var nvSensors = await GpuTelemetryProvider.ReadNvidiaSensorsAsync(token);
         DetectedGpuAdapters.Clear();
         foreach (var a in adapters)
         {
+            var dxgiMatch = dxgiList.FirstOrDefault(d =>
+                !d.IsSoftware &&
+                (string.Equals(d.Name, a.Name, StringComparison.OrdinalIgnoreCase) ||
+                 a.Name.Contains(d.Name, StringComparison.OrdinalIgnoreCase) ||
+                 d.Name.Contains(a.Name, StringComparison.OrdinalIgnoreCase)));
+            var dxgiLine = dxgiMatch is { ProcessLocalBudgetMiB: {} b, ProcessLocalCurrentUsageMiB: {} u }
+                ? $"\nDXGI per-process budget (NOT total VRAM): Budget {b:F0} MiB · Process usage {u:F1} MiB · Dedicated {dxgiMatch.DedicatedVideoMemoryMiB:F0} MiB"
+                : "\nDXGI per-process budget: Unavailable";
+
             string summary;
             if (a.Vendor == "NVIDIA")
             {
@@ -586,13 +645,13 @@ public sealed partial class ShellViewModel
                     string.Equals(s.Name, a.Name, StringComparison.OrdinalIgnoreCase) ||
                     a.Name.Contains(s.Name, StringComparison.OrdinalIgnoreCase) ||
                     s.Name.Contains(a.Name, StringComparison.OrdinalIgnoreCase));
-                summary = matched is not null
-                    ? $"Adapter-bound nvidia-smi ({matched.Name}): Util {(matched.UtilizationPercent is {} u ? $"{u:F0}%" : "N/A")} · VRAM {(matched.VramUsedMiB is {} used && matched.VramTotalMiB is {} tot ? $"{used:F0}/{tot:F0} MiB" : "N/A")} · Clock {(matched.ClockMHz is {} clk ? $"{clk:F0} MHz" : "N/A")} · Temp {(matched.TemperatureC is {} t ? $"{t:F0} °C" : "N/A")}"
-                    : "NVIDIA telemetry: Unavailable (no matching nvidia-smi adapter identity responded).";
+                summary = (matched is not null
+                    ? $"Adapter-bound nvidia-smi ({matched.Name}): Util {(matched.UtilizationPercent is {} util ? $"{util:F0}%" : "N/A")} · VRAM {(matched.VramUsedMiB is {} used && matched.VramTotalMiB is {} tot ? $"{used:F0}/{tot:F0} MiB" : "N/A")} · Clock {(matched.ClockMHz is {} clk ? $"{clk:F0} MHz" : "N/A")} · Temp {(matched.TemperatureC is {} t ? $"{t:F0} °C" : "N/A")}"
+                    : "NVIDIA telemetry: Unavailable (no matching nvidia-smi adapter identity responded).") + dxgiLine;
             }
             else
             {
-                summary = $"{a.Vendor} live telemetry: Unavailable (Windows WMI does not provide live VRAM/clock/temp without a vendor SDK).";
+                summary = $"{a.Vendor} vendor telemetry: Unavailable (no vendor SDK)." + dxgiLine;
             }
             DetectedGpuAdapters.Add(new(a.Name, a.Vendor, a.Driver, a.Status, summary));
         }
@@ -722,7 +781,7 @@ public sealed partial class ShellViewModel
             SelectedStartupFolderItem = StartupFolderItems.FirstOrDefault();
         }
         if (IsSnapshotCenter) RefreshSnapshots();
-        foreach (var name in new[] { nameof(IsProfilesPanel), nameof(IsProcesses), nameof(IsBeforeAfterReport), nameof(IsDebloat), nameof(IsSnapshotCenter), nameof(IsEmergencyRecovery), nameof(IsAutoGamingMode), nameof(IsCreatorRoute), nameof(IsWindowsServices), nameof(IsScheduledTasks), nameof(IsTrustCenter), nameof(IsGpuRoute), nameof(IsWindowsOptimization), nameof(SelectedProfileSummary), nameof(SelectedGpuAdapterDetail), nameof(SelectedProcessDetail) }) Notify(name);
+        foreach (var name in new[] { nameof(IsProfilesPanel), nameof(IsProcesses), nameof(IsBeforeAfterReport), nameof(IsDebloat), nameof(IsSnapshotCenter), nameof(IsEmergencyRecovery), nameof(IsAutoGamingMode), nameof(IsCreatorRoute), nameof(IsWindowsServices), nameof(IsScheduledTasks), nameof(IsTrustCenter), nameof(IsGpuRoute), nameof(IsWindowsOptimization), nameof(IsWindowsUpdate), nameof(IsAudioDjRoute), nameof(SelectedProfileSummary), nameof(SelectedGpuAdapterDetail), nameof(SelectedProcessDetail) }) Notify(name);
     }
 
     private void RefreshDebloatExclusions()

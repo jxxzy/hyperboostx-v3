@@ -195,5 +195,12 @@
   "WindowsOptionalFeaturesTitle": "Fitur Opsional Windows (Baca-Saja)",
   "WindowsOptionalFeaturesIntro": "Periksa fitur opsional Windows yang aktif atau nonaktif melalui Win32_OptionalFeature tanpa mengubah status sistem.",
   "InspectOptionalFeatures": "Periksa fitur opsional",
-  "ExportActivityHistory": "Ekspor riwayat JSON"
+  "ExportActivityHistory": "Ekspor riwayat JSON",
+  "WindowsUpdatePanelTitle": "Windows Update Agent (WUA) & Kebijakan",
+  "WindowsUpdatePanelIntro": "Periksa kebijakan WSUS/perusahaan, status wuauserv, riwayat WUA QueryHistory, dan hotfix OS tambahan (QFE), atau jalankan pencarian pembaruan tertunda secara eksplisit. Pembaruan tidak pernah dinonaktifkan atau dipasang otomatis.",
+  "LoadUpdateHistory": "Muat riwayat pembaruan (WUA)",
+  "CheckPendingUpdates": "Cek pembaruan tertunda (online)",
+  "AudioEndpointsTitle": "Endpoint Aktif Core Audio (WASAPI)",
+  "AudioEndpointsIntro": "Inventaris baca-saja endpoint pemutaran dan perekaman aktif beserta status default melalui IMMDeviceEnumerator. Mikrofon dan stream audio tidak pernah dibuka.",
+  "RefreshAudioEndpoints": "Segarkan endpoint audio"
 }

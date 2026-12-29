@@ -174,7 +174,8 @@ public static class AdvancedDiagnostics
     {
         var facts = new List<Fact>();
 
-        // 1. Windows Update service state (wuauserv)
+        // 1. Windows Update policy (WSUS) & service state (wuauserv)
+        facts.AddRange(WindowsOperations.ReadWindowsUpdatePolicy());
         try
         {
             using var svcSearcher = new ManagementObjectSearcher(@"root\cimv2", "SELECT State,StartMode,Status FROM Win32_Service WHERE Name='wuauserv'");
@@ -312,6 +313,7 @@ public static class AdvancedDiagnostics
         if (adapters.Count == 0)
             facts.Add(new("GPU adapters", "No Win32_VideoController adapters reported", "Win32_VideoController", "Unavailable", "Unavailable"));
 
+        facts.AddRange(GpuDxgiDiagnostics.ToFacts());
         facts.AddRange(GpuTelemetryProvider.ScanShaderCaches(token));
         facts.AddRange(StorageAndCreatorDiagnostics.VendorDriverLinks());
         return new DiagnosticReport("GPU AI Assistant", DateTimeOffset.UtcNow, facts, []);

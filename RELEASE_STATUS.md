@@ -124,3 +124,23 @@ Verification on 2026-12-29:
   - `dist/HyperBoostX-v3-Portable-x64.zip`: **75,678,988 bytes** — `DD048E17082E4A76FAF89560C20561646C2594527EAB5A6D8899A45F9D4A53EE`
   - `dist/SBOM.cdx.json`: **6,047 bytes** — `85D212B31051911DDEB3B4CEA748FED5338B2F660032E1DD50368054493C56A5`
 - **Current Verdict**: **`DEVELOPMENT INCOMPLETE`** (unsigned; local implementable subfeatures such as DXCore/DXGI interop, live PresentMon/ETW capture, elevated SFC/DISM, granular UI automation, plus external signing/VM/dataset/multi-DPI gates remain open).
+
+## Latest continuation — 2026-12-29 Wave 2 (DXGI 1.4, Core Audio WASAPI, WUA pending search, allowlisted DISM, 0 warnings)
+
+Implemented native zero-dependency Windows APIs from the 90-page architecture PDF:
+- **`GpuDxgiDiagnostics.cs`** (PDF R06): Native `dxgi.dll` `CreateDXGIFactory1` / `IDXGIAdapter3::QueryVideoMemoryInfo` enumerating NVIDIA/AMD/Intel adapters and separating **DXGI per-process video memory budget** from total system VRAM. Verified live: RTX 3090 Ti `Dedicated 24309 MiB`, `DXGI process budget 23541 MiB`, `nvidia-smi` `1558 / 24564 MiB`, `29%`, `56 °C`.
+- **`AudioEndpointDiagnostics.cs`** (PDF R18): Native Core Audio COM `MMDeviceEnumerator` / `IPropertyStore(STGM_READ)` enumerating active Playback & Capture endpoints with default status, wired to dedicated `AudioEndpointsGrid` on `Audio & DJ Performance` (never opens microphones/streams). Verified live: 7 Playback (default `Headphones (Studio WHG03)`) + 4 Capture (default `Microphone (C922 Pro Stream Webcam)`).
+- **`WindowsOperations.cs`** (PDF §04, §13, R13/R14, R31/R32): Allowlisted `dism.exe` `/CheckHealth` & `/ScanHealth` using `ProcessStartInfo.ArgumentList` (no `cmd.exe /c`, bounded 16 KiB stdout/stderr, timeout, explicit consent, honest `PermissionRequired` non-elevated) + WSUS policy reader + on-demand `IUpdateSearcher::Search` pending update scan, wired to dedicated panels on `Windows Update` and `Repair & Troubleshooting`.
+- **`Notifications.RecordDedupedLocal`**: Event-key deduplication persisting across restarts.
+- **Compiler hygiene**: Eliminated `SYSLIB0057` (`X509CertificateLoader.LoadCertificateFromFile`) and `CS9191` (`in adapter3Iid`) → **0 Warning(s), 0 Error(s)**.
+- **Localization**: All 6 language packs reached **204 keys** with **100% parity (0 diffs)**.
+- **Verification**:
+  - `dotnet build HyperBoostX.sln -c Release --no-restore`: **0 Warning(s), 0 Error(s)**.
+  - `dotnet test HyperBoostX.sln -c Release --no-restore`: **255/255 PASS** (0 failed, 0 skipped, 21s in `package.ps1`).
+  - Published UI Smoke (`scripts/ui-smoke.ps1`): **PASS** — 73/73 routes, Settings round-trip/restart, single-instance (`artifacts/ui-smoke-20261229-w2`, exit 0).
+  - Portable ZIP Smoke: **PASS** — `self-check`, live DXGI + `nvidia-smi` GPU, live Core Audio WASAPI endpoints.
+  - **Artifacts (`NotSigned`)**:
+    - `dist/HyperBoostX-v3-Setup-x64.exe`: **53,325,496 bytes** — `9D11BB1ACAFA131835BDC690EC3432485708AA606414708FBD7422FB85FF6351`
+    - `dist/HyperBoostX-v3-Portable-x64.zip`: **75,693,711 bytes** — `9FA682CAA38DD41F6F0498CA6B04CDADCF724C63F7C0C97026756D92CBC45EB7`
+    - `dist/SBOM.cdx.json`: **6,047 bytes** — `85D212B31051911DDEB3B4CEA748FED5338B2F660032E1DD50368054493C56A5`
+- **Current Verdict**: **`DEVELOPMENT INCOMPLETE`** (honest status: live PresentMon/ETW capture, elevated SFC/DISM execution on VM, granular 237-subfeature UI automation, Authenticode signing, owner dataset, and multi-DPI/hardware-matrix gates remain open).

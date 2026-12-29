@@ -23,7 +23,7 @@ public static class ReleasePackageInspection
         var full=ValidatePath(path);var info=new FileInfo(full);await using var stream=new FileStream(full,FileMode.Open,FileAccess.Read,FileShare.Read,1024*1024,FileOptions.Asynchronous|FileOptions.SequentialScan);
         var hash=Convert.ToHexString(await SHA256.HashDataAsync(stream,token));token.ThrowIfCancellationRequested();
         var trust=OperatingSystem.IsWindows()?VerifyAuthenticode(full):new(false,"Unsupported operating system");
-        string signer="Unavailable";try{using var certificate=new X509Certificate2(X509Certificate.CreateFromSignedFile(full));signer=certificate.Subject;}catch(CryptographicException){}
+        string signer="Unavailable";try{using var certificate=X509CertificateLoader.LoadCertificateFromFile(full);signer=certificate.Subject;}catch(CryptographicException){}
         var fileVersion=FileVersionInfo.GetVersionInfo(full);var candidate=Version.TryParse(fileVersion.FileVersion?.Split(' ').FirstOrDefault(),out var parsed)?parsed:null;
         var comparison=candidate is null?"Unavailable":candidate>currentVersion?"Newer than current":candidate==currentVersion?"Same as current":"Older than current";
         var facts=new List<Fact>

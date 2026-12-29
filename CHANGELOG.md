@@ -1,5 +1,14 @@
 # Changelog — HyperBoostX V3
 
+## Unreleased — development incomplete (2026-12-29 Wave 2)
+
+- Implemented native **`GpuDxgiDiagnostics.cs`** (`dxgi.dll` `CreateDXGIFactory1` / `IDXGIAdapter3::QueryVideoMemoryInfo`) across NVIDIA/AMD/Intel adapters, explicitly separating per-process DXGI video memory budget from total system VRAM.
+- Implemented native **`AudioEndpointDiagnostics.cs`** (Core Audio COM `MMDeviceEnumerator` / `IPropertyStore(STGM_READ)`) with dedicated `AudioEndpointsGrid` on `Audio & DJ Performance` (read-only; never opens microphones or streams).
+- Implemented **`WindowsOperations.cs`**: allowlisted `dism.exe` `/CheckHealth` & `/ScanHealth` (`ProcessStartInfo.ArgumentList`, no `cmd.exe /c`, bounded 16 KiB output, timeout, explicit consent, honest `PermissionRequired` non-elevated), WSUS policy detection, and on-demand `IUpdateSearcher::Search` pending software update scan with dedicated UI controls.
+- Added `Notifications.RecordDedupedLocal` for event-key deduplication persisting across restarts.
+- Eliminated `SYSLIB0057` (`X509CertificateLoader.LoadCertificateFromFile`) and `CS9191` (`in adapter3Iid`) → **0 Warning(s), 0 Error(s)**.
+- Expanded all 6 localization packs to **204 keys** (100% parity); verified **255/255** tests, **73/73** published UI smoke routes, and live DXGI + `nvidia-smi` + WASAPI portable smoke.
+
 ## Unreleased — development incomplete (2026-12-29)
 
 - Wired `PowerPolicyDiagnostics.ReadPowerPolicyAndSource()` (Win32 `GetSystemPowerStatus`, `PowerGetActiveScheme`, `PowerReadACValueIndex`, `PowerReadDCValueIndex`) into `Dashboard`, `Power`, and `CPU Turbo Diagnostics` with explicit desktop no-battery reporting.

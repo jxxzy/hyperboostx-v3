@@ -195,5 +195,12 @@
   "WindowsOptionalFeaturesTitle": "Windows Optional Features (Read-Only)",
   "WindowsOptionalFeaturesIntro": "Inspect installed and disabled Windows optional features via Win32_OptionalFeature without changing system state.",
   "InspectOptionalFeatures": "Inspect optional features",
-  "ExportActivityHistory": "Export history JSON"
+  "ExportActivityHistory": "Export history JSON",
+  "WindowsUpdatePanelTitle": "Windows Update Agent (WUA) & Policy",
+  "WindowsUpdatePanelIntro": "Inspect WSUS/enterprise policy, wuauserv status, WUA QueryHistory, and supplementary OS hotfixes (QFE), or run an explicit on-demand pending software update search. Updates are never disabled or installed automatically.",
+  "LoadUpdateHistory": "Load update history (WUA)",
+  "CheckPendingUpdates": "Check pending updates (online)",
+  "AudioEndpointsTitle": "Core Audio (WASAPI) Active Endpoints",
+  "AudioEndpointsIntro": "Read-only enumeration of active playback and capture endpoints with default device status via IMMDeviceEnumerator. No microphone or audio stream is opened.",
+  "RefreshAudioEndpoints": "Refresh audio endpoints"
 }

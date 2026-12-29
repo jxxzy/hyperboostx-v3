@@ -195,5 +195,12 @@
   "WindowsOptionalFeaturesTitle": "Recursos opcionais do Windows (somente leitura)",
   "WindowsOptionalFeaturesIntro": "Inspecione recursos opcionais do Windows via Win32_OptionalFeature sem alterar o estado do sistema.",
   "InspectOptionalFeatures": "Inspecionar recursos opcionais",
-  "ExportActivityHistory": "Exportar histórico JSON"
+  "ExportActivityHistory": "Exportar histórico JSON",
+  "WindowsUpdatePanelTitle": "Windows Update Agent (WUA) e política",
+  "WindowsUpdatePanelIntro": "Inspecione a política WSUS, o status de wuauserv, o histórico WUA QueryHistory e hotfixes QFE complementares, ou pesquise atualizações pendentes sob demanda. Nunca desativa nem instala atualizações automaticamente.",
+  "LoadUpdateHistory": "Carregar histórico (WUA)",
+  "CheckPendingUpdates": "Verificar pendentes (online)",
+  "AudioEndpointsTitle": "Endpoints ativos Core Audio (WASAPI)",
+  "AudioEndpointsIntro": "Enumeração somente leitura de dispositivos de reprodução e captura ativos via IMMDeviceEnumerator. Nenhum microfone ou stream de áudio é aberto.",
+  "RefreshAudioEndpoints": "Atualizar endpoints de áudio"
 }

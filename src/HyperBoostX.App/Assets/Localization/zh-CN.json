@@ -195,5 +195,12 @@
   "WindowsOptionalFeaturesTitle": "Windows 可选功能（只读）",
   "WindowsOptionalFeaturesIntro": "通过 Win32_OptionalFeature 检查 Windows 可选功能状态，不修改系统设置。",
   "InspectOptionalFeatures": "检查可选功能",
-  "ExportActivityHistory": "导出历史 JSON"
+  "ExportActivityHistory": "导出历史 JSON",
+  "WindowsUpdatePanelTitle": "Windows Update 代理 (WUA) 与策略",
+  "WindowsUpdatePanelIntro": "检查 WSUS 策略、wuauserv 状态、WUA QueryHistory 与补充 QFE，或按需搜索待安装更新。不会自动禁用或安装更新。",
+  "LoadUpdateHistory": "加载更新历史 (WUA)",
+  "CheckPendingUpdates": "检查待安装更新 (在线)",
+  "AudioEndpointsTitle": "Core Audio (WASAPI) 活动音频端点",
+  "AudioEndpointsIntro": "通过 IMMDeviceEnumerator 只读枚举活动的播放与录制端点及默认状态，绝不打开麦克风或音频流。",
+  "RefreshAudioEndpoints": "刷新音频端点"
 }

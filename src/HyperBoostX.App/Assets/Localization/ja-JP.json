@@ -195,5 +195,12 @@
   "WindowsOptionalFeaturesTitle": "Windows オプション機能（読み取り専用）",
   "WindowsOptionalFeaturesIntro": "システム状態を変更せず、Win32_OptionalFeature で Windows オプション機能を確認します。",
   "InspectOptionalFeatures": "オプション機能を確認",
-  "ExportActivityHistory": "履歴を JSON 出力"
+  "ExportActivityHistory": "履歴を JSON 出力",
+  "WindowsUpdatePanelTitle": "Windows Update Agent (WUA) とポリシー",
+  "WindowsUpdatePanelIntro": "WSUS ポリシー、wuauserv 状態、WUA QueryHistory、補足 QFE を確認するか、保留中の更新プログラムをオンデマンド検索します。自動無効化や自動インストールは行いません。",
+  "LoadUpdateHistory": "更新履歴を読み込む (WUA)",
+  "CheckPendingUpdates": "保留中の更新を確認 (オンライン)",
+  "AudioEndpointsTitle": "Core Audio (WASAPI) アクティブエンドポイント",
+  "AudioEndpointsIntro": "IMMDeviceEnumerator による再生・録音エンドポイントと既定状態の読み取り専用一覧です。マイクや音声ストリームは開きません。",
+  "RefreshAudioEndpoints": "オーディオ一覧を更新"
 }

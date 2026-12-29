@@ -392,6 +392,30 @@
        <Button Content="{Binding Localization[InspectOptionalFeatures]}" Command="{Binding ScanWindowsOptionalFeaturesCommand}" HorizontalAlignment="Left" AutomationProperties.AutomationId="ScanOptionalFeaturesButton"/>
       </StackPanel>
      </Border>
+     <Border Visibility="{Binding IsWindowsUpdate,Converter={StaticResource BoolVisibility}}" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1" CornerRadius="10" Padding="16" Margin="0,0,0,16">
+      <StackPanel>
+       <TextBlock Text="{Binding Localization[WindowsUpdatePanelTitle]}" FontSize="16" FontWeight="SemiBold"/>
+       <TextBlock Text="{Binding Localization[WindowsUpdatePanelIntro]}" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,5,0,10"/>
+       <WrapPanel>
+        <Button Content="{Binding Localization[LoadUpdateHistory]}" Command="{Binding LoadUpdateHistoryCommand}" Background="{DynamicResource AccentBrush}" Foreground="{DynamicResource AccentForegroundBrush}" BorderBrush="{DynamicResource AccentBrush}" AutomationProperties.AutomationId="LoadUpdateHistoryButton"/>
+        <Button Content="{Binding Localization[CheckPendingUpdates]}" Command="{Binding ScanPendingUpdatesCommand}" AutomationProperties.AutomationId="CheckPendingUpdatesButton"/>
+       </WrapPanel>
+      </StackPanel>
+     </Border>
+     <Border Visibility="{Binding IsAudioDjRoute,Converter={StaticResource BoolVisibility}}" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1" CornerRadius="10" Padding="16" Margin="0,0,0,16">
+      <StackPanel>
+       <TextBlock Text="{Binding Localization[AudioEndpointsTitle]}" FontSize="16" FontWeight="SemiBold"/>
+       <TextBlock Text="{Binding Localization[AudioEndpointsIntro]}" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,5,0,10"/>
+       <Button Content="{Binding Localization[RefreshAudioEndpoints]}" Command="{Binding RefreshAudioEndpointsCommand}" Background="{DynamicResource AccentBrush}" Foreground="{DynamicResource AccentForegroundBrush}" BorderBrush="{DynamicResource AccentBrush}" HorizontalAlignment="Left" Margin="0,0,0,10" AutomationProperties.AutomationId="RefreshAudioEndpointsButton"/>
+       <DataGrid ItemsSource="{Binding AudioEndpoints}" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False" Height="180" AutomationProperties.Name="Active Core Audio endpoints" AutomationProperties.AutomationId="AudioEndpointsGrid">
+        <DataGrid.Columns>
+         <DataGridTextColumn Header="Flow" Binding="{Binding Flow}" Width="90"/>
+         <DataGridTextColumn Header="Endpoint" Binding="{Binding FriendlyName}" Width="*"/>
+         <DataGridCheckBoxColumn Header="Default" Binding="{Binding IsDefault}" Width="75"/>
+        </DataGrid.Columns>
+       </DataGrid>
+      </StackPanel>
+     </Border>
      <Border Visibility="{Binding IsBeforeAfterReport,Converter={StaticResource BoolVisibility}}" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="16" Margin="0,0,0,16">
       <StackPanel>
        <TextBlock Text="{Binding Localization[CompareReportsTitle]}" FontSize="16" FontWeight="SemiBold"/>
@@ -553,6 +577,8 @@
         <TextBox Text="{Binding ErrorCodeInput,UpdateSourceTrigger=PropertyChanged}" Width="240" ToolTip="e.g., 0x80070005, 0x800F081F, HBX-SAFE-0006" AutomationProperties.Name="Error code" AutomationProperties.AutomationId="ErrorCodeInput"/>
         <Button Content="Analyze error code" Command="{Binding AnalyzeErrorCodeCommand}" Background="{DynamicResource AccentBrush}" Foreground="{DynamicResource AccentForegroundBrush}" BorderBrush="{DynamicResource AccentBrush}" AutomationProperties.AutomationId="AnalyzeErrorCodeButton"/>
         <Button Content="Scan CBS.log &amp; 48h System errors" Command="{Binding ScanSystemEventsCommand}" AutomationProperties.AutomationId="ScanSystemEventsButton"/>
+        <Button Content="DISM /CheckHealth" Command="{Binding RunDismCheckHealthCommand}" AutomationProperties.AutomationId="DismCheckHealthButton"/>
+        <Button Content="DISM /ScanHealth" Command="{Binding RunDismScanHealthCommand}" AutomationProperties.AutomationId="DismScanHealthButton"/>
        </WrapPanel>
       </StackPanel>
      </Border>

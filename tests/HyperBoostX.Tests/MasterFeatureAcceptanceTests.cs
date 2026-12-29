@@ -159,6 +159,8 @@ public sealed class MasterFeatureAcceptanceTests
             "FilterProcesses", "GpuAdapterSelectorTitle", "GpuAdapterSelectorIntro",
             "RefreshGpuAdapters", "WindowsOptionalFeaturesTitle", "WindowsOptionalFeaturesIntro",
             "InspectOptionalFeatures", "ExportActivityHistory",
+            "WindowsUpdatePanelTitle", "WindowsUpdatePanelIntro", "LoadUpdateHistory", "CheckPendingUpdates",
+            "AudioEndpointsTitle", "AudioEndpointsIntro", "RefreshAudioEndpoints",
             "Dashboard", "Settings", "RestoreHistory"
         };
         foreach (var lang in LocalizationService.Languages)
@@ -496,6 +498,20 @@ public sealed class MasterFeatureAcceptanceTests
                 vm.Navigate("Activity & Notifications");
                 Assert.True(vm.IsNotifications);
                 Assert.True(vm.ExportActivityHistoryCommand.CanExecute(null));
+
+                vm.Navigate("Windows Update");
+                Assert.True(vm.IsWindowsUpdate);
+                Assert.True(vm.LoadUpdateHistoryCommand.CanExecute(null));
+                Assert.True(vm.ScanPendingUpdatesCommand.CanExecute(null));
+
+                vm.Navigate("Repair & Troubleshooting");
+                Assert.True(vm.IsRepair);
+                Assert.True(vm.RunDismCheckHealthCommand.CanExecute(null));
+                Assert.True(vm.RunDismScanHealthCommand.CanExecute(null));
+
+                vm.Navigate("Audio & DJ Performance");
+                Assert.True(vm.IsAudioDjRoute);
+                Assert.True(vm.RefreshAudioEndpointsCommand.CanExecute(null));
             }
             catch (Exception ex) { error = ex; }
         });
@@ -504,6 +520,46 @@ public sealed class MasterFeatureAcceptanceTests
         thread.Join();
         CleanupDir(root);
         if (error is not null) System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(error).Throw();
+    }
+
+    [Fact]
+    public async Task DxgiCoreAudioWindowsOpsAndNotificationDedupWorkSafely()
+    {
+        // 1. DXGI 1.4 per-process budget strictly separated from total VRAM
+        var dxgiFacts = GpuDxgiDiagnostics.ToFacts();
+        Assert.NotEmpty(dxgiFacts);
+        Assert.All(dxgiFacts.Where(f => f.Name.Contains("budget", StringComparison.OrdinalIgnoreCase)),
+            f => Assert.Contains("NOT total VRAM", f.Name, StringComparison.OrdinalIgnoreCase));
+
+        // 2. Core Audio (WASAPI) read-only endpoint inventory
+        var audioFacts = AudioEndpointDiagnostics.ToFacts();
+        Assert.NotEmpty(audioFacts);
+
+        // 3. Windows Update policy read & allowlisted DISM CheckHealth
+        var policyFacts = WindowsOperations.ReadWindowsUpdatePolicy();
+        Assert.Single(policyFacts);
+        Assert.Equal("Windows Update policy", policyFacts[0].Name);
+
+        if (!WindowsOperations.IsElevated())
+        {
+            var dism = await WindowsOperations.RunDismCheckHealthAsync(CancellationToken.None);
+            Assert.Contains(dism.Facts, f => f.Name == "Status" && f.Value.Contains("PermissionRequired", StringComparison.Ordinal));
+        }
+
+        // 4. Activity notification deduplication persists across restart
+        var dir = TempDir();
+        try
+        {
+            var journal = new Journal(dir, new PlainProtector());
+            var store = new DocumentStore(journal, new PlainProtector());
+            using var http = new System.Net.Http.HttpClient();
+            var notifier = new Notifications(store, http);
+            Assert.True(notifier.RecordDedupedLocal("Restart", "CBS-PENDING", "restart:cbs:2026-12-29"));
+            Assert.False(notifier.RecordDedupedLocal("Restart", "CBS-PENDING", "restart:cbs:2026-12-29"));
+            Assert.Single(new Notifications(store, http).History);
+            Assert.Throws<HbxException>(() => notifier.RecordDedupedLocal("Restart", "CBS-PENDING", "  "));
+        }
+        finally { CleanupDir(dir); }
     }
 
     private static void WriteZipEntry(ZipArchive zip, string path, string content)

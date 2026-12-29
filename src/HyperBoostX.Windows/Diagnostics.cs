@@ -174,6 +174,7 @@ public sealed class Diagnostics
                     Add("VRAM",null,"Win32_VideoController.AdapterRAM is not reliable for modern VRAM sizes and no validated vendor sensor CLI responded");
                     Add("GPU temperature / power",null,"No validated vendor sensor provider");
                 }
+                facts.AddRange(GpuDxgiDiagnostics.ToFacts());
                 facts.AddRange(GpuTelemetryProvider.ScanShaderCaches(token));
                 facts.AddRange(StorageAndCreatorDiagnostics.VendorDriverLinks());
                 break;
@@ -270,6 +271,7 @@ public sealed class Diagnostics
             case "Creator":
                 RunningApps(facts,["obs","fl64","fl studio","ableton","rekordbox","premiere","afterfx","resolve","blender","reaper","voicemeeter"]);
                 facts.AddRange(StorageAndCreatorDiagnostics.ReadCreatorCapabilities(token));
+                facts.AddRange(AudioEndpointDiagnostics.ToFacts());
                 await Query(@"root\cimv2","SELECT Name,Status,Manufacturer FROM Win32_SoundDevice","Name","Status","Manufacturer");
                 await Query(@"root\cimv2","SELECT Name,Status,ConfigManagerErrorCode FROM Win32_PnPEntity WHERE PNPClass='Camera' OR PNPClass='Image'","Name","Status","ConfigManagerErrorCode");
                 Memory(facts);Drives(facts,findings);Add("Camera / microphone","No capture device is opened by this scan.","Privacy");Add("DPC latency",null,"No validated ETW kernel session provider");break;
