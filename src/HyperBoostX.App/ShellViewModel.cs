@@ -52,6 +52,16 @@ public sealed partial class ShellViewModel:INotifyPropertyChanged
     private double _lcdCpuThreshold=2;
     private long _lcdMemoryThresholdMiB=300;
     private bool _lcdGamingOnly=true;
+    private string _networkProfileMode="Balanced";
+    private DnsAdapterOption? _selectedDnsAdapter;
+    private string _selectedDnsPreset="automatic";
+    private string _smartScanScope="Full";
+    private string _actionFilter="";
+    public IReadOnlyList<string> SmartScanScopes=>Diagnostics.SmartScanScopes;
+    public string SmartScanScope{get=>_smartScanScope;set{_smartScanScope=Diagnostics.SmartScanScopes.Contains(value,StringComparer.Ordinal)?value:"Full";Notify();}}
+    public bool IsSmartScan=>Title=="Smart Scan";
+    public string ActionFilter{get=>_actionFilter;set{if(_actionFilter==value)return;_actionFilter=value??"";Notify();ActionsView.Refresh();if(SelectedAction is {} act&&!MatchesAction(act))SelectedAction=ActionsView.Cast<ActionInfo>().FirstOrDefault();}}
+    public ICollectionView ActionsView {get;}
     public static IReadOnlyList<Navigation> AllNavigation {get;}=FeatureRouteCatalog.All;
     public ObservableCollection<Navigation> Navigation {get;}=new(AllNavigation);
     public ICollectionView NavigationView {get;}
@@ -68,6 +78,7 @@ public sealed partial class ShellViewModel:INotifyPropertyChanged
     public ObservableCollection<DuplicateFileGroup> DuplicateGroups {get;}=[];
     public ObservableCollection<FileAnalysisEntry> LargeFiles {get;}=[];
     public ObservableCollection<FileAnalysisIssue> FileAnalysisIssues {get;}=[];
+    public ObservableCollection<DnsAdapterOption> DnsAdapters {get;}=[];
     public DiagnosticReport? SelectedReport{get=>_report;set{if(value==null)return;Show(value);Notify();}}
     public ObservableCollection<Handoff> Tools {get;}=[];
     public LocalizationService Localization {get;}
@@ -162,6 +173,12 @@ public sealed partial class ShellViewModel:INotifyPropertyChanged
     public bool IsFileAnalysis=>Title=="Duplicate & Large Files";
     public bool IsAppLoadOptimizer=>Title=="App Load Optimizer";
     public bool IsLcdGuard=>Title=="LCD Performance Guard";
+    public bool IsNetworkProfiles=>Title=="Network Profiles";
+    public IReadOnlyList<string> NetworkProfileModes=>NetworkProfileDiagnostics.Modes;
+    public string NetworkProfileMode{get=>_networkProfileMode;set{_networkProfileMode=NetworkProfileDiagnostics.Modes.Contains(value,StringComparer.Ordinal)?value:"Balanced";Notify();}}
+    public IReadOnlyList<string> DnsPresets=>DnsProfileAction.Presets;
+    public DnsAdapterOption? SelectedDnsAdapter{get=>_selectedDnsAdapter;set{_selectedDnsAdapter=value;Notify();CommandManager.InvalidateRequerySuggested();}}
+    public string SelectedDnsPreset{get=>_selectedDnsPreset;set{_selectedDnsPreset=DnsProfileAction.Presets.Contains(value,StringComparer.Ordinal)?value:"automatic";Notify();}}
     public double LcdCpuThreshold{get=>_lcdCpuThreshold;set{_lcdCpuThreshold=Math.Clamp(value,0,100);Notify();}}
     public long LcdMemoryThresholdMiB{get=>_lcdMemoryThresholdMiB;set{_lcdMemoryThresholdMiB=Math.Clamp(value,1,1_048_576);Notify();}}
     public bool LcdGamingOnly{get=>_lcdGamingOnly;set{_lcdGamingOnly=value;Notify();}}
@@ -231,10 +248,11 @@ public sealed partial class ShellViewModel:INotifyPropertyChanged
         _sidebarCollapsed=bool.TryParse(runtime.Journal.GetSetting("sidebar-collapsed"),out var collapsed)&&collapsed;
         NavigationView=CollectionViewSource.GetDefaultView(Navigation);NavigationView.GroupDescriptions?.Add(new PropertyGroupDescription("Group"));
         FactsView=CollectionViewSource.GetDefaultView(Facts);FactsView.Filter=MatchesFact;
+        ActionsView=CollectionViewSource.GetDefaultView(Actions);ActionsView.Filter=MatchesAction;
         Facts.CollectionChanged+=(_,_)=>Notify(nameof(HasFacts));
         ScanCommand=new Command(()=>Run(Scan),()=>!Busy&&IsDiagnostic&&RouteBinding.Support!=RouteSupport.Unsupported);
         CancelCommand=new Command(()=>_cts?.Cancel(),()=>Busy);
-        ApplyCommand=new Command(()=>Run(Apply),()=>!Busy&&RouteBinding.Support!=RouteSupport.Unsupported&&SelectedAction!=null&&(!IsStartup||SelectedStartup!=null)&&(!IsPower||SelectedPlan!=null)&&(!IsCleanup||SelectedCleanup!=null));
+        ApplyCommand=new Command(()=>Run(Apply),()=>!Busy&&RouteBinding.Support!=RouteSupport.Unsupported&&SelectedAction!=null&&(!IsStartup||(SelectedAction.Id=="startup.folder.disable"?SelectedStartupFolderItem!=null:SelectedStartup!=null))&&(!IsPower||SelectedPlan!=null)&&(!IsCleanup||SelectedCleanup!=null)&&(!IsProcesses||SelectedSafeProcess!=null)&&(!IsWindowsServices||SelectedService!=null)&&(!IsScheduledTasks||SelectedTask!=null));
         RollbackCommand=new Command(()=>Run(Rollback),()=>!Busy&&SelectedChange?.Recoverable==true);
         VerifyCommand=new Command(()=>Run(Verify),()=>!Busy&&SelectedChange!=null);
         ExportCommand=new Command(Export,()=>!Busy&&_report!=null);
@@ -265,6 +283,12 @@ public sealed partial class ShellViewModel:INotifyPropertyChanged
         MeasureAppLoadCommand=new Command(ConfirmAndMeasureAppLoad,()=>!Busy&&IsAppLoadOptimizer&&File.Exists(AppLoadExecutable));
         InitializeLegacyFeatures();
         InitializeIntegrations();
+        InitializeExternalTools();
+        InitializeAutomation();
+        InitializeUpdateCenter();
+        InitializePluginManager();
+        InitializeEnhancements();
+        InitializeMemoryGuard();
         _selected=AllNavigation.FirstOrDefault(page=>page.FeatureId==runtime.Journal.GetSetting("last-feature"))??
                   AllNavigation.FirstOrDefault(page=>page.Name==runtime.Journal.GetSetting("last-page"))??AllNavigation[0];LoadPage();
         if(runtime.Journal.RecoveryNotice!="")Status=runtime.Journal.RecoveryNotice;
@@ -297,14 +321,18 @@ public sealed partial class ShellViewModel:INotifyPropertyChanged
     }
     private void LoadPage()
     {
-        FactFilter="";SelectedFact=null;_pageReport=null;Facts.Clear();Findings.Clear();Actions.Clear();Tools.Clear();Detail="";
+        FactFilter="";ActionFilter="";SelectedFact=null;_pageReport=null;Facts.Clear();Findings.Clear();Actions.Clear();Tools.Clear();Detail="";
         var surface=SurfaceTitle;
-        if(Title!="Boot Optimizer")foreach(var action in Runtime.Engine.Actions.Where(a=>a.Center==surface))Actions.Add(action);SelectedAction=Actions.FirstOrDefault();
+        if(Title!="Boot Optimizer")
+            foreach(var action in Runtime.Engine.Actions.Where(a=>a.Center==surface&&(a.Id!="network.dns.set_profile"||Title=="Network Profiles")&&(!a.Id.StartsWith("windows.service.",StringComparison.Ordinal)||Title=="Windows Services")&&(!a.Id.StartsWith("windows.task.",StringComparison.Ordinal)||Title=="Scheduled Tasks")))
+                Actions.Add(action);
+        SelectedAction=Actions.FirstOrDefault();
         if(RouteBinding.Support!=RouteSupport.Unsupported)
             foreach(var tool in Handoffs.For(surface))Tools.Add(tool);
         SelectedHandoff=Tools.FirstOrDefault();
         if(IsPower){Plans.Clear();try{foreach(var p in PowerAction.Plans())Plans.Add(p);SelectedPlan=Plans.FirstOrDefault(p=>p.Id==PowerAction.Current());}catch(Exception e){Status=e.Message;}}
         if(IsStartup){StartupItems.Clear();try{foreach(var s in Diagnostics.StartupEntries().Where(s=>s.CanDisable&&!s.Protected))StartupItems.Add(s);SelectedStartup=StartupItems.FirstOrDefault();}catch(Exception e){Status=e.Message;}}
+        if(IsNetworkProfiles){DnsAdapters.Clear();try{foreach(var adapter in DnsProfileAction.Adapters())DnsAdapters.Add(adapter);SelectedDnsAdapter=DnsAdapters.FirstOrDefault();}catch(Exception e){Status=e.Message;}}
         if(IsRestore)RefreshHistory();
         if(IsReports){Reports.Clear();foreach(var report in Runtime.Journal.Reports())Reports.Add(report);if(Reports.FirstOrDefault() is {} latest)SelectedReport=latest;else{_report=null;Notify(nameof(SelectedReport));}}
         if(IsTestCenter)RefreshTestHistory();
@@ -317,8 +345,14 @@ public sealed partial class ShellViewModel:INotifyPropertyChanged
         }
         if(surface is "Knowledge Base" or "Repair")Show(new DiagnosticReport(surface,DateTimeOffset.UtcNow,Facts.ToArray(),[]));
         LoadLegacyPage();
+        ShowFrameCapturePanel=Title is "FPS & Frame Time" or "Stutter Analyzer";
+        Notify(nameof(ShowFrameCapturePanel));
+        LoadAutomationPage();
+        LoadUpdateCenterPage();
+        LoadEnhancementsPage();
+        LoadExternalToolsPage();
         Notify(nameof(ObservationSummary));
-        foreach(var name in new[]{nameof(Title),nameof(Subtitle),nameof(Breadcrumb),nameof(SurfaceTitle),nameof(RouteBinding),nameof(RouteStatus),nameof(RouteDetail),nameof(FeatureId),nameof(RouteFeatures),nameof(IsRouteLimited),nameof(IsDashboard),nameof(HasActions),nameof(HasTools),nameof(IsPower),nameof(IsStartup),nameof(IsNetwork),nameof(IsRestore),nameof(IsSettings),nameof(IsReports),nameof(IsTestCenter),nameof(IsFileAnalysis),nameof(IsAppLoadOptimizer),nameof(IsLcdGuard),nameof(IsDiagnostic),nameof(HasFindings)})Notify(name);
+        foreach(var name in new[]{nameof(Title),nameof(Subtitle),nameof(Breadcrumb),nameof(SurfaceTitle),nameof(RouteBinding),nameof(RouteStatus),nameof(RouteDetail),nameof(FeatureId),nameof(RouteFeatures),nameof(IsRouteLimited),nameof(IsDashboard),nameof(IsSmartMemoryGuard),nameof(IsSmartScan),nameof(IsRepair),nameof(IsFrameTime),nameof(IsBenchmark),nameof(IsStutterAnalyzer),nameof(IsResearchMode),nameof(IsExternalToolsSurface),nameof(HasActions),nameof(HasTools),nameof(IsPower),nameof(IsStartup),nameof(IsNetwork),nameof(IsRestore),nameof(IsSettings),nameof(IsReports),nameof(IsTestCenter),nameof(IsFileAnalysis),nameof(IsAppLoadOptimizer),nameof(IsLcdGuard),nameof(IsNetworkProfiles),nameof(IsAutomation),nameof(IsUpdateCenter),nameof(IsPluginManager),nameof(IsDiagnostic),nameof(HasFindings)})Notify(name);
         CommandManager.InvalidateRequerySuggested();
     }
     private void SelectFileAnalysisFolder()
@@ -361,6 +395,17 @@ public sealed partial class ShellViewModel:INotifyPropertyChanged
         Status=result.ExitedDuringMeasurement
             ?$"Pengukuran selesai: {Path.GetFileName(executable)} keluar selama pengambilan sampel."
             :$"Pengukuran selesai. {Path.GetFileName(executable)} tetap berjalan dan tidak diubah HyperBoostX.";
+    }
+    private bool MatchesAction(object item)
+    {
+        if(item is not ActionInfo action)return false;
+        var filter=_actionFilter.Trim();
+        return filter.Length==0||
+               action.Name.Contains(filter,StringComparison.OrdinalIgnoreCase)||
+               action.Id.Contains(filter,StringComparison.OrdinalIgnoreCase)||
+               action.Center.Contains(filter,StringComparison.OrdinalIgnoreCase)||
+               action.Risk.Contains(filter,StringComparison.OrdinalIgnoreCase)||
+               action.Description.Contains(filter,StringComparison.OrdinalIgnoreCase);
     }
     private bool MatchesFact(object item)
     {
@@ -410,7 +455,9 @@ public sealed partial class ShellViewModel:INotifyPropertyChanged
     private async Task Scan(CancellationToken token)
     {
         var center=SurfaceTitle;Status=$"Membaca {Title}…";
-        var report=Title switch{"RGB Software Detector"=>await VendorSoftwareDetection.ScanRgbAsync(token),"Overlay Conflict Detector"=>await OverlaySoftwareDetection.ScanAsync(token),"Boot Optimizer"=>await BootDiagnostics.ScanAsync(token),"Drive Optimization"=>await DriveDiagnostics.ScanAsync(token),"LCD Performance Guard"=>await LcdPerformanceDetection.ScanAsync(LcdCpuThreshold,LcdMemoryThresholdMiB,LcdGamingOnly,Runtime.GamingSessions.Active,token),"App Load Optimizer"=>await InstalledApplicationDetection.ScanAsync(token),_=>await Runtime.Diagnostics.ScanAsync(center,token)};token.ThrowIfCancellationRequested();Runtime.Journal.SaveReport(report);
+        var report=Title switch{"Smart Scan"=>await Runtime.Diagnostics.ScanSmartAsync(SmartScanScope,token),"HyperBoost Score"=>await SystemHealthScore.MeasureAsync(token),"RGB Software Detector"=>await VendorSoftwareDetection.ScanRgbAsync(token),"Hardware Vendor Center"=>await VendorSoftwareDetection.ScanHardwareVendorsAsync(token),"Overlay Conflict Detector"=>await OverlaySoftwareDetection.ScanAsync(token),"Boot Optimizer"=>await BootDiagnostics.ScanAsync(token),"Drive Optimization"=>await DriveDiagnostics.ScanAsync(token),"LCD Performance Guard"=>await LcdPerformanceDetection.ScanAsync(LcdCpuThreshold,LcdMemoryThresholdMiB,LcdGamingOnly,Runtime.GamingSessions.Active,token),"App Load Optimizer"=>await InstalledApplicationDetection.ScanAsync(token),"MSI Safe Optimizer"=>await MsiSoftwareDetection.ScanAsync(token),"Network Profiles"=>await NetworkProfileDiagnostics.ScanAsync(NetworkProfileMode,token),"Driver Health"=>await AdvancedDiagnostics.ScanDriverHealthAsync(token),"Device Manager"=>await AdvancedDiagnostics.ScanDeviceManagerAsync(token),"CPU Turbo Diagnostics"=>await AdvancedDiagnostics.ScanCpuTurboTimelineAsync(token),"Hardware Tuner"=>await SystemManagementProviders.ScanHardwareTunerAsync(token),"Advanced Tweaks"=>await SystemManagementProviders.ScanAdvancedTweaksAsync(Runtime,token),"Windows Update"=>await AdvancedDiagnostics.ScanWindowsUpdateHistoryAsync(token),"Windows Services"=>await AdvancedDiagnostics.ScanWindowsServicesOnlyAsync(token),"Scheduled Tasks"=>await AdvancedDiagnostics.ScanScheduledTasksOnlyAsync(token),"GPU AI Assistant"=>await AdvancedDiagnostics.ScanGpuWorkloadAdvisoryAsync(token),_=>await Runtime.Diagnostics.ScanAsync(center,token)};token.ThrowIfCancellationRequested();Runtime.Journal.SaveReport(report);
+        if(Title=="HyperBoost Score")UpdateDashboardScore(report);
+        else if(Title=="Dashboard"){try{var scoreReport=await SystemHealthScore.MeasureAsync(token);UpdateDashboardScore(scoreReport);}catch(OperationCanceledException){throw;}catch{}}
         if(SurfaceTitle==center){Show(report);RefreshTargets();}Status=$"{Title}: {report.Facts.Count} observasi terbaca. Tidak ada konfigurasi Windows yang diubah.";
     }
     private void Show(DiagnosticReport report)
@@ -420,17 +467,54 @@ public sealed partial class ShellViewModel:INotifyPropertyChanged
     }
     private async Task Apply(CancellationToken token)
     {
-        if(SelectedAction==null)return;var a=SelectedAction;var target=a.Id switch{"windows.power.set_plan"=>SelectedPlan?.Id??"","startup.current_user.disable"=>SelectedStartup?.Name??"","storage.temp.quarantine"=>SelectedCleanup?.Path??"",_=>""};
+        if(SelectedAction==null)return;var a=SelectedAction;var target=a.Id switch{"windows.power.set_plan"=>SelectedPlan?.Id??"","startup.current_user.disable"=>SelectedStartup?.Name??"","startup.folder.disable"=>SelectedStartupFolderItem?.FullPath??"","storage.temp.quarantine"=>SelectedCleanup?.Path??"","network.dns.set_profile"=>DnsProfileAction.Target(SelectedDnsAdapter?.Id??"",SelectedDnsPreset),"process.priority.set"=>SelectedSafeProcess is {} sp?ProcessPriorityAction.Target(sp.Pid,sp.StartTimeUtcTicks,sp.SessionId,SelectedPriorityClass):"","process.affinity.set"=>SelectedSafeProcess is {} sp2?ProcessAffinityAction.Target(sp2.Pid,sp2.StartTimeUtcTicks,sp2.SessionId,SelectedAffinityPreset):"","windows.service.start" or "windows.service.stop"=>SelectedService?.Name??"","windows.task.enable" or "windows.task.disable"=>SelectedTask?.Path??"",_=>""};
         var preview=await Task.Run(()=>Runtime.Engine.PreviewAsync(a.Id,target,token),token);
         if(!Confirm($"{a.Name}\n\n{a.Description}\n\nScope: {a.Scope}\nRisk: {a.Risk}\nTarget: {(target==""?"Current user's Windows preference":target)}\nBefore: {preview.Before}\nAfter: {preview.Desired}\nRestart: {a.Restart}\n\nBackup disimpan sebelum perubahan. Tidak ada klaim kenaikan FPS.\n\nTerapkan perubahan ini?","Preview perubahan"))return;
-        var result=await Task.Run(()=>Runtime.Engine.ApplyAsync(preview.Token,true,null,token),token);Status=$"{result.Status}: {result.Message}";Detail=Json.Write(result);RefreshHistory();RefreshTargets();
+        Change result;
+        if(a.RequiresElevation)result=await ApplyElevated(a,target,preview,token);
+        else result=await Task.Run(()=>Runtime.Engine.ApplyAsync(preview.Token,true,null,token),token);
+        Status=$"{result.Status}: {result.Message}";Detail=Json.Write(result);RefreshHistory();RefreshTargets();
         Facts.Clear();Findings.Clear();_pageReport=null;Notify(nameof(HasFindings));Notify(nameof(ObservationSummary));
     }
     private async Task Rollback(CancellationToken token)
     {
         if(SelectedChange is not {} c)return;
         if(!Confirm($"Pulihkan {c.ActionId}?\n\nTarget: {c.Target}\nDiterapkan: {c.Desired}\nKembali ke: {c.Before}\n\nJika ada perubahan di luar aplikasi, pemulihan diblokir.","Konfirmasi restore"))return;
-        var result=await Task.Run(()=>Runtime.Engine.RollbackAsync(c.Id,true,token),token);Status=$"{result.Status}: {result.Message}";RefreshHistory();
+        var action=Runtime.Engine.Actions.FirstOrDefault(action=>action.Id==c.ActionId);
+        Change result;
+        if(action?.RequiresElevation==true)
+        {
+            EnsureDefaultElevatedDataRoot();await using var worker=await PrivilegedWorkerClient.StartAsync(WorkerPath(),true,token);
+            result=ReadWorkerBody<Change>(await worker.RollbackActionAsync(c.Id,true,token));
+        }
+        else result=await Task.Run(()=>Runtime.Engine.RollbackAsync(c.Id,true,token),token);
+        Status=$"{result.Status}: {result.Message}";RefreshHistory();
+    }
+
+    private async Task<Change> ApplyElevated(ActionInfo action,string target,Preview reviewed,CancellationToken token)
+    {
+        EnsureDefaultElevatedDataRoot();Status="Menunggu persetujuan Administrator Windowsâ€¦";
+        await using var worker=await PrivilegedWorkerClient.StartAsync(WorkerPath(),true,token);
+        var workerPreview=ReadWorkerBody<Preview>(await worker.PreviewActionAsync(action.Id,target,token));
+        PrivilegedActionDispatcher.ValidateReviewedPreview(reviewed,workerPreview);
+        return ReadWorkerBody<Change>(await worker.ApplyActionAsync(workerPreview.Token,true,null,token));
+    }
+    private string WorkerPath()
+    {
+        var path=Path.Combine(AppContext.BaseDirectory,"HyperBoostX.Worker.exe");
+        if(!File.Exists(path))throw new HbxException("HBX-WORKER-MISSING: The packaged privileged worker is unavailable.");
+        return path;
+    }
+    private void EnsureDefaultElevatedDataRoot()
+    {
+        var expected=Path.GetFullPath(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"HyperBoostX","v3"));
+        if(!string.Equals(Path.GetFullPath(Runtime.Journal.Root),expected,StringComparison.OrdinalIgnoreCase))
+            throw new HbxException("HBX-WORKER-DATA: Elevated actions are disabled for isolated data-directory sessions.");
+    }
+    private static T ReadWorkerBody<T>(PrivilegedResponseEnvelope response)
+    {
+        if(!response.Success)throw new HbxException($"{response.Code}: {response.Message}");
+        return Json.Read<T>(response.Body);
     }
     private async Task Verify(CancellationToken token)
     {

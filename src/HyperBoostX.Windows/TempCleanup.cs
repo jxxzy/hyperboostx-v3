@@ -89,4 +89,32 @@ public sealed class TempCleanupAction:ISystemAction
         }
         return new(result.OrderByDescending(f=>f.Bytes).ToArray(),examined,skipped,examined>=10000||result.Count>=200);
     }
+    public static IReadOnlyList<Fact> ScanAdditionalSafeCaches(CancellationToken token)
+    {
+        var localAppData=Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+        (string Label,string Dir)[] targets=[
+            ("User Crash Dumps",Path.Combine(localAppData,"CrashDumps")),
+            ("Windows Error Reporting Archive",Path.Combine(localAppData,"Microsoft","Windows","WER","ReportArchive")),
+            ("DirectX Shader Cache",Path.Combine(localAppData,"D3DSCache"))
+        ];
+        var facts=new List<Fact>();
+        foreach(var (label,dir) in targets)
+        {
+            token.ThrowIfCancellationRequested();
+            if(!Directory.Exists(dir)){facts.Add(new(label,"Not present",dir,"Direct","Available"));continue;}
+            long totalBytes=0;var fileCount=0;
+            try
+            {
+                foreach(var file in Directory.EnumerateFiles(dir,"*",new EnumerationOptions{RecurseSubdirectories=true,IgnoreInaccessible=true,AttributesToSkip=FileAttributes.ReparsePoint}))
+                {
+                    token.ThrowIfCancellationRequested();
+                    if(++fileCount>2000)break;
+                    try{totalBytes+=new FileInfo(file).Length;}catch{}
+                }
+                facts.Add(new(label,$"{fileCount:N0} file(s) · {totalBytes/1048576d:F2} MiB (read-only preview; never auto-deleted)",dir,"Measured","Available"));
+            }
+            catch(Exception e)when(e is IOException or UnauthorizedAccessException){facts.Add(new(label,"Unavailable: "+e.GetType().Name,dir,"Unavailable","Unavailable"));}
+        }
+        return facts;
+    }
 }

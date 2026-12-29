@@ -69,7 +69,7 @@ public static class VendorSoftwareDetection
         }
         try
         {
-            using var searcher=new ManagementObjectSearcher("SELECT Name,DisplayName,State,PathName FROM Win32_Service");using var rows=searcher.Get();
+            using var searcher=new ManagementObjectSearcher(new ManagementScope(@"\\.\root\cimv2"),new ObjectQuery("SELECT Name,DisplayName,State,PathName FROM Win32_Service"),new System.Management.EnumerationOptions{ReturnImmediately=false,Rewindable=false,Timeout=TimeSpan.FromSeconds(10)});using var rows=searcher.Get();
             foreach(ManagementObject row in rows){using(row){token.ThrowIfCancellationRequested();var name=$"{row["Name"]} {row["DisplayName"]} {row["PathName"]}";Observe("Windows service",name,$"{row["State"]??"Unknown"} · {row["DisplayName"]??row["Name"]}");}}
         }
         catch(Exception exception) when(exception is ManagementException or UnauthorizedAccessException or System.Runtime.InteropServices.COMException)
@@ -92,4 +92,131 @@ public static class VendorSoftwareDetection
         var findings=activeControllers.Length>1?new[]{new Finding("Multiple RGB controllers observed",string.Join(", ",activeControllers),"Review vendor utilities for overlapping device ownership. HyperBoostX did not stop or reconfigure them.","Direct process/service inventory")}:Array.Empty<Finding>();
         return new("RGB Software Detector",DateTimeOffset.UtcNow,facts,findings);
     }
+
+    private sealed record VendorCatalogEntry(string Vendor, string[] Patterns, string CoolingNote, string OfficialSupportUrl);
+
+    private static readonly VendorCatalogEntry[] HardwareVendors =
+    [
+        new("MSI", ["msi", "mystic light", "ledkeeper", "lightkeeper", "frozr", "dragon center"], "Protected: MSI Center / Frozr AI Cooling / pump controls", "https://www.msi.com/support"),
+        new("ASUS", ["asus", "armoury crate", "armourycrate", "lightingservice", "aura service", "fan xpert"], "Protected: Armoury Crate / Fan Xpert cooling controls", "https://www.asus.com/support/"),
+        new("Corsair", ["corsair", "icue", "linksystem"], "Protected: iCUE fan/pump/AIO cooling services", "https://www.corsair.com/us/en/s/downloads"),
+        new("NZXT", ["nzxt", "cam_helper", "nzxt cam"], "Protected: NZXT CAM Kraken pump/fan controls", "https://nzxt.com/software/cam"),
+        new("Lian Li", ["lian li", "lianli", "l-connect", "lconnect"], "Protected: L-Connect fan/LCD/pump controls", "https://lian-li.com/l-connect3/"),
+        new("Logitech", ["logitech", "lghub", "g hub"], "Peripheral suite; never stopped automatically", "https://support.logi.com/"),
+        new("Razer", ["razer", "synapse", "chroma"], "Peripheral/lighting suite; never stopped automatically", "https://www.razer.com/synapse-3"),
+        new("Gigabyte", ["gigabyte", "gcc", "rgb fusion", "aorus", "siv"], "Protected: GCC / Smart Fan cooling controls", "https://www.gigabyte.com/Support")
+    ];
+
+    public static Task<DiagnosticReport> ScanHardwareVendorsAsync(CancellationToken token) => Task.Run(() =>
+    {
+        var facts = new List<Fact>
+        {
+            new("Vendor center policy", "Read-only inventory across 8 major hardware vendors (MSI, ASUS, Corsair, NZXT, Lian Li, Logitech, Razer, Gigabyte). Cooling/fan/pump software is excluded from modification; no vendor SDK is bundled.", "Safety Guard", "Guidance", "Available")
+        };
+
+        var hwNames = new List<string>();
+        foreach (var (scope, query, label) in new[]
+        {
+            (@"root\cimv2", "SELECT Manufacturer,Product FROM Win32_BaseBoard", "Motherboard"),
+            (@"root\cimv2", "SELECT Manufacturer,Model FROM Win32_ComputerSystem", "System"),
+            (@"root\cimv2", "SELECT Name,AdapterCompatibility FROM Win32_VideoController", "GPU")
+        })
+        {
+            try
+            {
+                using var searcher = new ManagementObjectSearcher(scope, query);
+                using var rows = searcher.Get();
+                foreach (ManagementObject row in rows)
+                    using (row)
+                    {
+                        token.ThrowIfCancellationRequested();
+                        var text = string.Join(" ", row.Properties.Cast<PropertyData>().Select(p => p.Value?.ToString() ?? "")).Trim();
+                        if (!string.IsNullOrWhiteSpace(text)) hwNames.Add($"{label}: {text}");
+                    }
+            }
+            catch (Exception ex) when (ex is ManagementException or UnauthorizedAccessException or System.Runtime.InteropServices.COMException) { }
+        }
+
+        var procNames = new List<string>();
+        foreach (var p in Process.GetProcesses())
+            using (p) { try { procNames.Add(p.ProcessName); } catch { } }
+
+        var svcNames = new List<string>();
+        try
+        {
+            using var searcher = new ManagementObjectSearcher(@"root\cimv2", "SELECT Name,DisplayName,State FROM Win32_Service");
+            using var rows = searcher.Get();
+            foreach (ManagementObject row in rows)
+                using (row)
+                {
+                    token.ThrowIfCancellationRequested();
+                    svcNames.Add($"{row["Name"]} ({row["State"]}) {row["DisplayName"]}");
+                }
+        }
+        catch (Exception ex) when (ex is ManagementException or UnauthorizedAccessException or System.Runtime.InteropServices.COMException) { }
+
+        var appNames = new List<string>();
+        foreach (var hive in new[] { RegistryHive.LocalMachine, RegistryHive.CurrentUser })
+        foreach (var view in new[] { RegistryView.Registry64, RegistryView.Registry32 })
+        {
+            token.ThrowIfCancellationRequested();
+            try
+            {
+                using var baseKey = RegistryKey.OpenBaseKey(hive, view);
+                using var uninstall = baseKey.OpenSubKey(@"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall");
+                if (uninstall is null) continue;
+                foreach (var subName in uninstall.GetSubKeyNames().Take(400))
+                {
+                    using var sub = uninstall.OpenSubKey(subName);
+                    var display = sub?.GetValue("DisplayName")?.ToString();
+                    var pub = sub?.GetValue("Publisher")?.ToString() ?? "";
+                    if (!string.IsNullOrWhiteSpace(display)) appNames.Add($"{display} ({pub})");
+                }
+            }
+            catch (Exception ex) when (ex is UnauthorizedAccessException or SecurityException or IOException) { }
+        }
+
+        var driverNames = new List<string>();
+        try
+        {
+            using var searcher = new ManagementObjectSearcher(@"root\cimv2", "SELECT DeviceName,DriverProviderName FROM Win32_PnPSignedDriver");
+            using var rows = searcher.Get();
+            foreach (ManagementObject row in rows)
+                using (row)
+                {
+                    token.ThrowIfCancellationRequested();
+                    var dn = $"{row["DeviceName"]} · {row["DriverProviderName"]}";
+                    if (dn.Length > 4) driverNames.Add(dn);
+                    if (driverNames.Count >= 300) break;
+                }
+        }
+        catch (Exception ex) when (ex is ManagementException or UnauthorizedAccessException or System.Runtime.InteropServices.COMException) { }
+
+        var activeVendors = new List<string>();
+        foreach (var entry in HardwareVendors)
+        {
+            token.ThrowIfCancellationRequested();
+            bool Match(string s) => entry.Patterns.Any(pat => s.Contains(pat, StringComparison.OrdinalIgnoreCase));
+            var hw = hwNames.Where(Match).Take(2).ToArray();
+            var apps = appNames.Where(Match).Distinct(StringComparer.OrdinalIgnoreCase).Take(3).ToArray();
+            var procs = procNames.Where(Match).Distinct(StringComparer.OrdinalIgnoreCase).Take(4).ToArray();
+            var svcs = svcNames.Where(Match).Distinct(StringComparer.OrdinalIgnoreCase).Take(3).ToArray();
+            var drvs = driverNames.Where(Match).Distinct(StringComparer.OrdinalIgnoreCase).Take(2).ToArray();
+
+            var detected = hw.Length > 0 || apps.Length > 0 || procs.Length > 0 || svcs.Length > 0 || drvs.Length > 0;
+            if (procs.Length > 0 || svcs.Any(s => s.Contains("(Running)", StringComparison.OrdinalIgnoreCase)))
+                activeVendors.Add(entry.Vendor);
+
+            var summary = detected
+                ? $"HW: {(hw.Length > 0 ? string.Join("; ", hw) : "None")} | Apps: {apps.Length} | Procs: {procs.Length} | Services: {svcs.Length} | Drivers: {drvs.Length} | {entry.CoolingNote} | Official: {entry.OfficialSupportUrl}"
+                : $"Not detected locally | {entry.CoolingNote} | Official: {entry.OfficialSupportUrl}";
+            facts.Add(new($"Vendor · {entry.Vendor}", summary, "WMI/Registry/Process/Driver inventory (read-only)", detected ? "Direct" : "Direct", "Available"));
+        }
+
+        var findings = activeVendors.Count > 1
+            ? new[] { new Finding("Multiple vendor control suites active", string.Join(", ", activeVendors), "Multiple running vendor suites may compete for RGB or monitoring endpoints. HyperBoostX never stops cooling or vendor services automatically.", "Direct process/service inventory") }
+            : Array.Empty<Finding>();
+
+        return new DiagnosticReport("Hardware Vendor Center", DateTimeOffset.UtcNow, facts, findings);
+    }, token);
 }

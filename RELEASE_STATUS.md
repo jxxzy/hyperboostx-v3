@@ -68,3 +68,174 @@ The `Boot Optimizer` route now performs real read-only analysis: bounded Event 1
 App Load Optimizer now also inventories installed applications from bounded 32/64-bit current-user and machine registry providers, completing its app-inventory requirement alongside launch timing, resource sampling, and report history. Tests pass 171/171 and packaged UI smoke exercised inventory plus launch measurement across 73/73 routes. Evidence: `artifacts/ui-app-inventory-smoke-e3e18fe8a34f49838eebc03d48212536`. Stable remains blocked by 3,979 mandatory requirements not verified.
 
 `Research Mode` now stores validated A/B/C/D repeat trials in encrypted local storage and calculates per-variant means/sample counts plus deltas against measured baseline A. It does not simulate SSD/RAM upgrades or claim causation. Tests pass 174/174 and packaged UI smoke saved/analyzed a trial while passing 73/73 routes. Evidence: `artifacts/ui-research-smoke-7fd53e99464041c1a84329c1188b6af2`. Current hashes are `49417174CB2A8E351305207B14A5363B4DA6E6435126CF12077BF096DA2C3C41` for setup and `4796AD362C32A250BE27BB6F64CA26BAC7A9B55D909317A965FB3693C1D47482` for portable. Stable remains blocked by 3,973 mandatory requirements not verified.
+
+Scheduled Automation and Task & Rule System now provide opt-in, in-app-only allowlisted scans/reminders with conditions, cooldown, pause, emergency stop, and encrypted history; arbitrary execution and unattended mutations are rejected. MSI Safe Optimizer now measures supported MSI utilities and inventories dependencies while protecting cooling/fan/pump components. Tests pass 187/187 and packaged UI smoke passed 73/73 routes. Evidence: `artifacts/ui-automation-smoke-ce5ea22273c8403a8ec497715716e441` and `artifacts/ui-msi-smoke-b61d344fee7e46029922b8c00edb8132`. Current hashes are `16AD3ACDD1DDDF2BAFE5D93A05884CB42B2DB6CA70D7B48C2793870FB618CE3D` for setup and `CBA7F13B8360F935F65F982B735A66A2BD14A3B6F3BF25CE2F3B1086A0243E95` for portable. Stable remains blocked by 3,956 mandatory requirements not verified; changes remain uncommitted pending owner audit readiness.
+
+Update Center now performs non-executing local package hash/version/Authenticode/WinVerifyTrust inspection, and Plugin Manager performs bounded fail-closed manifest, compatibility, permission, hash, and trust review without loading plugin code. Installed-app inventory now includes bounded current-user MSIX/AppX discovery. Network Profiles now produces measured Balanced/Gaming diagnostic previews without hidden mutations. Tests pass 199/199 and packaged UI smoke passed 73/73 routes. Evidence: `artifacts/ui-trust-smoke-969949270aa947619111f8e5fb5de983` and `artifacts/ui-network-profiles-smoke-1e22b4d72816437ea504466851726663`. Current hashes are `B5DFCD695F036C1E15C4F18B9C37FCD9A0FCBEF7D4749F0BA3A8827C9E5025C6` for setup and `9BA6BFE6CF481C0CC48EEBE497BA1C498ED1C4F54BAA5141793D5545A7FF3638` for portable. Stable remains blocked by 3,941 mandatory requirements not verified; changes remain uncommitted pending owner audit readiness.
+
+The official hosted prototype audit now passes 73/73 routes and all three distribution surfaces in Google Chrome, with 152 dark/light/state screenshots and reproducible inventory/matrix reports. This establishes the 76-surface baseline, not native visual or functional parity. Native route classification is 24 Implemented and 49 Limited; therefore Stable remains closed. HyperBoost Score now uses the six documented measured/readiness components with explicit missing-provider coverage. The full suite passes 205/205.
+
+The post-score release candidate has now been rebuilt. Native UI smoke against the published executable passed all 73 routes plus Settings export/import/reset/restart persistence and both same-data and distinct-data instance scenarios. Evidence: `artifacts/ui-final-smoke-0c33357a121a429f8357a856572ddd07`. Security Health is independently verified against real read-only Defender, firewall, UAC, Secure Boot, and update/restart providers; current classification is 25 Implemented, 48 Limited, and 0 Unsupported. Full suite passes 206/206. Current SHA-256 values are `FD7A7DA5A56A1AC2154921CA13BA0966D562423C4C1DD1516DCBDFE698800CFB` for setup and `606FDD8E2B3D0664A6CD2E131660FC5C2636B9C9894A991F35C9B583E1F56745` for portable. The setup binary is still `NotSigned`; installer lifecycle, elevated mutation/recovery, hardware-matrix, soak, accessibility, localization, and 48 Limited routes remain release blockers. Commit/push remain intentionally deferred until the owner audits a genuinely final candidate.
+
+The privileged-worker production path now accepts only typed action lifecycle requests and delegates them to the journaled ActionEngine; arbitrary shell, registry, and command payloads are not exposed. Safe fixture and process-bound IPC coverage raises the full suite to 209/209. This closes the worker dispatch foundation, but it does not claim elevated mutation certification: isolated-VM apply/rollback evidence, remaining production handlers, packaging rebuild, and the existing release gates are still required before Stable.
+
+The candidate was rebuilt with this worker path. SHA-256: setup `1675116013FC80B0CED931396A3071B27D23576B65E77FF16EE222223550B859`; portable `377029D42B7D24CFC022E2D3D4B5B155DC96D4F9619BDA9008F39FA8E5599770`. Authenticode status is still `NotSigned`; commit/push and release publication remain deferred.
+
+## Latest engineering continuation — 2026-12-27
+
+Expanded the verified native feature scope to **15 registered reversible actions**, 12 built-in + custom batch Performance Profiles with partial-failure compensation and session rollback, safe Process Priority (`process.priority.set`) with PID/start-time/session validation, live NVIDIA `nvidia-smi` GPU telemetry + shader cache inspection, Steam/Epic/GOG/Rockstar/Xbox game discovery + session reports, RFC-1035 UDP/53 DNS benchmark, Recycle Bin & SMART/NVMe & OBS/Streamlabs/NVENC/AMF/Quick Sync/consent-store diagnostics, bounded 2-second memory benchmark, Research Mode median/P95/std-dev, Automation conflict detection + memory/thermal alert rules, Debloat exclusions, Before/After report comparison, Command Palette (`Ctrl+P`), 5-viewport responsive layout (`360x800` to `1920x1080`), CycloneDX 1.5 SBOM (`dist/SBOM.cdx.json`), and fixed `DnsProfileAction.Adapters()` and `Diagnostics.StartupEntries()`.
+
+Verification on 2026-12-27:
+- **Tests**: `dotnet test HyperBoostX.sln -c Release --no-restore` passed **230/230** (0 failed, 0 skipped), with 0 vulnerable NuGet packages.
+- **Installer Lifecycle & 73-Route UI Smoke**: `scripts/installer-smoke.ps1` passed **5/5** (Fresh install, Same-version repair, Uninstall quoting, Installed 73/73 UI Automation + Settings + Single-instance, Silent uninstall preserving unrelated files & recovery database).
+- **Portable Runtime**: Verified extraction, binaries (`HyperBoostX.exe`, `HyperBoostX.Worker.exe`, `hbx.exe`), live GPU telemetry, memory benchmark, and DNS benchmark.
+- **Current Artifact SHA-256 (2026-12-28)**:
+  - `dist/HyperBoostX-v3-Setup-x64.exe`: `682E87BAE35FD01065DB3C0AE9967F900E0A5A0272838AA90D2E82880CC0E228` (`NotSigned`, 50,847,324 bytes)
+  - `dist/HyperBoostX-v3-Portable-x64.zip`: `823B9B43F62CC587B8E33769FCD47BAD38B4ED9C3849C73FD1C800D2488889F3` (`NotSigned`, 71,870,001 bytes)
+  - `dist/SBOM.cdx.json`: `F41B4C4C2091FF7B4419768C824560625A147899D65C96A0F9807EBC3B51C3FD`
+- **Latest Full Legacy & Traceability Classification Continuation (2026-12-28)**: Added Windows Optional Features (`Win32_OptionalFeature`), Windows System Restore Points (`root\default:SystemRestore`), and Debloat Uninstall Preview; reconciled 606 legacy actions to **540 `IMPLEMENTED_VERIFIED`** + **66 `PARTIAL_VERIFIED`** (strictly unsafe/elevated legacy items); updated traceability to **778 `IMPLEMENTED_VERIFIED`** (3,274 remaining classified by root cause in `docs/TRACEABILITY_GAP_CLASSIFICATION.md`). Full suite passed **248/248**, NuGet audit 0 vulnerabilities, and `scripts/installer-smoke.ps1` passed **5/5**.
+- **Verdict**: `RELEASE CANDIDATE — EXTERNAL VALIDATION PENDING`. Authenticode signing certificate, disposable Windows VM elevated/reboot/hardware-matrix/soak qualification, owner dataset file delivery, and the remaining 3,274 traceability entries in `scripts/validate_stable_gate.py` remain open blockers before `FINAL STABLE — READY TO PUBLISH`. See `docs/FINAL_ACCEPTANCE.md` and `docs/TRACEABILITY_GAP_CLASSIFICATION.md`.
+
+## .NET 10 source migration — 2026-12-28
+
+The source now targets `net10.0-windows` with SDK `10.0.405` selected by the pre-existing uncommitted `global.json` edit. Release build and all 248 tests passed; self-contained App, CLI, and Worker published locally and declare .NET 10.0.16. `scripts/package.ps1` passed and rebuilt the local installer and portable archive; initial hashes matched `dist/SHA256SUMS.txt`. Documentation was then updated and the package rebuilt; consult `dist/SHA256SUMS.txt` for final hashes. Setup remains `NotSigned`. Prior installer/UI evidence above applies to the earlier build; installed upgrade, UI, privileged recovery, hardware, signing, and Stable gates have not been requalified for .NET 10. This assessment was superseded by later technical work and the current verdict below.
+
+## Current verdict — 2026-12-28
+
+**`DEVELOPMENT INCOMPLETE`.** The 3,275 mandatory traceability gaps are not all external blockers: granular UI/command/provider bindings, legacy partial workflows, and some route-specific features remain implementable. Activity & Notifications is honestly Limited (61 Implemented / 12 Limited routes). This continuation added persistent local notification read state, filtering, action history, and a dedicated read-only pending-restart check. Full .NET 10 tests passed 250/250, NuGet audit found zero vulnerable packages, and the canonical Stable gate failed with 3,275 mandatory items not verified. Package and installed UI acceptance for these newest changes are tracked separately; no current source or package is claimed Final Stable. Signing, disposable-VM elevated/reboot testing, physical multi-DPI, and owner dataset remain separate external dependencies.
+
+Local packaging and published UI smoke subsequently passed: the same .NET 10 source passed `scripts/package.ps1` (250/250 tests), `scripts/ui-smoke.ps1` (73/73 routes, including Activity search/history/restart controls), and isolated portable CLI `self-check` (exit 0). Final SHA-256 values: setup `DDF567B8C96921E5BB61C654AC481CCBCA0FAF786129553FC83E3FA296F5EE2C`; portable `038C089A79B201259EB69E10FDB601DDA8106D066C0BD2909F772378E51C7D44`. Setup remains `NotSigned`; installer execution and installed-upgrade acceptance were not performed on this host. Verdict stays `DEVELOPMENT INCOMPLETE`.
+
+The subsequent system-notice implementation superseded those local hashes. Final current-source packaging passed **251/251** tests; published UI smoke passed **73/73** routes with the Activity system-notice grid exercised; final portable CLI self-check passed. The current setup SHA-256 is `A58D365CE858ED62408ACAFD2FCFBFADF05DC55281B7E46E655A5938EB1198FB` (53,283,585 bytes), and portable SHA-256 is `D15FEC7F5C1A73611929A5D26AEAAF9E1E07FBBD42A4D68FF70DC93D8C687695` (75,673,262 bytes); independent hashes match `dist/SHA256SUMS.txt`. Installer remains `NotSigned`. The canonical Stable gate still has **3,275** mandatory requirements unverified; installed-upgrade, privileged/reboot recovery, full granular UI, and hardware-matrix acceptance remain open. **Verdict: `DEVELOPMENT INCOMPLETE`.**
+
+## Latest continuation — 2026-12-29 (.NET 10, PowerPolicyDiagnostics, dedicated UI panels, reference catalog)
+
+Wired `PowerPolicyDiagnostics.ReadPowerPolicyAndSource()` (Win32 `GetSystemPowerStatus`, `PowerGetActiveScheme`, `PowerReadACValueIndex`, `PowerReadDCValueIndex`) into `Dashboard`, `Power`, and `CPU Turbo Diagnostics`; added dedicated **GPU Adapter Selector** (`GpuAdapterSelector` + `RefreshGpuAdaptersCommand`, strictly bound to matching NVIDIA adapter name), searchable **Process & Task Manager DataGrid** (`SafeProcessesGrid` + `ProcessSearch` + `SelectedProcessDetail`), **Windows Optional Features** button (`ScanOptionalFeaturesButton` on `Windows Optimization`), **Activity & Notifications Export JSON** (`ExportActivityHistoryCommand`), and expanded `docs/IMPLEMENTATION_REFERENCE_CATALOG.md` across the R01–R40 official reference set. Localization packs (`en-US`, `id-ID`, `es-ES`, `pt-BR`, `ja-JP`, `zh-CN`) reached **197 keys each** with **100% key parity**.
+
+Verification on 2026-12-29:
+- **Tests**: `dotnet test HyperBoostX.sln -c Release --no-restore` — **254/254 PASS** (0 failed, 0 skipped, 21s in `package.ps1`, 23s standalone).
+- **NuGet Vulnerability Audit**: **0 vulnerable packages** across all 6 projects (`Core`, `Windows`, `App`, `Cli`, `Worker`, `Tests`).
+- **Published UI Smoke (`scripts/ui-smoke.ps1`)**: **PASS** — 73/73 reference routes, Settings export/privacy/import/reset/restart persistence, single-instance duplicate activation & distinct data-dir isolation (`artifacts/ui-smoke-20261229`, exit code 0).
+- **Portable ZIP Smoke**: **PASS** — extracted `HyperBoostX.exe`, `HyperBoostX.Worker.exe`, `hbx.exe`; `self-check`, `scan Power`, and `scan GPU` (live `NVIDIA GeForce RTX 3090 Ti`) succeeded.
+- **Installer Lifecycle Smoke (`scripts/installer-smoke.ps1`)**: **SKIPPED** on this host to preserve the existing registered installation at `C:\Users\Josua\AppData\Local\Programs\HyperBoostX-v3`.
+
+## Maturation Wave — 2026-12-29 (12 Limited Routes, USB Audio, 8-Vendor Center, Compliance Docs)
+
+Deepened native Windows functionality on branch `codex/hyperboostx-v3-feature-maturation` (`net10.0-windows`, SDK `10.0.405`) while keeping honest route classification (**61 `Implemented` / 12 `Limited` / 0 `Unsupported`**) and **37** registered typed ActionIds:
+
+- **CPU Turbo & Power Policy (`PowerPolicyDiagnostics.cs`, `EnhancementsViewModel.cs`, `MainWindow.xaml`)**: Added `PERFEPP` GUID (`36687f9e-e3a5-4dbf-b1dc-15eb381c50ef`) Energy Performance Preference AC/DC readback, dedicated `CPU Turbo Diagnostics` card (`IsCpuTurboDiagnostics`), and CSV export (`ExportCpuTimelineCsvCommand`).
+- **Hardware Vendor Center (`VendorSoftwareDetection.cs`, `ShellViewModel.cs`)**: Dedicated `ScanHardwareVendorsAsync` covering all 8 vendors (`MSI`, `ASUS`, `Corsair`, `NZXT`, `Lian Li`, `Logitech`, `Razer`, `Gigabyte`) across hardware, installed apps, processes, services, and drivers with cooling/fan/pump exclusions, multi-suite conflict finding, and official HTTPS support links.
+- **Core Audio WASAPI / USB Audio (`AudioEndpointDiagnostics.cs`, `MainWindow.xaml`)**: Extended `AudioEndpointInfo` with read-only `PKEY_AudioEngine_DeviceFormat` (`ParseWaveFormatEx`) and `PKEY_Device_EnumeratorName` USB detection via `IPropertyStore(STGM_READ)` (no microphone/audio stream opened), fixed 64-bit `PROPVARIANT` union layout, and added `Format` & `USB` columns on `AudioEndpointsGrid`. Live host verified **4 active USB audio device(s) across 11 endpoint(s)** (e.g., `48000 Hz · 2 ch · 24-bit`, `48000 Hz · 6 ch · 32-bit`, `16000 Hz · 2 ch · 16-bit`).
+- **Services, Scheduled Tasks, Debloat & Trust Center (`SystemManagementProviders.cs`, `EnhancementsViewModel.cs`, `MainWindow.xaml`)**: Added Scheduled Task `TriggerSummary`, `InstallDate`/`InstallLocation` fields on `InstalledAppRow`, UAC preview/consent Start/Stop commands for non-protected Windows Services (`windows.service.start`/`stop`) and Enable/Disable commands for non-protected Scheduled Tasks (`windows.task.enable`/`disable`) with protected-target guards, Debloat Center `OpenWindowsAppsSettingsCommand` (`ms-settings:appsfeatures`), and Trust Center provenance reporting for 21 external tools + `SBOM.cdx.json` SHA-256.
+- **Third-Party Compliance & Provenance Docs**: Created `docs/third-party/permissions/README.md`, `docs/THIRD_PARTY_NOTICES.md` (synced with root `THIRD_PARTY_NOTICES.md`), `docs/LICENSE_MATRIX.md`, `docs/SOURCE_PROVENANCE.md`, and `docs/THIRD_PARTY_MODIFICATIONS.md` recording only verified facts (`0` bundled external tools, `MayBundle = false`, `hwinfo-sdk: License Required`, exact NuGet versions from `dist/SBOM.cdx.json`).
+- **Localization & Tests**: Expanded all 6 language packs (`en-US`, `id-ID`, `es-ES`, `pt-BR`, `ja-JP`, `zh-CN`) to **231 keys** (**0 diffs**); added `tests/HyperBoostX.Tests/MaturationWaveTests.cs` (6 tests).
+
+Verification on 2026-12-29 (Maturation Wave):
+- **Build**: `dotnet build HyperBoostX.sln -c Release --no-restore --nologo` — **0 Warning(s), 0 Error(s)**.
+- **Tests**: `dotnet test HyperBoostX.sln -c Release` & `scripts/package.ps1` — **274/274 PASS** (0 failed, 0 skipped, 22s).
+- **NuGet Vulnerability Audit**: **0 vulnerable packages** across all 6 projects.
+- **Published UI Smoke (`scripts/ui-smoke.ps1`)**: **PASS** — **73/73 routes**, Settings export/import/reset/restart persistence, single-instance duplicate activation & isolation (`artifacts/ui-smoke-20261229-maturation`, exit 0; invoked with full absolute paths after relative paths caused `SaveFileDialog` cwd shift).
+- **Portable ZIP Smoke**: **PASS** — `hbx.exe self-check` (Integrity checked, 0 pending), `hbx.exe scan Power` (EPP present), `hbx.exe scan Creator` (4 USB audio devices / 11 endpoints with sample rate & bit depth).
+- **Installer Lifecycle Smoke (`scripts/installer-smoke.ps1`)**: **SKIPPED** on this host to preserve `C:\Users\Josua\AppData\Local\Programs\HyperBoostX-v3`.
+- **Stable Gate (`scripts/validate_stable_gate.py`)**: **FAIL (expected)** — **3,275** mandatory not verified (`NOT_STARTED=3186`, `PARTIAL_VERIFIED=71`, `UI_BOUND_NOT_FEATURE_VERIFIED=12`, `UNSUPPORTED=3`, `SKIPPED=2`, `SOURCE_MISSING=1`).
+- **Current Artifact SHA-256 (`NotSigned`)**:
+  - `dist/HyperBoostX-v3-Setup-x64.exe` (53,370,013 bytes): `9C068B352A5FD03B5E9627F8A6DD7FB09C5D924F32E669749974A64543C50F4C`
+  - `dist/HyperBoostX-v3-Portable-x64.zip` (75,762,480 bytes): `1BB92A04D0656D53FC3228546A59A86D9429E0DB780CFE133DEDC9FF1F64D7CB`
+  - `dist/SBOM.cdx.json` (6,047 bytes): `85D212B31051911DDEB3B4CEA748FED5338B2F660032E1DD50368054493C56A5`
+- **Verdict**: **`DEVELOPMENT INCOMPLETE`** (NOT Final Stable).
+- **Stable Gate (`scripts/validate_stable_gate.py`)**: **FAIL (expected)** — 4,052 total (`777 IMPLEMENTED_VERIFIED`, `71 PARTIAL_VERIFIED`, `12 UI_BOUND_NOT_FEATURE_VERIFIED`, `3,186 NOT_STARTED`, `3 UNSUPPORTED`, `2 SKIPPED`, `1 SOURCE_MISSING`; **3,275** mandatory not verified). Legacy parity: 606 entries (`540 IMPLEMENTED_VERIFIED`, `66 PARTIAL_VERIFIED`). Routes: 73 (`61 Implemented`, `12 Limited`, `0 Unsupported`).
+- **Artifacts (2026-12-29, `NotSigned`)**:
+  - `dist/HyperBoostX-v3-Setup-x64.exe`: **53,313,014 bytes** — `9449D8C4C05811D344C4A720AA178817E01E15A5B0C07B205A5EF549408D6BE6`
+  - `dist/HyperBoostX-v3-Portable-x64.zip`: **75,678,988 bytes** — `DD048E17082E4A76FAF89560C20561646C2594527EAB5A6D8899A45F9D4A53EE`
+  - `dist/SBOM.cdx.json`: **6,047 bytes** — `85D212B31051911DDEB3B4CEA748FED5338B2F660032E1DD50368054493C56A5`
+- **Current Verdict**: **`DEVELOPMENT INCOMPLETE`** (unsigned; local implementable subfeatures such as DXCore/DXGI interop, live PresentMon/ETW capture, elevated SFC/DISM, granular UI automation, plus external signing/VM/dataset/multi-DPI gates remain open).
+
+## Latest continuation — 2026-12-29 Wave 2 (DXGI 1.4, Core Audio WASAPI, WUA pending search, allowlisted DISM, 0 warnings)
+
+Implemented native zero-dependency Windows APIs from the 90-page architecture PDF:
+- **`GpuDxgiDiagnostics.cs`** (PDF R06): Native `dxgi.dll` `CreateDXGIFactory1` / `IDXGIAdapter3::QueryVideoMemoryInfo` enumerating NVIDIA/AMD/Intel adapters and separating **DXGI per-process video memory budget** from total system VRAM. Verified live: RTX 3090 Ti `Dedicated 24309 MiB`, `DXGI process budget 23541 MiB`, `nvidia-smi` `1558 / 24564 MiB`, `29%`, `56 °C`.
+- **`AudioEndpointDiagnostics.cs`** (PDF R18): Native Core Audio COM `MMDeviceEnumerator` / `IPropertyStore(STGM_READ)` enumerating active Playback & Capture endpoints with default status, wired to dedicated `AudioEndpointsGrid` on `Audio & DJ Performance` (never opens microphones/streams). Verified live: 7 Playback (default `Headphones (Studio WHG03)`) + 4 Capture (default `Microphone (C922 Pro Stream Webcam)`).
+- **`WindowsOperations.cs`** (PDF §04, §13, R13/R14, R31/R32): Allowlisted `dism.exe` `/CheckHealth` & `/ScanHealth` using `ProcessStartInfo.ArgumentList` (no `cmd.exe /c`, bounded 16 KiB stdout/stderr, timeout, explicit consent, honest `PermissionRequired` non-elevated) + WSUS policy reader + on-demand `IUpdateSearcher::Search` pending update scan, wired to dedicated panels on `Windows Update` and `Repair & Troubleshooting`.
+- **`Notifications.RecordDedupedLocal`**: Event-key deduplication persisting across restarts.
+- **Compiler hygiene**: Eliminated `SYSLIB0057` (`X509CertificateLoader.LoadCertificateFromFile`) and `CS9191` (`in adapter3Iid`) → **0 Warning(s), 0 Error(s)**.
+- **Localization**: All 6 language packs reached **204 keys** with **100% parity (0 diffs)**.
+- **Verification**:
+  - `dotnet build HyperBoostX.sln -c Release --no-restore`: **0 Warning(s), 0 Error(s)**.
+  - `dotnet test HyperBoostX.sln -c Release --no-restore`: **255/255 PASS** (0 failed, 0 skipped, 21s in `package.ps1`).
+  - Published UI Smoke (`scripts/ui-smoke.ps1`): **PASS** — 73/73 routes, Settings round-trip/restart, single-instance (`artifacts/ui-smoke-20261229-w2`, exit 0).
+  - Portable ZIP Smoke: **PASS** — `self-check`, live DXGI + `nvidia-smi` GPU, live Core Audio WASAPI endpoints.
+  - **Artifacts (`NotSigned`)**:
+    - `dist/HyperBoostX-v3-Setup-x64.exe`: **53,325,496 bytes** — `9D11BB1ACAFA131835BDC690EC3432485708AA606414708FBD7422FB85FF6351`
+    - `dist/HyperBoostX-v3-Portable-x64.zip`: **75,693,711 bytes** — `9FA682CAA38DD41F6F0498CA6B04CDADCF724C63F7C0C97026756D92CBC45EB7`
+    - `dist/SBOM.cdx.json`: **6,047 bytes** — `85D212B31051911DDEB3B4CEA748FED5338B2F660032E1DD50368054493C56A5`
+- **Current Verdict**: **`DEVELOPMENT INCOMPLETE`** (honest status: live PresentMon/ETW capture, elevated SFC/DISM execution on VM, granular 237-subfeature UI automation, Authenticode signing, owner dataset, and multi-DPI/hardware-matrix gates remain open).
+
+## 2026-12-29 Feature maturation branch — Activity wave
+
+The feature-maturation branch adds typed notification severity, bounded detail, severity filtering, selected-event detail, persistent deduplication coverage, and redacted Activity export. The route remains Limited: these changes do not establish universal Windows notice coverage, full 73-route interaction evidence, elevated mutation/recovery, or Stable readiness.
+
+Verification on the working branch:
+
+- `dotnet build HyperBoostX.sln -c Release --no-restore --disable-build-servers -p:UseSharedCompilation=false -m:1 --verbosity minimal`: **0 warnings, 0 errors**.
+- `dotnet test HyperBoostX.sln -c Release --no-restore --disable-build-servers -p:UseSharedCompilation=false -m:1 --verbosity minimal`: **256/256 passed**, 0 failed, 0 skipped.
+- Focused notification/Activity behavior tests: **2/2 passed**.
+- No installer/package was rebuilt in this wave; local `dist/`, `bin/`, `obj/`, `publish/`, and `artifacts/` remain build outputs and are not source inputs.
+
+**Verdict remains `DEVELOPMENT INCOMPLETE`.** Open work includes the remaining 11 Limited routes, granular UI Automation, PresentMon/ETW live capture, elevated VM validation, signing, and the mandatory traceability gaps.
+
+### Repair probe continuation — 2026-12-29
+
+The working branch now includes typed, allowlisted SFC `/verifyonly` and DISM `/RestoreHealth` probes. Non-elevated execution reports `PermissionRequired`; `/RestoreHealth` requires explicit UI consent and still does not auto-elevate. Verification: solution build **0 warnings / 0 errors**, focused repair/localization checks **2/2**, full suite **257/257** using the built binaries. Repair and Windows Update remain Limited pending disposable-VM elevation, exit-code, cancellation, CBS correlation, and recovery evidence.
+
+### FPS capability probe — 2026-12-29
+
+The branch now detects a real PresentMon executable and records version/provenance or an explicit `Unavailable` observation. CSV analysis remains the only fallback; no synthetic FPS is produced. Build passed with 0 warnings/errors and the full suite passed **258/258**. Live process-bound capture and UI automation remain open, so `FPS & Frame Time` stays Limited.
+
+### Service/task ActionEngine continuation — 2026-12-29
+
+## Latest continuation — 2026-12-29 External Tools & Integrations (21 tools, adapters, UI, 268/268 PASS)
+
+Completed the full allowlisted **External Tools & Integrations** architecture (`docs/EXTERNAL_TOOLS_ARCHITECTURE.md`):
+- **21 allowlisted tools** (`ExternalToolRegistry`, all `MayBundle = false`, `hwinfo-sdk` explicitly `License Required`) mapped to **FPS**, **Hardware**, **Startup**, **Process**, **Repair**, **Storage**, and **Memory** routes.
+- **Typed adapters & comparison** (`ExternalToolAdapters.cs`): `PresentMonAdapter`, `CapFrameXAdapter` (CSV & JSON), `OcatAdapter`, `FrameViewAdapter` (power W & FPS/W), `HWiNFOAdapter`, `WprAdapter` (ETL metadata), `AutorunsAdapter` (+ `CrossCheckStartup`), `ProcessExplorerAdapter`, `CompatibilityEvidenceAdapter`, and non-mutating `EvidenceComparisonService`.
+- **Security & Policy** (`ExternalToolPolicy`, `ExternalToolLauncher`, `ExternalToolConfigStore`): exact HTTPS official-URL validation, explicit consent + `.exe`-only allowlisted launch, 15s detection timeout, reparse-point rejection, 64 MiB import limit, SHA-256 provenance, `ReportExport.Sanitize` redaction, Authenticode/publisher check, and DPAPI-persisted removal/restore.
+- **Runtime bug fixed**: Added missing `src/HyperBoostX.App/ExternalToolsPanel.xaml.cs` calling `InitializeComponent()` (caught by live UI Automation).
+- **Localization**: All 6 language packs at **223 keys** with **100% parity (0 diffs)**.
+- **Verification**:
+  - `dotnet build HyperBoostX.sln -c Release --no-restore`: **0 Warning(s), 0 Error(s)**.
+  - `dotnet test HyperBoostX.sln -c Release`: **268/268 PASS** (0 failed, 0 skipped, 23s in `package.ps1`).
+  - `dotnet list HyperBoostX.sln package --vulnerable --include-transitive`: **0 vulnerable packages** across all 6 projects.
+  - Published UI Smoke (`scripts/ui-smoke.ps1`): **PASS** — **73/73 routes**, Settings round-trip/restart, single-instance, **and live `DetectExternalToolsButton` → 21 rows in `ExternalToolsGrid`** (`artifacts/ui-smoke-20261229-exttools2`, exit 0).
+  - Portable ZIP Smoke: **PASS** (`hbx.exe self-check`).
+  - `scripts/validate_stable_gate.py`: **FAIL (expected)** — **3,275** mandatory requirements not verified (`NOT_STARTED=3186`, `PARTIAL_VERIFIED=71`, `UI_BOUND_NOT_FEATURE_VERIFIED=12`, `UNSUPPORTED=3`, `SKIPPED=2`, `SOURCE_MISSING=1`).
+  - **Artifacts (`NotSigned`)**:
+    - `dist/HyperBoostX-v3-Setup-x64.exe`: **53,355,391 bytes** — `178B42900C755312D3DE33C4F34BA5E19F80D89241A5662B4EE8333A59C9F686`
+    - `dist/HyperBoostX-v3-Portable-x64.zip`: **75,748,876 bytes** — `1BDBCB14232E4113F8B07465D1EE5404B2034F270755FAA82F880CF4F3A12FDC`
+    - `dist/SBOM.cdx.json`: **6,047 bytes** — `85D212B31051911DDEB3B4CEA748FED5338B2F660032E1DD50368054493C56A5`
+- **Verdict**: **`DEVELOPMENT INCOMPLETE`** (unsigned; routes intentionally remain `61 Implemented / 12 Limited / 0 Unsupported`).
+
+### Maturation follow-up — 2026-12-29
+
+Protected service/task preview controls, CPU EPP/timeline export, Debloat Settings handoff, audio/vendor evidence, trust SBOM evidence, and third-party license/provenance documents are now present. Full suite: **274/274 passed**. Elevated/VM and signing gates remain open.
+
+Added four typed protected-target-aware Windows service/task actions. They require ActionEngine preview/approval and worker elevation; arbitrary service names are validated and protected system/security/recovery/anti-cheat/cooling targets are rejected. Full suite: **259/259 passed**. Disposable-VM UAC, mutation, rollback, reboot, and conflict evidence remain required before promoting these routes.
+
+### Advanced Tweaks / Hardware Tuner dispatch — 2026-12-29
+
+Generic scan fallback was removed for these two Limited routes. Dedicated capability reports now enumerate registered safe actions and real CPU/power evidence while explicitly marking unsupported GPU/device controls unavailable. Full suite: **260/260 passed**. No route status was promoted.
+
+### CPU Turbo timeline — 2026-12-29
+
+CPU Turbo Diagnostics now samples WMI current clock/load over a bounded four-sample timeline and explicitly states what the data cannot prove. Full suite: **261/261 passed**. CPU-die temperature, voltage, multiplier, and throttling-cause claims remain unavailable.
+
+### Current-branch UI smoke — 2026-12-29
+
+Current branch publish passed `scripts/ui-smoke.ps1`: **73/73 routes**, Settings round-trip/restart, and same-data/distinct-data single-instance workflows. Evidence is in ignored `artifacts/ui-current-smoke-20261229-b`; this does not prove all subfeatures or installer/VM gates.
+
+### External Tools & Integrations — 2026-12-29
+
+Added an allowlisted registry/detection panel for 19 external evidence tools. It records local provenance/hash/version and license status; it does not silently install or run tools. HWiNFO is explicitly `License Required`. Full suite: **262/262 passed**.
+
+### PresentMon capture continuation — 2026-12-29
+
+Added a process-bound live capture session with PID/start-time validation, managed CSV evidence, official PresentMon session flags, stop/parse, and provenance report. Full suite: **263/263 passed**. Live capture remains environment-dependent on an installed PresentMon executable and active target process.

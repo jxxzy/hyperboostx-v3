@@ -1,18 +1,18 @@
 # HyperBoostX V3 Security Threat Model
 
 **Status:** Design and source-grounded risk assessment; not a security audit or release approval.  
-**Reviewed:** 2026-11-16  
+**Reviewed:** 2026-12-29
 **Scope:** The current Windows desktop application and the proposed boundary for any future privileged worker.
 
 ## 1. System boundary and verified baseline
 
-HyperBoostX is a .NET 8 WPF application. Its manifest requests `asInvoker`; it does not currently install or run a privileged worker, Windows service, or authenticated IPC server. System actions are registered in-process by `Runtime` and dispatched through `ActionEngine` using fixed `ActionInfo.Id` values and typed `ISystemAction` implementations. The current action registry contains seven mutations, scoped to current-user settings, the active Windows power plan, current-user startup entries, or temporary-file quarantine.
+HyperBoostX is a .NET 10 WPF application targeting `net10.0-windows` with SDK 10.0.405. Its desktop manifest requests `asInvoker`. The repository contains a separately launched `HyperBoostX.Worker` and authenticated named-pipe protocol with SID/session checks, nonce/replay protection, bounded frames, typed request validation, and an ActionId allowlist. The worker delegates only registered lifecycle requests to `PrivilegedActionDispatcher` and the journaled `ActionEngine`; it does not accept arbitrary commands or scripts. The current runtime registry contains 37 typed reversible actions, including protected Windows service/task actions, while cross-elevation mutation remains unqualified on this host.
 
 For these actions, the engine validates the action and environment, previews the current and desired state, requires explicit approval, re-reads state under an exclusive journal lock, saves a durable recovery record before a write, reads the result back, and attempts a conflict-aware restore after failure. This is a safety workflow, not a privilege boundary: compromise of the desktop process can bypass in-process checks.
 
 Recovery and application documents are protected with Windows DPAPI using `CurrentUser`. `SafePaths` rejects network and alternate-stream paths, reparse points, and paths escaping the managed root. These protections do not defend against malware running as the same Windows user or a hostile administrator.
 
-The application uses a per-user `Local\\` mutex and activation event. The activation event sends only a signal, not a command payload; the application does not set an explicit security descriptor on these objects. No named-pipe or other privileged IPC endpoint is currently implemented. External Windows control-panel/tool handoffs are a fixed in-app allowlist and do not constitute an application-managed privileged operation. The application opens no arbitrary elevated command runner.
+The application uses a per-user `Local\\` mutex and activation event. The activation event sends only a signal, not a command payload; the application does not set an explicit security descriptor on these objects. The worker IPC endpoint is local, authenticated and schema-bounded, but its UAC, cross-elevation, reboot/recovery and hostile-client behavior still require disposable-VM evidence. External Windows control-panel/tool handoffs are a fixed in-app allowlist and do not constitute an application-managed privileged operation. The application opens no arbitrary elevated command runner.
 
 These statements describe the inspected source baseline only. They do not prove that the built artifact is signed, that all dependencies are safe, or that the runtime is free of vulnerabilities.
 
@@ -88,8 +88,8 @@ The ordinary production Test Center must remain non-destructive. These integrati
 
 ## 7. Explicit non-goals and release blockers
 
-- This design does not authorize an elevated worker, Windows service, plugin runtime, or arbitrary optimization command.
+- This design does not authorize unqualified elevated mutations, a Windows service, plugin runtime, or arbitrary optimization command. The typed worker implementation exists, but release authorization still requires isolated UAC/elevation and recovery evidence.
 - It does not claim that every current action is safe on every Windows/OEM configuration.
 - It does not make HyperBoostX an antivirus, anti-cheat controller, hardware controller, or game-overlay/injection tool.
 - It does not establish code signing, supply-chain provenance, full dependency/license compliance, successful privileged mutation, or Stable readiness.
-- The worker remains unsupported until the protocol is implemented and independently tested in a disposable Windows environment. Current builds remain unsigned development artifacts.
+- The worker remains externally unqualified until the protocol is tested through UAC and mutation/recovery scenarios in a disposable Windows environment. Current builds remain unsigned development artifacts.

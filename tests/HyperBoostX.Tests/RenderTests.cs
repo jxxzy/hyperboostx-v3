@@ -50,6 +50,16 @@ public sealed class RenderTests
                         var encoder=new PngBitmapEncoder();encoder.Frames.Add(BitmapFrame.Create(bitmap));
                         using var file=File.Create(Path.Combine(output,page.FeatureId+".png"));encoder.Save(file);
                     }
+                    var responsiveSizes=new (int W,int H)[]{(360,800),(390,844),(768,1024),(1366,768),(1920,1080)};
+                    foreach(var (w,h) in responsiveSizes)
+                    {
+                        vm.Navigate("Dashboard");
+                        vm.ApplyResponsiveWidth(w);
+                        content.Measure(new Size(w,h));content.Arrange(new Rect(0,0,w,h));content.UpdateLayout();
+                        var bmp=new RenderTargetBitmap(w,h,96,96,PixelFormats.Pbgra32);bmp.Render(content);
+                        var enc=new PngBitmapEncoder();enc.Frames.Add(BitmapFrame.Create(bmp));
+                        using var f=File.Create(Path.Combine(output,$"responsive-{w}x{h}.png"));enc.Save(f);
+                    }
                     window.Close();listener.Flush();
                     File.WriteAllText(Path.Combine(output,"binding-errors.txt"),writer.ToString());
                     Assert.True(string.IsNullOrWhiteSpace(writer.ToString()),writer.ToString());

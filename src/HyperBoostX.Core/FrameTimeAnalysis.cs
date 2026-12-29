@@ -14,7 +14,7 @@ public static class FrameTimeAnalysis
         if(lines.Length>MaximumRows+1)throw new HbxException($"Frametime CSV exceeds {MaximumRows:N0} samples.");
         var first=Split(lines[0]);var hasHeader=first.Any(value=>!double.TryParse(value,NumberStyles.Float,CultureInfo.InvariantCulture,out _));
         var headers=(hasHeader?first:["frametime_ms"]).Select(Normalize).ToArray();
-        var frameIndex=Array.FindIndex(headers,value=>value is "frametimems" or "frametime" or "ms" or "frametimeinms");
+        var frameIndex=Array.FindIndex(headers,value=>value is "frametimems" or "frametime" or "ms" or "frametimeinms" or "msbetweenpresents" or "msbetweendisplaychange");
         if(frameIndex<0)throw new HbxException("CSV requires a frametime_ms column or a single numeric frametime column.");
         int Index(params string[] names)=>Array.FindIndex(headers,value=>names.Contains(value,StringComparer.Ordinal));
         int cpuIndex=Index("cpu","cpuusage","cpupercent"),gpuIndex=Index("gpu","gpuusage","gpupercent"),diskIndex=Index("disk","diskio","diskiombs"),thermalIndex=Index("thermal","temperature","tempc","gputempc","cputempc");

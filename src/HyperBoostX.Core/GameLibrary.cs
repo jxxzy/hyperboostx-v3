@@ -62,6 +62,15 @@ public sealed class GameLibrary(DocumentStore store)
         return added;
     }
     public void Remove(string id)=>store.Update("games",new List<GameEntry>(),items=>{items.RemoveAll(g=>g.Id==id);return items;});
+    public void Rename(string id,string newName)
+    {
+        var valid=ValidateName(newName);
+        store.Update("games",new List<GameEntry>(),items=>
+        {
+            var index=items.FindIndex(g=>g.Id==id);if(index<0)throw new HbxException("HBX-GAME-0006: Game no longer exists.");
+            items[index]=items[index] with{Name=valid};return items;
+        });
+    }
     public void SaveProfile(string id,GameProfile profile)
     {
         profile=ValidateProfile(profile);

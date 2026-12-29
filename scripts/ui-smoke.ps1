@@ -12,7 +12,7 @@ Add-Type -AssemblyName UIAutomationClient
 Add-Type -AssemblyName UIAutomationTypes
 Add-Type -AssemblyName System.Windows.Forms
 Add-Type -AssemblyName System.Drawing
-Add-Type -TypeDefinition 'using System; using System.Runtime.InteropServices; public static class HbxDialogNative { [DllImport("user32.dll")] public static extern IntPtr SendMessage(IntPtr h, uint m, IntPtr w, IntPtr l); [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h); }'
+Add-Type -TypeDefinition 'using System; using System.Runtime.InteropServices; public static class HbxDialogNative { [DllImport("user32.dll")] public static extern IntPtr SendMessage(IntPtr h, uint m, IntPtr w, IntPtr l); [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h); [DllImport("user32.dll")] public static extern IntPtr GetWindow(IntPtr h, uint command); }'
 New-Item -ItemType Directory -Force -Path $OutputDirectory | Out-Null
 function Save-WindowScreenshot([string]$Path){
  [HbxDialogNative]::SetForegroundWindow([IntPtr]$window.Current.NativeWindowHandle) | Out-Null
@@ -25,10 +25,16 @@ function Save-WindowScreenshot([string]$Path){
 }
 function Invoke-ControlById([string]$AutomationId){
  $condition=New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::AutomationIdProperty,$AutomationId)
- $control=$window.FindFirst([System.Windows.Automation.TreeScope]::Descendants,$condition)
- $pattern=$null
- if(!$control -or !$control.TryGetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern,[ref]$pattern)){throw "Control is not invokable: $AutomationId"}
- $pattern.Invoke()
+ $deadline=[DateTime]::UtcNow.AddSeconds(30)
+ $control=$null;$pattern=$null
+ while([DateTime]::UtcNow -lt $deadline){
+  $control=$window.FindFirst([System.Windows.Automation.TreeScope]::Descendants,$condition)
+  if($control -and $control.Current.IsEnabled -and $control.TryGetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern,[ref]$pattern)){
+   $pattern.Invoke();return
+  }
+  Start-Sleep -Milliseconds 100
+ }
+ throw "Control is not enabled or invokable: $AutomationId"
 }
 function Get-GridRowCount([string]$AutomationId){
  $condition=New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::AutomationIdProperty,$AutomationId)
@@ -98,6 +104,25 @@ function Set-SettingsFileDialogPath([string]$AutomationId,[string]$Path){
  $dialog=Get-SettingsFileDialog $AutomationId
  [HbxDialogNative]::SetForegroundWindow([IntPtr]$dialog.Current.NativeWindowHandle) | Out-Null
  Start-Sleep -Milliseconds 150
+ $fileNameCondition=New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::AutomationIdProperty,'1148')
+ $fileName=$dialog.FindFirst([System.Windows.Automation.TreeScope]::Descendants,$fileNameCondition)
+ $value=$null
+ if($fileName -and $fileName.TryGetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern,[ref]$value)){
+  $value.SetValue($Path)
+  $buttonCondition=New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ControlTypeProperty,[System.Windows.Automation.ControlType]::Button)
+  $buttons=$dialog.FindAll([System.Windows.Automation.TreeScope]::Descendants,$buttonCondition)
+  foreach($button in $buttons){
+   if($button.Current.AutomationId -ne '1' -and $button.Current.Name -notmatch '^(?i:open|buka|save|simpan)$'){continue}
+   $invoke=$null
+   if($button.TryGetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern,[ref]$invoke)){
+    $invoke.Invoke()
+    Start-Sleep -Milliseconds 300
+    return
+   }
+  }
+ }
+ # Fallback for a shell dialog variant that does not expose the standard
+ # filename edit (AutomationId 1148) and accept button (AutomationId 1).
  [System.Windows.Forms.SendKeys]::SendWait('%n')
  [System.Windows.Forms.SendKeys]::SendWait('^a')
  [System.Windows.Forms.SendKeys]::SendWait($Path)
@@ -107,29 +132,58 @@ function Cancel-SettingsFileDialog([string]$AutomationId){
  Invoke-ControlById $AutomationId
  $dialog=Get-SettingsFileDialog $AutomationId
  [HbxDialogNative]::SetForegroundWindow([IntPtr]$dialog.Current.NativeWindowHandle) | Out-Null
+ Start-Sleep -Milliseconds 150
+ $buttonCondition=New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ControlTypeProperty,[System.Windows.Automation.ControlType]::Button)
+ $buttons=$dialog.FindAll([System.Windows.Automation.TreeScope]::Descendants,$buttonCondition)
+ foreach($button in $buttons){
+  if($button.Current.AutomationId -ne '2' -and $button.Current.Name -notmatch '^(?i:cancel|batal)$'){continue}
+  $invoke=$null
+  if($button.TryGetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern,[ref]$invoke)){
+   $invoke.Invoke()
+   Start-Sleep -Milliseconds 300
+   return
+  }
+ }
  [System.Windows.Forms.SendKeys]::SendWait('{ESC}')
  Start-Sleep -Milliseconds 300
 }
 function Invoke-SettingsConfirmation([bool]$Accept){
- $expected=if($Accept){@('yes','ya')}else{@('no','tidak')}
- $automationId=if($Accept){'6'}else{'7'}
- $windowCondition=New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ControlTypeProperty,[System.Windows.Automation.ControlType]::Window)
- $buttonCondition=New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::AutomationIdProperty,$automationId)
+ $automationId=if($Accept){6}else{7}
+ $mainHandle=[IntPtr]$window.Current.NativeWindowHandle
  $deadline=[DateTime]::UtcNow.AddSeconds(10)
  while([DateTime]::UtcNow -lt $deadline){
-  $dialogs=$window.FindAll([System.Windows.Automation.TreeScope]::Descendants,$windowCondition)
+  # A WPF MessageBox is a separate top-level window. Prefer its actual UIA
+  # button so the smoke test proves the intended decision, not just that a
+  # WM_COMMAND happened to reach an owned popup.
+  $dialogs=$root.FindAll([System.Windows.Automation.TreeScope]::Children,$pidCondition)
   foreach($dialog in $dialogs){
-   $button=$dialog.FindFirst([System.Windows.Automation.TreeScope]::Descendants,$buttonCondition)
-   if($button -and $expected -contains $button.Current.Name.Trim().ToLowerInvariant()){
-    $handle=[IntPtr]$dialog.Current.NativeWindowHandle
-    if($handle -eq [IntPtr]::Zero){throw 'Settings confirmation dialog has no native handle.'}
-    [HbxDialogNative]::SendMessage($handle,0x0111,[IntPtr][int]$automationId,[IntPtr]::Zero) | Out-Null
-    return
+   if($dialog.Current.NativeWindowHandle -eq 0 -or [IntPtr]$dialog.Current.NativeWindowHandle -eq $mainHandle){continue}
+   $buttonCondition=New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ControlTypeProperty,[System.Windows.Automation.ControlType]::Button)
+   $buttons=$dialog.FindAll([System.Windows.Automation.TreeScope]::Descendants,$buttonCondition)
+   foreach($button in $buttons){
+    $matches=if($Accept){$button.Current.Name -match '^(?i:yes|ya)$'}else{$button.Current.Name -match '^(?i:no|tidak)$'}
+    if(!$matches){continue}
+    $invoke=$null
+    if($button.TryGetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern,[ref]$invoke)){
+     $invoke.Invoke()
+     Start-Sleep -Milliseconds 250
+     return
+    }
    }
+  }
+  # Native fallback for MessageBox implementations that do not expose their
+  # buttons through UIA. GW_ENABLEDPOPUP is valid only after it differs from
+  # the application window.
+  $handle=[HbxDialogNative]::GetWindow($mainHandle,6)
+  if($handle -ne [IntPtr]::Zero -and $handle -ne $mainHandle){
+   [HbxDialogNative]::SendMessage($handle,0x0111,[IntPtr]$automationId,[IntPtr]::Zero) | Out-Null
+   Start-Sleep -Milliseconds 250
+   $remaining=[HbxDialogNative]::GetWindow($mainHandle,6)
+   if($remaining -eq [IntPtr]::Zero -or $remaining -eq $mainHandle){return}
   }
   Start-Sleep -Milliseconds 100
  }
- throw 'Settings confirmation dialog button was not found.'
+ throw "Settings confirmation dialog did not accept the requested decision: $Accept"
 }
 $p=Start-Process -FilePath $Executable -ArgumentList @('--data-dir',('"'+$DataDirectory+'"')) -PassThru
 $root=[System.Windows.Automation.AutomationElement]::RootElement
@@ -169,14 +223,23 @@ try{$fileAnalysisRng.GetBytes($fileAnalysisBytes)}finally{$fileAnalysisRng.Dispo
 [IO.File]::WriteAllBytes((Join-Path $fileAnalysisFixture 'duplicate-b.bin'),$fileAnalysisBytes)
 foreach($route in $routes){
  $page=$route.name
- $search.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).SetValue($page)
- Start-Sleep -Milliseconds 100
+ $searchReady=$false;$searchDeadline=[DateTime]::UtcNow.AddSeconds(60)
+ while(!$searchReady -and [DateTime]::UtcNow -lt $searchDeadline){
+  try{$search.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).SetValue($page);$searchReady=$true}
+  catch [System.Windows.Automation.ElementNotEnabledException]{Start-Sleep -Milliseconds 100}
+ }
+ if(!$searchReady){throw "Navigation search remained disabled before route: $page"}
  $condition=New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty,$page)
- $all=$window.FindAll([System.Windows.Automation.TreeScope]::Descendants,$condition)
- $selected=$false
- foreach($item in $all){
-  $pattern=$null
-  if($item.TryGetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern,[ref]$pattern)){$pattern.Select();$selected=$true;break}
+ $selected=$false;$selectionDeadline=[DateTime]::UtcNow.AddSeconds(30)
+ while(!$selected -and [DateTime]::UtcNow -lt $selectionDeadline){
+  $all=$window.FindAll([System.Windows.Automation.TreeScope]::Descendants,$condition)
+  foreach($item in $all){
+   $pattern=$null
+   if($item.TryGetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern,[ref]$pattern)){
+    try{$pattern.Select();$selected=$true;break}catch [System.Windows.Automation.ElementNotEnabledException]{}
+   }
+  }
+  if(!$selected){Start-Sleep -Milliseconds 100}
  }
  $results += [pscustomobject]@{Page=$page;Selected=$selected}
  if(!$selected){throw "Navigation failed: $page"}
@@ -184,6 +247,27 @@ foreach($route in $routes){
  $titleCondition=New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::AutomationIdProperty,'CurrentPageTitle')
  $pageTitle=$window.FindFirst([System.Windows.Automation.TreeScope]::Descendants,$titleCondition)
  if(!$pageTitle -or $pageTitle.Current.Name -ne $page){throw "Route selection did not load the expected page: $page"}
+ if($page -eq 'Activity & Notifications'){
+  $gridCondition=New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::AutomationIdProperty,'ActivityHistoryGrid')
+  if(!$window.FindFirst([System.Windows.Automation.TreeScope]::Descendants,$gridCondition)){throw 'Action activity grid is unavailable.'}
+  Set-ValueById 'NotificationSearch' 'HBX-TEST'
+  Invoke-ControlById 'RefreshActivityButton'
+  $restartCondition=New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::AutomationIdProperty,'PendingRestartSummary')
+  $restart=$window.FindFirst([System.Windows.Automation.TreeScope]::Descendants,$restartCondition)
+  if(!$restart){throw 'Pending restart observation is unavailable.'}
+  $noticeDeadline=[DateTime]::UtcNow.AddSeconds(20)
+  while((Get-GridRowCount 'SystemNoticesGrid') -lt 1 -and [DateTime]::UtcNow -lt $noticeDeadline){Start-Sleep -Milliseconds 100}
+  if((Get-GridRowCount 'SystemNoticesGrid') -lt 1){throw 'System notices provider did not return its scope or availability observation.'}
+  $notificationRows=Get-GridRowCount 'NotificationHistoryGrid'
+  if($notificationRows -gt 0){
+   $notificationGrid=$window.FindFirst([System.Windows.Automation.TreeScope]::Descendants,$gridCondition)
+   if(!$notificationGrid -or !(Select-FirstGridRow $notificationGrid)){throw 'Notification history row could not be selected.'}
+   Invoke-ControlById 'MarkNotificationRead'
+  }
+  $markAllCondition=New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::AutomationIdProperty,'MarkAllNotificationsRead')
+  $markAllControl=$window.FindFirst([System.Windows.Automation.TreeScope]::Descendants,$markAllCondition)
+  if($markAllControl -and $markAllControl.Current.IsEnabled){Invoke-ControlById 'MarkAllNotificationsRead'}
+ }
  if($page -eq 'DNS & Latency'){
   $hostCondition=New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::AutomationIdProperty,'NetworkTestHost')
   $hostControl=$window.FindFirst([System.Windows.Automation.TreeScope]::Descendants,$hostCondition)
@@ -199,6 +283,15 @@ foreach($route in $routes){
    if($resolved){break};Start-Sleep -Milliseconds 100
   }
   if(!$resolved){throw 'DNS command did not report a successful localhost resolution.'}
+ }
+ if($page -eq 'HyperBoost Score'){
+  Invoke-ControlById 'ScanButton'
+  $deadline=[DateTime]::UtcNow.AddSeconds(20);$scoreRows=0
+  while([DateTime]::UtcNow -lt $deadline){
+   $scoreRows=Get-GridRowCount 'ObservationFacts'
+   if($scoreRows -ge 5){break};Start-Sleep -Milliseconds 100
+  }
+  if($scoreRows -lt 5){throw "HyperBoost Score did not render its measured score and methodology rows: rows=$scoreRows"}
  }
  if($page -eq 'Duplicate & Large Files'){
   $rootCondition=New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::AutomationIdProperty,'FileAnalysisRoot')
@@ -236,6 +329,11 @@ foreach($route in $routes){
   while([DateTime]::UtcNow -lt $deadline){$rgbRows=Get-GridRowCount 'ObservationFacts';if($rgbRows -gt 0){break};Start-Sleep -Milliseconds 150}
   if($rgbRows -le 0){throw 'RGB Software Detector returned no visible observation or explicit no-match result.'}
  }
+ if($page -eq 'MSI Safe Optimizer'){
+  Invoke-ControlById 'ScanButton';$deadline=[DateTime]::UtcNow.AddSeconds(30);$msiRows=0
+  while([DateTime]::UtcNow -lt $deadline){$msiRows=Get-GridRowCount 'ObservationFacts';if($msiRows -gt 0){break};Start-Sleep -Milliseconds 150}
+  if($msiRows -le 0){throw 'MSI Safe Optimizer returned no safety policy or MSI observation.'}
+ }
  if($page -eq 'Overlay Conflict Detector'){
   Invoke-ControlById 'ScanButton';$deadline=[DateTime]::UtcNow.AddSeconds(30);$overlayRows=0
   while([DateTime]::UtcNow -lt $deadline){$overlayRows=Get-GridRowCount 'ObservationFacts';if($overlayRows -gt 0){break};Start-Sleep -Milliseconds 150}
@@ -263,6 +361,31 @@ foreach($route in $routes){
   while([DateTime]::UtcNow -lt $deadline){$fpsResult=$window.FindFirst([System.Windows.Automation.TreeScope]::Descendants,$fpsCondition);if($fpsResult){break};Start-Sleep -Milliseconds 150}
   if(!$fpsResult){throw 'Stutter Analyzer did not render calculated Average FPS.'}
  }
+ if($page -eq 'FPS & Frame Time'){
+  $inspectCondition=New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::AutomationIdProperty,'InspectFrameCaptureButton')
+  $inspectControl=$window.FindFirst([System.Windows.Automation.TreeScope]::Descendants,$inspectCondition)
+  if($inspectControl -and $inspectControl.Current.IsEnabled){
+   Invoke-ControlById 'InspectFrameCaptureButton'
+   $deadline=[DateTime]::UtcNow.AddSeconds(20);$fpsRows=0
+   while([DateTime]::UtcNow -lt $deadline){$fpsRows=Get-GridRowCount 'ObservationFacts';if($fpsRows -gt 0){break};Start-Sleep -Milliseconds 150}
+   if($fpsRows -le 0){throw 'FPS & Frame Time did not render PresentMon availability/provenance evidence.'}
+  }
+ }
+ if($page -in @('Advanced Tweaks','Hardware Tuner')){
+  Invoke-ControlById 'ScanButton';$deadline=[DateTime]::UtcNow.AddSeconds(30);$capRows=0
+  while([DateTime]::UtcNow -lt $deadline){$capRows=Get-GridRowCount 'ObservationFacts';if($capRows -gt 0){break};Start-Sleep -Milliseconds 150}
+  if($capRows -le 0){throw "$page dedicated capability report returned no visible evidence."}
+ }
+ if($page -eq 'Repair & Troubleshooting'){
+  Invoke-ControlById 'SfcVerifyOnlyButton';$deadline=[DateTime]::UtcNow.AddSeconds(30);$repairRows=0
+  while([DateTime]::UtcNow -lt $deadline){$repairRows=Get-GridRowCount 'ObservationFacts';if($repairRows -gt 0){break};Start-Sleep -Milliseconds 150}
+  if($repairRows -le 0){throw 'Repair SFC verification did not render output or PermissionRequired evidence.'}
+ }
+ if($page -eq 'Trust Center'){
+  Invoke-ControlById 'DetectExternalToolsButton';$deadline=[DateTime]::UtcNow.AddSeconds(25);$toolRows=0
+  while([DateTime]::UtcNow -lt $deadline){$toolRows=Get-GridRowCount 'ExternalToolsGrid';if($toolRows -gt 0){break};Start-Sleep -Milliseconds 150}
+  if($toolRows -lt 21){throw "Trust Center ExternalToolsGrid expected 21 allowlisted tools, observed $toolRows."}
+ }
  if($page -eq 'Research Mode'){
   Set-ValueById 'ResearchExperiment' 'UI smoke experiment';Set-ValueById 'ResearchWorkload' 'Fixed workload';Set-ValueById 'ResearchMetric' 'Average FPS';Set-ValueById 'ResearchValue' '100';Set-ValueById 'ResearchUnit' 'FPS'
   Invoke-ControlById 'SaveResearchTrialButton'
@@ -274,47 +397,40 @@ foreach($route in $routes){
   while([DateTime]::UtcNow -lt $deadline){$researchRows=Get-GridRowCount 'ObservationFacts';if($researchRows -gt 0){break};Start-Sleep -Milliseconds 150}
   if($researchRows -le 0){throw 'Research Mode did not render the saved variant summary.'}
  }
+ if($page -eq 'Scheduled Automation'){
+  Set-ValueById 'AutomationName' 'UI smoke scheduled scan';Set-ValueById 'AutomationInterval' '60';Set-ValueById 'AutomationCooldown' '60';Invoke-ControlById 'AddAutomationRuleButton'
+  $deadline=[DateTime]::UtcNow.AddSeconds(10);$ruleRows=0
+  while([DateTime]::UtcNow -lt $deadline){$ruleRows=Get-GridRowCount 'AutomationRulesGrid';if($ruleRows -gt 0){break};Start-Sleep -Milliseconds 100}
+  if($ruleRows -le 0){throw 'Scheduled Automation did not persist a paused rule.'}
+  Invoke-ControlById 'EnableAutomationRuleButton';Start-Sleep -Milliseconds 200;Invoke-ControlById 'EmergencyStopAutomationButton'
+ }
+ if($page -eq 'Update Center'){
+  Invoke-ControlById 'InspectCurrentPackageButton';$deadline=[DateTime]::UtcNow.AddSeconds(30);$hashResult=$null
+  $hashCondition=New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty,'SHA-256')
+  while([DateTime]::UtcNow -lt $deadline){$hashResult=$window.FindFirst([System.Windows.Automation.TreeScope]::Descendants,$hashCondition);if($hashResult){break};Start-Sleep -Milliseconds 150}
+  if(!$hashResult){throw 'Update Center did not render package SHA-256 evidence.'}
+ }
+ if($page -eq 'Plugin Manager'){
+  Invoke-ControlById 'ReviewPluginsButton';$deadline=[DateTime]::UtcNow.AddSeconds(20);$pluginRows=0
+  while([DateTime]::UtcNow -lt $deadline){$pluginRows=Get-GridRowCount 'ObservationFacts';if($pluginRows -gt 0){break};Start-Sleep -Milliseconds 150}
+  if($pluginRows -le 0){throw 'Plugin Manager did not render its fail-closed inventory result.'}
+ }
+ if($page -eq 'Network Profiles'){
+  Invoke-ControlById 'ScanButton';$deadline=[DateTime]::UtcNow.AddSeconds(30);$profileRows=0
+  while([DateTime]::UtcNow -lt $deadline){$profileRows=Get-GridRowCount 'ObservationFacts';if($profileRows -gt 0){break};Start-Sleep -Milliseconds 150}
+  if($profileRows -le 0){throw 'Network Profiles did not render its measured preview.'}
+ }
  if($page -in @('Windows Services','Scheduled Tasks')){
-  Invoke-ControlById 'ScanButton'
-  $statusCondition=New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::AutomationIdProperty,'OperationStatus')
-  $deadline=[DateTime]::UtcNow.AddSeconds(30)
-  $scanFinished=$false
-  while([DateTime]::UtcNow -lt $deadline){
-   $scanStatus=$window.FindFirst([System.Windows.Automation.TreeScope]::Descendants,$statusCondition)
-   if($scanStatus -and $scanStatus.Current.Name -like '*observasi terbaca.*'){$scanFinished=$true;break}
-   Start-Sleep -Milliseconds 150
-  }
-  if(!$scanFinished){throw "$page diagnostic scan did not finish."}
-  $filterCondition=New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::AutomationIdProperty,'ObservationFilter')
-  $deadline=[DateTime]::UtcNow.AddSeconds(30)
-  $filterControl=$null
-  while([DateTime]::UtcNow -lt $deadline){
-   $filterControl=$window.FindFirst([System.Windows.Automation.TreeScope]::Descendants,$filterCondition)
-   if($filterControl){break};Start-Sleep -Milliseconds 150
-  }
-  $filterPattern=$null
-  if(!$filterControl -or !$filterControl.TryGetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern,[ref]$filterPattern)){throw 'Observation filter is unavailable.'}
-  $term=if($page -eq 'Windows Services'){'Win32_Service'}else{'MSFT_ScheduledTask'}
-  $filterPattern.SetValue($term)
-  $deadline=[DateTime]::UtcNow.AddSeconds(30)
-  $rowCount=0
-  while([DateTime]::UtcNow -lt $deadline){
-   $rowCount=Get-GridRowCount 'ObservationFacts'
-   if($rowCount -gt 0){break};Start-Sleep -Milliseconds 150
-  }
-  if($rowCount -le 0){throw "$page scan/filter returned no visible inventory rows."}
-  $gridCondition=New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::AutomationIdProperty,'ObservationFacts')
-  $grid=$window.FindFirst([System.Windows.Automation.TreeScope]::Descendants,$gridCondition)
-  if(!$grid -or !(Select-FirstGridRow $grid)){throw "$page inventory rows could not be selected."}
-  $detailCondition=New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::AutomationIdProperty,'FactDetailsText')
-  $deadline=[DateTime]::UtcNow.AddSeconds(5)
-  $detail=$null
-  while([DateTime]::UtcNow -lt $deadline){
-   $detail=$window.FindFirst([System.Windows.Automation.TreeScope]::Descendants,$detailCondition)
-   if($detail -and $detail.Current.Name -like "*$term*"){break};Start-Sleep -Milliseconds 100
-  }
-  if(!$detail -or $detail.Current.Name -notlike "*$term*"){throw "$page selected item details were not rendered."}
-  $filterPattern.SetValue('')
+  $loadButton=if($page -eq 'Windows Services'){'LoadServicesDetailedButton'}else{'LoadScheduledTasksDetailedButton'}
+  $detailGrid=if($page -eq 'Windows Services'){'ServicesDetailedGrid'}else{'ScheduledTasksDetailedGrid'}
+  Invoke-ControlById $loadButton
+  $deadline=[DateTime]::UtcNow.AddSeconds(30);$detailRows=0
+  while([DateTime]::UtcNow -lt $deadline){$detailRows=Get-GridRowCount $detailGrid;if($detailRows -gt 0){break};Start-Sleep -Milliseconds 150}
+  if($detailRows -le 0){throw "$page dedicated inventory grid returned no rows."}
+  $detailCondition=New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::AutomationIdProperty,$detailGrid)
+  $detailControl=$window.FindFirst([System.Windows.Automation.TreeScope]::Descendants,$detailCondition)
+  if(!$detailControl -or !(Select-FirstGridRow $detailControl)){throw "$page inventory row could not be selected."}
+  Start-Sleep -Milliseconds 150
  }
  if($page -eq 'Test Center'){
   Invoke-ControlById 'RunSafeTestsButton'
@@ -345,6 +461,7 @@ foreach($route in $routes){
    if(!$control -or !$control.Current.IsEnabled -or !$control.TryGetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern,[ref]$invoke)){throw "Settings workflow control is unavailable: $id"}
   }
   $settingsFile=Join-Path $OutputDirectory 'settings-roundtrip.json'
+  if(Test-Path -LiteralPath $settingsFile){Remove-Item -LiteralPath $settingsFile -Force}
   Set-SettingsFileDialogPath 'ExportSettingsButton' $settingsFile
   $deadline=[DateTime]::UtcNow.AddSeconds(10)
   while([DateTime]::UtcNow -lt $deadline -and !(Test-Path -LiteralPath $settingsFile)){Start-Sleep -Milliseconds 100}

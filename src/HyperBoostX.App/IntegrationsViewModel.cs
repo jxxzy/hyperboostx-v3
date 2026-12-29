@@ -1,6 +1,9 @@
 using System.Collections.ObjectModel;
+using System.ComponentModel;
+using System.Windows.Data;
 using System.Windows.Input;
 using HyperBoostX.Core;
+using HyperBoostX.Windows;
 
 namespace HyperBoostX.App;
 
@@ -12,6 +15,30 @@ public sealed partial class ShellViewModel
     public ObservableCollection<string> AiModels {get;}=[];
     public ObservableCollection<ActionInfo> AiSuggestedActions {get;}=[];
     public ObservableCollection<NotificationEvent> NotificationHistory {get;}=[];
+    public ObservableCollection<Change> ActivityChanges {get;}=[];
+    public ObservableCollection<Fact> SystemNotices {get;}=[];
+    private string _pendingRestartSummary="Refresh to inspect CBS and Windows Update restart indicators.";
+    public string PendingRestartSummary{get=>_pendingRestartSummary;private set{_pendingRestartSummary=value;Notify();}}
+    public int PendingRecoveryCount=>ActivityChanges.Count(item=>item.NeedsRecovery);
+    public ICollectionView NotificationHistoryView {get;private set;}=null!;
+    private NotificationEvent? _selectedNotification;
+    private string _notificationSearch="";
+    private bool _unreadNotificationsOnly;
+    private string _notificationSeverity="All";
+    public IReadOnlyList<string> NotificationSeverities=>Notifications.Severities;
+    public NotificationEvent? SelectedNotification{get=>_selectedNotification;set{_selectedNotification=value;Notify();Notify(nameof(HasSelectedNotification));Notify(nameof(SelectedNotificationDetail));CommandManager.InvalidateRequerySuggested();}}
+    public string NotificationSearch{get=>_notificationSearch;set{_notificationSearch=value??"";Notify();NotificationHistoryView.Refresh();}}
+    public bool UnreadNotificationsOnly{get=>_unreadNotificationsOnly;set{_unreadNotificationsOnly=value;Notify();NotificationHistoryView.Refresh();}}
+    public string NotificationSeverity{get=>_notificationSeverity;set{_notificationSeverity=NotificationSeverities.Contains(value,StringComparer.OrdinalIgnoreCase)?NotificationSeverities.First(item=>string.Equals(item,value,StringComparison.OrdinalIgnoreCase)):"All";Notify();NotificationHistoryView.Refresh();}}
+    public int UnreadNotificationCount=>NotificationHistory.Count(item=>!item.IsRead);
+    public bool HasSelectedNotification=>SelectedNotification is not null;
+    public string SelectedNotificationDetail=>SelectedNotification is {} item
+        ?$"{item.Category} · {item.Code}\nSeverity: {item.Severity} · {item.CreatedAt.ToLocalTime():G}\nDelivery: {item.Delivery}\nEvent ID: {item.Id}\n{ReportExport.Redact(item.Detail)}"
+        :"";
+    private bool MatchesNotification(object item)=>item is NotificationEvent notification&&(!UnreadNotificationsOnly||!notification.IsRead)&&
+        (NotificationSeverity=="All"||string.Equals(notification.Severity,NotificationSeverity,StringComparison.OrdinalIgnoreCase))&&
+        (NotificationSearch.Length==0||notification.Category.Contains(NotificationSearch,StringComparison.OrdinalIgnoreCase)||
+         notification.Code.Contains(NotificationSearch,StringComparison.OrdinalIgnoreCase)||notification.Delivery.Contains(NotificationSearch,StringComparison.OrdinalIgnoreCase)||notification.Detail.Contains(NotificationSearch,StringComparison.OrdinalIgnoreCase));
     private string _aiEndpoint=NvidiaProvider.DefaultEndpoint.AbsoluteUri,_aiQuestion="Jelaskan temuan dan rekomendasi yang aman.",_aiResult="",_aiModelFilter="";
     private string? _selectedAiModel;
     private ActionInfo? _selectedAiAction;
@@ -67,8 +94,31 @@ public sealed partial class ShellViewModel
     public ICommand TestWebhookCommand{get;private set;}=null!;
     public ICommand ClearAiSecretCommand{get;private set;}=null!;
     public ICommand ClearWebhookCommand{get;private set;}=null!;
+    public ICommand MarkNotificationReadCommand{get;private set;}=null!;
+    public ICommand MarkAllNotificationsReadCommand{get;private set;}=null!;
+    public ICommand RefreshActivityCommand{get;private set;}=null!;
     private void InitializeIntegrations()
     {
+        RefreshActivityCommand=new Command(()=>Run(async token=>
+        {
+            RefreshActivityHistory();
+            var report=await Diagnostics.ScanPendingRestartAsync(token);
+            PendingRestartSummary=report.Facts.FirstOrDefault()?.Value??"Unavailable";
+            var notices=await Diagnostics.ScanSystemNoticesAsync(token);
+            SystemNotices.Clear();foreach(var fact in notices.Facts)SystemNotices.Add(fact);
+            Status=$"Activity refreshed: {ActivityChanges.Count} action(s), {UnreadNotificationCount} unread alert(s), {SystemNotices.Count} system notice observation(s).";
+        }),()=>!Busy&&IsNotifications);
+        NotificationHistoryView=CollectionViewSource.GetDefaultView(NotificationHistory);
+        NotificationHistoryView.Filter=MatchesNotification;
+        MarkNotificationReadCommand=new Command(()=>
+        {
+            if(SelectedNotification is not {} selected)return;
+            if(Runtime.Notifications.MarkRead(selected.Id)){RefreshNotifications();Status="Notification marked as read locally.";}
+        },()=>!Busy&&SelectedNotification is {IsRead:false});
+        MarkAllNotificationsReadCommand=new Command(()=>
+        {
+            var count=Runtime.Notifications.MarkAllRead();RefreshNotifications();Status=$"{count} notification(s) marked as read locally.";
+        },()=>!Busy&&UnreadNotificationCount>0);
         _aiEndpoint=Runtime.Journal.GetSetting("ai-endpoint",NvidiaProvider.DefaultEndpoint.AbsoluteUri);
         DiscoverModelsCommand=new Command(()=>Run(async t=>
         {
@@ -120,7 +170,18 @@ public sealed partial class ShellViewModel
     {
         AiResult=advice.Source+"\n\n"+advice.Explanation;AiSuggestedActions.Clear();foreach(var action in Runtime.Engine.Actions.Where(a=>advice.ActionIds.Contains(a.Id)))AiSuggestedActions.Add(action);SelectedAiAction=AiSuggestedActions.FirstOrDefault();
     }
-    private void RefreshNotifications(){NotificationHistory.Clear();foreach(var item in Runtime.Notifications.History)NotificationHistory.Add(item);Notify(nameof(WebhookEnabled));Notify(nameof(IntegrationCredentialStatus));}
+    private void RefreshNotifications()
+    {
+        var selectedId=SelectedNotification?.Id;
+        NotificationHistory.Clear();foreach(var item in Runtime.Notifications.History)NotificationHistory.Add(item);
+        SelectedNotification=NotificationHistory.FirstOrDefault(item=>item.Id==selectedId);
+        NotificationHistoryView.Refresh();Notify(nameof(UnreadNotificationCount));Notify(nameof(WebhookEnabled));Notify(nameof(IntegrationCredentialStatus));CommandManager.InvalidateRequerySuggested();
+    }
+    private void RefreshActivityHistory()
+    {
+        ActivityChanges.Clear();foreach(var change in Runtime.Journal.History(50))ActivityChanges.Add(change);
+        Notify(nameof(PendingRecoveryCount));
+    }
     private async Task RecordOperationFailure(Exception error)
     {
         try{using var timeout=new CancellationTokenSource(TimeSpan.FromSeconds(15));var match=System.Text.RegularExpressions.Regex.Match(error.Message,@"HBX-[A-Z]+-\d+");await Runtime.Notifications.ReportAsync("OperationFailure",match.Success?match.Value:error.GetType().Name,false,timeout.Token);}

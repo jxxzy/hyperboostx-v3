@@ -43,4 +43,27 @@ public static class LocalBenchmarks
         }
         finally{SafePaths.Local(path);if(File.Exists(path))File.Delete(path);}
     }
+    public static Task<DiagnosticReport> MemoryAsync(CancellationToken token)=>Task.Run(()=>
+    {
+        const int size=32*1024*1024;
+        var source=new byte[size];var destination=new byte[size];
+        RandomNumberGenerator.Fill(source);
+        Buffer.BlockCopy(source,0,destination,0,size);
+        var watch=Stopwatch.StartNew();long bytes=0;long checksum=0;
+        while(watch.Elapsed<TimeSpan.FromSeconds(2))
+        {
+            token.ThrowIfCancellationRequested();
+            Buffer.BlockCopy(source,0,destination,0,size);
+            bytes+=size;checksum^=destination[(int)(bytes%size)];
+        }
+        watch.Stop();
+        var mibPerSec=bytes/1048576d/watch.Elapsed.TotalSeconds;
+        return new DiagnosticReport("Memory benchmark",DateTimeOffset.UtcNow,
+            [new("Method","HBX-MEM-1: single-thread 32 MiB sequential Buffer.BlockCopy throughput loop for >=2 seconds.","Benchmark method"),
+             new("Copy throughput",$"{mibPerSec:F1} MiB/s","Stopwatch + copied bytes","Measured"),
+             new("Elapsed",$"{watch.Elapsed.TotalSeconds:F3} seconds","Stopwatch","Measured"),
+             new("Data copied",bytes.ToString(),"Byte counter","Measured"),
+             new("Verification checksum",checksum.ToString(),"Work result"),
+             new("Comparison limits","Reflects single-thread user-space memory copy throughput under current CPU/RAM frequency and background load; not a full multi-channel hardware memory benchmark.","Methodology")],[]);
+    },token);
 }

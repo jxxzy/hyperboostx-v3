@@ -5,8 +5,24 @@ namespace HyperBoostX.Core;
 
 public sealed class SafetyGuard(Func<string?> environmentBlock)
 {
-    private static readonly string[] Protected = ["defender","security","antivirus","firewall","vanguard","vgc","vgtray","battleye","easyanticheat","faceit","gameguard","nvidia","radeon","realtek","intel","audio","driver","armoury","msi","corsair","icue","tryx","kanali","trcc","him os","usb_lcd","usblcd","synaptics","touchpad"];
+    private static readonly string[] Protected = ["defender","security","antivirus","firewall","vanguard","vgc","vgtray","battleye","easyanticheat","faceit","gameguard","nvidia","radeon","realtek","intel","audio","driver","armoury","msi","corsair","icue","tryx","kanali","trcc","him os","usb_lcd","usblcd","synaptics","touchpad","nzxt","cam","l-connect","thermaltake","aida64","hwinfo"];
+    private static readonly string[] ProtectedSystemProcesses = ["system","idle","registry","smss","csrss","wininit","services","lsass","lsaiso","winlogon","dwm","svchost","fontdrvhost","memory compression","msmpeng","nissrv","securityhealthservice","securityhealthsystray","audiodg","explorer","sihost","taskhostw","ctfmon","conhost","spoolsv","searchindexer","hyperboostx","hyperboostx.worker"];
     public static bool ProtectedStartup(string name, string command) => Protected.Any(x => (name + " " + command).Contains(x,StringComparison.OrdinalIgnoreCase));
+    public static bool ProtectedProcess(string processName, string? executablePath = null)
+    {
+        if (string.IsNullOrWhiteSpace(processName)) return true;
+        var clean = Path.GetFileNameWithoutExtension(processName).Trim();
+        if (ProtectedSystemProcesses.Any(x => string.Equals(clean, x, StringComparison.OrdinalIgnoreCase))) return true;
+        var combined = clean + " " + (executablePath ?? "");
+        if (Protected.Any(x => combined.Contains(x, StringComparison.OrdinalIgnoreCase))) return true;
+        if (!string.IsNullOrWhiteSpace(executablePath))
+        {
+            var winDir = Environment.GetFolderPath(Environment.SpecialFolder.Windows);
+            if (!string.IsNullOrWhiteSpace(winDir) && executablePath.StartsWith(winDir, StringComparison.OrdinalIgnoreCase))
+                return true;
+        }
+        return false;
+    }
     public void Check(ISystemAction action, string target, bool rollback = false)
     {
         action.Validate(target);
@@ -14,6 +30,9 @@ public sealed class SafetyGuard(Func<string?> environmentBlock)
         if (!action.Info.Reversible) throw new HbxException("HBX-SAFE-0001: This engine requires a verified recovery strategy.");
     }
 }
+
+public sealed record BatchApplyResult(string SessionId, bool AllVerified, bool Compensated, IReadOnlyList<Change> Changes, string Summary);
+public sealed record BatchRollbackResult(string SessionId, int RolledBack, int Conflicts, int Failed, IReadOnlyList<Change> Changes, string Summary);
 
 public sealed class ActionEngine
 {
@@ -128,5 +147,51 @@ public sealed class ActionEngine
     {
         var c=_journal.Find(id);if(c.Owner!=_owner)throw new HbxException("HBX-RESTORE-0004: Owner mismatch.");
         var action=Get(c.ActionId);return await action.ReadAsync(c.Target,token);
+    }
+    public async Task<BatchApplyResult> ApplyBatchAsync(IReadOnlyList<Preview> previews,bool consent,string? session,CancellationToken token)
+    {
+        if(!consent)throw new HbxException("HBX-ACTION-0002: Explicit approval is required.");
+        if(previews is null||previews.Count==0)throw new HbxException("HBX-ACTION-0005: At least one previewed action is required.");
+        if(previews.Count>32)throw new HbxException("HBX-ACTION-0006: Batch size exceeds the 32-action limit.");
+        var sessionId=string.IsNullOrWhiteSpace(session)?Guid.NewGuid().ToString("N"):session;
+        var applied=new List<Change>();var failed=false;var compensated=false;string? failureReason=null;
+        foreach(var preview in previews)
+        {
+            try
+            {
+                var change=await ApplyAsync(preview.Token,true,sessionId,token);
+                applied.Add(change);
+                if(change.Status is not ("Verified" or "AlreadyDesiredState"))
+                {failed=true;failureReason=change.Message;break;}
+            }
+            catch(Exception exception)
+            {
+                failed=true;failureReason=exception.Message;break;
+            }
+        }
+        if(failed)
+        {
+            var rollback=await RollbackSessionAsync(sessionId,true,CancellationToken.None);
+            compensated=rollback.Failed==0&&rollback.Conflicts==0;
+            return new(sessionId,false,compensated,applied,$"Batch failed ({failureReason}); {(compensated?$"rolled back {rollback.RolledBack} applied change(s).":$"compensation incomplete: {rollback.Summary}")}");
+        }
+        var verified=applied.Count(c=>c.Status=="Verified");var unchanged=applied.Count(c=>c.Status=="AlreadyDesiredState");
+        return new(sessionId,true,false,applied,$"Batch complete: {verified} verified, {unchanged} already in desired state. Session {sessionId}.");
+    }
+    public async Task<BatchRollbackResult> RollbackSessionAsync(string sessionId,bool consent,CancellationToken token)
+    {
+        if(!consent)throw new HbxException("HBX-RESTORE-0003: Restore requires explicit approval.");
+        if(string.IsNullOrWhiteSpace(sessionId))throw new HbxException("HBX-RESTORE-0006: Session identifier is required.");
+        var targets=_journal.History(10000).Where(c=>string.Equals(c.Session,sessionId,StringComparison.Ordinal)&&c.Recoverable).OrderByDescending(c=>c.StartedAt).ToArray();
+        var results=new List<Change>();int rolledBack=0,conflicts=0,failed=0;
+        foreach(var item in targets)
+        {
+            var result=await RollbackAsync(item.Id,true,token);
+            results.Add(result);
+            if(result.Status=="RolledBack")rolledBack++;
+            else if(result.Status=="ConflictDetected")conflicts++;
+            else failed++;
+        }
+        return new(sessionId,rolledBack,conflicts,failed,results,$"Session rollback: {rolledBack} restored, {conflicts} conflict(s), {failed} failed.");
     }
 }

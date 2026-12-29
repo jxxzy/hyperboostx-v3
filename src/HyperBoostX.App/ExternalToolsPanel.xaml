@@ -1,0 +1,45 @@
+<UserControl x:Class="HyperBoostX.App.ExternalToolsPanel" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+ <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="16" Margin="0,0,0,16">
+  <StackPanel>
+   <TextBlock Text="{Binding Localization[ExternalToolsTitle]}" FontSize="18" FontWeight="SemiBold"/>
+   <TextBlock Text="{Binding Localization[ExternalToolsIntro]}" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,5,0,10"/>
+   <WrapPanel>
+    <Button Content="{Binding Localization[DetectExternalTools]}" Command="{Binding DetectExternalToolsCommand}" Background="{DynamicResource AccentBrush}" Foreground="{DynamicResource AccentForegroundBrush}" BorderBrush="{DynamicResource AccentBrush}" AutomationProperties.AutomationId="DetectExternalToolsButton"/>
+    <Button Content="{Binding Localization[ImportExternalEvidence]}" Command="{Binding ImportExternalEvidenceCommand}" AutomationProperties.AutomationId="ImportExternalEvidenceButton"/>
+    <Button Content="{Binding Localization[OpenOfficialWebsite]}" Command="{Binding OpenExternalToolWebsiteCommand}" AutomationProperties.AutomationId="OpenExternalToolWebsiteButton"/>
+    <Button Content="{Binding Localization[OpenExternalApp]}" Command="{Binding OpenExternalToolAppCommand}" AutomationProperties.AutomationId="OpenExternalToolAppButton"/>
+    <Button Content="{Binding Localization[RemoveIntegration]}" Command="{Binding RemoveExternalToolCommand}" AutomationProperties.AutomationId="RemoveExternalToolButton"/>
+    <Button Content="{Binding Localization[RestoreIntegrations]}" Command="{Binding RestoreRemovedExternalToolsCommand}" AutomationProperties.AutomationId="RestoreExternalToolsButton"/>
+   </WrapPanel>
+   <DataGrid ItemsSource="{Binding ExternalTools}" SelectedItem="{Binding SelectedExternalTool,Mode=TwoWay}" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False" Height="270" Margin="0,10,0,0" AutomationProperties.Name="{Binding Localization[ExternalToolsTitle]}" AutomationProperties.AutomationId="ExternalToolsGrid">
+    <DataGrid.Columns>
+     <DataGridTextColumn Header="Tool" Binding="{Binding Name}" Width="165"/>
+     <DataGridTextColumn Header="Publisher" Binding="{Binding Publisher}" Width="135"/>
+     <DataGridTextColumn Header="Status" Binding="{Binding Status}" Width="115"/>
+     <DataGridTextColumn Header="Version" Binding="{Binding Version}" Width="90"/>
+     <DataGridTextColumn Header="Capabilities" Binding="{Binding CapabilitiesDisplay}" Width="170"/>
+     <DataGridTextColumn Header="Formats" Binding="{Binding SupportedFormatsDisplay}" Width="105"/>
+     <DataGridTextColumn Header="Path" Binding="{Binding DetectedPath}" Width="*"/>
+    </DataGrid.Columns>
+   </DataGrid>
+   <Border Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="12" Margin="0,10,0,0">
+    <StackPanel>
+     <TextBlock Text="{Binding SelectedExternalToolDetail}" TextWrapping="Wrap" Foreground="{DynamicResource TextBrush}" FontSize="12" AutomationProperties.AutomationId="SelectedExternalToolDetail"/>
+     <TextBlock Margin="0,6,0,0" TextWrapping="Wrap" FontSize="11" Foreground="{DynamicResource MutedBrush}"><Run Text="{Binding Localization[PrivacyInfo],Mode=OneWay}" FontWeight="Bold"/><Run Text=": "/><Run Text="{Binding SelectedExternalToolPrivacy,Mode=OneWay}"/></TextBlock>
+     <TextBlock Margin="0,3,0,0" TextWrapping="Wrap" FontSize="11" Foreground="{DynamicResource MutedBrush}"><Run Text="{Binding Localization[LicenseInfo],Mode=OneWay}" FontWeight="Bold"/><Run Text=": "/><Run Text="{Binding SelectedExternalToolLicense,Mode=OneWay}"/></TextBlock>
+     <TextBlock Margin="0,3,0,0" TextWrapping="Wrap" FontSize="11" Foreground="{DynamicResource MutedBrush}"><Run Text="{Binding Localization[NativeFallback],Mode=OneWay}" FontWeight="Bold"/><Run Text=": "/><Run Text="{Binding SelectedExternalToolFallback,Mode=OneWay}"/></TextBlock>
+    </StackPanel>
+   </Border>
+   <Border Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="12" Margin="0,10,0,0">
+    <StackPanel>
+     <TextBlock Text="{Binding Localization[CompareExternalEvidence]}" FontWeight="SemiBold" FontSize="12" Margin="0,0,0,6"/>
+     <WrapPanel>
+      <ComboBox ItemsSource="{Binding ImportedExternalReports}" SelectedItem="{Binding CompareEvidenceFirst}" DisplayMemberPath="DisplayName" Width="260" AutomationProperties.Name="Evidence report A" AutomationProperties.AutomationId="CompareEvidenceFirst"/>
+      <ComboBox ItemsSource="{Binding ImportedExternalReports}" SelectedItem="{Binding CompareEvidenceSecond}" DisplayMemberPath="DisplayName" Width="260" AutomationProperties.Name="Evidence report B" AutomationProperties.AutomationId="CompareEvidenceSecond"/>
+      <Button Content="{Binding Localization[CompareReports]}" Command="{Binding CompareExternalReportsCommand}" AutomationProperties.AutomationId="CompareExternalEvidenceButton"/>
+     </WrapPanel>
+    </StackPanel>
+   </Border>
+  </StackPanel>
+ </Border>
+</UserControl>

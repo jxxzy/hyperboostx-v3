@@ -12,6 +12,30 @@ namespace HyperBoostX.Tests;
 
 public sealed class IntegrationProviderTests:IDisposable
 {
+    [Fact]public void HealthScoreUsesOnlyAvailableMeasuredComponents()
+    {
+        var sample=new TelemetrySample(DateTimeOffset.UnixEpoch,20,1000,250,null,null,1000,"fixture") {CpuAvailability=MeasurementAvailability.Available,NetworkAvailability=MeasurementAvailability.Unavailable};var result=SystemHealthScore.Calculate(sample);
+        Assert.Equal(52.5,result.Score,1);Assert.Equal(2,result.AvailableComponents);Assert.Contains(result.Facts,f=>f.Name=="HyperBoost Score"&&f.Availability=="Limited");Assert.Contains(result.Facts,f=>f.Name=="Network component"&&f.Value=="Not scored");
+    }
+    [Fact]public void HealthScoreReportsFullCoverageWithoutInventingWeights()
+    {
+        var sample=new TelemetrySample(DateTimeOffset.UnixEpoch,10,1000,500,1,1,1000,"fixture") {CpuAvailability=MeasurementAvailability.Available,NetworkAvailability=MeasurementAvailability.Available};var result=SystemHealthScore.Calculate(sample);
+        Assert.Equal(80,result.Score,1);Assert.Equal(3,result.AvailableComponents);Assert.Empty(result.Findings);Assert.Contains(result.Facts,f=>f.Name=="Method"&&f.Source=="HBX-HEALTH-SCORE-2");
+    }
+    [Fact]public void HealthScoreIncludesAllSixDocumentedComponentsWhenEvidenceExists()
+    {
+        var sample=new TelemetrySample(DateTimeOffset.UnixEpoch,10,1000,250,1,1,1000,"fixture") {CpuAvailability=MeasurementAvailability.Available,NetworkAvailability=MeasurementAvailability.Available};
+        var result=SystemHealthScore.Calculate(sample,new HealthScoreEvidence(100,"gpu",80,"storage",90,"reliability"));
+        Assert.Equal(6,result.TotalComponents);Assert.Equal(6,result.AvailableComponents);Assert.Contains(result.Facts,f=>f.Name=="HyperBoost Score"&&f.Availability=="Available");Assert.Contains(result.Facts,f=>f.Name=="Method"&&f.Source=="HBX-HEALTH-SCORE-2");
+    }
+    [Fact]public async Task HealthScoreMeasurementPublishesSixComponentCoverageWithoutInventedValues()
+    {
+        var report=await SystemHealthScore.MeasureAsync(CancellationToken.None);
+        Assert.Contains(report.Facts,f=>f.Name=="HyperBoost Score"&&f.Source.Contains("/6 available components",StringComparison.Ordinal));
+        Assert.Contains(report.Facts,f=>f.Name=="GPU component");Assert.Contains(report.Facts,f=>f.Name=="Storage component");Assert.Contains(report.Facts,f=>f.Name=="Reliability component");
+        Assert.All(report.Facts.Where(f=>f.Name.EndsWith("component",StringComparison.Ordinal)),fact=>Assert.Contains(fact.Availability,new[]{"Available","Limited","Unavailable"}));
+    }
+
     private readonly string _root=Path.Combine(Path.GetTempPath(),"HyperBoostX-tests",Guid.NewGuid().ToString("N"));
     public IntegrationProviderTests()=>Directory.CreateDirectory(_root);
     private DocumentStore Store=>new(new Journal(_root,new WindowsProtector()),new WindowsProtector());
@@ -81,9 +105,35 @@ public sealed class IntegrationProviderTests:IDisposable
     {
         var report=await InstalledApplicationDetection.ScanAsync(default);
         Assert.Equal("App Load Optimizer",report.Center);Assert.NotEmpty(report.Facts);
-        var coverage=Assert.Single(report.Facts,fact=>fact.Name=="Inventory coverage");Assert.Contains("records",coverage.Value,StringComparison.OrdinalIgnoreCase);
+        var coverage=Assert.Single(report.Facts,fact=>fact.Name=="Inventory coverage");Assert.Contains("MSIX",coverage.Value,StringComparison.OrdinalIgnoreCase);
+        Assert.Contains(report.Facts,fact=>fact.Name.StartsWith("MSIX package:",StringComparison.Ordinal)||fact.Name=="MSIX application inventory");
         Assert.True(report.Facts.Count<=2001);Assert.All(report.Facts,fact=>Assert.Contains(fact.Availability,new[]{"Available","Unavailable"}));
     }
+    [Fact]public async Task ReleasePackageInspectionHashesAndTrustChecksWithoutExecutingTheCandidate()
+    {
+        var candidate=Path.Combine(_root,"candidate.exe");File.Copy(Path.Combine(Environment.SystemDirectory,"where.exe"),candidate);var before=File.GetLastWriteTimeUtc(candidate);
+        var report=await ReleasePackageInspection.InspectAsync(candidate,new Version(3,0),default);
+        Assert.Equal("Update Center",report.Center);Assert.Equal(Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(File.ReadAllBytes(candidate))),report.Facts.Single(f=>f.Name=="SHA-256").Value);Assert.Contains(report.Facts,f=>f.Name=="Authenticode trust");Assert.Contains(report.Facts,f=>f.Name=="Execution policy"&&f.Value.Contains("did not execute",StringComparison.Ordinal));Assert.Equal(before,File.GetLastWriteTimeUtc(candidate));
+    }
+    [Theory][InlineData("")][InlineData("relative.exe")][InlineData(@"\\server\share\candidate.exe")][InlineData(@"C:\missing-candidate.exe")]
+    public void ReleasePackageInspectionRejectsUnsafePaths(string path)=>Assert.ThrowsAny<Exception>(()=>ReleasePackageInspection.ValidatePath(path));
+
+    [Fact]public async Task PluginManifestInspectionValidatesHashPermissionsCompatibilityAndNeverLoadsCode()
+    {
+        var root=Path.Combine(_root,"plugins");var plugin=Path.Combine(root,"fixture");Directory.CreateDirectory(plugin);var assembly=Path.Combine(plugin,"fixture.dll");File.Copy(Path.Combine(Environment.SystemDirectory,"where.exe"),assembly);var hash=Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(File.ReadAllBytes(assembly)));
+        File.WriteAllText(Path.Combine(plugin,"plugin.json"),Json.Write(new PluginManifest(1,"fixture.plugin","1.0.0","1.0.0","Fixture Publisher","fixture.dll",hash,["Diagnostics.Read"])));
+        var report=await PluginManifestInspection.ScanAsync(root,new Version(3,0),default);Assert.Equal("Plugin Manager",report.Center);Assert.Contains(report.Facts,f=>f.Name=="fixture.plugin"&&f.Value.Contains("hash True",StringComparison.Ordinal));Assert.Contains(report.Facts,f=>f.Name=="fixture.plugin activity"&&f.Value.Contains("Never executed",StringComparison.Ordinal));
+    }
+    [Fact]public async Task PluginManifestInspectionRejectsUnknownPermissionsAndPathTraversal()
+    {
+        var root=Path.Combine(_root,"bad-plugins");var plugin=Path.Combine(root,"bad");Directory.CreateDirectory(plugin);File.WriteAllText(Path.Combine(plugin,"plugin.json"),Json.Write(new PluginManifest(1,"bad.plugin","1.0","1.0","Bad","..\\outside.dll",new string('0',64),["Process.Execute"])));
+        var report=await PluginManifestInspection.ScanAsync(root,new Version(3,0),default);Assert.Contains(report.Facts,f=>f.Name=="bad"&&f.Value.StartsWith("Rejected:",StringComparison.Ordinal));
+    }
+    [Fact]public async Task NetworkProfilePreviewReturnsAdaptersDnsPolicyProfilesAndExplicitNoChangeState()
+    {
+        var report=await NetworkProfileDiagnostics.ScanAsync("Balanced",default);Assert.Equal("Network Profiles",report.Center);Assert.Contains(report.Facts,f=>f.Name=="Selected profile"&&f.Value=="Balanced");Assert.Contains(report.Facts,f=>f.Name=="Change policy"&&f.Value.Contains("No DNS server",StringComparison.Ordinal));Assert.Contains(report.Facts,f=>f.Name=="Restore state"&&f.Value.Contains("No HyperBoostX-managed",StringComparison.Ordinal));Assert.Contains(report.Facts,f=>f.Name.StartsWith("DNS policy",StringComparison.Ordinal)||f.Name=="DNS policy provider");
+    }
+    [Fact]public async Task NetworkProfilePreviewRejectsUnknownProfiles()=>await Assert.ThrowsAsync<HbxException>(()=>NetworkProfileDiagnostics.ScanAsync("Ultra magic",default));
     [Theory]
     [InlineData("iCUE.exe","Corsair")]
     [InlineData("LightingService","ASUS")]
@@ -91,6 +141,18 @@ public sealed class IntegrationProviderTests:IDisposable
     [InlineData("Razer Synapse Service","Razer")]
     [InlineData("OpenRGB","OpenRGB")]
     public void RgbVendorSignaturesClassifyKnownSoftware(string value,string vendor)=>Assert.Equal(vendor,VendorSoftwareDetection.ClassifyRgb(value)?.Vendor);
+
+    [Theory][InlineData("MSI Center.exe")][InlineData("Mystic Light")][InlineData("LEDKeeper2")][InlineData("Dragon Center")]
+    public void MsiUtilitySignaturesClassifySupportedSoftware(string value)=>Assert.True(MsiSoftwareDetection.IsMsiUtility(value));
+    [Theory][InlineData("MSI Center Service")][InlineData("Frozr Cooling Service")][InlineData("Pump Controller")]
+    public void MsiCoolingExclusionsAreConservative(string value)=>Assert.True(MsiSoftwareDetection.IsCoolingCritical(value));
+    [Fact]public async Task MsiSafeOptimizerMeasuresARealNamedProcessWithoutStoppingIt()
+    {
+        var executable=Path.Combine(_root,"MSICenter.exe");File.Copy(Path.Combine(Environment.SystemDirectory,"ping.exe"),executable);
+        using var process=Process.Start(new ProcessStartInfo(executable,"127.0.0.1 -n 4"){UseShellExecute=false,CreateNoWindow=true})!;
+        try{var report=await MsiSoftwareDetection.ScanAsync(default);Assert.Equal("MSI Safe Optimizer",report.Center);Assert.Contains(report.Facts,f=>f.Value.Contains($"PID {process.Id}",StringComparison.Ordinal)&&f.Value.Contains("protected from termination",StringComparison.Ordinal));Assert.False(process.HasExited);}
+        finally{if(!process.HasExited)process.Kill(true);await process.WaitForExitAsync();}
+    }
 
     [Fact]public void RgbVendorSignaturesDoNotGuessUnknownSoftware()=>Assert.Null(VendorSoftwareDetection.ClassifyRgb("ordinary-unrelated-application"));
 
@@ -177,6 +239,65 @@ public sealed class IntegrationProviderTests:IDisposable
     {
         var handler=new Handler(_=>throw new Exception("Network must not be called"));using var client=new HttpClient(handler);
         var notifier=new Notifications(Store,client);Assert.Contains("disabled",await notifier.ReportAsync("Test","HBX-TEST",true,default));Assert.Equal(0,handler.Calls);Assert.Single(notifier.History);
+    }
+    private sealed record LegacyNotification(DateTimeOffset CreatedAt,string Category,string Code,string Delivery);
+    [Fact]public async Task NotificationReadStateMigratesAndPersistsWithoutNetworkDelivery()
+    {
+        var store=Store;
+        store.Update("notifications",new List<LegacyNotification>(),_=>new List<LegacyNotification>
+        {
+            new(DateTimeOffset.Parse("2026-01-01T00:00:00Z"),"Legacy","HBX-OLD","Local only — disabled")
+        });
+        var handler=new Handler(_=>throw new InvalidOperationException("Network must not be used"));
+        using var client=new HttpClient(handler);
+        var notifier=new Notifications(store,client);
+        var legacy=Assert.Single(notifier.History);
+        Assert.True(Guid.TryParseExact(legacy.Id,"N",out _));Assert.False(legacy.IsRead);
+        Assert.Contains("disabled",await notifier.ReportAsync("New","HBX-NEW",false,default));
+        var newest=notifier.History[0];Assert.NotEqual(legacy.Id,newest.Id);
+        Assert.Throws<HbxException>(()=>notifier.MarkRead("not-an-id"));
+        Assert.False(notifier.MarkRead(Guid.NewGuid().ToString("N")));
+        Assert.True(notifier.MarkRead(legacy.Id));Assert.False(notifier.MarkRead(legacy.Id));
+        var restarted=new Notifications(Store,client);
+        Assert.True(restarted.History.Single(item=>item.Id==legacy.Id).IsRead);
+        Assert.False(restarted.History.Single(item=>item.Id==newest.Id).IsRead);
+        Assert.Equal(1,restarted.MarkAllRead());Assert.Equal(0,restarted.MarkAllRead());
+        Assert.All(new Notifications(Store,client).History,item=>Assert.True(item.IsRead));
+        Assert.Equal(0,handler.Calls);
+    }
+    [Fact]public async Task NotificationSeverityDedupAndRedactedExportRemainTypedAndSafe()
+    {
+        var handler=new Handler(_=>throw new InvalidOperationException("Network must not be used"));using var client=new HttpClient(handler);
+        var notifier=new Notifications(Store,client);
+        await notifier.ReportAsync("OperationFailure","HBX-FAIL",false,default,"Error","webhook=fixture_token; path=C:\\Users\\member\\secret.log");
+        Assert.True(notifier.RecordDedupedLocal("Restart","CBS-PENDING","restart:fixture","Warning","pending restart"));
+        Assert.False(notifier.RecordDedupedLocal("Restart","CBS-PENDING","restart:fixture","Warning","duplicate"));
+        Assert.Equal(new[]{"Warning","Error"},notifier.History.Select(item=>item.Severity));
+        var export=Json.Write(notifier.RedactedHistory);
+        Assert.Contains("HBX-FAIL",export);Assert.Contains("[USERPROFILE]",export);Assert.DoesNotContain("fixture_token",export);Assert.DoesNotContain("EventKey",export);
+    }
+    [Fact]public async Task PendingRestartDiagnosticsReportObservedIndicatorsOrExplicitUnavailable()
+    {
+        var report=await Diagnostics.ScanPendingRestartAsync(CancellationToken.None);
+        Assert.Equal("Pending restart",report.Center);
+        var fact=Assert.Single(report.Facts);
+        Assert.Equal("Windows restart",fact.Name);
+        Assert.Contains(fact.Availability,new[]{"Available","Unavailable"});
+        Assert.Contains("CBS and Windows Update Registry",fact.Source);
+        if(fact.Availability=="Unavailable")Assert.StartsWith("Unavailable:",fact.Value);
+        else Assert.Contains(fact.Value,new[]{"Restart indicators found","No CBS / Windows Update restart indicators found"});
+    }
+    [Fact]public async Task SystemNoticesBoundEventLogReadsAndReportProviderAvailability()
+    {
+        var report=await Diagnostics.ScanSystemNoticesAsync(CancellationToken.None);
+        Assert.Equal("System notices",report.Center);
+        Assert.InRange(report.Facts.Count,3,23);
+        Assert.Equal("System notices scope",report.Facts[0].Name);
+        Assert.Contains("24 hours",report.Facts[0].Value);
+        Assert.Contains(report.Facts,fact=>fact.Name.StartsWith("System ",StringComparison.Ordinal));
+        Assert.Contains(report.Facts,fact=>fact.Name.StartsWith("Application ",StringComparison.Ordinal));
+        Assert.All(report.Facts.Skip(1),fact=>Assert.Contains(fact.Availability,new[]{"Available","Unavailable"}));
+        Assert.DoesNotContain(report.Facts,fact=>fact.Value.Contains("<Event",StringComparison.OrdinalIgnoreCase));
     }
     [Fact]public async Task NotificationsSuppressMentionsAndEnforceLocalRateLimit()
     {

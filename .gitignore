@@ -1,9 +1,15 @@
 **/bin/
 **/obj/
+**/obj-*/
 artifacts/
 dist/
 packaging/payload-install.nsh
 packaging/payload-uninstall.nsh
 .tools/
 TestResults/
+test-results/
+node_modules/
+.continue/
+HyperBoostX-settings-v1.json
+global.json.backup-*
 *.user

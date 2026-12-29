@@ -19,10 +19,16 @@ public sealed class Runtime
     public Diagnostics Diagnostics {get;} = new();
     public DocumentStore Documents {get;}
     public ResearchExperiments Research {get;}
+    public AutomationRules Automation {get;}
+    public PerformanceProfiles Profiles {get;}
+    public ConfigurationSnapshots Snapshots {get;}
+    public DebloatPolicy Debloat {get;}
     public GameLibrary Games {get;}
     public GameSessions GamingSessions {get;}
     public Benchmarks Benchmarks {get;}
+    public ExternalToolConfigStore ExternalTools {get;}
     public TempCleanupAction Cleanup {get;}
+    public StartupFolderDisableAction StartupFolder {get;}
     private static readonly System.Net.Http.HttpClient ProviderHttp=BoundedHttp.CreateClient();
     public IAiProvider Ai {get;}=new NvidiaProvider(ProviderHttp);
     public Notifications Notifications {get;}
@@ -34,9 +40,11 @@ public sealed class Runtime
         using var machine=Registry.LocalMachine.OpenSubKey(@"SOFTWARE\Microsoft\Cryptography");
         var owner=Json.Hash($"{identity.User?.Value}|{machine?.GetValue("MachineGuid")}");
         Cleanup=new TempCleanupAction(Path.GetTempPath(),Journal.Root);
-        Engine=new ActionEngine(RegistryAction.CreateAll().Concat<ISystemAction>([new PowerAction(),new StartupDisableAction(),Cleanup]),Journal,new SafetyGuard(EnvironmentBlock),owner);
-        Documents=new DocumentStore(Journal,new WindowsProtector());Research=new ResearchExperiments(Documents);Games=new GameLibrary(Documents);GamingSessions=new GameSessions(Engine,Journal,Documents);
+        StartupFolder=new StartupFolderDisableAction(Environment.GetFolderPath(Environment.SpecialFolder.Startup),Journal.Root);
+        Engine=new ActionEngine(RegistryAction.CreateAll().Concat<ISystemAction>([new PowerAction(),new StartupDisableAction(),StartupFolder,Cleanup,new DnsProfileAction(),new ProcessPriorityAction(),new ProcessAffinityAction(),new WindowsServiceAction(true),new WindowsServiceAction(false),new WindowsScheduledTaskAction(true),new WindowsScheduledTaskAction(false)]),Journal,new SafetyGuard(EnvironmentBlock),owner);
+        Documents=new DocumentStore(Journal,new WindowsProtector());Research=new ResearchExperiments(Documents);Automation=new AutomationRules(Documents);Profiles=new PerformanceProfiles(Documents);Snapshots=new ConfigurationSnapshots(Documents);Debloat=new DebloatPolicy(Documents);Games=new GameLibrary(Documents);GamingSessions=new GameSessions(Engine,Journal,Documents);
         Benchmarks=new Benchmarks(Documents);
+        ExternalTools=new ExternalToolConfigStore(Documents);
         Notifications=new Notifications(Documents,ProviderHttp);
     }
     public static string? EnvironmentBlock()

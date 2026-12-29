@@ -13,6 +13,8 @@ public sealed partial class ShellViewModel
     public bool IsGameLibrary=>SurfaceTitle=="Game Library";
     public bool IsBenchmark=>SurfaceTitle=="Benchmark Lab";
     public bool IsStutterAnalyzer=>Title=="Stutter Analyzer";
+    public bool IsFrameTime=>Title=="FPS & Frame Time"||IsStutterAnalyzer;
+    public bool ShowFrameCapturePanel { get; private set; }
     public bool IsResearchMode=>Title=="Research Mode";
     public bool IsCleanup=>SurfaceTitle=="Cleanup";
     public ObservableCollection<CleanupCandidate> CleanupItems {get;}=[];
@@ -22,6 +24,11 @@ public sealed partial class ShellViewModel
     public ObservableCollection<GameEntry> Games {get;}=[];
     public ObservableCollection<BenchmarkEntry> BenchmarkHistory {get;}=[];
     public ObservableCollection<ResearchTrial> ResearchHistory {get;}=[];
+    public ObservableCollection<PresentMonCapture.CaptureProcess> CaptureProcesses {get;}=[];
+    private PresentMonCapture.CaptureProcess? _selectedCaptureProcess;
+    private PresentMonCapture.CaptureSession? _captureSession;
+    public PresentMonCapture.CaptureProcess? SelectedCaptureProcess{get=>_selectedCaptureProcess;set{_selectedCaptureProcess=value;Notify();CommandManager.InvalidateRequerySuggested();}}
+    public string CaptureStatus{get;private set;}="No live PresentMon session.";
     private GameEntry? _selectedGame;
     public GameEntry? SelectedGame
     {
@@ -64,8 +71,15 @@ public sealed partial class ShellViewModel
     public ICommand CpuBenchmarkCommand{get;private set;}=null!;
     public ICommand StorageBenchmarkCommand{get;private set;}=null!;
     public ICommand ImportFrametimeCommand{get;private set;}=null!;
+    public ICommand InspectFrameCaptureCommand{get;private set;}=null!;
+    public ICommand RefreshCaptureProcessesCommand{get;private set;}=null!;
+    public ICommand StartFrameCaptureCommand{get;private set;}=null!;
+    public ICommand StopFrameCaptureCommand{get;private set;}=null!;
     public ICommand AddResearchTrialCommand{get;private set;}=null!;
     public ICommand AnalyzeResearchCommand{get;private set;}=null!;
+    public ICommand ImportResearchDatasetCommand{get;private set;}=null!;
+    public ICommand ExportResearchCsvCommand{get;private set;}=null!;
+    public ICommand ExportResearchJsonCommand{get;private set;}=null!;
     private void InitializeLegacyFeatures()
     {
         CpuBenchmarkCommand=new Command(()=>Run(async t=>{var report=await LocalBenchmarks.CpuAsync(t);Runtime.Journal.SaveReport(report);Show(report);Status="Pengukuran SHA-256 CPU selesai; hasil tersimpan di Reports.";}),()=>!Busy);
@@ -76,13 +90,67 @@ public sealed partial class ShellViewModel
             if(dialog.ShowDialog()==true){var info=new FileInfo(dialog.FileName);if(info.Length>64L*1024*1024)throw new HbxException("Frametime CSV maximum size is 64 MiB.");var report=FrameTimeAnalysis.AnalyzeCsv(File.ReadAllText(dialog.FileName),Path.GetFileName(dialog.FileName));Runtime.Journal.SaveReport(report);Show(report);Status="Frametime capture analyzed and stored in Reports.";}
             return Task.CompletedTask;
         }),()=>!Busy&&IsStutterAnalyzer);
+        InspectFrameCaptureCommand=new Command(() =>
+        {
+            var report=PresentMonCapture.Inspect();Runtime.Journal.SaveReport(report);Show(report);
+            Status=report.Facts.FirstOrDefault(f=>f.Name=="Live capture provider")?.Value??"PresentMon availability inspected.";
+        },()=>IsFrameTime||IsBenchmark);
+        RefreshCaptureProcessesCommand=new Command(() =>
+        {
+            CaptureProcesses.Clear();foreach(var process in PresentMonCapture.ListCaptureProcesses(Environment.ProcessId))CaptureProcesses.Add(process);
+            SelectedCaptureProcess=CaptureProcesses.FirstOrDefault();CaptureStatus=$"{CaptureProcesses.Count} process(es) available for validated capture.";Notify(nameof(CaptureStatus));
+        },()=>!Busy&&(IsFrameTime||IsBenchmark));
+        StartFrameCaptureCommand=new Command(()=>Run(async token=>
+        {
+            if(SelectedCaptureProcess is not {} target)throw new HbxException("Select a process before starting capture.");
+            if(!Confirm($"Start live PresentMon capture for {target.Name} (PID {target.Pid})? Capture output is written to the managed evidence directory and stopped only by the Stop button.","Start live frame capture"))return;
+            _captureSession=await PresentMonCapture.CaptureSession.StartAsync(target,Runtime.Journal.Root,token);
+            CaptureStatus=$"Live capture running · {target.Name} PID {target.Pid} · session {_captureSession.SessionId}";Notify(nameof(CaptureStatus));
+        }),()=>!Busy&&(IsFrameTime||IsBenchmark)&&SelectedCaptureProcess is not null&&_captureSession is null);
+        StopFrameCaptureCommand=new Command(()=>Run(async token=>
+        {
+            if(_captureSession is not {} session)return;
+            var report=await session.StopAsync(token);await session.DisposeAsync();_captureSession=null;Runtime.Journal.SaveReport(report);Show(report);
+            CaptureStatus=$"Capture stopped · {session.SessionId}";Notify(nameof(CaptureStatus));
+        }),()=>!Busy&&_captureSession is not null);
         AddResearchTrialCommand=new Command(()=>Run(_=>{var trial=Runtime.Research.Add(ResearchExperiment,ResearchWorkload,ResearchVariant,ResearchMetric,ParseNumber(ResearchValue),ResearchUnit,ResearchNotes);RefreshResearch();Status=$"Research trial {trial.Variant} saved locally.";return Task.CompletedTask;}),()=>!Busy&&IsResearchMode);
         AnalyzeResearchCommand=new Command(()=>Run(_=>{var report=Runtime.Research.Report(ResearchExperiment);Runtime.Journal.SaveReport(report);Show(report);Status="A/B/C/D experiment summary calculated from recorded trials.";return Task.CompletedTask;}),()=>!Busy&&IsResearchMode&&ResearchHistory.Any(t=>string.Equals(t.Experiment,ResearchExperiment,StringComparison.OrdinalIgnoreCase)));
+        ImportResearchDatasetCommand=new Command(()=>Run(_=>
+        {
+            var dialog=new OpenFileDialog{Filter="Actual Dataset (*.csv;*.xlsx)|*.csv;*.xlsx|CSV|*.csv|Excel Workbook|*.xlsx",Title="Import actual measurement dataset"};
+            if(dialog.ShowDialog()!=true)return Task.CompletedTask;
+            var preview=Runtime.Research.PreviewFile(dialog.FileName,true);
+            var errorNote=preview.Errors.Count==0?"":$"\nValidation warnings ({preview.Errors.Count}):\n"+string.Join("\n",preview.Errors.Take(5));
+            if(!preview.CanImport)throw new HbxException($"No valid rows to import from {preview.FileName}. Duplicates skipped: {preview.DuplicateCount}.{errorNote}");
+            if(!Confirm($"Import {preview.ValidTrials.Count} measurement row(s) from {preview.FileName}?\nDuplicates skipped: {preview.DuplicateCount}{errorNote}\n\nImported rows are labeled ACTUAL USER MEASUREMENT and values are never modified.","Preview actual dataset import"))return Task.CompletedTask;
+            var result=Runtime.Research.CommitImport(preview);
+            if(preview.ValidTrials.FirstOrDefault() is {} first){ResearchExperiment=first.Experiment;Notify(nameof(ResearchExperiment));}
+            RefreshResearch();
+            Status=$"Imported {result.Imported} actual measurement row(s); {result.SkippedDuplicates} duplicate(s) skipped.";
+            return Task.CompletedTask;
+        }),()=>!Busy&&IsResearchMode);
+        ExportResearchCsvCommand=new Command(()=>Run(_=>
+        {
+            var dialog=new SaveFileDialog{Filter="CSV|*.csv",FileName="HyperBoostX-research-export.csv"};
+            if(dialog.ShowDialog()!=true)return Task.CompletedTask;
+            File.WriteAllText(dialog.FileName,Runtime.Research.ExportCsv(),new System.Text.UTF8Encoding(false));
+            Status="Research trials exported to CSV: "+dialog.FileName;
+            return Task.CompletedTask;
+        }),()=>!Busy&&IsResearchMode&&ResearchHistory.Count>0);
+        ExportResearchJsonCommand=new Command(()=>Run(_=>
+        {
+            var dialog=new SaveFileDialog{Filter="JSON|*.json",FileName="HyperBoostX-research-export.json"};
+            if(dialog.ShowDialog()!=true)return Task.CompletedTask;
+            File.WriteAllText(dialog.FileName,Runtime.Research.ExportJson(),new System.Text.UTF8Encoding(false));
+            Status="Research trials exported to JSON: "+dialog.FileName;
+            return Task.CompletedTask;
+        }),()=>!Busy&&IsResearchMode&&ResearchHistory.Count>0);
         ScanCleanupCommand=new Command(()=>Run(async t=>
         {
             var scan=await Task.Run(()=>Runtime.Cleanup.Scan(t),t);CleanupItems.Clear();foreach(var file in scan.Items)CleanupItems.Add(file);SelectedCleanup=CleanupItems.FirstOrDefault();
             var facts=new List<Fact>{new("Scope","User temp .tmp files older than 7 days, <=128 MiB; depth <=4; at most 200 candidates / 10,000 entries.","Cleanup policy"),new("Examined",scan.Examined.ToString(),"Filesystem scan"),new("Skipped / unavailable",scan.Skipped.ToString(),"Filesystem scan"),new("Scan limit reached",scan.Truncated.ToString(),"Filesystem scan"),new("Quarantine policy","Files are retained for Restore. Quarantine does not free disk space and is not encrypted; it remains in this user's local app data.","Recovery policy")};
-            facts.AddRange(scan.Items.Select(f=>new Fact(f.Path,f.Size,"Filesystem metadata")));var report=new DiagnosticReport("Cleanup",DateTimeOffset.UtcNow,facts,[]);Runtime.Journal.SaveReport(report);Show(report);Status=$"{scan.Items.Count} kandidat ditemukan; pilih file lalu Preview & Apply.";
+            facts.AddRange(await Task.Run(()=>TempCleanupAction.ScanAdditionalSafeCaches(t),t));
+            facts.AddRange(scan.Items.Select(f=>new Fact(f.Path,f.Size,"Filesystem metadata")));var report=new DiagnosticReport("Cleanup",DateTimeOffset.UtcNow,facts,[]);Runtime.Journal.SaveReport(report);Show(report);Status=$"{scan.Items.Count} kandidat ditemukan + pratinjau cache aman selesai; pilih file lalu Preview & Apply.";
         }),()=>!Busy);
         AddGameCommand=new Command(()=>Run(_=>{var dialog=new OpenFileDialog{Filter="Game executable|*.exe",Title="Pilih executable game langsung (bukan launcher)"};if(dialog.ShowDialog()==true){var game=Runtime.Games.Add(Path.GetFileNameWithoutExtension(dialog.FileName),dialog.FileName);RefreshGames(game.Id);Status="Game tersimpan lokal.";}return Task.CompletedTask;}),()=>!Busy);
         RemoveGameCommand=new Command(()=>Run(_=>{if(SelectedGame is {} game&&Confirm($"Hapus {game.Name} dari library? File game tidak dihapus.","Game Library")){Runtime.Games.Remove(game.Id);RefreshGames();}return Task.CompletedTask;}),()=>!Busy&&SelectedGame!=null&&!HasGamingSession);
@@ -117,7 +185,7 @@ public sealed partial class ShellViewModel
         }
         if(IsBenchmark)RefreshBenchmarks();
         if(IsResearchMode)RefreshResearch();
-        if(IsNotifications)RefreshNotifications();
+        if(IsNotifications){RefreshNotifications();RefreshActivityHistory();}
         Notify(nameof(IsAiCenter));Notify(nameof(IsNotifications));Notify(nameof(IsIntegration));
         if(SurfaceTitle=="License Center")Show(new DiagnosticReport("License Center",DateTimeOffset.UtcNow,
             [new("Application version",typeof(ShellViewModel).Assembly.GetName().Version?.ToString()??"Unavailable","Assembly metadata"),
@@ -148,16 +216,22 @@ public sealed partial class ShellViewModel
         var session=await Task.Run(()=>Runtime.GamingSessions.StartAsync(game,previews,true,token),token);
         NotifyGamingSession();
         if(session.Status!="Active"){Status=session.Status+": "+session.Message;return;}
-        try{var process=GameProcesses.Launch(game);Status="Game dijalankan. Auto-restore menunggu executable game selesai.";WatchGame(process,session.Id);}
+        try{var launched=GameProcesses.LaunchVerified(game);Status="Game dijalankan. Auto-restore menunggu executable game selesai.";WatchGame(launched,game,session.Id);}
         catch{await RestoreGaming(CancellationToken.None);throw;}
     }
-    private async void WatchGame(System.Diagnostics.Process process,string sessionId)
+    private async void WatchGame(LaunchedGameProcess launched,GameEntry game,string sessionId)
     {
         try
         {
-            using(process)await process.WaitForExitAsync();
+            using(launched.Process)await launched.Process.WaitForExitAsync();
             while(Busy)await Task.Delay(250);
-            if(Runtime.GamingSessions.Current is {Status:"Active"} session&&session.Id==sessionId)await Execute(RestoreGaming);
+            if(Runtime.GamingSessions.Current is {Status:"Active"} session&&session.Id==sessionId)
+            {
+                await Execute(RestoreGaming);
+                var current=Runtime.GamingSessions.Current;
+                var report=GameProcesses.CreateSessionReport(game,launched.Pid,launched.SessionId,launched.StartTimeUtc,DateTimeOffset.UtcNow,current?.Status??"Unknown",current?.Message??"");
+                Runtime.Journal.SaveReport(report);
+            }
         }
         catch(Exception e){Status="Auto-restore membutuhkan pemeriksaan: "+ReportExport.Redact(e.Message);NotifyGamingSession();}
     }

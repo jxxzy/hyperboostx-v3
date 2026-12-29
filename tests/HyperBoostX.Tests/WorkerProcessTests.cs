@@ -19,6 +19,8 @@ public sealed class WorkerProcessTests
         var response=await client.SendAsync("worker.health","","{}",default);
         Assert.True(response.Success);Assert.Equal("HBX-WORKER-HEALTH",response.Code);
         using var body=JsonDocument.Parse(response.Body);Assert.Equal(client.ProcessId,body.RootElement.GetProperty("ProcessId").GetInt32());
+        var denied=await client.SendAsync("action.preview","","{\"ActionId\":\"fixture\",\"Target\":\"\",\"Command\":\"whoami\"}",default);
+        Assert.False(denied.Success);Assert.Equal("HBX-IPC-PAYLOAD",denied.Code);
     }
 
     [Fact]public async Task SeparateWorkerAuthenticatesHealthAndShutsDownCleanly()
@@ -62,7 +64,7 @@ public sealed class WorkerProcessTests
     {
         for(var directory=new DirectoryInfo(AppContext.BaseDirectory);directory is not null;directory=directory.Parent)
         {
-            var candidate=Path.Combine(directory.FullName,"src","HyperBoostX.Worker","bin","Release","net8.0-windows","HyperBoostX.Worker.exe");
+            var candidate=Path.Combine(directory.FullName,"src","HyperBoostX.Worker","bin","Release","net10.0-windows","HyperBoostX.Worker.exe");
             if(File.Exists(candidate))return candidate;
         }
         throw new FileNotFoundException("Release worker executable was not built.");

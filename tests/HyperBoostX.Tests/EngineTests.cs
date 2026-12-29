@@ -33,6 +33,18 @@ public sealed class EngineTests:IDisposable
         var research=new ResearchExperiments(new DocumentStore(Store,new TestProtector()));
         Assert.Throws<HbxException>(()=>research.Add("Experiment","Workload","E","FPS",1,"FPS",""));Assert.Throws<HbxException>(()=>research.Add("Experiment","Workload","A","FPS",double.NaN,"FPS",""));
     }
+    [Fact]public void AutomationRulesAreOptInAllowlistedDueAndEmergencyStoppable()
+    {
+        var automation=new AutomationRules(new DocumentStore(Store,new TestProtector()));var rule=automation.Add("Hourly scan","SmartScan","NotGaming",60,120);
+        Assert.False(rule.Enabled);Assert.Empty(automation.Due(rule.CreatedAt.AddHours(2),new(true,false)));automation.SetEnabled(rule.Id,true);
+        Assert.Empty(automation.Due(rule.CreatedAt.AddHours(2),new(true,true)));var due=Assert.Single(automation.Due(rule.CreatedAt.AddHours(2),new(true,false)));automation.Record(due,rule.CreatedAt.AddHours(2),"PASS","fixture evidence");
+        Assert.Single(automation.History());Assert.Empty(automation.Due(rule.CreatedAt.AddHours(3),new(true,false)));Assert.Equal(1,automation.EmergencyStop());Assert.False(automation.List().Single().Enabled);
+    }
+    [Fact]public void AutomationRulesRejectCommandsAndUnsafeTiming()
+    {
+        var automation=new AutomationRules(new DocumentStore(Store,new TestProtector()));
+        Assert.Throws<HbxException>(()=>automation.Add("Bad","powershell.exe","Always",60,60));Assert.Throws<HbxException>(()=>automation.Add("Bad","Reminder","Always",0,1));Assert.Throws<HbxException>(()=>automation.Add("Bad","Reminder","Always",60,10));
+    }
     private readonly string _root=Path.Combine(Path.GetTempPath(),"HyperBoostX-tests",Guid.NewGuid().ToString("N"));
     private readonly FakeAction _action=new();
     private Journal Store=>new(_root,new TestProtector());
@@ -149,6 +161,16 @@ public sealed class EngineTests:IDisposable
     }
     [Theory][InlineData("Authorization: Bearer sensitive-token")][InlineData("Authorization=Basic sensitive-token")]
     public void AuthorizationCredentialsAreFullyRedacted(string input)=>Assert.DoesNotContain("sensitive-token",ReportExport.Redact(input));
+    [Fact]public void NullAndEmptyReportFieldsDoNotCrash()
+    {
+        var report=new DiagnosticReport("Test",DateTimeOffset.UtcNow,
+            [new("Name",null!,null!),new("","Value",string.Empty),new("  =1+1","Value","Test")],
+            [new(null!,null!,null!,null!),new("Low disk space","2 GiB","Review Storage","Measured")]);
+        Assert.Equal(string.Empty,ReportExport.Redact(null!));
+        Assert.Contains("Name,Value,Source,Quality,Availability",ReportExport.Csv(report));
+        Assert.Contains("HyperBoostX",ReportExport.Markdown(report));
+        Assert.Contains("Low disk space",ReportExport.Html(report));
+    }
     [Theory][InlineData("  =1+1")][InlineData("\n+cmd")][InlineData("\t@formula")]
     public void CsvEscapesWhitespacePrefixedFormulas(string input)
     {

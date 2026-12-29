@@ -23,7 +23,10 @@ public sealed class RuntimeRegistryTests
             var actual=runtime.Engine.Actions.OrderBy(action=>action.Id,StringComparer.Ordinal).ToArray();
 
             Assert.Equal(documented.Select(action=>action.Id).Distinct().Count(),documented.Length);
-            Assert.Equal(actual,documented);
+            var mismatches=documented.Zip(actual,(expected,observed)=>new{expected,observed})
+                .Where(pair=>!Equals(pair.expected,pair.observed))
+                .Select(pair=>new{Expected=pair.expected,Actual=pair.observed}).ToArray();
+            Assert.True(mismatches.Length==0,Json.Write(mismatches));
         }
         finally
         {

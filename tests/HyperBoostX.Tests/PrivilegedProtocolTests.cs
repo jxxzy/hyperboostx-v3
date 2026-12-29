@@ -19,6 +19,10 @@ public sealed class PrivilegedProtocolTests
         Assert.True(validator.Validate(request,"S-1-5-21-test",7,Now).Accepted);
         var replay=validator.Validate(request,"S-1-5-21-test",7,Now);
         Assert.False(replay.Accepted);Assert.Equal("HBX-IPC-REPLAY",replay.Code);
+
+        var canonicalEquivalent=request with{Nonce=Convert.ToBase64String(Convert.FromBase64String(request.Nonce))};
+        var replayEquivalent=validator.Validate(Signed(canonicalEquivalent,secret),"S-1-5-21-test",7,Now);
+        Assert.False(replayEquivalent.Accepted);Assert.Equal("HBX-IPC-REPLAY",replayEquivalent.Code);
     }
 
     [Fact]public void TamperingIdentityAndUnknownActionsAreDenied()
