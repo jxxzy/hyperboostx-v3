@@ -221,5 +221,13 @@
   "NativeFallback": "HyperBoostX native fallback",
   "RelatedExternalTools": "Related External Tools & Evidence Importers",
   "CompareExternalEvidence": "Cross-provider evidence comparison",
-  "ManageIntegrations": "Manage integrations"
+  "ManageIntegrations": "Manage integrations",
+  "StartServiceAction": "Start (preview / UAC)",
+  "StopServiceAction": "Stop (preview / UAC)",
+  "EnableTaskAction": "Enable (preview / UAC)",
+  "DisableTaskAction": "Disable (preview / UAC)",
+  "OpenWindowsAppsSettings": "Open Windows Installed Apps",
+  "ExportCpuTimelineCsv": "Export CPU report CSV",
+  "CpuTurboPanelTitle": "CPU Turbo, EPP & Thermal Policy",
+  "CpuTurboPanelIntro": "Inspect active power scheme AC/DC processor throttle limits, Energy Performance Preference (EPP), core counts, and thermal evidence. ACPI thermal zones are clearly separated from CPU die temperature."
 }

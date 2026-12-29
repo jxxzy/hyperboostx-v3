@@ -392,3 +392,9 @@ Run `dotnet test HyperBoostX.sln -c Release` after feature tests and use the iso
 - **Verification**: `dotnet build` **0 Warning(s), 0 Error(s)**; `dotnet test` **268/268 PASS** (0 failed, 0 skipped, 23s); `dotnet list package --vulnerable --include-transitive` **0 vulnerable**; `scripts/ui-smoke.ps1` **73/73 PASS** + live `DetectExternalToolsButton` → **21 rows** in `ExternalToolsGrid` (`artifacts/ui-smoke-20261229-exttools2`, exit 0); portable ZIP `self-check` **PASS**; `scripts/validate_stable_gate.py` **FAIL (expected, 3,275 mandatory not verified)**.
 - **Artifacts (`NotSigned`)**: Setup `53,355,391 bytes` (`178B42900C755312D3DE33C4F34BA5E19F80D89241A5662B4EE8333A59C9F686`), Portable ZIP `75,748,876 bytes` (`1BDBCB14232E4113F8B07465D1EE5404B2034F270755FAA82F880CF4F3A12FDC`), SBOM `6,047 bytes` (`85D212B31051911DDEB3B4CEA748FED5338B2F660032E1DD50368054493C56A5`).
 - **Verdict**: **`DEVELOPMENT INCOMPLETE`** (local checkpoint committed on `hyperboostx-v3-final-stable`; **not pushed**, `main` untouched).
+
+### 2026-12-29 Maturation follow-up — protected actions, hardware evidence, and compliance
+
+- Added UI preview/UAC controls for protected-target-aware service/task actions, Debloat Windows Installed Apps handoff, CPU Turbo EPP/timeline export, richer WASAPI format/USB evidence, scheduled-task trigger details, SBOM/trust evidence, and eight-vendor hardware capability evidence.
+- Added third-party compliance/provenance documents and `MaturationWaveTests` for protected targets, vendor links, audio parsing, trust evidence, and UI command guards.
+- Full suite passed **274/274**, 0 failed, 0 skipped. No installer/signing/VM claim was promoted.

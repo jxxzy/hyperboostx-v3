@@ -221,5 +221,13 @@
   "NativeFallback": "HyperBoostX 標準機能",
   "RelatedExternalTools": "関連する外部ツールとエビデンス取込",
   "CompareExternalEvidence": "プロバイダー間エビデンス比較",
-  "ManageIntegrations": "連携を管理"
+  "ManageIntegrations": "連携を管理",
+  "StartServiceAction": "開始（プレビュー / UAC）",
+  "StopServiceAction": "停止（プレビュー / UAC）",
+  "EnableTaskAction": "有効化（プレビュー / UAC）",
+  "DisableTaskAction": "無効化（プレビュー / UAC）",
+  "OpenWindowsAppsSettings": "インストール済みアプリを開く",
+  "ExportCpuTimelineCsv": "CPU レポート CSV 出力",
+  "CpuTurboPanelTitle": "CPU ターボ・EPP・温度ポリシー",
+  "CpuTurboPanelIntro": "アクティブな電源プランの AC/DC スロットル上限、Energy Performance Preference (EPP)、コア数、温度エビデンスを確認します。ACPI 温度ゾーンは CPU ダイ温度と明確に区別されます。"
 }

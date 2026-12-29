@@ -221,5 +221,13 @@
   "NativeFallback": "Fallback nativo do HyperBoostX",
   "RelatedExternalTools": "Ferramentas externas e importadores relacionados",
   "CompareExternalEvidence": "Comparação de evidências entre provedores",
-  "ManageIntegrations": "Gerenciar integrações"
+  "ManageIntegrations": "Gerenciar integrações",
+  "StartServiceAction": "Iniciar (prévia / UAC)",
+  "StopServiceAction": "Parar (prévia / UAC)",
+  "EnableTaskAction": "Ativar (prévia / UAC)",
+  "DisableTaskAction": "Desativar (prévia / UAC)",
+  "OpenWindowsAppsSettings": "Abrir Aplicativos instalados",
+  "ExportCpuTimelineCsv": "Exportar relatório CPU CSV",
+  "CpuTurboPanelTitle": "Política de CPU Turbo, EPP e térmica",
+  "CpuTurboPanelIntro": "Inspecione limites AC/DC do processador, Energy Performance Preference (EPP), núcleos e evidência térmica. Zonas ACPI são distinguidas da temperatura do die da CPU."
 }

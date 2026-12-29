@@ -189,6 +189,10 @@ Completed the full allowlisted **External Tools & Integrations** architecture (`
     - `dist/SBOM.cdx.json`: **6,047 bytes** — `85D212B31051911DDEB3B4CEA748FED5338B2F660032E1DD50368054493C56A5`
 - **Verdict**: **`DEVELOPMENT INCOMPLETE`** (unsigned; routes intentionally remain `61 Implemented / 12 Limited / 0 Unsupported`).
 
+### Maturation follow-up — 2026-12-29
+
+Protected service/task preview controls, CPU EPP/timeline export, Debloat Settings handoff, audio/vendor evidence, trust SBOM evidence, and third-party license/provenance documents are now present. Full suite: **274/274 passed**. Elevated/VM and signing gates remain open.
+
 Added four typed protected-target-aware Windows service/task actions. They require ActionEngine preview/approval and worker elevation; arbitrary service names are validated and protected system/security/recovery/anti-cheat/cooling targets are rejected. Full suite: **259/259 passed**. Disposable-VM UAC, mutation, rollback, reboot, and conflict evidence remain required before promoting these routes.
 
 ### Advanced Tweaks / Hardware Tuner dispatch — 2026-12-29

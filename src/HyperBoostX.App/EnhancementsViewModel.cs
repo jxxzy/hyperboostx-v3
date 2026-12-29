@@ -45,6 +45,7 @@ public sealed partial class ShellViewModel
     public bool IsWindowsOptimization => Title == "Windows Optimization";
     public bool IsWindowsUpdate => Title == "Windows Update";
     public bool IsAudioDjRoute => Title == "Audio & DJ Performance";
+    public bool IsCpuTurboDiagnostics => Title == "CPU Turbo Diagnostics";
     public ObservableCollection<AudioEndpointInfo> AudioEndpoints { get; } = [];
 
     public sealed record GpuAdapterOption(string Name, string Vendor, string Driver, string Status, string TelemetrySummary)
@@ -82,7 +83,7 @@ public sealed partial class ShellViewModel
     public string[] ServiceStateFilters { get; } = ["All", "Running", "Stopped", "Auto"];
     public string ServiceSearch { get => _serviceSearch; set { _serviceSearch = value ?? ""; Notify(); ApplyServiceFilter(); } }
     public string ServiceStateFilter { get => _serviceStateFilter; set { _serviceStateFilter = value ?? "All"; Notify(); ApplyServiceFilter(); } }
-    public ServiceEntryInfo? SelectedService { get => _selectedService; set { _selectedService = value; Notify(); Notify(nameof(SelectedServiceDetail)); } }
+    public ServiceEntryInfo? SelectedService { get => _selectedService; set { _selectedService = value; Notify(); Notify(nameof(SelectedServiceDetail)); CommandManager.InvalidateRequerySuggested(); } }
     public string SelectedServiceDetail => SelectedService is {} s
         ? $"{s.DisplayName} ({s.Name}) · {s.State} · {s.StartMode} · {(s.Protected ? "Protected system/security service" : "Standard service")}\nDepends on: {s.Dependencies}\nDepended on by: {s.DependentServices}\n{s.Description}"
         : "Select a service to inspect dependencies and safety status.";
@@ -95,9 +96,9 @@ public sealed partial class ShellViewModel
     public string[] TaskStateFilters { get; } = ["All", "Ready", "Running", "Disabled"];
     public string TaskSearch { get => _taskSearch; set { _taskSearch = value ?? ""; Notify(); ApplyTaskFilter(); } }
     public string TaskStateFilter { get => _taskStateFilter; set { _taskStateFilter = value ?? "All"; Notify(); ApplyTaskFilter(); } }
-    public ScheduledTaskInfo? SelectedTask { get => _selectedTask; set { _selectedTask = value; Notify(); Notify(nameof(SelectedTaskDetail)); } }
+    public ScheduledTaskInfo? SelectedTask { get => _selectedTask; set { _selectedTask = value; Notify(); Notify(nameof(SelectedTaskDetail)); CommandManager.InvalidateRequerySuggested(); } }
     public string SelectedTaskDetail => SelectedTask is {} t
-        ? $"{t.Path}\nState: {t.State} (Enabled: {t.Enabled}) · Author: {t.Author}\nLast run: {t.LastRun} ({t.LastResult}) · Next run: {t.NextRun}\nActions: {t.ActionSummary}"
+        ? $"{t.Path}\nState: {t.State} (Enabled: {t.Enabled}) · Author: {t.Author}\nLast run: {t.LastRun} ({t.LastResult}) · Next run: {t.NextRun}\nTriggers: {(string.IsNullOrWhiteSpace(t.TriggerSummary) ? "Unavailable" : t.TriggerSummary)}\nActions: {t.ActionSummary}"
         : "Select a scheduled task to inspect triggers, author, and last/next run.";
 
     public ObservableCollection<InstalledAppRow> ClassifiedApps { get; } = [];
@@ -236,6 +237,12 @@ public sealed partial class ShellViewModel
     public ICommand RunDismRestoreHealthCommand { get; private set; } = null!;
     public ICommand RunSfcVerifyOnlyCommand { get; private set; } = null!;
     public ICommand RefreshAudioEndpointsCommand { get; private set; } = null!;
+    public ICommand PreviewStartServiceCommand { get; private set; } = null!;
+    public ICommand PreviewStopServiceCommand { get; private set; } = null!;
+    public ICommand PreviewEnableTaskCommand { get; private set; } = null!;
+    public ICommand PreviewDisableTaskCommand { get; private set; } = null!;
+    public ICommand OpenWindowsAppsSettingsCommand { get; private set; } = null!;
+    public ICommand ExportCpuTimelineCsvCommand { get; private set; } = null!;
 
     private void InitializeEnhancements()
     {
@@ -640,6 +647,67 @@ public sealed partial class ShellViewModel
             foreach (var ep in eps) AudioEndpoints.Add(ep);
             Status = $"Enumerated {AudioEndpoints.Count} active Core Audio (WASAPI) endpoint(s). No microphone or audio stream was opened.";
         }), () => !Busy && IsAudioDjRoute);
+
+        PreviewStartServiceCommand = new Command(() => Run(async token =>
+        {
+            if (SelectedService is not { Protected: false } svc) return;
+            await PreviewAndApplyActionByIdAsync("windows.service.start", svc.Name, token);
+        }), () => !Busy && IsWindowsServices && SelectedService is { Protected: false });
+
+        PreviewStopServiceCommand = new Command(() => Run(async token =>
+        {
+            if (SelectedService is not { Protected: false } svc) return;
+            await PreviewAndApplyActionByIdAsync("windows.service.stop", svc.Name, token);
+        }), () => !Busy && IsWindowsServices && SelectedService is { Protected: false });
+
+        PreviewEnableTaskCommand = new Command(() => Run(async token =>
+        {
+            if (SelectedTask is not {} task || SystemManagementProviders.IsProtectedScheduledTask(task.Path, task.Name)) return;
+            await PreviewAndApplyActionByIdAsync("windows.task.enable", task.Path, token);
+        }), () => !Busy && IsScheduledTasks && SelectedTask is {} t && !SystemManagementProviders.IsProtectedScheduledTask(t.Path, t.Name));
+
+        PreviewDisableTaskCommand = new Command(() => Run(async token =>
+        {
+            if (SelectedTask is not {} task || SystemManagementProviders.IsProtectedScheduledTask(task.Path, task.Name)) return;
+            await PreviewAndApplyActionByIdAsync("windows.task.disable", task.Path, token);
+        }), () => !Busy && IsScheduledTasks && SelectedTask is {} t && !SystemManagementProviders.IsProtectedScheduledTask(t.Path, t.Name));
+
+        OpenWindowsAppsSettingsCommand = new Command(() =>
+        {
+            try
+            {
+                var handoff = Handoffs.For("Apps").FirstOrDefault() ?? throw new HbxException("HBX-HANDOFF-0001: Apps settings handoff unavailable.");
+                Handoffs.Open(handoff);
+                Status = "Opened Windows Installed apps settings (ms-settings:appsfeatures). Uninstalls performed in Windows Settings are not modified or tracked silently.";
+            }
+            catch (Exception e) { Status = ReportExport.Redact(e.Message); }
+        }, () => !Busy && IsDebloat);
+
+        ExportCpuTimelineCsvCommand = new Command(() => Run(_ =>
+        {
+            if (_report is null) return Task.CompletedTask;
+            var dialog = new Microsoft.Win32.SaveFileDialog { Filter = "CSV|*.csv", FileName = $"HyperBoostX-cpu-turbo-{DateTime.Now:yyyyMMdd-HHmmss}.csv" };
+            if (dialog.ShowDialog() != true) return Task.CompletedTask;
+            File.WriteAllText(dialog.FileName, ReportExport.Csv(_report));
+            Status = $"CPU Turbo Diagnostics report exported to {dialog.FileName}";
+            return Task.CompletedTask;
+        }), () => !Busy && IsCpuTurboDiagnostics && _report is not null);
+    }
+
+    private async Task PreviewAndApplyActionByIdAsync(string actionId, string target, CancellationToken token)
+    {
+        var action = Runtime.Engine.Actions.FirstOrDefault(a => string.Equals(a.Id, actionId, StringComparison.Ordinal))
+            ?? throw new HbxException($"HBX-ACTION-0001: Registered action '{actionId}' was not found.");
+        var preview = await Task.Run(() => Runtime.Engine.PreviewAsync(action.Id, target, token), token);
+        if (!Confirm($"{action.Name}\n\n{action.Description}\n\nScope: {action.Scope}\nRisk: {action.Risk}\nTarget: {target}\nBefore: {preview.Before}\nAfter: {preview.Desired}\nRestart: {action.Restart}\n\nBackup is saved before applying. Apply this change?", "Preview perubahan"))
+            return;
+        Change result;
+        if (action.RequiresElevation) result = await ApplyElevated(action, target, preview, token);
+        else result = await Task.Run(() => Runtime.Engine.ApplyAsync(preview.Token, true, null, token), token);
+        Status = $"{result.Status}: {result.Message}";
+        Detail = Json.Write(result);
+        RefreshHistory();
+        RefreshTargets();
     }
 
     private void ApplyProcessFilter()
@@ -812,7 +880,7 @@ public sealed partial class ShellViewModel
             SelectedStartupFolderItem = StartupFolderItems.FirstOrDefault();
         }
         if (IsSnapshotCenter) RefreshSnapshots();
-        foreach (var name in new[] { nameof(IsProfilesPanel), nameof(IsProcesses), nameof(IsBeforeAfterReport), nameof(IsDebloat), nameof(IsSnapshotCenter), nameof(IsEmergencyRecovery), nameof(IsAutoGamingMode), nameof(IsCreatorRoute), nameof(IsWindowsServices), nameof(IsScheduledTasks), nameof(IsTrustCenter), nameof(IsGpuRoute), nameof(IsWindowsOptimization), nameof(IsWindowsUpdate), nameof(IsAudioDjRoute), nameof(SelectedProfileSummary), nameof(SelectedGpuAdapterDetail), nameof(SelectedProcessDetail) }) Notify(name);
+        foreach (var name in new[] { nameof(IsProfilesPanel), nameof(IsProcesses), nameof(IsBeforeAfterReport), nameof(IsDebloat), nameof(IsSnapshotCenter), nameof(IsEmergencyRecovery), nameof(IsAutoGamingMode), nameof(IsCreatorRoute), nameof(IsWindowsServices), nameof(IsScheduledTasks), nameof(IsTrustCenter), nameof(IsGpuRoute), nameof(IsWindowsOptimization), nameof(IsWindowsUpdate), nameof(IsAudioDjRoute), nameof(IsCpuTurboDiagnostics), nameof(SelectedProfileSummary), nameof(SelectedGpuAdapterDetail), nameof(SelectedProcessDetail) }) Notify(name);
     }
 
     private void RefreshDebloatExclusions()

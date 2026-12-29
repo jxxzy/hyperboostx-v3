@@ -221,5 +221,13 @@
   "NativeFallback": "Fallback native HyperBoostX",
   "RelatedExternalTools": "Alat Eksternal & Importer Evidence Terkait",
   "CompareExternalEvidence": "Perbandingan evidence lintas penyedia",
-  "ManageIntegrations": "Kelola integrasi"
+  "ManageIntegrations": "Kelola integrasi",
+  "StartServiceAction": "Mulai (pratinjau / UAC)",
+  "StopServiceAction": "Hentikan (pratinjau / UAC)",
+  "EnableTaskAction": "Aktifkan (pratinjau / UAC)",
+  "DisableTaskAction": "Nonaktifkan (pratinjau / UAC)",
+  "OpenWindowsAppsSettings": "Buka Aplikasi Terpasang Windows",
+  "ExportCpuTimelineCsv": "Ekspor laporan CPU CSV",
+  "CpuTurboPanelTitle": "Kebijakan CPU Turbo, EPP & Termal",
+  "CpuTurboPanelIntro": "Periksa batas throttle prosesor AC/DC pada skema daya aktif, Energy Performance Preference (EPP), jumlah core, dan evidence termal. Zona termal ACPI dibedakan dengan jelas dari suhu die CPU."
 }

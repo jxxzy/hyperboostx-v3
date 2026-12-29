@@ -327,6 +327,7 @@
         <Button Content="Scan &amp; classify installed apps" Command="{Binding LoadClassifiedAppsCommand}" Background="{DynamicResource AccentBrush}" Foreground="{DynamicResource AccentForegroundBrush}" BorderBrush="{DynamicResource AccentBrush}" AutomationProperties.AutomationId="LoadClassifiedAppsButton"/>
         <Button Content="Preview uninstall info" Command="{Binding PreviewSelectedAppUninstallCommand}" AutomationProperties.AutomationId="PreviewAppUninstallButton"/>
         <Button Content="Exclude selected app" Command="{Binding ExcludeSelectedAppCommand}" AutomationProperties.AutomationId="ExcludeSelectedAppButton"/>
+        <Button Content="{Binding Localization[OpenWindowsAppsSettings]}" Command="{Binding OpenWindowsAppsSettingsCommand}" AutomationProperties.AutomationId="OpenWindowsAppsSettingsButton"/>
        </WrapPanel>
        <DataGrid ItemsSource="{Binding ClassifiedApps}" SelectedItem="{Binding SelectedClassifiedApp}" Height="160" Margin="0,0,0,10" AutomationProperties.Name="Classified installed applications" AutomationProperties.AutomationId="ClassifiedAppsGrid">
         <DataGrid.Columns>
@@ -350,6 +351,8 @@
        <TextBlock Text="Inspect service state, start mode, dependencies, and protected-service classification. Critical Windows, security, and network services are protected." Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,5,0,10"/>
        <WrapPanel Margin="0,0,0,8">
         <Button Content="Load services &amp; dependencies" Command="{Binding LoadServicesDetailedCommand}" Background="{DynamicResource AccentBrush}" Foreground="{DynamicResource AccentForegroundBrush}" BorderBrush="{DynamicResource AccentBrush}" AutomationProperties.AutomationId="LoadServicesDetailedButton"/>
+        <Button Content="{Binding Localization[StartServiceAction]}" Command="{Binding PreviewStartServiceCommand}" AutomationProperties.AutomationId="PreviewStartServiceButton"/>
+        <Button Content="{Binding Localization[StopServiceAction]}" Command="{Binding PreviewStopServiceCommand}" AutomationProperties.AutomationId="PreviewStopServiceButton"/>
         <TextBox Text="{Binding ServiceSearch,UpdateSourceTrigger=PropertyChanged}" Width="200" ToolTip="Search service name..." AutomationProperties.Name="Search services"/>
         <ComboBox ItemsSource="{Binding ServiceStateFilters}" SelectedItem="{Binding ServiceStateFilter}" Width="110" AutomationProperties.Name="Filter service state"/>
        </WrapPanel>
@@ -371,6 +374,8 @@
        <TextBlock Text="Inspect task path, state, author, last/next run time, and last result code. System security and recovery tasks are protected." Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,5,0,10"/>
        <WrapPanel Margin="0,0,0,8">
         <Button Content="Load scheduled tasks" Command="{Binding LoadScheduledTasksDetailedCommand}" Background="{DynamicResource AccentBrush}" Foreground="{DynamicResource AccentForegroundBrush}" BorderBrush="{DynamicResource AccentBrush}" AutomationProperties.AutomationId="LoadScheduledTasksDetailedButton"/>
+        <Button Content="{Binding Localization[EnableTaskAction]}" Command="{Binding PreviewEnableTaskCommand}" AutomationProperties.AutomationId="PreviewEnableTaskButton"/>
+        <Button Content="{Binding Localization[DisableTaskAction]}" Command="{Binding PreviewDisableTaskCommand}" AutomationProperties.AutomationId="PreviewDisableTaskButton"/>
         <TextBox Text="{Binding TaskSearch,UpdateSourceTrigger=PropertyChanged}" Width="200" ToolTip="Search task name or path..." AutomationProperties.Name="Search scheduled tasks"/>
         <ComboBox ItemsSource="{Binding TaskStateFilters}" SelectedItem="{Binding TaskStateFilter}" Width="110" AutomationProperties.Name="Filter task state"/>
        </WrapPanel>
@@ -421,6 +426,13 @@
        </WrapPanel>
       </StackPanel>
      </Border>
+     <Border Visibility="{Binding IsCpuTurboDiagnostics,Converter={StaticResource BoolVisibility}}" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1" CornerRadius="10" Padding="16" Margin="0,0,0,16">
+      <StackPanel>
+       <TextBlock Text="{Binding Localization[CpuTurboPanelTitle]}" FontSize="16" FontWeight="SemiBold"/>
+       <TextBlock Text="{Binding Localization[CpuTurboPanelIntro]}" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,5,0,10"/>
+       <Button Content="{Binding Localization[ExportCpuTimelineCsv]}" Command="{Binding ExportCpuTimelineCsvCommand}" HorizontalAlignment="Left" AutomationProperties.AutomationId="ExportCpuTimelineCsvButton"/>
+      </StackPanel>
+     </Border>
      <Border Visibility="{Binding IsAudioDjRoute,Converter={StaticResource BoolVisibility}}" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1" CornerRadius="10" Padding="16" Margin="0,0,0,16">
       <StackPanel>
        <TextBlock Text="{Binding Localization[AudioEndpointsTitle]}" FontSize="16" FontWeight="SemiBold"/>
@@ -430,6 +442,8 @@
         <DataGrid.Columns>
          <DataGridTextColumn Header="Flow" Binding="{Binding Flow}" Width="90"/>
          <DataGridTextColumn Header="Endpoint" Binding="{Binding FriendlyName}" Width="*"/>
+         <DataGridTextColumn Header="Format" Binding="{Binding FormatSummary}" Width="165"/>
+         <DataGridCheckBoxColumn Header="USB" Binding="{Binding IsUsb}" Width="60"/>
          <DataGridCheckBoxColumn Header="Default" Binding="{Binding IsDefault}" Width="75"/>
         </DataGrid.Columns>
        </DataGrid>
