@@ -174,6 +174,22 @@ public sealed class MasterFeatureAcceptanceTests
     }
 
     [Fact]
+    public void FeatureContractRegistryCoversEveryRouteWithoutPromotingLimitedEvidence()
+    {
+        Assert.Equal(73, FeatureContractRegistry.All.Count);
+        Assert.Equal(73, FeatureContractRegistry.All.Select(contract => contract.FeatureId).Distinct(StringComparer.Ordinal).Count());
+        Assert.All(FeatureContractRegistry.All, contract =>
+        {
+            Assert.NotEmpty(contract.Subfeatures);
+            Assert.Equal(contract.Support, contract.Subfeatures[0].Status);
+            Assert.NotEmpty(contract.Evidence.EvidencePath);
+        });
+        var limited = FeatureContractRegistry.All.Where(contract => contract.Support == FeatureSupport.Limited).ToArray();
+        Assert.Equal(12, limited.Length);
+        Assert.All(limited, contract => Assert.NotEmpty(FeatureContractRegistry.GapsFor(contract.RouteName)));
+    }
+
+    [Fact]
     public void SmartScanScopesAndActionFilterAreBoundOnShell()
     {
         Assert.Equal(8, Diagnostics.SmartScanScopes.Length);

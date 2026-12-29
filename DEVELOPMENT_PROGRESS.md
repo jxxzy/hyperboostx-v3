@@ -305,6 +305,12 @@ Run `dotnet test HyperBoostX.sln -c Release` after feature tests and use the iso
 - Extended `MasterFeatureAcceptanceTests.DxgiCoreAudioWindowsOpsAndNotificationDedupWorkSafely` to assert non-elevated SFC and RestoreHealth boundaries; localization parity now includes the new controls. Focused verification passed **2/2**; full `dotnet test ... --no-build` passed **256/256** after a successful solution build (**0 warnings / 0 errors**).
 - Repair remains Limited: elevated execution, exit-code qualification across Windows editions, cancellation after mutation begins, CBS correlation, and rollback/recovery require a disposable VM. No route status was promoted.
 
+### 2026-12-29 Feature contract foundation
+
+- Added `HyperBoostX.Core.FeatureContract`, `SubfeatureContract`, `FeatureEvidence`, and `FeatureSupport` records plus `HyperBoostX.App.FeatureContractRegistry`.
+- The registry validates **73 unique route contracts**, derives subfeature IDs from the navigation catalog, records provider/surface, command intent, permission, Windows scope, verification/recovery text, and evidence path, and exposes `GapsFor(route)` for Limited/incomplete contracts.
+- Added `MasterFeatureAcceptanceTests.FeatureContractRegistryCoversEveryRouteWithoutPromotingLimitedEvidence`; it asserts 73 contracts and 12 Limited contracts remain explicitly gapped. Full suite now passes **257/257** (0 failed, 0 skipped). This foundation does not raise any route status and does not replace provider/UI/recovery tests.
+
 ### Activity command persistence verification — 2026-12-28
 
 - Added `ShellTests.ActivityNotificationCommandsPersistReadStateAcrossViewModelRestart`: two offline-only notifications flow through Activity view-model selection, search, unread filtering, mark-selected-read, mark-all-read, and a reopened view-model using the same isolated data root. The test asserts persisted read state and no external delivery; it does not substitute for desktop UI Automation.
