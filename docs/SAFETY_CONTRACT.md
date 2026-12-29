@@ -1,6 +1,6 @@
 # Safety contract
 
-The runtime registry currently contains 33 typed reversible ActionIds. Registry paths are not input parameters. Power GUIDs must be enumerated on the PC. Startup names and commands are screened for security, driver, anti-cheat and hardware-control indicators. The normal desktop path remains least-privilege; actions requiring elevation are not promoted to verified production behavior without worker/UAC evidence.
+The runtime registry currently contains 37 typed reversible ActionIds, including protected-target-aware Windows service and scheduled-task lifecycle actions. Registry paths are not input parameters. Power GUIDs must be enumerated on the PC. Startup names and commands are screened for security, driver, anti-cheat and hardware-control indicators. The normal desktop path remains least-privilege; actions requiring elevation are not promoted to verified production behavior without worker/UAC evidence.
 
 Normal mutations are blocked on unsupported Windows builds, Safe Mode, RDP, detected domain management and detected MDM enrollment. These are conservative checks, not a complete enterprise policy detector. Rollback remains available when its adapter/target checks pass.
 

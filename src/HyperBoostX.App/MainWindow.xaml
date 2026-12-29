@@ -370,7 +370,7 @@
      <Border Visibility="{Binding IsTrustCenter,Converter={StaticResource BoolVisibility}}" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1" CornerRadius="10" Padding="16" Margin="0,0,0,16">
       <StackPanel>
        <TextBlock Text="Unified Application Trust &amp; Integrity Audit" FontSize="16" FontWeight="SemiBold"/>
-       <TextBlock Text="Verify Authenticode status and SHA-256 of packaged binaries (HyperBoostX.exe, HyperBoostX.Worker.exe, hbx.exe), SQLite journal integrity, 33-action allowlist, and fail-closed plugin policy." Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,5,0,10"/>
+       <TextBlock Text="Verify Authenticode status and SHA-256 of packaged binaries (HyperBoostX.exe, HyperBoostX.Worker.exe, hbx.exe), SQLite journal integrity, runtime ActionId allowlist, and fail-closed plugin policy." Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,5,0,10"/>
        <Button Content="Run unified trust audit" Command="{Binding RunTrustAuditCommand}" Background="{DynamicResource AccentBrush}" Foreground="{DynamicResource AccentForegroundBrush}" BorderBrush="{DynamicResource AccentBrush}" HorizontalAlignment="Left" AutomationProperties.AutomationId="RunTrustAuditButton"/>
       </StackPanel>
      </Border>

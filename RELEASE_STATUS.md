@@ -165,3 +165,7 @@ The working branch now includes typed, allowlisted SFC `/verifyonly` and DISM `/
 ### FPS capability probe — 2026-12-29
 
 The branch now detects a real PresentMon executable and records version/provenance or an explicit `Unavailable` observation. CSV analysis remains the only fallback; no synthetic FPS is produced. Build passed with 0 warnings/errors and the full suite passed **258/258**. Live process-bound capture and UI automation remain open, so `FPS & Frame Time` stays Limited.
+
+### Service/task ActionEngine continuation — 2026-12-29
+
+Added four typed protected-target-aware Windows service/task actions. They require ActionEngine preview/approval and worker elevation; arbitrary service names are validated and protected system/security/recovery/anti-cheat/cooling targets are rejected. Full suite: **259/259 passed**. Disposable-VM UAC, mutation, rollback, reboot, and conflict evidence remain required before promoting these routes.

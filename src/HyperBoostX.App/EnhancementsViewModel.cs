@@ -508,7 +508,7 @@ public sealed partial class ShellViewModel
             var report = await SystemManagementProviders.RunUnifiedTrustAuditAsync(Runtime, token);
             Runtime.Journal.SaveReport(report);
             Show(report);
-            Status = "Unified Trust Center audit completed (Authenticode, SHA-256, SQLite, 33-action allowlist, fail-closed plugins).";
+            Status = "Unified Trust Center audit completed (Authenticode, SHA-256, runtime ActionId allowlist, fail-closed plugins).";
         }), () => !Busy && IsTrustCenter);
 
         ExportFrametimeTemplateCommand = new Command(() => Run(_ =>

@@ -316,6 +316,12 @@ Run `dotnet test HyperBoostX.sln -c Release` after feature tests and use the iso
 - Added `PresentMonCapture.Inspect()` to detect a real `presentmon.exe` in the packaged directory or PATH and report its version/provenance. Missing PresentMon is returned as `Unavailable` with validated CSV import as the only fallback; no synthetic FPS or fake live session is created.
 - Added `InspectFrameCaptureCommand` to the FPS & Frame Time/Stutter Analyzer workspace and an acceptance binding test. The route remains Limited because a full process-bound live capture session, timestamp/unit validation, and session history still require implementation and runtime qualification.
 
+### 2026-12-29 Feature maturation wave 4 — protected service/task ActionIds
+
+- Added `windows.service.start`, `windows.service.stop`, `windows.task.enable`, and `windows.task.disable` to the typed runtime registry (37 total). Service names/task paths are validated; Windows Update, Defender, security, recovery, networking, boot, anti-cheat, firmware, cooling, and other protected targets are blocked.
+- Service actions use `Win32_Service` start/stop methods; task actions use Task Scheduler 2.0 COM. Both require explicit ActionEngine preview/approval, DPAPI journal, read-back verification, rollback state, and privileged worker/elevation. No arbitrary command, executable, registry path, or task XML is accepted.
+- Added protected-target and malformed-path tests. Full suite passed **259/259**, 0 failed, 0 skipped. The routes remain Limited until cross-elevation/UAC/recovery is verified in a disposable VM.
+
 ### Activity command persistence verification — 2026-12-28
 
 - Added `ShellTests.ActivityNotificationCommandsPersistReadStateAcrossViewModelRestart`: two offline-only notifications flow through Activity view-model selection, search, unread filtering, mark-selected-read, mark-all-read, and a reopened view-model using the same isolated data root. The test asserts persisted read state and no external delivery; it does not substitute for desktop UI Automation.

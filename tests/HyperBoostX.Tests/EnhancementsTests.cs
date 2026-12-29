@@ -312,6 +312,24 @@ public sealed class EnhancementsTests
     }
 
     [Fact]
+    public void ServiceAndScheduledTaskActionsRequireElevationAndProtectCriticalTargets()
+    {
+        var start = new WindowsServiceAction(true);
+        var stop = new WindowsServiceAction(false);
+        var enable = new WindowsScheduledTaskAction(true);
+        var disable = new WindowsScheduledTaskAction(false);
+        Assert.True(start.Info.RequiresElevation); Assert.True(stop.Info.RequiresElevation);
+        Assert.True(enable.Info.RequiresElevation); Assert.True(disable.Info.RequiresElevation);
+        Assert.Equal("windows.service.start", start.Info.Id); Assert.Equal("windows.task.disable", disable.Info.Id);
+        Assert.True(SystemManagementProviders.IsProtectedService("wuauserv", "Windows Update"));
+        Assert.True(SystemManagementProviders.IsProtectedService("vgc", "Vanguard Anti-Cheat"));
+        Assert.True(SystemManagementProviders.IsProtectedScheduledTask(@"\Microsoft\Windows\UpdateOrchestrator", "Schedule Scan"));
+        Assert.True(SystemManagementProviders.IsProtectedScheduledTask(@"\Microsoft\Windows\RecoveryEnvironment", "VerifyWinRE"));
+        Assert.Throws<HbxException>(() => WindowsScheduledTaskAction.ParseTarget("relative-task"));
+        Assert.Throws<HbxException>(() => WindowsScheduledTaskAction.ParseTarget(@"\Folder\..\Task"));
+    }
+
+    [Fact]
     public void ReportComparisonIdentifiesChangedAndUnchangedObservations()
     {
         var r1 = new DiagnosticReport("Smart Scan", DateTimeOffset.UtcNow.AddMinutes(-5),

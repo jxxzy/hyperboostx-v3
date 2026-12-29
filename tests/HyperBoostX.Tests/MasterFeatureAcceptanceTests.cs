@@ -440,7 +440,7 @@ public sealed class MasterFeatureAcceptanceTests
             var rt = new Runtime(dir);
             var trustReport = await SystemManagementProviders.RunUnifiedTrustAuditAsync(rt, CancellationToken.None);
             Assert.Equal("Trust Center", trustReport.Center);
-            Assert.Contains(trustReport.Facts, f => f.Name == "ActionEngine allowlist" && f.Value.Contains("33 registered", StringComparison.Ordinal));
+            Assert.Contains(trustReport.Facts, f => f.Name == "ActionEngine allowlist" && f.Value.Contains("registered typed ActionId", StringComparison.Ordinal));
             Assert.Contains(trustReport.Facts, f => f.Name == "SQLite integrity");
         }
         finally { CleanupDir(dir); }

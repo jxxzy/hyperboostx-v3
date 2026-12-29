@@ -397,6 +397,54 @@
       "Source": "Windows HKCU Registry",
       "Reversible": true,
       "RequiresElevation": false
+    },
+    {
+      "Id": "windows.service.start",
+      "Name": "Start selected Windows service",
+      "Center": "Windows",
+      "Description": "Start a validated non-protected service after administrator approval; protected/security/networking/cooling/anti-cheat services are blocked.",
+      "Scope": "Administrator · non-protected service",
+      "Risk": "High · reversible",
+      "Restart": "Immediate",
+      "Source": "Win32_Service / SCM",
+      "Reversible": true,
+      "RequiresElevation": true
+    },
+    {
+      "Id": "windows.service.stop",
+      "Name": "Stop selected Windows service",
+      "Center": "Windows",
+      "Description": "Stop a validated non-protected service after administrator approval; protected/security/networking/cooling/anti-cheat services are blocked.",
+      "Scope": "Administrator · non-protected service",
+      "Risk": "High · reversible",
+      "Restart": "Immediate",
+      "Source": "Win32_Service / SCM",
+      "Reversible": true,
+      "RequiresElevation": true
+    },
+    {
+      "Id": "windows.task.enable",
+      "Name": "Enable selected scheduled task",
+      "Center": "Windows",
+      "Description": "Enable a validated non-protected task after administrator approval; security, recovery, update, and boot tasks are blocked.",
+      "Scope": "Administrator · non-protected task",
+      "Risk": "High · reversible",
+      "Restart": "Immediate",
+      "Source": "Task Scheduler 2.0 COM",
+      "Reversible": true,
+      "RequiresElevation": true
+    },
+    {
+      "Id": "windows.task.disable",
+      "Name": "Disable selected scheduled task",
+      "Center": "Windows",
+      "Description": "Disable a validated non-protected task after administrator approval; security, recovery, update, and boot tasks are blocked.",
+      "Scope": "Administrator · non-protected task",
+      "Risk": "High · reversible",
+      "Restart": "Immediate",
+      "Source": "Task Scheduler 2.0 COM",
+      "Reversible": true,
+      "RequiresElevation": true
     }
   ],
   "DiagnosticCenters": [

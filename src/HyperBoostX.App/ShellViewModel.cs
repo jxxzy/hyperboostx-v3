@@ -252,7 +252,7 @@ public sealed partial class ShellViewModel:INotifyPropertyChanged
         Facts.CollectionChanged+=(_,_)=>Notify(nameof(HasFacts));
         ScanCommand=new Command(()=>Run(Scan),()=>!Busy&&IsDiagnostic&&RouteBinding.Support!=RouteSupport.Unsupported);
         CancelCommand=new Command(()=>_cts?.Cancel(),()=>Busy);
-        ApplyCommand=new Command(()=>Run(Apply),()=>!Busy&&RouteBinding.Support!=RouteSupport.Unsupported&&SelectedAction!=null&&(!IsStartup||(SelectedAction.Id=="startup.folder.disable"?SelectedStartupFolderItem!=null:SelectedStartup!=null))&&(!IsPower||SelectedPlan!=null)&&(!IsCleanup||SelectedCleanup!=null)&&(!IsProcesses||SelectedSafeProcess!=null));
+        ApplyCommand=new Command(()=>Run(Apply),()=>!Busy&&RouteBinding.Support!=RouteSupport.Unsupported&&SelectedAction!=null&&(!IsStartup||(SelectedAction.Id=="startup.folder.disable"?SelectedStartupFolderItem!=null:SelectedStartup!=null))&&(!IsPower||SelectedPlan!=null)&&(!IsCleanup||SelectedCleanup!=null)&&(!IsProcesses||SelectedSafeProcess!=null)&&(!IsWindowsServices||SelectedService!=null)&&(!IsScheduledTasks||SelectedTask!=null));
         RollbackCommand=new Command(()=>Run(Rollback),()=>!Busy&&SelectedChange?.Recoverable==true);
         VerifyCommand=new Command(()=>Run(Verify),()=>!Busy&&SelectedChange!=null);
         ExportCommand=new Command(Export,()=>!Busy&&_report!=null);
@@ -323,7 +323,7 @@ public sealed partial class ShellViewModel:INotifyPropertyChanged
         FactFilter="";ActionFilter="";SelectedFact=null;_pageReport=null;Facts.Clear();Findings.Clear();Actions.Clear();Tools.Clear();Detail="";
         var surface=SurfaceTitle;
         if(Title!="Boot Optimizer")
-            foreach(var action in Runtime.Engine.Actions.Where(a=>a.Center==surface&&(a.Id!="network.dns.set_profile"||Title=="Network Profiles")))
+            foreach(var action in Runtime.Engine.Actions.Where(a=>a.Center==surface&&(a.Id!="network.dns.set_profile"||Title=="Network Profiles")&&(!a.Id.StartsWith("windows.service.",StringComparison.Ordinal)||Title=="Windows Services")&&(!a.Id.StartsWith("windows.task.",StringComparison.Ordinal)||Title=="Scheduled Tasks")))
                 Actions.Add(action);
         SelectedAction=Actions.FirstOrDefault();
         if(RouteBinding.Support!=RouteSupport.Unsupported)
@@ -463,7 +463,7 @@ public sealed partial class ShellViewModel:INotifyPropertyChanged
     }
     private async Task Apply(CancellationToken token)
     {
-        if(SelectedAction==null)return;var a=SelectedAction;var target=a.Id switch{"windows.power.set_plan"=>SelectedPlan?.Id??"","startup.current_user.disable"=>SelectedStartup?.Name??"","startup.folder.disable"=>SelectedStartupFolderItem?.FullPath??"","storage.temp.quarantine"=>SelectedCleanup?.Path??"","network.dns.set_profile"=>DnsProfileAction.Target(SelectedDnsAdapter?.Id??"",SelectedDnsPreset),"process.priority.set"=>SelectedSafeProcess is {} sp?ProcessPriorityAction.Target(sp.Pid,sp.StartTimeUtcTicks,sp.SessionId,SelectedPriorityClass):"","process.affinity.set"=>SelectedSafeProcess is {} sp2?ProcessAffinityAction.Target(sp2.Pid,sp2.StartTimeUtcTicks,sp2.SessionId,SelectedAffinityPreset):"",_=>""};
+        if(SelectedAction==null)return;var a=SelectedAction;var target=a.Id switch{"windows.power.set_plan"=>SelectedPlan?.Id??"","startup.current_user.disable"=>SelectedStartup?.Name??"","startup.folder.disable"=>SelectedStartupFolderItem?.FullPath??"","storage.temp.quarantine"=>SelectedCleanup?.Path??"","network.dns.set_profile"=>DnsProfileAction.Target(SelectedDnsAdapter?.Id??"",SelectedDnsPreset),"process.priority.set"=>SelectedSafeProcess is {} sp?ProcessPriorityAction.Target(sp.Pid,sp.StartTimeUtcTicks,sp.SessionId,SelectedPriorityClass):"","process.affinity.set"=>SelectedSafeProcess is {} sp2?ProcessAffinityAction.Target(sp2.Pid,sp2.StartTimeUtcTicks,sp2.SessionId,SelectedAffinityPreset):"","windows.service.start" or "windows.service.stop"=>SelectedService?.Name??"","windows.task.enable" or "windows.task.disable"=>SelectedTask?.Path??"",_=>""};
         var preview=await Task.Run(()=>Runtime.Engine.PreviewAsync(a.Id,target,token),token);
         if(!Confirm($"{a.Name}\n\n{a.Description}\n\nScope: {a.Scope}\nRisk: {a.Risk}\nTarget: {(target==""?"Current user's Windows preference":target)}\nBefore: {preview.Before}\nAfter: {preview.Desired}\nRestart: {a.Restart}\n\nBackup disimpan sebelum perubahan. Tidak ada klaim kenaikan FPS.\n\nTerapkan perubahan ini?","Preview perubahan"))return;
         Change result;

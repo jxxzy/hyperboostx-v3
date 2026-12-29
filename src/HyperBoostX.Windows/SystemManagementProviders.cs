@@ -67,6 +67,19 @@ public static class SystemManagementProviders
         return false;
     }
 
+    public static bool IsProtectedScheduledTask(string path, string name)
+    {
+        var value = $"{path}\\{name}".ToLowerInvariant();
+        return value.StartsWith("\\microsoft\\windows\\defender", StringComparison.Ordinal) ||
+               value.StartsWith("\\microsoft\\windows\\windowsupdate", StringComparison.Ordinal) ||
+               value.StartsWith("\\microsoft\\windows\\updateorchestrator", StringComparison.Ordinal) ||
+               value.StartsWith("\\microsoft\\windows\\recoveryenvironment", StringComparison.Ordinal) ||
+               value.StartsWith("\\microsoft\\windows\\taskschd", StringComparison.Ordinal) ||
+               value.Contains("security", StringComparison.Ordinal) || value.Contains("recovery", StringComparison.Ordinal) ||
+               value.Contains("anticheat", StringComparison.Ordinal) || value.Contains("anti-cheat", StringComparison.Ordinal) ||
+               value.Contains("cooling", StringComparison.Ordinal) || value.Contains("firmware", StringComparison.Ordinal);
+    }
+
     public static IReadOnlyList<ServiceEntryInfo> ListServicesDetailed(CancellationToken token)
     {
         var list = new List<ServiceEntryInfo>();

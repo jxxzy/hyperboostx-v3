@@ -40,7 +40,7 @@ public sealed class Runtime
         var owner=Json.Hash($"{identity.User?.Value}|{machine?.GetValue("MachineGuid")}");
         Cleanup=new TempCleanupAction(Path.GetTempPath(),Journal.Root);
         StartupFolder=new StartupFolderDisableAction(Environment.GetFolderPath(Environment.SpecialFolder.Startup),Journal.Root);
-        Engine=new ActionEngine(RegistryAction.CreateAll().Concat<ISystemAction>([new PowerAction(),new StartupDisableAction(),StartupFolder,Cleanup,new DnsProfileAction(),new ProcessPriorityAction(),new ProcessAffinityAction()]),Journal,new SafetyGuard(EnvironmentBlock),owner);
+        Engine=new ActionEngine(RegistryAction.CreateAll().Concat<ISystemAction>([new PowerAction(),new StartupDisableAction(),StartupFolder,Cleanup,new DnsProfileAction(),new ProcessPriorityAction(),new ProcessAffinityAction(),new WindowsServiceAction(true),new WindowsServiceAction(false),new WindowsScheduledTaskAction(true),new WindowsScheduledTaskAction(false)]),Journal,new SafetyGuard(EnvironmentBlock),owner);
         Documents=new DocumentStore(Journal,new WindowsProtector());Research=new ResearchExperiments(Documents);Automation=new AutomationRules(Documents);Profiles=new PerformanceProfiles(Documents);Snapshots=new ConfigurationSnapshots(Documents);Debloat=new DebloatPolicy(Documents);Games=new GameLibrary(Documents);GamingSessions=new GameSessions(Engine,Journal,Documents);
         Benchmarks=new Benchmarks(Documents);
         Notifications=new Notifications(Documents,ProviderHttp);
