@@ -211,6 +211,16 @@ public sealed class MasterFeatureAcceptanceTests
     }
 
     [Fact]
+    public async Task CpuTurboDiagnosticsIncludesBoundedClockLoadTimelineWithoutOverclaiming()
+    {
+        var report = await AdvancedDiagnostics.ScanCpuTurboTimelineAsync(CancellationToken.None);
+        Assert.Equal("CPU Turbo Diagnostics", report.Center);
+        var timeline = Assert.Single(report.Facts, fact => fact.Name == "Clock/load timeline");
+        Assert.Contains("MHz", timeline.Value, StringComparison.Ordinal);
+        Assert.Contains(report.Facts, fact => fact.Name == "Turbo interpretation" && fact.Value.Contains("do not prove", StringComparison.Ordinal));
+    }
+
+    [Fact]
     public void SmartScanScopesAndActionFilterAreBoundOnShell()
     {
         Assert.Equal(8, Diagnostics.SmartScanScopes.Length);

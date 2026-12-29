@@ -170,6 +170,39 @@ public static class AdvancedDiagnostics
         return new DiagnosticReport("CPU Turbo Diagnostics", DateTimeOffset.UtcNow, facts, []);
     }, token);
 
+    public static async Task<DiagnosticReport> ScanCpuTurboTimelineAsync(CancellationToken token)
+    {
+        var baseReport = await ScanCpuTurboAsync(token).ConfigureAwait(false);
+        var facts = baseReport.Facts.ToList();
+        var samples = new List<string>();
+        for (var index = 0; index < 4; index++)
+        {
+            token.ThrowIfCancellationRequested();
+            try
+            {
+                using var searcher = new ManagementObjectSearcher(@"root\cimv2", "SELECT CurrentClockSpeed,LoadPercentage FROM Win32_Processor");
+                using var rows = searcher.Get();
+                var row = rows.Cast<ManagementObject>().FirstOrDefault();
+                if (row is not null)
+                {
+                    using (row)
+                    {
+                        samples.Add($"{DateTimeOffset.UtcNow:O}: {row["CurrentClockSpeed"] ?? "Unavailable"} MHz · load {row["LoadPercentage"] ?? "Unavailable"}%");
+                    }
+                }
+                else samples.Add($"{DateTimeOffset.UtcNow:O}: Unavailable");
+            }
+            catch (Exception exception) when (exception is ManagementException or UnauthorizedAccessException or COMException)
+            {
+                samples.Add($"{DateTimeOffset.UtcNow:O}: Unavailable ({exception.GetType().Name})");
+            }
+            if (index < 3) await Task.Delay(TimeSpan.FromMilliseconds(500), token).ConfigureAwait(false);
+        }
+        facts.Add(new("Clock/load timeline", string.Join("\n", samples), "Win32_Processor · 4 samples / 500 ms", "Measured", samples.Any(sample => sample.Contains("Unavailable", StringComparison.Ordinal)) ? "Limited" : "Available"));
+        facts.Add(new("Turbo interpretation", "Clock samples are WMI current-clock observations. They do not prove turbo residency, multiplier state, voltage, throttling cause, or CPU-die temperature.", "Safety boundary", "Guidance", "Available"));
+        return baseReport with { Center = "CPU Turbo Diagnostics", Facts = facts };
+    }
+
     public static Task<DiagnosticReport> ScanWindowsUpdateHistoryAsync(CancellationToken token) => Task.Run(() =>
     {
         var facts = new List<Fact>();

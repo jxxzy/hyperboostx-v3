@@ -328,6 +328,11 @@ Run `dotnet test HyperBoostX.sln -c Release` after feature tests and use the iso
 - Advanced Tweaks reports the registered safe action library, safety exclusions, environment block, and complete ActionEngine verification lifecycle. Hardware Tuner reports CPU/power policy evidence plus explicit unavailable GPU-preference/device-power controls; it never invents BIOS/voltage/fan/firmware capability.
 - Added `MasterFeatureAcceptanceTests.AdvancedTweaksAndHardwareTunerUseDedicatedCapabilityReports`. Full suite passed **260/260**, 0 failed, 0 skipped. Route statuses remain honest: both routes are still Limited where hardware/elevation boundaries remain.
 
+### 2026-12-29 Feature maturation wave 6 — CPU clock/load timeline
+
+- Added `AdvancedDiagnostics.ScanCpuTurboTimelineAsync`: four timestamped WMI clock/load samples at 500 ms intervals, explicit unavailable handling, and a non-overclaiming turbo interpretation. CPU-die temperature, voltage, multiplier, and throttling cause remain unavailable unless a validated sensor/API exists.
+- `CPU Turbo Diagnostics` now uses the timeline provider dispatch. Full suite passed **261/261**, 0 failed, 0 skipped.
+
 ### Activity command persistence verification — 2026-12-28
 
 - Added `ShellTests.ActivityNotificationCommandsPersistReadStateAcrossViewModelRestart`: two offline-only notifications flow through Activity view-model selection, search, unread filtering, mark-selected-read, mark-all-read, and a reopened view-model using the same isolated data root. The test asserts persisted read state and no external delivery; it does not substitute for desktop UI Automation.

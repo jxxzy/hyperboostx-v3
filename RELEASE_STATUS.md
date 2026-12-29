@@ -173,3 +173,7 @@ Added four typed protected-target-aware Windows service/task actions. They requi
 ### Advanced Tweaks / Hardware Tuner dispatch — 2026-12-29
 
 Generic scan fallback was removed for these two Limited routes. Dedicated capability reports now enumerate registered safe actions and real CPU/power evidence while explicitly marking unsupported GPU/device controls unavailable. Full suite: **260/260 passed**. No route status was promoted.
+
+### CPU Turbo timeline — 2026-12-29
+
+CPU Turbo Diagnostics now samples WMI current clock/load over a bounded four-sample timeline and explicitly states what the data cannot prove. Full suite: **261/261 passed**. CPU-die temperature, voltage, multiplier, and throttling-cause claims remain unavailable.
