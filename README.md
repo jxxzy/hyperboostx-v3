@@ -5,9 +5,9 @@ HyperBoostX V3 adalah aplikasi desktop Windows mandiri untuk diagnostics, perfor
 ## Status terbaru
 
 - Branch: [codex/hyperboostx-v3-feature-maturation](https://github.com/jxxzy/hyperboostx-v3/tree/codex/hyperboostx-v3-feature-maturation)
-- Latest checkpoint: [b51be03a](https://github.com/jxxzy/hyperboostx-v3/commit/b51be03a2d1c1d6986ec75532ec4ea71a1ce2f0d)
+- Latest checkpoint: current maturation branch (legacy subtree archive included under `legacy/`)
 - Target runtime: .NET 10, `net10.0-windows`, Windows x64
-- Automated test terakhir: **263/263 passed**
+- Automated test terakhir: **274/274 passed**
 - Current verdict: **DEVELOPMENT INCOMPLETE — NOT FINAL STABLE**
 
 Nama workspace `v3 stable final` adalah nama folder kerja, bukan klaim bahwa seluruh release gate sudah selesai.
@@ -86,6 +86,10 @@ Source pihak ketiga hanya boleh diambil atau dimodifikasi jika lisensi atau izin
 Untuk setiap source yang diintegrasikan, repository harus menyimpan source repository dan commit, pemilik copyright, lisensi, bukti izin, file yang digunakan, file yang dimodifikasi, dependency, attribution notice, SBOM entry, dan batas redistribusi.
 
 HyperBoostX tidak boleh menghapus copyright, memalsukan provenance, atau mendistribusikan SDK/binary yang tidak memiliki izin.
+
+## Canonical repository layout
+
+V3 source is canonical at repository root. Historical V1–V2.10 snapshots are preserved under `legacy/` through non-squashed subtree imports from `jxxzy/HyperBoostX`; see [legacy/README.md](legacy/README.md). Legacy files are reference/provenance material and are not loaded by the V3 runtime.
 
 ## Route status
 
