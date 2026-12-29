@@ -1,0 +1,76 @@
+name: Migrate legacy HyperBoostX releases
+
+on:
+  push:
+    paths:
+      - .github/workflows/migrate-legacy-releases.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  migrate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    env:
+      GH_TOKEN: ${{ github.token }}
+      SOURCE_REPO: jxxzy/HyperBoostX
+      TARGET_REPO: ${{ github.repository }}
+    steps:
+      - name: Migrate every legacy release and asset
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+
+          work_root="${RUNNER_TEMP}/hyperboostx-release-migration"
+          mkdir -p "${work_root}"
+
+          gh api --paginate "repos/${SOURCE_REPO}/releases?per_page=100" \
+            | jq -c '.[] | select(.draft == false)' \
+            | while IFS= read -r release; do
+                old_tag="$(jq -r '.tag_name' <<<"${release}")"
+                new_tag="legacy-old/${old_tag}"
+                title="$(jq -r '.name // .tag_name' <<<"${release}")"
+                body="$(jq -r '.body // ""' <<<"${release}")"
+                prerelease="$(jq -r '.prerelease' <<<"${release}")"
+
+                echo "::group::${old_tag} -> ${new_tag}"
+
+                if gh release view "${new_tag}" --repo "${TARGET_REPO}" >/dev/null 2>&1; then
+                  echo "Already exists; skipping release creation."
+                  echo "::endgroup::"
+                  continue
+                fi
+
+                release_dir="${work_root}/${old_tag//\//_}"
+                rm -rf "${release_dir}"
+                mkdir -p "${release_dir}"
+
+                echo "Downloading assets from ${SOURCE_REPO}..."
+                gh release download "${old_tag}" \
+                  --repo "${SOURCE_REPO}" \
+                  --dir "${release_dir}" \
+                  --clobber
+
+                mapfile -t assets < <(find "${release_dir}" -maxdepth 1 -type f -print | sort)
+                if (( ${#assets[@]} == 0 )); then
+                  echo "No binary assets found; creating release without assets."
+                  gh release create "${new_tag}" \
+                    --repo "${TARGET_REPO}" \
+                    --title "${title}" \
+                    --notes "${body}" \
+                    $( [[ "${prerelease}" == "true" ]] && printf '%s' '--prerelease' )
+                else
+                  create_args=( "${new_tag}" "${assets[@]}" --repo "${TARGET_REPO}" --title "${title}" --notes "${body}" )
+                  if [[ "${prerelease}" == "true" ]]; then
+                    create_args+=( --prerelease )
+                  fi
+                  gh release create "${create_args[@]}"
+                fi
+
+                echo "Published ${#assets[@]} asset(s)."
+                echo "::endgroup::"
+              done
+
+          echo "Legacy release migration finished."
