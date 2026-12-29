@@ -1,50 +1,207 @@
-# HyperBoostX v3
+# HyperBoostX V3
 
-Aplikasi desktop Windows, dibuat di folder `v3 stable final`. Nama folder adalah lokasi kerja, **bukan klaim bahwa semua persyaratan Stable sudah selesai**.
+HyperBoostX V3 adalah aplikasi desktop Windows mandiri untuk diagnostics, performance profiling, safe reversible Windows configuration, game/performance analysis, recovery, dan evidence reporting.
 
-## Instal dan pakai
+## Status terbaru
 
-1. Buka `dist/HyperBoostX-v3-Setup-x64.exe`.
-2. Pilih Install, lalu jalankan shortcut **HyperBoostX v3**.
-3. Mulai dari **Smart Scan**. Pilih Center untuk membaca data yang relevan.
-4. Pada Optimize, Gaming, Startup atau Power: pilih perubahan, tekan **Preview & Apply**, tinjau before/after, lalu setujui bila sesuai.
-5. **Restore** menampilkan perubahan yang dikelola aplikasi. Gunakan **Verify current state** atau **Restore selected**. Konflik dengan perubahan eksternal memblokir rollback otomatis.
+- Branch: [codex/hyperboostx-v3-feature-maturation](https://github.com/jxxzy/hyperboostx-v3/tree/codex/hyperboostx-v3-feature-maturation)
+- Latest checkpoint: [b51be03a](https://github.com/jxxzy/hyperboostx-v3/commit/b51be03a2d1c1d6986ec75532ec4ea71a1ce2f0d)
+- Target runtime: .NET 10, `net10.0-windows`, Windows x64
+- Automated test terakhir: **263/263 passed**
+- Current verdict: **DEVELOPMENT INCOMPLETE — NOT FINAL STABLE**
 
-Installer untuk Windows x64 menyertakan runtime .NET. Pengguna tidak perlu menginstal SDK, Python, Flask, atau membuka terminal. Instalasi per-user tidak memerlukan seluruh aplikasi berjalan sebagai Administrator. Paket belum ditandatangani dengan sertifikat produksi.
+Nama workspace `v3 stable final` adalah nama folder kerja, bukan klaim bahwa seluruh release gate sudah selesai.
 
-Paket portable: ekstrak `dist/HyperBoostX-v3-Portable-x64.zip`, lalu buka `HyperBoostX.exe`. Data portable dan installed disimpan pada lokasi lokal pengguna yang sama; tidak ada service yang diinstal diam-diam.
+## Tujuan aplikasi
 
-## Yang tersedia
+HyperBoostX menggabungkan diagnostics Windows native, performance and gaming analysis, reversible optimization profiles, hardware/network/storage diagnostics, recovery, reports, dan evidence dari provider eksternal yang berizin.
 
-- Pembacaan langsung OS, CPU, RAM, GPU/driver, drive, jaringan, aplikasi, startup, perangkat, Defender, Firewall, TPM, power plan, creator devices dan Event Log.
-- Preferensi transparency dan game capture, disable HKCU Run yang dipilih, pemilihan power plan yang benar-benar tersedia.
-- Preview sekali pakai, Safety Guard, backup DPAPI, jurnal SQLite, read-back, rollback dengan deteksi drift, recovery record terpisah dari database.
-- Ping enam sampel, laporan JSON/CSV/Markdown, support ZIP berisi metadata terbatas, Knowledge Base lokal.
-- Search fitur/intent, tema dark/light, tujuan penggunaan, detail Expert, pemulihan posisi jendela, rendering software untuk kompatibilitas.
-- Handoff ke alat Windows resmi. Handoff diberi label sebagai pembukaan alat eksternal, bukan hasil perubahan yang diverifikasi HyperBoostX.
+Aplikasi inti harus tetap berjalan mandiri. Aplikasi pihak ketiga hanya digunakan sebagai provider berizin, source yang memiliki izin redistribusi, optional importer, atau official handoff.
 
-Lihat [RELEASE_STATUS.md](RELEASE_STATUS.md) dan [FINAL_ACCEPTANCE.md](docs/FINAL_ACCEPTANCE.md) untuk batas implementasi dan bukti verifikasi terbaru. Fitur dan benchmark yang tidak tersedia tidak diberi angka buatan.
+## Fitur yang tersedia
 
-Panduan instalasi: [INSTALL_GUIDE.md](docs/INSTALL_GUIDE.md) · Troubleshooting & recovery: [TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md) · Perubahan rilis: [CHANGELOG.md](CHANGELOG.md) · SBOM: `dist/SBOM.cdx.json`.
+### Diagnostics dan hardware
 
-Perbaikan dan bukti pemeriksaan sebelumnya: [Audit 16 November 2026](docs/AUDIT_FIX_2026-11-16.md). Build terbaru mencakup 15 aksi terdaftar dengan preview/DPAPI backup/rollback (termasuk profil batch & prioritas proses aman), pembacaan GPU NVIDIA `nvidia-smi` bila tersedia, penemuan game Steam/Epic/GOG/Rockstar/Xbox, benchmark memori & DNS UDP/53, perbandingan laporan Before/After, Command Palette (`Ctrl+P`), dan tata letak responsif 6 bahasa.
+- CPU topology, memory, motherboard, BIOS, battery, storage, dan device inventory.
+- NVIDIA/AMD/Intel GPU detection dan DXGI GPU evidence.
+- NVIDIA telemetry melalui `nvidia-smi` jika tersedia.
+- Shader-cache inspection.
+- WASAPI audio endpoint inventory.
+- Camera dan microphone privacy-policy inspection tanpa membuka perangkat capture.
+- Driver inventory, signed/unsigned state, INF metadata, dan device error codes.
+- SMART/NVMe reliability evidence jika provider Windows mengekspos data.
+- Power-plan, battery-wear, Windows Event Log, CBS, Windows Update, Defender, Firewall, UAC, Secure Boot, dan pending-restart evidence.
+
+### Optimization dan recovery
+
+- One Click Boost dan performance profiles dengan preview, DPAPI backup, verification, dan rollback.
+- Per-game profiles dan Auto Gaming Mode opt-in.
+- Current-user visual, privacy, notification, Explorer, Game Mode, dan taskbar preferences.
+- Process priority dan CPU affinity dengan PID/start-time/session validation dan protected-target policy.
+- Startup HKCU Run dan user Startup Folder disable/restore dengan SHA-256 verification.
+- DNS profile dengan backup, explicit consent, read-back, dan rollback.
+- Cleanup preview dan reversible temporary-file quarantine.
+- Encrypted configuration snapshots, live-state diff, journal reconciliation, SQLite integrity check, database backup, dan emergency recovery.
+- Before/After report comparison dan CLI recovery melalui `hbx.exe`.
+
+### PresentMon live capture
+
+FPS & Frame Time memiliki process-bound PresentMon vertical slice:
+
+- Process selector.
+- PID dan UTC start-time validation.
+- Allowlisted PresentMon executable detection.
+- Start/stop capture session.
+- Managed CSV evidence path.
+- Session provenance.
+- `MsBetweenPresents` parsing.
+- FPS, frametime, percentile, dan stutter analysis.
+- Fail-closed jika PresentMon hilang, PID berubah, proses keluar, output kosong, timeout, atau CSV invalid.
+
+Live capture masih membutuhkan verifikasi dengan `PresentMon.exe` nyata dan proses target nyata pada host qualification.
+
+## External Tools & Integrations
+
+Registry typed saat ini mencakup 19 tool/reference provider:
+
+- PresentMon, CapFrameX, AMD OCAT, NVIDIA FrameView.
+- HWiNFO SDK.
+- Windows Performance Recorder/Analyzer.
+- Process Explorer dan Autoruns.
+- CPU-Z, GPU-Z, CrystalDiskInfo, OCCT, LatencyMon.
+- WizTree, TreeSize, Everything, FanControl, dan MemTest86.
+
+Detection mencatat publisher, path, file version, SHA-256, timestamp, capabilities, supported formats, official URL, dan license status.
+
+Status provider dapat berupa `Detected`, `Missing`, `License Required`, `Unsupported`, atau `Imported Evidence`.
+
+Panel tersedia di Settings/Trust Center. Detection tidak melakukan silent download, arbitrary execution, DLL injection, atau arbitrary plugin loading.
+
+Referensi dan batas lisensi: [docs/EXTERNAL_TOOLS.md](docs/EXTERNAL_TOOLS.md).
+
+## Third-party source policy
+
+Source pihak ketiga hanya boleh diambil atau dimodifikasi jika lisensi atau izin redistribusinya terdokumentasi.
+
+Untuk setiap source yang diintegrasikan, repository harus menyimpan source repository dan commit, pemilik copyright, lisensi, bukti izin, file yang digunakan, file yang dimodifikasi, dependency, attribution notice, SBOM entry, dan batas redistribusi.
+
+HyperBoostX tidak boleh menghapus copyright, memalsukan provenance, atau mendistribusikan SDK/binary yang tidak memiliki izin.
+
+## Route status
+
+Katalog aplikasi memiliki 73 route unik:
+
+- **61 Implemented**
+- **12 Limited**
+- **0 Unsupported**
+
+12 route yang masih membutuhkan pematangan vertical slice penuh:
+
+- Activity & Notifications
+- Advanced Tweaks
+- CPU Turbo Diagnostics
+- Hardware Tuner
+- FPS & Frame Time
+- Debloat Center
+- Windows Update
+- Repair & Troubleshooting
+- Trust Center
+- Hardware Vendor Center
+- Windows Services
+- Scheduled Tasks
+
+`Implemented` hanya boleh dipromosikan jika route memiliki provider nyata, UI command, permission state, evidence, recovery behavior bila diperlukan, serta behavioral/UI automation test.
+
+## Arsitektur
+
+```text
+WPF UI / ViewModel
+        ↓
+Feature Contract Registry
+        ↓
+Typed Feature Provider
+        ↓
+Native Windows API / Licensed Component
+        ↓
+ActionEngine / Worker / UAC
+        ↓
+SQLite + DPAPI + Journal + Snapshot
+        ↓
+Verification + Report + Recovery Evidence
+```
+
+- `HyperBoostX.Core`: contracts, reports, action models, storage, research, dan recovery.
+- `HyperBoostX.Windows`: WMI/CIM, Win32, DXGI, WASAPI, Event Log, ETW, PresentMon, services, tasks, storage, dan hardware providers.
+- `HyperBoostX.App`: WPF shell, route panels, view-models, localization, dan UI automation surfaces.
+- `HyperBoostX.Worker`: bounded authenticated worker dan elevated-action boundary.
+- `HyperBoostX.Cli`: recovery, self-check, diagnostics, benchmark, dan rollback commands.
+
+## Safety model
+
+Semua perubahan Windows melewati typed ActionId, target validation, protected-target policy, preview, explicit consent, DPAPI backup, apply, read-back verification, durable journal, dan rollback atau recovery state.
+
+HyperBoostX tidak menjalankan generic command runner, arbitrary registry mutation, arbitrary task XML, arbitrary plugin assembly, atau silent Windows mutation.
 
 ## Data dan recovery
 
-Data: `%LOCALAPPDATA%\HyperBoostX\v3`. Riwayat/backup sensitif dienkripsi DPAPI untuk akun Windows yang sama. Jangan memindahkan backup ke akun lain dan berharap dapat melakukan restore.
+Data lokal berada di `%LOCALAPPDATA%\HyperBoostX\v3`.
 
-`hbx.exe --help` menyediakan CLI pemulihan jika GUI gagal. Contoh: `hbx.exe history`, `hbx.exe verify <change-id>`, `hbx.exe rollback <change-id> --yes`. Jalankan di akun Windows yang membuat perubahan.
-
-Uninstall mempertahankan konfigurasi Windows dan data recovery. Tinjau Restore sebelum uninstall jika ingin membatalkan perubahan. Instal ulang akan memakai data lokal yang sama.
-
-## Build
-
-Windows, .NET 10 SDK 10.0.405 atau versi patch/feature band 10.0 yang lebih baru, dan NSIS 3 diperlukan untuk membangun paket, bukan untuk menjalankannya. Source dan paket lokal menargetkan `net10.0-windows`; paket belum melewati kualifikasi installer dan UI terisolasi untuk migrasi ini.
+- Credential dan recovery metadata dilindungi DPAPI untuk akun Windows yang sama.
+- Report dan audit record disimpan secara lokal.
+- Export support bundle menggunakan redaction.
+- Uninstall mempertahankan recovery data.
+- `hbx.exe` dapat digunakan saat GUI tidak tersedia.
 
 ```powershell
+hbx.exe self-check
+hbx.exe history
+hbx.exe verify <change-id>
+hbx.exe rollback <change-id> --yes
+hbx.exe rollback-session <session-id> --yes
+```
+
+## Build dari source
+
+Persyaratan build: Windows x64, .NET 10 SDK 10.0.405 atau feature band yang kompatibel, dan NSIS 3 untuk membuat installer.
+
+```powershell
+dotnet restore HyperBoostX.sln
 dotnet build HyperBoostX.sln -c Release
 dotnet test HyperBoostX.sln -c Release
 powershell -ExecutionPolicy Bypass -File scripts/package.ps1
 ```
 
-Audit historis dapat diulang dengan `python scripts/audit_legacy.py` dari workspace yang memiliki V1 dan riwayat Git. Build baru tidak bergantung pada Flask atau executable beta.
+UI smoke terisolasi:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/ui-smoke.ps1 `
+  -Executable artifacts/publish/win-x64/HyperBoostX.exe `
+  -DataDirectory artifacts/ui-smoke-data `
+  -OutputDirectory artifacts/ui-smoke-evidence
+```
+
+## Paket release
+
+Package final akan berisi `HyperBoostX.exe`, `HyperBoostX.Worker.exe`, `hbx.exe`, installer Windows x64, portable ZIP, SHA-256 checksums, CycloneDX SBOM, third-party notices, installation guide, troubleshooting guide, recovery documentation, dan release verification report.
+
+Installer dan binary pada checkpoint ini masih **NotSigned** jika sertifikat Authenticode produksi belum tersedia.
+
+## Release blockers
+
+HyperBoostX belum boleh diberi label `FINAL STABLE — READY TO PUBLISH` sebelum live PresentMon capture, adapter/importer external tools, granular UI automation, UAC/VM recovery, installer lifecycle, hardware matrix, DPI/accessibility, soak test, Authenticode signing, final traceability gate, dan rekonsiliasi legacy action-map selesai.
+
+## Dokumentasi
+
+- [Release status](RELEASE_STATUS.md)
+- [Final acceptance](docs/FINAL_ACCEPTANCE.md)
+- [External tools and licenses](docs/EXTERNAL_TOOLS.md)
+- [Feature contracts](docs/FEATURE_CONTRACTS.md)
+- [Feature acceptance matrix](docs/FEATURE_ACCEPTANCE_MATRIX.md)
+- [Safety contract](docs/SAFETY_CONTRACT.md)
+- [Security threat model](docs/SECURITY_THREAT_MODEL.md)
+- [Installation guide](docs/INSTALL_GUIDE.md)
+- [Troubleshooting](docs/TROUBLESHOOTING.md)
+- [Traceability gap classification](docs/TRACEABILITY_GAP_CLASSIFICATION.md)
+- [SBOM](dist/SBOM.cdx.json)
+
+**Current verdict: DEVELOPMENT INCOMPLETE.** Source development continues on the feature-maturation branch sampai seluruh route, provider, recovery, UI automation, installer, dan external qualification gates ditutup.
