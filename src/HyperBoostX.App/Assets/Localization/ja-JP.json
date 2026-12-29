@@ -207,5 +207,8 @@
   "AllSeverities": "すべての重要度",
   "NotificationDetail": "通知の詳細",
   "SfcVerifyOnly": "SFC /verifyonly",
-  "DismRestoreHealth": "DISM /RestoreHealth"
+  "DismRestoreHealth": "DISM /RestoreHealth",
+  "ExternalToolsTitle": "外部ツールと統合",
+  "ExternalToolsIntro": "許可されたローカルツールを検出し、バージョン/hash/出所を記録します。任意のツールをダウンロード・注入・実行しません。",
+  "DetectExternalTools": "外部ツールを検出"
 }

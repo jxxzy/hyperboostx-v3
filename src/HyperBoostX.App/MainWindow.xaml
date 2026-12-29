@@ -227,6 +227,7 @@
       </Border>
      </StackPanel>
      <local:IntegrationsPanel Visibility="{Binding IsIntegration,Converter={StaticResource BoolVisibility}}"/>
+     <local:ExternalToolsPanel Visibility="{Binding IsExternalToolsSurface,Converter={StaticResource BoolVisibility}}"/>
      <local:TestCenterPanel Visibility="{Binding IsTestCenter,Converter={StaticResource BoolVisibility}}"/>
      <local:GameLibraryPanel Visibility="{Binding IsGameLibrary,Converter={StaticResource BoolVisibility}}"/>
      <local:BenchmarkPanel Visibility="{Binding IsBenchmark,Converter={StaticResource BoolVisibility}}"/>

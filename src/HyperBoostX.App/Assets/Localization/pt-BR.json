@@ -207,5 +207,8 @@
   "AllSeverities": "Todas as severidades",
   "NotificationDetail": "Detalhes da notificação",
   "SfcVerifyOnly": "SFC /verifyonly",
-  "DismRestoreHealth": "DISM /RestoreHealth"
+  "DismRestoreHealth": "DISM /RestoreHealth",
+  "ExternalToolsTitle": "Ferramentas externas e integrações",
+  "ExternalToolsIntro": "Detecte ferramentas locais permitidas e registre versão/hash/proveniência. O HyperBoostX não baixa nem executa ferramentas arbitrárias.",
+  "DetectExternalTools": "Detectar ferramentas externas"
 }

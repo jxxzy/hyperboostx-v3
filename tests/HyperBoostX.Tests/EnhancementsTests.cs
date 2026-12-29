@@ -330,6 +330,23 @@ public sealed class EnhancementsTests
     }
 
     [Fact]
+    public async Task ExternalToolRegistryIsAllowlistedAndLicenseAware()
+    {
+        Assert.Equal(19, ExternalToolRegistry.Definitions.Count);
+        Assert.Equal(19, ExternalToolRegistry.Definitions.Select(definition => definition.ToolId).Distinct(StringComparer.Ordinal).Count());
+        Assert.Contains(ExternalToolRegistry.Definitions, definition => definition.ToolId == "presentmon" && !definition.MayBundle);
+        Assert.Contains(ExternalToolRegistry.Definitions, definition => definition.ToolId == "hwinfo-sdk" && definition.LicenseStatus == "License Required");
+        var observations = await ExternalToolDetection.DetectAsync(CancellationToken.None);
+        Assert.Equal(19, observations.Count);
+        Assert.All(observations, observation =>
+        {
+            Assert.Contains(observation.Status, new[] { "Detected", "Missing", "License Required" });
+            Assert.NotEmpty(observation.OfficialUrl);
+            if (observation.Status == "Detected") Assert.NotEmpty(observation.Sha256);
+        });
+    }
+
+    [Fact]
     public void ReportComparisonIdentifiesChangedAndUnchangedObservations()
     {
         var r1 = new DiagnosticReport("Smart Scan", DateTimeOffset.UtcNow.AddMinutes(-5),

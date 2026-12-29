@@ -181,3 +181,7 @@ CPU Turbo Diagnostics now samples WMI current clock/load over a bounded four-sam
 ### Current-branch UI smoke — 2026-12-29
 
 Current branch publish passed `scripts/ui-smoke.ps1`: **73/73 routes**, Settings round-trip/restart, and same-data/distinct-data single-instance workflows. Evidence is in ignored `artifacts/ui-current-smoke-20261229-b`; this does not prove all subfeatures or installer/VM gates.
+
+### External Tools & Integrations — 2026-12-29
+
+Added an allowlisted registry/detection panel for 19 external evidence tools. It records local provenance/hash/version and license status; it does not silently install or run tools. HWiNFO is explicitly `License Required`. Full suite: **262/262 passed**.

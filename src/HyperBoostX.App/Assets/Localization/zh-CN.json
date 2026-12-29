@@ -207,5 +207,8 @@
   "AllSeverities": "所有严重性",
   "NotificationDetail": "通知详情",
   "SfcVerifyOnly": "SFC /verifyonly",
-  "DismRestoreHealth": "DISM /RestoreHealth"
+  "DismRestoreHealth": "DISM /RestoreHealth",
+  "ExternalToolsTitle": "外部工具与集成",
+  "ExternalToolsIntro": "检测允许的本地工具并记录版本/hash/来源。HyperBoostX 不会下载、注入或执行任意工具。",
+  "DetectExternalTools": "检测外部工具"
 }

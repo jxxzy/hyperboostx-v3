@@ -207,5 +207,8 @@
   "AllSeverities": "All severities",
   "NotificationDetail": "Notification detail",
   "SfcVerifyOnly": "SFC /verifyonly",
-  "DismRestoreHealth": "DISM /RestoreHealth"
+  "DismRestoreHealth": "DISM /RestoreHealth",
+  "ExternalToolsTitle": "External Tools & Integrations",
+  "ExternalToolsIntro": "Detect allowlisted local tools, record version/hash/provenance, import evidence separately, and open official websites. HyperBoostX never downloads, injects, or executes arbitrary tools.",
+  "DetectExternalTools": "Detect external tools"
 }

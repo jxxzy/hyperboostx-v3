@@ -207,5 +207,8 @@
   "AllSeverities": "Semua tingkat",
   "NotificationDetail": "Detail pemberitahuan",
   "SfcVerifyOnly": "SFC /verifyonly",
-  "DismRestoreHealth": "DISM /RestoreHealth"
+  "DismRestoreHealth": "DISM /RestoreHealth",
+  "ExternalToolsTitle": "Alat Eksternal & Integrasi",
+  "ExternalToolsIntro": "Deteksi alat lokal yang diizinkan dan catat versi/hash/provenance. HyperBoostX tidak mengunduh, menginjeksi, atau menjalankan alat arbitrer.",
+  "DetectExternalTools": "Deteksi alat eksternal"
 }
