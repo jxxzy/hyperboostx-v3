@@ -1,0 +1,76 @@
+name: Repair missing legacy release assets
+
+on:
+  push:
+    paths:
+      - .github/workflows/repair-legacy-releases.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  repair:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+      SOURCE_REPO: jxxzy/HyperBoostX
+      TARGET_REPO: ${{ github.repository }}
+    steps:
+      - name: Repair v2.0.0, v1.3.0 and v1.2.14
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+
+          work_root="${RUNNER_TEMP}/hyperboostx-release-repair"
+          mkdir -p "${work_root}"
+
+          for old_tag in v2.0.0 v1.3.0 v1.2.14; do
+            new_tag="legacy-old/${old_tag}"
+            echo "::group::Repair ${old_tag}"
+
+            source_release="$(gh api "repos/${SOURCE_REPO}/releases/tags/${old_tag}")"
+            title="$(jq -r '.name // .tag_name' <<<"${source_release}")"
+            body="$(jq -r '.body // ""' <<<"${source_release}")"
+            prerelease="$(jq -r '.prerelease' <<<"${source_release}")"
+
+            target_releases="$(gh api "repos/${TARGET_REPO}/releases?per_page=100" | jq -c --arg tag "${new_tag}" '[.[] | select(.tag_name == $tag)]')"
+            public_id="$(jq -r 'map(select(.draft == false))[0].id // empty' <<<"${target_releases}")"
+
+            if [[ -z "${public_id}" ]]; then
+              draft_id="$(jq -r 'map(select(.draft == true))[0].id // empty' <<<"${target_releases}")"
+              if [[ -z "${draft_id}" ]]; then
+                echo "No target release exists; creating it."
+                create_args=( "${new_tag}" --repo "${TARGET_REPO}" --title "${title}" --notes "${body}" )
+                if [[ "${prerelease}" == "true" ]]; then create_args+=( --prerelease ); fi
+                gh release create "${create_args[@]}"
+              else
+                echo "Publishing existing draft release ${draft_id}."
+                gh api --method PATCH "repos/${TARGET_REPO}/releases/${draft_id}" \
+                  -F draft=false -f name="${title}" -f body="${body}" -F prerelease="${prerelease}" >/dev/null
+              fi
+            fi
+
+            target_releases="$(gh api "repos/${TARGET_REPO}/releases?per_page=100" | jq -c --arg tag "${new_tag}" '[.[] | select(.tag_name == $tag)]')"
+            public_id="$(jq -r 'map(select(.draft == false))[0].id // empty' <<<"${target_releases}")"
+
+            while IFS= read -r draft_id; do
+              [[ -z "${draft_id}" ]] && continue
+              [[ "${draft_id}" == "${public_id}" ]] && continue
+              echo "Deleting stale draft ${draft_id}."
+              gh api --method DELETE "repos/${TARGET_REPO}/releases/${draft_id}" >/dev/null
+            done < <(jq -r '.[] | select(.draft == true) | .id' <<<"${target_releases}")
+
+            release_dir="${work_root}/${old_tag}"
+            mkdir -p "${release_dir}"
+            gh release download "${old_tag}" --repo "${SOURCE_REPO}" --dir "${release_dir}" --clobber
+
+            mapfile -t assets < <(find "${release_dir}" -maxdepth 1 -type f -print | sort)
+            if (( ${#assets[@]} > 0 )); then
+              gh release upload "${new_tag}" "${assets[@]}" --repo "${TARGET_REPO}" --clobber
+            fi
+
+            echo "Repaired ${#assets[@]} asset(s) for ${new_tag}."
+            echo "::endgroup::"
+          done
