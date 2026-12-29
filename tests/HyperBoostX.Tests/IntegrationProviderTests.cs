@@ -265,6 +265,17 @@ public sealed class IntegrationProviderTests:IDisposable
         Assert.All(new Notifications(Store,client).History,item=>Assert.True(item.IsRead));
         Assert.Equal(0,handler.Calls);
     }
+    [Fact]public async Task NotificationSeverityDedupAndRedactedExportRemainTypedAndSafe()
+    {
+        var handler=new Handler(_=>throw new InvalidOperationException("Network must not be used"));using var client=new HttpClient(handler);
+        var notifier=new Notifications(Store,client);
+        await notifier.ReportAsync("OperationFailure","HBX-FAIL",false,default,"Error","webhook=fixture_token; path=C:\\Users\\member\\secret.log");
+        Assert.True(notifier.RecordDedupedLocal("Restart","CBS-PENDING","restart:fixture","Warning","pending restart"));
+        Assert.False(notifier.RecordDedupedLocal("Restart","CBS-PENDING","restart:fixture","Warning","duplicate"));
+        Assert.Equal(new[]{"Warning","Error"},notifier.History.Select(item=>item.Severity));
+        var export=Json.Write(notifier.RedactedHistory);
+        Assert.Contains("HBX-FAIL",export);Assert.Contains("[USERPROFILE]",export);Assert.DoesNotContain("fixture_token",export);Assert.DoesNotContain("EventKey",export);
+    }
     [Fact]public async Task PendingRestartDiagnosticsReportObservedIndicatorsOrExplicitUnavailable()
     {
         var report=await Diagnostics.ScanPendingRestartAsync(CancellationToken.None);

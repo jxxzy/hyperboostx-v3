@@ -202,5 +202,8 @@
   "CheckPendingUpdates": "检查待安装更新 (在线)",
   "AudioEndpointsTitle": "Core Audio (WASAPI) 活动音频端点",
   "AudioEndpointsIntro": "通过 IMMDeviceEnumerator 只读枚举活动的播放与录制端点及默认状态，绝不打开麦克风或音频流。",
-  "RefreshAudioEndpoints": "刷新音频端点"
+  "RefreshAudioEndpoints": "刷新音频端点",
+  "Severity": "严重性",
+  "AllSeverities": "所有严重性",
+  "NotificationDetail": "通知详情"
 }

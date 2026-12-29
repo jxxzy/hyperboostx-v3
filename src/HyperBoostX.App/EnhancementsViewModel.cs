@@ -561,8 +561,17 @@ public sealed partial class ShellViewModel
                 SchemaVersion = 1,
                 ExportedAtUtc = DateTimeOffset.UtcNow,
                 UnreadCount = UnreadNotificationCount,
-                Notifications = Runtime.Notifications.History,
-                RecentActions = Runtime.Journal.History(200)
+                Notifications = Runtime.Notifications.RedactedHistory,
+                RecentActions = Runtime.Journal.History(200).Select(change => new
+                {
+                    change.StartedAt,
+                    ActionId = ReportExport.Redact(change.ActionId),
+                    Target = ReportExport.Redact(change.Target),
+                    Status = ReportExport.Redact(change.Status),
+                    Message = ReportExport.Redact(change.Message),
+                    change.Recoverable,
+                    change.NeedsRecovery
+                })
             };
             File.WriteAllText(dialog.FileName, Json.Write(payload));
             Status = $"Exported activity & notification history to {dialog.FileName}";

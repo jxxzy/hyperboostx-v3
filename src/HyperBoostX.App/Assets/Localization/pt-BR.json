@@ -202,5 +202,8 @@
   "CheckPendingUpdates": "Verificar pendentes (online)",
   "AudioEndpointsTitle": "Endpoints ativos Core Audio (WASAPI)",
   "AudioEndpointsIntro": "Enumeração somente leitura de dispositivos de reprodução e captura ativos via IMMDeviceEnumerator. Nenhum microfone ou stream de áudio é aberto.",
-  "RefreshAudioEndpoints": "Atualizar endpoints de áudio"
+  "RefreshAudioEndpoints": "Atualizar endpoints de áudio",
+  "Severity": "Severidade",
+  "AllSeverities": "Todas as severidades",
+  "NotificationDetail": "Detalhes da notificação"
 }

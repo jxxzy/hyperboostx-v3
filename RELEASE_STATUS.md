@@ -144,3 +144,16 @@ Implemented native zero-dependency Windows APIs from the 90-page architecture PD
     - `dist/HyperBoostX-v3-Portable-x64.zip`: **75,693,711 bytes** — `9FA682CAA38DD41F6F0498CA6B04CDADCF724C63F7C0C97026756D92CBC45EB7`
     - `dist/SBOM.cdx.json`: **6,047 bytes** — `85D212B31051911DDEB3B4CEA748FED5338B2F660032E1DD50368054493C56A5`
 - **Current Verdict**: **`DEVELOPMENT INCOMPLETE`** (honest status: live PresentMon/ETW capture, elevated SFC/DISM execution on VM, granular 237-subfeature UI automation, Authenticode signing, owner dataset, and multi-DPI/hardware-matrix gates remain open).
+
+## 2026-12-29 Feature maturation branch — Activity wave
+
+The feature-maturation branch adds typed notification severity, bounded detail, severity filtering, selected-event detail, persistent deduplication coverage, and redacted Activity export. The route remains Limited: these changes do not establish universal Windows notice coverage, full 73-route interaction evidence, elevated mutation/recovery, or Stable readiness.
+
+Verification on the working branch:
+
+- `dotnet build HyperBoostX.sln -c Release --no-restore --disable-build-servers -p:UseSharedCompilation=false -m:1 --verbosity minimal`: **0 warnings, 0 errors**.
+- `dotnet test HyperBoostX.sln -c Release --no-restore --disable-build-servers -p:UseSharedCompilation=false -m:1 --verbosity minimal`: **256/256 passed**, 0 failed, 0 skipped.
+- Focused notification/Activity behavior tests: **2/2 passed**.
+- No installer/package was rebuilt in this wave; local `dist/`, `bin/`, `obj/`, `publish/`, and `artifacts/` remain build outputs and are not source inputs.
+
+**Verdict remains `DEVELOPMENT INCOMPLETE`.** Open work includes the remaining 11 Limited routes, granular UI Automation, PresentMon/ETW live capture, elevated VM validation, signing, and the mandatory traceability gaps.

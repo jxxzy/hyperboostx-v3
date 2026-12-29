@@ -202,5 +202,8 @@
   "CheckPendingUpdates": "Cek pembaruan tertunda (online)",
   "AudioEndpointsTitle": "Endpoint Aktif Core Audio (WASAPI)",
   "AudioEndpointsIntro": "Inventaris baca-saja endpoint pemutaran dan perekaman aktif beserta status default melalui IMMDeviceEnumerator. Mikrofon dan stream audio tidak pernah dibuka.",
-  "RefreshAudioEndpoints": "Segarkan endpoint audio"
+  "RefreshAudioEndpoints": "Segarkan endpoint audio",
+  "Severity": "Tingkat keparahan",
+  "AllSeverities": "Semua tingkat",
+  "NotificationDetail": "Detail pemberitahuan"
 }

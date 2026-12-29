@@ -13,4 +13,4 @@ Decisions:
 - Fixed action instances expose no user-supplied Registry paths, arbitrary commands or plugin execution. Safety applies in all UI modes and CLI recovery.
 - System diagnostics deliberately accept partial provider availability.
 
-The elevated broker is **not implemented**. This build exposes only non-elevated registered configuration changes; elevated tools are explicit external Windows handoffs. Adding elevated mutations requires authenticated, versioned, bounded IPC and independent broker validation before promotion.
+The repository now contains a separate typed worker and authenticated named-pipe protocol (`HyperBoostX.Worker`, `PrivilegedBootstrap`, `PrivilegedPipeEndpoint`, and `PrivilegedWorkerClient`). The worker accepts only bounded, versioned lifecycle requests and delegates registered `ActionId` operations to the journaled engine; it does not expose arbitrary commands or scripts. Cross-elevation mutation, UAC denial/recovery, and disposable-VM qualification remain release blockers, so the application must continue to report those capabilities as limited until that evidence exists.

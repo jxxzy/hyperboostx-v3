@@ -202,5 +202,8 @@
   "CheckPendingUpdates": "Check pending updates (online)",
   "AudioEndpointsTitle": "Core Audio (WASAPI) Active Endpoints",
   "AudioEndpointsIntro": "Read-only enumeration of active playback and capture endpoints with default device status via IMMDeviceEnumerator. No microphone or audio stream is opened.",
-  "RefreshAudioEndpoints": "Refresh audio endpoints"
+  "RefreshAudioEndpoints": "Refresh audio endpoints",
+  "Severity": "Severity",
+  "AllSeverities": "All severities",
+  "NotificationDetail": "Notification detail"
 }

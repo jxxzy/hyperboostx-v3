@@ -202,5 +202,8 @@
   "CheckPendingUpdates": "保留中の更新を確認 (オンライン)",
   "AudioEndpointsTitle": "Core Audio (WASAPI) アクティブエンドポイント",
   "AudioEndpointsIntro": "IMMDeviceEnumerator による再生・録音エンドポイントと既定状態の読み取り専用一覧です。マイクや音声ストリームは開きません。",
-  "RefreshAudioEndpoints": "オーディオ一覧を更新"
+  "RefreshAudioEndpoints": "オーディオ一覧を更新",
+  "Severity": "重要度",
+  "AllSeverities": "すべての重要度",
+  "NotificationDetail": "通知の詳細"
 }

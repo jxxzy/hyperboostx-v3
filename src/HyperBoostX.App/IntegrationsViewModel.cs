@@ -24,13 +24,21 @@ public sealed partial class ShellViewModel
     private NotificationEvent? _selectedNotification;
     private string _notificationSearch="";
     private bool _unreadNotificationsOnly;
-    public NotificationEvent? SelectedNotification{get=>_selectedNotification;set{_selectedNotification=value;Notify();CommandManager.InvalidateRequerySuggested();}}
+    private string _notificationSeverity="All";
+    public IReadOnlyList<string> NotificationSeverities=>Notifications.Severities;
+    public NotificationEvent? SelectedNotification{get=>_selectedNotification;set{_selectedNotification=value;Notify();Notify(nameof(HasSelectedNotification));Notify(nameof(SelectedNotificationDetail));CommandManager.InvalidateRequerySuggested();}}
     public string NotificationSearch{get=>_notificationSearch;set{_notificationSearch=value??"";Notify();NotificationHistoryView.Refresh();}}
     public bool UnreadNotificationsOnly{get=>_unreadNotificationsOnly;set{_unreadNotificationsOnly=value;Notify();NotificationHistoryView.Refresh();}}
+    public string NotificationSeverity{get=>_notificationSeverity;set{_notificationSeverity=NotificationSeverities.Contains(value,StringComparer.OrdinalIgnoreCase)?NotificationSeverities.First(item=>string.Equals(item,value,StringComparison.OrdinalIgnoreCase)):"All";Notify();NotificationHistoryView.Refresh();}}
     public int UnreadNotificationCount=>NotificationHistory.Count(item=>!item.IsRead);
+    public bool HasSelectedNotification=>SelectedNotification is not null;
+    public string SelectedNotificationDetail=>SelectedNotification is {} item
+        ?$"{item.Category} · {item.Code}\nSeverity: {item.Severity} · {item.CreatedAt.ToLocalTime():G}\nDelivery: {item.Delivery}\nEvent ID: {item.Id}\n{ReportExport.Redact(item.Detail)}"
+        :"";
     private bool MatchesNotification(object item)=>item is NotificationEvent notification&&(!UnreadNotificationsOnly||!notification.IsRead)&&
+        (NotificationSeverity=="All"||string.Equals(notification.Severity,NotificationSeverity,StringComparison.OrdinalIgnoreCase))&&
         (NotificationSearch.Length==0||notification.Category.Contains(NotificationSearch,StringComparison.OrdinalIgnoreCase)||
-         notification.Code.Contains(NotificationSearch,StringComparison.OrdinalIgnoreCase)||notification.Delivery.Contains(NotificationSearch,StringComparison.OrdinalIgnoreCase));
+         notification.Code.Contains(NotificationSearch,StringComparison.OrdinalIgnoreCase)||notification.Delivery.Contains(NotificationSearch,StringComparison.OrdinalIgnoreCase)||notification.Detail.Contains(NotificationSearch,StringComparison.OrdinalIgnoreCase));
     private string _aiEndpoint=NvidiaProvider.DefaultEndpoint.AbsoluteUri,_aiQuestion="Jelaskan temuan dan rekomendasi yang aman.",_aiResult="",_aiModelFilter="";
     private string? _selectedAiModel;
     private ActionInfo? _selectedAiAction;
