@@ -120,6 +120,14 @@ public sealed class FeatureContractRegistryTests
         Assert.True(File.Exists(jsonPath), $"Expected canonical contract export at {jsonPath}");
         var actual = File.ReadAllText(jsonPath).Replace("\r\n", "\n");
         Assert.Equal(expected, actual);
+
+        var covPath = Path.Combine(repoRoot, "docs", "registry", "route-action-coverage.json");
+        var expectedCov = FeatureContractRegistry.ExportRouteActionCoverageJson().Replace("\r\n", "\n");
+        if (string.Equals(Environment.GetEnvironmentVariable("HBX_SYNC_CONTRACTS"), "1", StringComparison.Ordinal))
+            File.WriteAllText(covPath, expectedCov, new System.Text.UTF8Encoding(false));
+        Assert.True(File.Exists(covPath), $"Expected canonical route action coverage at {covPath}");
+        var actualCov = File.ReadAllText(covPath).Replace("\r\n", "\n");
+        Assert.Equal(expectedCov, actualCov);
     }
 
     [Fact]

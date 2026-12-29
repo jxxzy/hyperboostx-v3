@@ -1,0 +1,13 @@
+﻿{
+    "measuredUtc":  "2026-12-29T18:27:22.7718933+00:00",
+    "executable":  "HyperBoostX.exe",
+    "startupWindowReadyMs":  3391,
+    "idlePrivateMemoryMiB":  81.44,
+    "idleWorkingSetMiB":  165.01,
+    "idleDeltaPrivateMiB":  -9.81,
+    "idleCpuPercent":  1.27,
+    "idleHandles":  580,
+    "idleThreads":  21,
+    "defaultLivePollingEnabled":  false,
+    "defaultSidebarMode":  "8 Workspaces (All 73 toggleable)"
+}

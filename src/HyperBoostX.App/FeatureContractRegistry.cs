@@ -29,13 +29,122 @@ public static class FeatureContractRegistry
         string? EvidencePath = null);
 
     private static readonly IReadOnlyList<FeatureContract> Contracts = Build();
+    private static readonly IReadOnlyList<RouteActionMetadata> ActionCoverage = BuildActionCoverage();
     private static readonly JsonSerializerOptions ExportOptions = new()
     {
         WriteIndented = true,
         Converters = { new JsonStringEnumConverter() }
     };
 
+    public static readonly string[] EightWorkspaces =
+    [
+        "Dashboard",
+        "Optimize",
+        "Gaming & Frame Time",
+        "Hardware",
+        "Network",
+        "Storage & Cleanup",
+        "Privacy, Startup & System",
+        "Creator, Recovery & Settings"
+    ];
+
+    public static readonly string[] PrimaryWorkspaceRoutes =
+    [
+        "Dashboard",
+        "One Click Boost",
+        "FPS & Frame Time",
+        "GPU Center",
+        "Network Center",
+        "Cleanup Center",
+        "Startup Manager",
+        "Audio & DJ Performance"
+    ];
+
     public static IReadOnlyList<FeatureContract> All => Contracts;
+    public static IReadOnlyList<RouteActionMetadata> RouteActionCoverageAll => ActionCoverage;
+
+    public static RouteActionMetadata ActionMetadataFor(string routeName) =>
+        ActionCoverage.First(item => string.Equals(item.RouteName, routeName, StringComparison.Ordinal));
+
+    public static string WorkspaceFor(string routeName)
+    {
+        var nav = FeatureRouteCatalog.All.FirstOrDefault(r => string.Equals(r.Name, routeName, StringComparison.Ordinal));
+        var group = (nav?.Group ?? "").Trim().ToUpperInvariant();
+        return group switch
+        {
+            "COMMAND CENTER" => "Dashboard",
+            "OPTIMIZATION" or "AI INTELLIGENCE" or "AUTOMATION" => "Optimize",
+            "GAMING" => "Gaming & Frame Time",
+            "HARDWARE" => "Hardware",
+            "NETWORK" => "Network",
+            "STORAGE" => "Storage & Cleanup",
+            "WINDOWS" or "PRIVACY & SECURITY" => "Privacy, Startup & System",
+            _ => "Creator, Recovery & Settings"
+        };
+    }
+
+    public static IReadOnlyList<Navigation> RoutesInWorkspace(string workspace) =>
+        FeatureRouteCatalog.All.Where(r => string.Equals(WorkspaceFor(r.Name), workspace, StringComparison.Ordinal)).ToArray();
+
+    public static string ExportRouteActionCoverageJson()
+    {
+        var payload = new
+        {
+            schemaVersion = 1,
+            generatedBy = "HyperBoostX.App.FeatureContractRegistry",
+            workspaces = EightWorkspaces,
+            summary = new
+            {
+                totalRoutes = ActionCoverage.Count,
+                routesWithExecutableActions = ActionCoverage.Count(r => r.ActionCount > 0),
+                routesWithRollback = ActionCoverage.Count(r => r.SupportsRollback),
+                routesReadOnlyDiagnostic = ActionCoverage.Count(r => r.ActionCount == 0),
+                byWorkspace = EightWorkspaces.ToDictionary(
+                    w => w,
+                    w => new
+                    {
+                        routes = ActionCoverage.Count(r => r.Workspace == w),
+                        actionableRoutes = ActionCoverage.Count(r => r.Workspace == w && r.ActionCount > 0),
+                        rollbackRoutes = ActionCoverage.Count(r => r.Workspace == w && r.SupportsRollback)
+                    })
+            },
+            routes = ActionCoverage
+        };
+        return JsonSerializer.Serialize(payload, ExportOptions) + "\n";
+    }
+
+    private static IReadOnlyList<RouteActionMetadata> BuildActionCoverage()
+    {
+        var list = new List<RouteActionMetadata>(Contracts.Count);
+        foreach (var c in Contracts)
+        {
+            var mutSubs = c.Subfeatures.Where(s => !s.ReadOnly || !string.IsNullOrWhiteSpace(s.ActionId)).ToArray();
+            var rollbackSubs = c.Subfeatures.Where(s => !string.IsNullOrWhiteSpace(s.ActionId)).ToArray();
+            var primarySub = rollbackSubs.FirstOrDefault() ?? mutSubs.FirstOrDefault() ?? c.Subfeatures.First();
+            var primaryCommand = primarySub.Command.Split('/', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries).FirstOrDefault() ?? "ScanCommand";
+            var primaryAction = rollbackSubs.Length > 0
+                ? $"Apply & verify {primarySub.Name} (reversible)"
+                : mutSubs.Length > 0
+                    ? $"Run {primarySub.Name} workflow"
+                    : $"Scan & export {c.RouteName} diagnostics";
+            var uiTest = c.Subfeatures.SelectMany(s => s.Evidence.TestIds).FirstOrDefault()
+                         ?? "RenderTests.AllPagesRenderWithoutBindingErrors";
+            list.Add(new RouteActionMetadata(
+                FeatureRouteCatalog.Slug(c.RouteName),
+                c.RouteName,
+                WorkspaceFor(c.RouteName),
+                primaryAction,
+                primaryCommand,
+                mutSubs.Length,
+                primarySub.Provider,
+                rollbackSubs.Length > 0 || mutSubs.Length > 0,
+                rollbackSubs.Length > 0 || mutSubs.Length > 0,
+                rollbackSubs.Length > 0,
+                uiTest,
+                c.HonestStatus));
+        }
+        return list.AsReadOnly();
+    }
 
     public static FeatureContract For(string routeName) =>
         Contracts.First(contract => string.Equals(contract.RouteName, routeName, StringComparison.Ordinal));

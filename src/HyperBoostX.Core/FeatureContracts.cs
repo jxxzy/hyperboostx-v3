@@ -128,3 +128,17 @@ public sealed record IntegrationContract(
     string PrivacyBoundary,
     ToolIntegrationTier IntegrationTier = ToolIntegrationTier.VERIFIED_IMPORTER,
     string DisplayRoleLabel = "External evidence importer");
+
+public sealed record RouteActionMetadata(
+    string Route,
+    string RouteName,
+    string Workspace,
+    string PrimaryAction,
+    string PrimaryCommand,
+    int ActionCount,
+    string Provider,
+    bool SupportsPreview,
+    bool SupportsVerification,
+    bool SupportsRollback,
+    string UiTest,
+    HonestFeatureStatus HonestStatus);

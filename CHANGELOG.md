@@ -1,5 +1,11 @@
 # Changelog — HyperBoostX V3
 
+## Unreleased — core functionally complete, environment qualification pending (2026-12-30 8-Workspace Action-First UX & Lightweight Runtime)
+
+- **8 Primary Workspaces + Action-First UX (`MainWindow.xaml`, `ShellViewModel.cs`, `FeatureContractRegistry.cs`)**: Consolidated default sidebar into **8 Primary Workspaces** (with `All 73 Features` toggle and automatic full-catalog search), added a **Primary Action Bar** (`PrimaryActionButton`, `RouteActionMetaSummary`, `WorkspaceModuleSwitcher`) on every route, and exported `docs/registry/route-action-coverage.json` (**39 actionable routes / 26 with rollback / 34 honest read-only diagnostics**) enforced by `PROD-ACTION-COVERAGE` (**9/9** Product Gate checks).
+- **Lightweight Runtime Architecture (`LiveTelemetryViewModel.cs`, `ShellViewModel.cs`, `App.xaml`, `scripts/measure-lightweight-perf.ps1`)**: Disabled background telemetry polling by default (`LivePollingEnabled=false`, opt-in 5s shared timer + cached `NvidiaNvmlProvider` + `Sample Now` button), removed heavy startup WMI auto-scan, added per-route report caching (`_routeReportCache`), and enabled recycling virtualization on `DataGrid`/`ListBox`. Measured live on published `HyperBoostX.exe`: **81.44 MiB idle Private RAM**, **1.27% idle CPU**, **580 handles**, **21 threads**, **0 idle polling timers** (`docs/evidence/lightweight-performance.json`).
+- **Verification**: **0 Warning(s), 0 Error(s)**, **327/327 tests PASS**, **9/9 `PRODUCT_FUNCTIONAL_GATE: PASS`**, **73/73 published UI smoke PASS** (`artifacts/ui-smoke-20261230-8ws`, exit 0).
+
 ## Unreleased — core functionally complete, environment qualification pending (2026-12-30 IFeatureWorkflow & 60 Reversible ActionIds)
 
 - **Canonical `IFeatureWorkflow` Architecture (`FeatureWorkflow.cs`)**: Implemented `IFeatureWorkflow` (`PreviewAsync`, `ApplyAsync`, `VerifyAsync`, `RollbackAsync`) via `ActionEngineFeatureWorkflow` with consent enforcement (`HBX-WF-0002`), durable `TransactionId`, drift-aware verification, and rollback.

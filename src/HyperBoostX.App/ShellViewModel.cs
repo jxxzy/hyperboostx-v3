@@ -31,6 +31,8 @@ public sealed partial class ShellViewModel:INotifyPropertyChanged
     private string _factFilter="";
     private Navigation? _selected;
     private bool _sidebarCollapsed;
+    private bool _showAllFeatures;
+    private readonly Dictionary<string,DiagnosticReport> _routeReportCache=new(StringComparer.Ordinal);
     private ActionInfo? _selectedAction;
     private Fact? _selectedFact;
     private PowerPlan? _selectedPlan;
@@ -67,7 +69,41 @@ public sealed partial class ShellViewModel:INotifyPropertyChanged
     public ICollectionView ActionsView {get;}
     public static IReadOnlyList<Navigation> AllNavigation {get;}=FeatureRouteCatalog.All;
     public ObservableCollection<Navigation> Navigation {get;}=new(AllNavigation);
+    public ObservableCollection<Navigation> SidebarNavigation {get;}=new(FeatureContractRegistry.PrimaryWorkspaceRoutes.Select(name=>AllNavigation.First(n=>n.Name==name)));
     public ICollectionView NavigationView {get;}
+    public ICollectionView SidebarNavigationView {get;}
+    public ObservableCollection<Navigation> WorkspaceSubRoutes {get;}=[];
+    public bool ShowAllFeatures
+    {
+        get=>_showAllFeatures;
+        set
+        {
+            if(_showAllFeatures==value)return;
+            _showAllFeatures=value;
+            Runtime.Journal.SetSetting("show-all-features",value.ToString());
+            Notify();Notify(nameof(SidebarModeLabel));
+            RebuildSidebarNavigation();
+        }
+    }
+    public string SidebarModeLabel=>ShowAllFeatures?"All 73 Features (Click for 8 Workspaces)":"8 Workspaces (Click for All 73)";
+    public string ActiveWorkspace=>FeatureContractRegistry.WorkspaceFor(Title);
+    public RouteActionMetadata CurrentRouteActionMeta=>FeatureContractRegistry.ActionMetadataFor(Title);
+    public string PrimaryActionLabel=>CurrentRouteActionMeta.PrimaryAction;
+    public string RouteActionMetaSummary
+    {
+        get
+        {
+            var m=CurrentRouteActionMeta;
+            var caps=new List<string>();
+            if(m.ActionCount>0)caps.Add($"{m.ActionCount} Action{(m.ActionCount==1?"":"s")}");
+            if(m.SupportsPreview)caps.Add("Preview");
+            if(m.SupportsVerification)caps.Add("Verify");
+            if(m.SupportsRollback)caps.Add("Rollback");
+            if(caps.Count==0)caps.Add("Read-only Diagnostic");
+            caps.Add("Export Evidence");
+            return $"{m.Workspace} · " + string.Join(" · ",caps);
+        }
+    }
     public ObservableCollection<Fact> Facts {get;}=[];
     public ICollectionView FactsView {get;}
     public ObservableCollection<Finding> Findings {get;}=[];
@@ -211,7 +247,33 @@ public sealed partial class ShellViewModel:INotifyPropertyChanged
             if(SelectedFact is {} selected&&!MatchesFact(selected))SelectedFact=null;
         }
     }
-    public string Search{get=>_search;set{_search=value;Notify();Navigation.Clear();foreach(var n in AllNavigation.Where(n=>(n.Name+" "+n.Aliases+" "+n.Group).Contains(value,StringComparison.OrdinalIgnoreCase)))Navigation.Add(n);}}
+    public string Search
+    {
+        get=>_search;
+        set
+        {
+            _search=value??"";
+            Notify();
+            var q=_search.Trim();
+            Navigation.Clear();
+            foreach(var n in AllNavigation.Where(n=>(n.Name+" "+n.Aliases+" "+n.Group+" "+FeatureContractRegistry.WorkspaceFor(n.Name)).Contains(q,StringComparison.OrdinalIgnoreCase)))
+                Navigation.Add(n);
+            RebuildSidebarNavigation();
+        }
+    }
+    private void RebuildSidebarNavigation()
+    {
+        SidebarNavigation.Clear();
+        var q=_search.Trim();
+        IEnumerable<Navigation> items;
+        if(q.Length>0)
+            items=Navigation;
+        else if(ShowAllFeatures)
+            items=AllNavigation;
+        else
+            items=FeatureContractRegistry.PrimaryWorkspaceRoutes.Select(name=>AllNavigation.First(n=>n.Name==name));
+        foreach(var n in items)SidebarNavigation.Add(n);
+    }
     public Navigation? Selected{get=>_selected;set{if(value==null||value==_selected||Busy)return;_selected=value;Runtime.Journal.SetSetting("last-page",value.Name);Runtime.Journal.SetSetting("last-feature",value.FeatureId);Notify();LoadPage();}}
     public ActionInfo? SelectedAction{get=>_selectedAction;set{_selectedAction=value;Notify();Notify(nameof(ActionDescription));CommandManager.InvalidateRequerySuggested();}}
     public PowerPlan? SelectedPlan{get=>_selectedPlan;set{_selectedPlan=value;Notify();}}
@@ -302,11 +364,15 @@ public sealed partial class ShellViewModel:INotifyPropertyChanged
     public ICommand MeasureAppLoadCommand{get;}
     public ICommand ExportCurrentRouteEvidenceCommand{get;}
     public ICommand RelaunchSafeRecoveryCommand{get;}
+    public ICommand ToggleAllFeaturesCommand{get;}
+    public ICommand InvokePrimaryActionCommand{get;}
+    public ICommand NavigateRouteCommand{get;}
     public ShellViewModel(Runtime runtime)
     {
         Runtime=runtime;_theme=runtime.Journal.GetSetting("theme","Dark");_goal=runtime.Journal.GetSetting("goal","Everyday");_mode=runtime.Journal.GetSetting("mode","Beginner");
         _fileAnalysisExclusions=runtime.Journal.GetSetting("file-analysis-exclusions","*.tmp, node_modules, .git");
         _memoryGuardExclusions=runtime.Journal.GetSetting("memory-guard-exclusions","");
+        _showAllFeatures=bool.TryParse(runtime.Journal.GetSetting("show-all-features"),out var allFeat)&&allFeat;
         var savedLanguage=runtime.Journal.GetSetting("language","id-ID");
         var startupLanguage=LocalizationService.Languages.Any(language=>string.Equals(language.Code,savedLanguage,StringComparison.OrdinalIgnoreCase))?savedLanguage:"id-ID";
         Localization=new LocalizationService(startupLanguage);
@@ -314,6 +380,7 @@ public sealed partial class ShellViewModel:INotifyPropertyChanged
         _status=Localization["ReadyStatus"];
         _sidebarCollapsed=bool.TryParse(runtime.Journal.GetSetting("sidebar-collapsed"),out var collapsed)&&collapsed;
         NavigationView=CollectionViewSource.GetDefaultView(Navigation);NavigationView.GroupDescriptions?.Add(new PropertyGroupDescription("Group"));
+        SidebarNavigationView=CollectionViewSource.GetDefaultView(SidebarNavigation);SidebarNavigationView.GroupDescriptions?.Add(new PropertyGroupDescription("Group"));
         FactsView=CollectionViewSource.GetDefaultView(Facts);FactsView.Filter=MatchesFact;
         ActionsView=CollectionViewSource.GetDefaultView(Actions);ActionsView.Filter=MatchesAction;
         Facts.CollectionChanged+=(_,_)=>Notify(nameof(HasFacts));
@@ -350,6 +417,10 @@ public sealed partial class ShellViewModel:INotifyPropertyChanged
         MeasureAppLoadCommand=new Command(ConfirmAndMeasureAppLoad,()=>!Busy&&IsAppLoadOptimizer&&File.Exists(AppLoadExecutable));
         ExportCurrentRouteEvidenceCommand=new Command(ExportCurrentRouteEvidence,()=>!Busy);
         RelaunchSafeRecoveryCommand=new Command(EnterSafeRecoveryMode,()=>!Busy);
+        ToggleAllFeaturesCommand=new Command(()=>ShowAllFeatures=!ShowAllFeatures,()=>!Busy);
+        InvokePrimaryActionCommand=new Command(InvokePrimaryAction,()=>!Busy);
+        NavigateRouteCommand=new Command(() => {}, () => !Busy);
+        RebuildSidebarNavigation();
         InitializeLegacyFeatures();
         InitializeIntegrations();
         InitializeExternalTools();
@@ -363,17 +434,28 @@ public sealed partial class ShellViewModel:INotifyPropertyChanged
                   AllNavigation.FirstOrDefault(page=>page.Name==runtime.Journal.GetSetting("last-page"))??AllNavigation[0];LoadPage();
         if(runtime.Journal.RecoveryNotice!="")Status=runtime.Journal.RecoveryNotice;
     }
-    public async void Initialize()
+    public void Initialize()
     {
         if(Runtime.Journal.GetSetting("onboarding")!="complete")
         {
-            MessageBox.Show("Selamat datang di HyperBoostX v3.\n\n• Scan membaca kondisi PC tanpa optimasi otomatis.\n• Setiap perubahan memerlukan preview dan persetujuan.\n• Backup dan rollback disimpan untuk pengguna Windows ini.\n• Data tersimpan lokal; cloud, AI, analytics, dan upload tidak aktif.\n\nBuild ini belum memenuhi seluruh gate Stable dalam spesifikasi. Fitur yang belum selesai tidak ditampilkan sebagai fitur siap pakai.","Mulai menggunakan HyperBoostX",MessageBoxButton.OK,MessageBoxImage.Information);
+            MessageBox.Show("Selamat datang di HyperBoostX v3.\n\n• Scan berjalan on-demand agar aplikasi tetap ringan saat idle.\n• Setiap perubahan memerlukan preview dan persetujuan.\n• Backup dan rollback disimpan untuk pengguna Windows ini.\n• Data tersimpan lokal; cloud, AI, analytics, dan upload tidak aktif.\n\nBuild ini belum memenuhi seluruh gate Stable dalam spesifikasi. Fitur yang belum selesai tidak ditampilkan sebagai fitur siap pakai.","Mulai menggunakan HyperBoostX",MessageBoxButton.OK,MessageBoxImage.Information);
             Runtime.Journal.SetSetting("onboarding","complete");
         }
-        await Execute(Scan);
         var incomplete=Runtime.Journal.History().Count(c=>c.NeedsRecovery);
         if(incomplete>0)Status=$"{incomplete} operasi belum selesai ditemukan. Buka Restore untuk memeriksa atau memulihkan.";
-        if(Runtime.GamingSessions.Active)Status="Sesi gaming sebelumnya belum dipulihkan. Buka Game Library > Restore session.";
+        else if(Runtime.GamingSessions.Active)Status="Sesi gaming sebelumnya belum dipulihkan. Buka Game Library > Restore session.";
+    }
+    private void InvokePrimaryAction()
+    {
+        var cmdName=CurrentRouteActionMeta.PrimaryCommand;
+        var prop=GetType().GetProperty(cmdName);
+        if(prop?.GetValue(this) is ICommand cmd && cmd.CanExecute(null))
+        {
+            cmd.Execute(null);
+            return;
+        }
+        if(ScanCommand.CanExecute(null)) ScanCommand.Execute(null);
+        else Status=$"{Title}: pilih target atau gunakan tombol panel di bawah untuk menjalankan '{PrimaryActionLabel}'.";
     }
     public void Navigate(string name)
     {
@@ -421,8 +503,12 @@ public sealed partial class ShellViewModel:INotifyPropertyChanged
         LoadUpdateCenterPage();
         LoadEnhancementsPage();
         LoadExternalToolsPage();
+        WorkspaceSubRoutes.Clear();
+        foreach(var subRoute in FeatureContractRegistry.RoutesInWorkspace(ActiveWorkspace))WorkspaceSubRoutes.Add(subRoute);
+        if(_routeReportCache.TryGetValue(Title,out var cached)&&surface is not ("Knowledge Base" or "Repair" or "Reports"))
+            Show(cached);
         Notify(nameof(ObservationSummary));
-        foreach(var name in new[]{nameof(Title),nameof(Subtitle),nameof(Breadcrumb),nameof(SurfaceTitle),nameof(RouteBinding),nameof(RouteStatus),nameof(RouteBehaviorBadge),nameof(RouteSubfeatureBreakdown),nameof(RouteDetail),nameof(FeatureId),nameof(RouteFeatures),nameof(IsRouteLimited),nameof(IsDashboard),nameof(IsSmartMemoryGuard),nameof(IsSmartScan),nameof(IsRepair),nameof(IsFrameTime),nameof(IsBenchmark),nameof(IsStutterAnalyzer),nameof(IsResearchMode),nameof(IsExternalToolsSurface),nameof(IsStreamingCenter),nameof(IsStorageCenter),nameof(HasActions),nameof(HasTools),nameof(IsPower),nameof(IsStartup),nameof(IsNetwork),nameof(IsRestore),nameof(IsSettings),nameof(IsReports),nameof(IsTestCenter),nameof(IsFileAnalysis),nameof(IsAppLoadOptimizer),nameof(IsLcdGuard),nameof(IsNetworkProfiles),nameof(IsAutomation),nameof(IsUpdateCenter),nameof(IsPluginManager),nameof(IsDiagnostic),nameof(HasFindings)})Notify(name);
+        foreach(var name in new[]{nameof(Title),nameof(Subtitle),nameof(Breadcrumb),nameof(SurfaceTitle),nameof(ActiveWorkspace),nameof(CurrentRouteActionMeta),nameof(PrimaryActionLabel),nameof(RouteActionMetaSummary),nameof(RouteBinding),nameof(RouteStatus),nameof(RouteBehaviorBadge),nameof(RouteSubfeatureBreakdown),nameof(RouteDetail),nameof(FeatureId),nameof(RouteFeatures),nameof(IsRouteLimited),nameof(IsDashboard),nameof(IsSmartMemoryGuard),nameof(IsSmartScan),nameof(IsRepair),nameof(IsFrameTime),nameof(IsBenchmark),nameof(IsStutterAnalyzer),nameof(IsResearchMode),nameof(IsExternalToolsSurface),nameof(IsStreamingCenter),nameof(IsStorageCenter),nameof(HasActions),nameof(HasTools),nameof(IsPower),nameof(IsStartup),nameof(IsNetwork),nameof(IsRestore),nameof(IsSettings),nameof(IsReports),nameof(IsTestCenter),nameof(IsFileAnalysis),nameof(IsAppLoadOptimizer),nameof(IsLcdGuard),nameof(IsNetworkProfiles),nameof(IsAutomation),nameof(IsUpdateCenter),nameof(IsPluginManager),nameof(IsDiagnostic),nameof(HasFindings)})Notify(name);
         CommandManager.InvalidateRequerySuggested();
     }
     private void ExportCurrentRouteEvidence()
@@ -588,6 +674,7 @@ public sealed partial class ShellViewModel:INotifyPropertyChanged
             _=>await Runtime.Diagnostics.ScanAsync(center,token)
         };
         token.ThrowIfCancellationRequested();Runtime.Journal.SaveReport(report);
+        _routeReportCache[Title]=report;
         if(Title=="HyperBoost Score")UpdateDashboardScore(report);
         else if(Title=="Dashboard"){try{var scoreReport=await SystemHealthScore.MeasureAsync(token);UpdateDashboardScore(scoreReport);}catch(OperationCanceledException){throw;}catch{}}
         if(SurfaceTitle==center){Show(report);RefreshTargets();}Status=$"{Title}: {report.Facts.Count} observasi terbaca. Tidak ada konfigurasi Windows yang diubah.";

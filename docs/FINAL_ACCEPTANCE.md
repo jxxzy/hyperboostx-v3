@@ -6,9 +6,11 @@
 
 ## Active Gate Summary
 
-- **`PRODUCT_FUNCTIONAL_GATE`: PASS (8/8 strict automated checks)**
+- **`PRODUCT_FUNCTIONAL_GATE`: PASS (9/9 strict automated checks)**
   - **Edition & Runtime:** HyperBoostX V3 — Complete Standalone Edition (`.NET 10`, `net10.0-windows`, SDK `10.0.405`, all features free).
-  - **Build & Tests:** `0 Warning(s), 0 Error(s)` · **`326/326` automated tests PASS** (`0` failed, `0` skipped), including `IFeatureWorkflow` end-to-end tests, `CpuPowerPolicyAction`, `DuplicateQuarantineAction`, `DnsCacheFlushAction`, `JournalOrphanCleanupAction`, `WindowsServiceRestartAction`/`StartupAction`, `WindowsScheduledTaskRunAction`, `SecurityHardeningTests`, and reflection `TestId` verification across all 444 contracts.
+  - **8-Workspace Action-First UX & Lightweight Runtime:** Default **8 Primary Workspaces** sidebar (`All 73 Features` toggle + full search), **Primary Action Bar** & Workspace Module Switcher on every route, `LivePollingEnabled=false` default (0 background polling timers at idle), zero heavy auto-scan on startup, per-route report cache, DataGrid/ListBox recycling virtualization — live measured **81.44 MiB idle Private RAM**, **1.27% idle CPU**, **580 handles**, **21 threads** ([`lightweight-performance.json`](evidence/lightweight-performance.json)).
+  - **Honest Route Action Coverage (`docs/registry/route-action-coverage.json`):** **39 actionable routes** (**26** with preview/verify/rollback) · **34 honest read-only diagnostic routes** across all 8 workspaces.
+  - **Build & Tests:** `0 Warning(s), 0 Error(s)` · **`327/327` automated tests PASS** (`0` failed, `0` skipped).
   - **Security Hardening:** Least-privilege elevated Worker (`CreateElevatedOnlyEngine()` + `enforceElevationOnly: true` + `HBX-IPC-LEAST-PRIVILEGE`), pre-`runas` Worker trust/ACL/Authenticode/version/SHA-256 `worker-manifest.json` guard rejecting `%LOCALAPPDATA%`/user-writable folders, PresentMon arbitrary `PATH` lookup removed (Program Files allowlist + signature + explicit consent + provenance), HTTPS RFC3161 timestamping (`https://timestamp.digicert.com`) + `-RequireSigned` gate in `scripts/package.ps1`.
   - **Granular Maturity Disclosure:** **73 routes** (`61 Implemented / 12 Limited / 0 Unsupported`, each showing its honest behavioral badge in WPF UI) · **371 subfeatures** (`48 REVERSIBLE_WORKFLOW`, `38 COMPLETE_WORKFLOW`, `223 REAL_ANALYSIS`, `35 REAL_READ_ONLY`, `16 EXTERNAL_QUALIFICATION_REQUIRED`, `6 OFFICIAL_HANDOFF_ONLY`, `4 IMPORTED_EVIDENCE_ONLY`, `1 NOT_IMPLEMENTED`) · **60 registered reversible ActionIds** (52 current-user + 8 elevated-only Worker).
   - **Reference Audit (Honest Taxonomy):** **365/365** technical reference assignments audited with `0` deleted (`213 RUNTIME_VERIFIED`, `92 IMPLEMENTED_CODE`, `60 LIMITED_WITH_GUARD`).
@@ -22,11 +24,12 @@
 | Check | Command | Observed Result |
 |---|---|---|
 | Release Build | `dotnet build HyperBoostX.sln -c Release --no-restore --nologo` | **PASS** — **0 Warning(s), 0 Error(s)** across all 6 projects |
-| Full Automated Test Suite | `dotnet test HyperBoostX.sln -c Release --no-build --nologo` | **PASS** — **326/326 passed**, 0 failed, 0 skipped (36s) |
+| Full Automated Test Suite | `dotnet test HyperBoostX.sln -c Release --no-build --nologo` | **PASS** — **327/327 passed**, 0 failed, 0 skipped (34s) |
 | NuGet Vulnerability Audit | `dotnet list HyperBoostX.sln package --vulnerable --include-transitive` | **PASS** — **0 vulnerable packages** across all 6 projects |
 | Packaging, SBOM & Portable Smoke | `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/package.ps1 -SkipTests` | **PASS** — Setup, Portable ZIP, 46-component CycloneDX 1.5 SBOM, `worker-manifest.json`, 3-entry `SHA256SUMS.txt`, Portable ZIP `self-check` PASS, `dist/release-manifest.json` |
-| Two-Gate Release Validator | `python scripts/validate_release_gates.py` | **PASS (8/8 Product Gate)** — `PROD-CONTRACTS`, `PROD-SYNC`, `PROD-SECURITY`, `PROD-ICONS`, `PROD-LICENSES`, `PROD-SBOM`, `PROD-PACKAGE`, `PROD-BLOCKERS` -> `CORE FUNCTIONALLY COMPLETE — ENVIRONMENT QUALIFICATION PENDING` |
-| Published UI Smoke (73 Routes) | `scripts/ui-smoke.ps1` (full absolute paths) | **PASS** — **73/73 routes**, Settings export/import/reset/restart, single-instance (`artifacts/ui-smoke-20261230-60actions-r2`, exit 0) |
+| Two-Gate Release Validator | `python scripts/validate_release_gates.py` | **PASS (9/9 Product Gate)** — `PROD-CONTRACTS`, `PROD-ACTION-COVERAGE`, `PROD-SYNC`, `PROD-SECURITY`, `PROD-ICONS`, `PROD-LICENSES`, `PROD-SBOM`, `PROD-PACKAGE`, `PROD-BLOCKERS` -> `CORE FUNCTIONALLY COMPLETE — ENVIRONMENT QUALIFICATION PENDING` |
+| Lightweight Runtime Measurement | `scripts/measure-lightweight-perf.ps1` | **PASS** — Startup `3,391 ms`, Idle Private RAM `81.44 MiB` (`-9.81 MiB` delta), Idle CPU `1.27%`, `580` handles, `21` threads, `0` idle polling timers (`docs/evidence/lightweight-performance.json`) |
+| Published UI Smoke (73 Routes) | `scripts/ui-smoke.ps1` (full absolute paths) | **PASS** — **73/73 routes**, Settings export/import/reset/restart, single-instance (`artifacts/ui-smoke-20261230-8ws`, exit 0) |
 | Live Published UIA Accessibility | `docs/evidence/dpi-accessibility-uia-audit.json` | **PASS** — **98/98 (100.0%)** interactive controls with `Accessible Name`, 0 unnamed, 125 focusable |
 | Installer Lifecycle Smoke | `scripts/installer-smoke.ps1` | **SKIPPED on host** — preserves active installation at `HKCU:\Software\HyperBoostX-v3` (covered in clean VM via `scripts/run-vm-qualification.ps1`) |
 | Strict Master Stable Gate | `python scripts/validate_stable_gate.py` | **FAIL (expected)** — `1,150 IMPLEMENTED_VERIFIED`, `293 PARTIAL_VERIFIED`, `2,902` mandatory not verified |

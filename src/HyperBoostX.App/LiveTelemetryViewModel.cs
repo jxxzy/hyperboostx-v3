@@ -8,6 +8,7 @@ namespace HyperBoostX.App;
 public sealed partial class ShellViewModel
 {
     private readonly Telemetry _telemetry=new();
+    private readonly NvidiaNvmlProvider _nvmlProvider=new();
     private readonly Queue<double> _cpuPoints=new();
     private readonly Queue<double> _ramPoints=new();
     private readonly Queue<double> _gpuPoints=new();
@@ -16,6 +17,7 @@ public sealed partial class ShellViewModel
     private string? _telemetryError;
     private DateTimeOffset _lastMemoryNotice;
     private bool _memoryGuard;
+    private bool _livePollingEnabled;
     private int _memoryGuardThreshold = 90;
     private int _memoryGuardCooldownMinutes = 5;
     private GpuSensorReading? _liveGpu;
@@ -25,6 +27,21 @@ public sealed partial class ShellViewModel
     public System.Collections.ObjectModel.ObservableCollection<string> MemoryPressureAlerts { get; } = [];
     public System.Windows.Input.ICommand ScanHighMemoryProcessesCommand { get; private set; } = null!;
     public System.Windows.Input.ICommand ClearMemoryAlertsCommand { get; private set; } = null!;
+    public System.Windows.Input.ICommand SampleTelemetryNowCommand { get; private set; } = null!;
+    public bool LivePollingEnabled
+    {
+        get => _livePollingEnabled;
+        set
+        {
+            if (_livePollingEnabled == value) return;
+            _livePollingEnabled = value;
+            Runtime.Journal.SetSetting("live-polling-enabled", value.ToString());
+            Notify();
+            Notify(nameof(TelemetryStatus));
+            if (value) EnsurePollingLoopStarted();
+            else if (!MemoryGuardEnabled) StopTelemetry();
+        }
+    }
     public int MemoryGuardCooldownMinutes
     {
         get => _memoryGuardCooldownMinutes;
@@ -55,6 +72,7 @@ public sealed partial class ShellViewModel
             RefreshMemoryAlerts();
             Status = "Memory Guard alert history cleared.";
         }, () => !Busy && MemoryPressureAlerts.Count > 0);
+        SampleTelemetryNowCommand = new Command(() => Run(SampleOnceAsync), () => !Busy);
     }
     private void RefreshMemoryAlerts()
     {
@@ -135,30 +153,61 @@ public sealed partial class ShellViewModel
     public bool HasCpuSamples=>_cpuPoints.Count>1;
     public bool HasRamSamples=>_ramPoints.Count>1;
     public bool HasGpuSamples=>_gpuPoints.Count>1;
-    public bool MemoryGuardEnabled{get=>_memoryGuard;set{Runtime.Journal.SetSetting("memory-guard",value.ToString());_memoryGuard=value;Notify();}}
+    public bool MemoryGuardEnabled
+    {
+        get=>_memoryGuard;
+        set
+        {
+            Runtime.Journal.SetSetting("memory-guard",value.ToString());
+            _memoryGuard=value;
+            Notify();
+            if(value)EnsurePollingLoopStarted();
+            else if(!LivePollingEnabled)StopTelemetry();
+        }
+    }
     public void StartTelemetry()
     {
-        if(_telemetryStop!=null)return;
         _memoryGuard=bool.TryParse(Runtime.Journal.GetSetting("memory-guard"),out var enabled)&&enabled;Notify(nameof(MemoryGuardEnabled));
+        _livePollingEnabled=bool.TryParse(Runtime.Journal.GetSetting("live-polling-enabled"),out var live)&&live;Notify(nameof(LivePollingEnabled));
         if(int.TryParse(Runtime.Journal.GetSetting("memory-guard-threshold","90"),out var threshold))_memoryGuardThreshold=Math.Clamp(threshold,60,98);Notify(nameof(MemoryGuardThreshold));
-        _telemetryStop=new CancellationTokenSource();_ = PollTelemetry(_telemetryStop.Token);
+        // Lightweight single snapshot at startup; ZERO background polling timer unless user opts into LivePollingEnabled or MemoryGuardEnabled!
+        _ = SampleOnceAsync(CancellationToken.None);
+        if(_livePollingEnabled || _memoryGuard) EnsurePollingLoopStarted();
+    }
+    private void EnsurePollingLoopStarted()
+    {
+        if(_telemetryStop!=null)return;
+        _telemetryStop=new CancellationTokenSource();
+        _ = PollTelemetry(_telemetryStop.Token);
+    }
+    public async Task SampleOnceAsync(CancellationToken token)
+    {
+        try
+        {
+            var sample=await Task.Run(_telemetry.Sample,token);_liveSample=sample;_telemetryError=null;
+            if(sample.CpuPercent is {} cpu){_cpuPoints.Enqueue(cpu);while(_cpuPoints.Count>60)_cpuPoints.Dequeue();CpuChart=new PointCollection(_cpuPoints.Select((v,i)=>new Point(i*5,100-v)));}
+            _ramPoints.Enqueue(sample.MemoryPercent);while(_ramPoints.Count>60)_ramPoints.Dequeue();RamChart=new PointCollection(_ramPoints.Select((v,i)=>new Point(i*5,100-v)));
+            foreach(var name in new[]{nameof(LiveCpu),nameof(LiveMemory),nameof(LiveNetwork),nameof(LiveUptime),nameof(UptimeText),nameof(TelemetryStatus),nameof(CpuChart),nameof(RamChart),nameof(HasCpuSamples),nameof(HasRamSamples)})Notify(name);
+        }
+        catch(OperationCanceledException){}
+        catch(Exception ex){_telemetryError=ex.Message;Notify(nameof(TelemetryStatus));}
     }
     private async Task PollTelemetry(CancellationToken token)
     {
         try
         {
-            using var timer=new PeriodicTimer(TimeSpan.FromSeconds(2));var ticks=0;
+            using var timer=new PeriodicTimer(TimeSpan.FromSeconds(5));var ticks=0;
             while(await timer.WaitForNextTickAsync(token))
             {
-                if(!IsDashboard&&!MemoryGuardEnabled){_telemetry.ResetBaseline();continue;}
+                if((!IsDashboard || !LivePollingEnabled) && !MemoryGuardEnabled){_telemetry.ResetBaseline();continue;}
                 try
                 {
                     var sample=await Task.Run(_telemetry.Sample,token);_liveSample=sample;_telemetryError=null;
                     if(sample.CpuPercent is {} cpu){_cpuPoints.Enqueue(cpu);while(_cpuPoints.Count>60)_cpuPoints.Dequeue();CpuChart=new PointCollection(_cpuPoints.Select((v,i)=>new Point(i*5,100-v)));}
                     _ramPoints.Enqueue(sample.MemoryPercent);while(_ramPoints.Count>60)_ramPoints.Dequeue();RamChart=new PointCollection(_ramPoints.Select((v,i)=>new Point(i*5,100-v)));
-                    if(IsDashboard && ticks % 4 == 0)
+                    if(IsDashboard && LivePollingEnabled && ticks % 3 == 0)
                     {
-                        var nvml = await new NvidiaNvmlProvider().QueryAsync(token);
+                        var nvml = await _nvmlProvider.QueryAsync(token);
                         if (nvml.Status == CapabilityStatus.EmbeddedSdkReady && nvml.Data is { Count: > 0 } nvmlGpus)
                         {
                             var g0 = nvmlGpus[0];

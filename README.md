@@ -64,13 +64,15 @@ All product features remain free. There are no Free/Pro/VIP tiers, paywalls, fab
 | Product | HyperBoostX V3 — Complete Standalone Edition |
 | Target | Windows 10/11 x64 |
 | Runtime | .NET 10, <code>net10.0-windows</code>, SDK <code>10.0.405</code> |
-| Functional gate | **PASS — 8/8 strict automated checks** (incl. `PROD-SECURITY`) |
+| Functional gate | **PASS — 9/9 strict automated checks** (incl. `PROD-ACTION-COVERAGE` & `PROD-SECURITY`) |
 | Release build | **0 warnings, 0 errors** |
-| Automated tests | **326/326 passed**, 0 failed, 0 skipped (incl. reflection `TestId` audit, `SecurityHardeningTests` & `WorkflowMaturationTests`) |
+| Automated tests | **327/327 passed**, 0 failed, 0 skipped (incl. reflection `TestId` audit, `SecurityHardeningTests` & `WorkflowMaturationTests`) |
 | Package audit | **0 vulnerable NuGet packages** |
-| Navigation contract | **444 items** — 73 routes + 371 subfeatures |
-| Route & subfeature maturity | **Routes:** 61 Implemented / 12 Limited / 0 Unsupported (UI displays honest behavioral badges on every route) · **Subfeatures:** `48 REVERSIBLE_WORKFLOW`, `38 COMPLETE_WORKFLOW`, `223 REAL_ANALYSIS`, `35 REAL_READ_ONLY`, `16 EXTERNAL_QUALIFICATION_REQUIRED`, `6 OFFICIAL_HANDOFF_ONLY`, `4 IMPORTED_EVIDENCE_ONLY`, `1 NOT_IMPLEMENTED` |
-| UI smoke | **73/73 routes passed** on the published executable (`artifacts/ui-smoke-20261230-60actions-r2`) |
+| Workspace & route architecture | **8 Primary Workspaces** by default (toggleable `All 73 Features` + full search) · **444 items** (73 routes + 371 subfeatures) |
+| Honest route action coverage | **39 actionable routes** (**26** with preview/verify/rollback) · **34 honest read-only diagnostic routes** ([route-action-coverage.json](docs/registry/route-action-coverage.json)) |
+| Route & subfeature maturity | **Routes:** 61 Implemented / 12 Limited / 0 Unsupported (UI displays honest behavioral badges + Primary Action Bar on every route) · **Subfeatures:** `48 REVERSIBLE_WORKFLOW`, `38 COMPLETE_WORKFLOW`, `223 REAL_ANALYSIS`, `35 REAL_READ_ONLY`, `16 EXTERNAL_QUALIFICATION_REQUIRED`, `6 OFFICIAL_HANDOFF_ONLY`, `4 IMPORTED_EVIDENCE_ONLY`, `1 NOT_IMPLEMENTED` |
+| Lightweight footprint (measured) | **81.44 MiB idle Private RAM**, **1.27% idle CPU**, **580 handles**, **21 threads**, **0 background polling timers** at idle (`LivePollingEnabled=false` default, [lightweight-performance.json](docs/evidence/lightweight-performance.json)) |
+| UI smoke | **73/73 routes passed** on the published executable (`artifacts/ui-smoke-20261230-8ws`) |
 | Accessibility | **98/98 interactive controls named**, 0 unnamed, 125 keyboard-focusable controls |
 | Localization | **231 keys × 6 language packs**, 0 key diffs |
 | Typed mutation surface | **60 registered ActionIds** (`IFeatureWorkflow`: 52 current-user reversible + 8 elevated-only Worker actions with pre-`runas` ACL/Authenticode/SHA-256 guard) |

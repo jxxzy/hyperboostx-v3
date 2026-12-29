@@ -203,8 +203,14 @@
    <Setter Property="CanUserAddRows" Value="False"/>
    <Setter Property="EnableRowVirtualization" Value="True"/>
    <Setter Property="EnableColumnVirtualization" Value="True"/>
+   <Setter Property="VirtualizingPanel.IsVirtualizing" Value="True"/>
+   <Setter Property="VirtualizingPanel.VirtualizationMode" Value="Recycling"/>
    <Setter Property="RowHeight" Value="42"/>
    <Setter Property="SelectionMode" Value="Single"/>
+  </Style>
+  <Style TargetType="ListBox">
+   <Setter Property="VirtualizingPanel.IsVirtualizing" Value="True"/>
+   <Setter Property="VirtualizingPanel.VirtualizationMode" Value="Recycling"/>
   </Style>
   <Style TargetType="DataGridColumnHeader">
    <Setter Property="Background" Value="{DynamicResource PanelBrush}"/>

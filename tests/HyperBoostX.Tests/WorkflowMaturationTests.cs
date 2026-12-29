@@ -235,4 +235,43 @@ public sealed class WorkflowMaturationTests : IDisposable
         Assert.True(vm2.IsSafeRecoveryMode);
         Assert.Equal("Emergency Recovery", vm2.Title);
     }
+
+    [Fact]
+    public void EightWorkspacesDefaultModeLightweightPollingOffAndRouteActionCoverageAreValid()
+    {
+        var rt = new Runtime(_tempDir);
+        var vm = new ShellViewModel(rt);
+
+        // Default lightweight mode: 8 focused workspaces in SidebarNavigation, LivePollingEnabled OFF (zero background timers at idle)
+        Assert.False(vm.ShowAllFeatures);
+        Assert.Equal(8, vm.SidebarNavigation.Count);
+        Assert.False(vm.LivePollingEnabled);
+
+        // Searching finds any of the 73 routes seamlessly even in 8-workspace mode
+        vm.Search = "Windows Services";
+        Assert.Contains(vm.SidebarNavigation, n => n.Name == "Windows Services");
+        vm.Search = "";
+        Assert.Equal(8, vm.SidebarNavigation.Count);
+
+        // Switching to All Features reveals all 73 routes in SidebarNavigation
+        vm.ShowAllFeatures = true;
+        Assert.Equal(73, vm.SidebarNavigation.Count);
+
+        // RouteActionCoverage covers all 73 routes across all 8 workspaces with real ShellViewModel commands
+        var coverage = FeatureContractRegistry.RouteActionCoverageAll;
+        Assert.Equal(73, coverage.Count);
+        Assert.Equal(8, FeatureContractRegistry.EightWorkspaces.Length);
+        var vmProps = typeof(ShellViewModel).GetProperties().Select(p => p.Name).ToHashSet(StringComparer.Ordinal);
+        foreach (var meta in coverage)
+        {
+            Assert.Contains(meta.Workspace, FeatureContractRegistry.EightWorkspaces);
+            Assert.False(string.IsNullOrWhiteSpace(meta.PrimaryAction));
+            Assert.False(string.IsNullOrWhiteSpace(meta.Provider));
+            Assert.False(string.IsNullOrWhiteSpace(meta.UiTest));
+            Assert.Contains(meta.PrimaryCommand, vmProps);
+        }
+        // Every single one of the 8 workspaces has executable actions
+        foreach (var ws in FeatureContractRegistry.EightWorkspaces)
+            Assert.Contains(coverage, m => m.Workspace == ws && m.ActionCount > 0);
+    }
 }

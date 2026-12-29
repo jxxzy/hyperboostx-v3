@@ -7,6 +7,7 @@ BLOCKERS_JSON = ROOT / "docs" / "registry" / "release-blockers.json"
 SBOM = ROOT / "dist" / "SBOM.cdx.json"
 MANIFEST = ROOT / "dist" / "release-manifest.json"
 FEATURE_CONTRACTS = ROOT / "docs" / "registry" / "feature-contracts.json"
+ROUTE_ACTION_COVERAGE = ROOT / "docs" / "registry" / "route-action-coverage.json"
 RUNTIME_JSON = ROOT / "docs" / "registry" / "runtime.json"
 TRACEABILITY_JSON = ROOT / "docs" / "registry" / "requirement-traceability.json"
 BRAND_DIR = ROOT / "src" / "HyperBoostX.App" / "Assets" / "Brand"
@@ -142,11 +143,36 @@ def check_security_hardening():
     return True, "Least-privilege Worker, pre-runas ACL/Authenticode/manifest guard, PresentMon trust policy, HTTPS timestamp, reflection TestId audit verified"
 
 
+def check_route_action_coverage():
+    if not ROUTE_ACTION_COVERAGE.is_file():
+        return False, "docs/registry/route-action-coverage.json missing"
+    data = json.loads(ROUTE_ACTION_COVERAGE.read_text(encoding="utf-8-sig"))
+    routes = data.get("routes", [])
+    workspaces = data.get("workspaces", [])
+    if len(workspaces) != 8 or len(routes) != 73:
+        return False, f"expected 8 workspaces & 73 routes, got {len(workspaces)} workspaces & {len(routes)} routes"
+    errors = []
+    for r in routes:
+        if not (r.get("PrimaryAction") and r.get("PrimaryCommand") and r.get("Provider") and r.get("UiTest") and r.get("Workspace") in workspaces):
+            errors.append(f"{r.get('Route', '?')}: incomplete action metadata")
+    by_ws = data.get("summary", {}).get("byWorkspace", {})
+    for w in workspaces:
+        if by_ws.get(w, {}).get("actionableRoutes", 0) <= 0:
+            errors.append(f"workspace '{w}' has 0 actionable routes")
+    if errors:
+        return False, "; ".join(errors[:5])
+    s = data.get("summary", {})
+    return True, f"8 workspaces, 73 routes ({s.get('routesWithExecutableActions', 0)} actionable, {s.get('routesWithRollback', 0)} with rollback, {s.get('routesReadOnlyDiagnostic', 0)} honest read-only diagnostics)"
+
+
 def main():
     product_checks = []
 
     fc_ok, fc_detail = check_contracts()
     product_checks.append(("PROD-CONTRACTS", "444 explicit FeatureContractRegistry items & M0-M6 maturity", fc_ok, fc_detail))
+
+    cov_ok, cov_detail = check_route_action_coverage()
+    product_checks.append(("PROD-ACTION-COVERAGE", "8-workspace & 73-route actionability metadata coverage", cov_ok, cov_detail))
 
     sync_ok, sync_detail = check_count_sync()
     product_checks.append(("PROD-SYNC", "Canonical ActionId (60) & ExternalTool (21) count synchronization", sync_ok, sync_detail))
