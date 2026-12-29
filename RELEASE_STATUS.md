@@ -118,6 +118,31 @@ Verification on 2026-12-29:
 - **Published UI Smoke (`scripts/ui-smoke.ps1`)**: **PASS** — 73/73 reference routes, Settings export/privacy/import/reset/restart persistence, single-instance duplicate activation & distinct data-dir isolation (`artifacts/ui-smoke-20261229`, exit code 0).
 - **Portable ZIP Smoke**: **PASS** — extracted `HyperBoostX.exe`, `HyperBoostX.Worker.exe`, `hbx.exe`; `self-check`, `scan Power`, and `scan GPU` (live `NVIDIA GeForce RTX 3090 Ti`) succeeded.
 - **Installer Lifecycle Smoke (`scripts/installer-smoke.ps1`)**: **SKIPPED** on this host to preserve the existing registered installation at `C:\Users\Josua\AppData\Local\Programs\HyperBoostX-v3`.
+
+## Maturation Wave — 2026-12-29 (12 Limited Routes, USB Audio, 8-Vendor Center, Compliance Docs)
+
+Deepened native Windows functionality on branch `codex/hyperboostx-v3-feature-maturation` (`net10.0-windows`, SDK `10.0.405`) while keeping honest route classification (**61 `Implemented` / 12 `Limited` / 0 `Unsupported`**) and **37** registered typed ActionIds:
+
+- **CPU Turbo & Power Policy (`PowerPolicyDiagnostics.cs`, `EnhancementsViewModel.cs`, `MainWindow.xaml`)**: Added `PERFEPP` GUID (`36687f9e-e3a5-4dbf-b1dc-15eb381c50ef`) Energy Performance Preference AC/DC readback, dedicated `CPU Turbo Diagnostics` card (`IsCpuTurboDiagnostics`), and CSV export (`ExportCpuTimelineCsvCommand`).
+- **Hardware Vendor Center (`VendorSoftwareDetection.cs`, `ShellViewModel.cs`)**: Dedicated `ScanHardwareVendorsAsync` covering all 8 vendors (`MSI`, `ASUS`, `Corsair`, `NZXT`, `Lian Li`, `Logitech`, `Razer`, `Gigabyte`) across hardware, installed apps, processes, services, and drivers with cooling/fan/pump exclusions, multi-suite conflict finding, and official HTTPS support links.
+- **Core Audio WASAPI / USB Audio (`AudioEndpointDiagnostics.cs`, `MainWindow.xaml`)**: Extended `AudioEndpointInfo` with read-only `PKEY_AudioEngine_DeviceFormat` (`ParseWaveFormatEx`) and `PKEY_Device_EnumeratorName` USB detection via `IPropertyStore(STGM_READ)` (no microphone/audio stream opened), fixed 64-bit `PROPVARIANT` union layout, and added `Format` & `USB` columns on `AudioEndpointsGrid`. Live host verified **4 active USB audio device(s) across 11 endpoint(s)** (e.g., `48000 Hz · 2 ch · 24-bit`, `48000 Hz · 6 ch · 32-bit`, `16000 Hz · 2 ch · 16-bit`).
+- **Services, Scheduled Tasks, Debloat & Trust Center (`SystemManagementProviders.cs`, `EnhancementsViewModel.cs`, `MainWindow.xaml`)**: Added Scheduled Task `TriggerSummary`, `InstallDate`/`InstallLocation` fields on `InstalledAppRow`, UAC preview/consent Start/Stop commands for non-protected Windows Services (`windows.service.start`/`stop`) and Enable/Disable commands for non-protected Scheduled Tasks (`windows.task.enable`/`disable`) with protected-target guards, Debloat Center `OpenWindowsAppsSettingsCommand` (`ms-settings:appsfeatures`), and Trust Center provenance reporting for 21 external tools + `SBOM.cdx.json` SHA-256.
+- **Third-Party Compliance & Provenance Docs**: Created `docs/third-party/permissions/README.md`, `docs/THIRD_PARTY_NOTICES.md` (synced with root `THIRD_PARTY_NOTICES.md`), `docs/LICENSE_MATRIX.md`, `docs/SOURCE_PROVENANCE.md`, and `docs/THIRD_PARTY_MODIFICATIONS.md` recording only verified facts (`0` bundled external tools, `MayBundle = false`, `hwinfo-sdk: License Required`, exact NuGet versions from `dist/SBOM.cdx.json`).
+- **Localization & Tests**: Expanded all 6 language packs (`en-US`, `id-ID`, `es-ES`, `pt-BR`, `ja-JP`, `zh-CN`) to **231 keys** (**0 diffs**); added `tests/HyperBoostX.Tests/MaturationWaveTests.cs` (6 tests).
+
+Verification on 2026-12-29 (Maturation Wave):
+- **Build**: `dotnet build HyperBoostX.sln -c Release --no-restore --nologo` — **0 Warning(s), 0 Error(s)**.
+- **Tests**: `dotnet test HyperBoostX.sln -c Release` & `scripts/package.ps1` — **274/274 PASS** (0 failed, 0 skipped, 22s).
+- **NuGet Vulnerability Audit**: **0 vulnerable packages** across all 6 projects.
+- **Published UI Smoke (`scripts/ui-smoke.ps1`)**: **PASS** — **73/73 routes**, Settings export/import/reset/restart persistence, single-instance duplicate activation & isolation (`artifacts/ui-smoke-20261229-maturation`, exit 0; invoked with full absolute paths after relative paths caused `SaveFileDialog` cwd shift).
+- **Portable ZIP Smoke**: **PASS** — `hbx.exe self-check` (Integrity checked, 0 pending), `hbx.exe scan Power` (EPP present), `hbx.exe scan Creator` (4 USB audio devices / 11 endpoints with sample rate & bit depth).
+- **Installer Lifecycle Smoke (`scripts/installer-smoke.ps1`)**: **SKIPPED** on this host to preserve `C:\Users\Josua\AppData\Local\Programs\HyperBoostX-v3`.
+- **Stable Gate (`scripts/validate_stable_gate.py`)**: **FAIL (expected)** — **3,275** mandatory not verified (`NOT_STARTED=3186`, `PARTIAL_VERIFIED=71`, `UI_BOUND_NOT_FEATURE_VERIFIED=12`, `UNSUPPORTED=3`, `SKIPPED=2`, `SOURCE_MISSING=1`).
+- **Current Artifact SHA-256 (`NotSigned`)**:
+  - `dist/HyperBoostX-v3-Setup-x64.exe` (53,370,013 bytes): `9C068B352A5FD03B5E9627F8A6DD7FB09C5D924F32E669749974A64543C50F4C`
+  - `dist/HyperBoostX-v3-Portable-x64.zip` (75,762,480 bytes): `1BB92A04D0656D53FC3228546A59A86D9429E0DB780CFE133DEDC9FF1F64D7CB`
+  - `dist/SBOM.cdx.json` (6,047 bytes): `85D212B31051911DDEB3B4CEA748FED5338B2F660032E1DD50368054493C56A5`
+- **Verdict**: **`DEVELOPMENT INCOMPLETE`** (NOT Final Stable).
 - **Stable Gate (`scripts/validate_stable_gate.py`)**: **FAIL (expected)** — 4,052 total (`777 IMPLEMENTED_VERIFIED`, `71 PARTIAL_VERIFIED`, `12 UI_BOUND_NOT_FEATURE_VERIFIED`, `3,186 NOT_STARTED`, `3 UNSUPPORTED`, `2 SKIPPED`, `1 SOURCE_MISSING`; **3,275** mandatory not verified). Legacy parity: 606 entries (`540 IMPLEMENTED_VERIFIED`, `66 PARTIAL_VERIFIED`). Routes: 73 (`61 Implemented`, `12 Limited`, `0 Unsupported`).
 - **Artifacts (2026-12-29, `NotSigned`)**:
   - `dist/HyperBoostX-v3-Setup-x64.exe`: **53,313,014 bytes** — `9449D8C4C05811D344C4A720AA178817E01E15A5B0C07B205A5EF549408D6BE6`

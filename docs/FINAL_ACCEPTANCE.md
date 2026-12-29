@@ -1,3 +1,33 @@
+# HyperBoostX V3 — Final Acceptance Assessment (2026-12-29 Maturation Wave)
+
+## Verdict
+
+**Current verdict: `DEVELOPMENT INCOMPLETE`.**
+
+HyperBoostX V3 (`v3 stable final`, branch `codex/hyperboostx-v3-feature-maturation`, target `net10.0-windows`, SDK `10.0.405`) builds cleanly with **0 warnings / 0 errors**, registers **37** typed reversible ActionIds, audits all **73** routes honestly (**61 Implemented / 12 Limited / 0 Unsupported**), adds `PERFEPP` EPP telemetry, 8-vendor `ScanHardwareVendorsAsync` with cooling exclusions, read-only WASAPI `PKEY_AudioEngine_DeviceFormat` & USB endpoint detection (x64 `PROPVARIANT` union fix), protected-target guarded Services/Tasks UAC preview/consent commands, Debloat Windows Installed Apps handoff, CPU Turbo Diagnostics CSV export, Trust Center 21-tool & SBOM provenance, 5 third-party compliance docs (`0` bundled external tools), **231 keys** × 6 localization packs (**0 diffs**), **274/274** automated tests, **73/73** live Windows UI Automation routes, **portable ZIP smoke** (EPP + 4 USB audio devices / 11 endpoints), and **0 vulnerable NuGet packages**.
+
+## Verified Machine Evidence (2026-12-29 Maturation Wave)
+
+| Check | Command | Observed Result |
+|---|---|---|
+| Localization Parity | Python 6-pack JSON key diff | **PASS** — 231 keys each across `en-US`, `id-ID`, `es-ES`, `pt-BR`, `ja-JP`, `zh-CN` (0 diffs) |
+| NuGet Vulnerability Audit | `dotnet list HyperBoostX.sln package --vulnerable --include-transitive` | **PASS** — 0 vulnerable packages across all 6 projects |
+| Clean Release Build & Full Test Suite | `dotnet build HyperBoostX.sln -c Release --no-restore --nologo` & `scripts/package.ps1` | **PASS** — **0 Warning(s), 0 Error(s)**, **274/274** passed, 0 failed, 0 skipped (22s) |
+| Published UI Smoke (73 Routes) | `scripts/ui-smoke.ps1` (full absolute paths) | **PASS** — 73/73 routes, Settings export/import/reset/restart, single-instance (`artifacts/ui-smoke-20261229-maturation`, exit 0) |
+| Portable ZIP Smoke | Extract `dist/HyperBoostX-v3-Portable-x64.zip` + `hbx.exe` | **PASS** — `self-check` (Integrity checked, 0 pending), `scan Power` (EPP), `scan Creator` (4 USB audio / 11 endpoints with Hz/ch/bit-depth) |
+| Installer Lifecycle Smoke | `scripts/installer-smoke.ps1` | **SKIPPED** — existing registered installation preserved at `C:\Users\Josua\AppData\Local\Programs\HyperBoostX-v3` |
+| Stable Gate Validation | `python scripts/validate_stable_gate.py` | **FAIL (expected)** — **3,275** mandatory not verified (`NOT_STARTED=3186`, `PARTIAL_VERIFIED=71`, `UI_BOUND_NOT_FEATURE_VERIFIED=12`, `UNSUPPORTED=3`, `SKIPPED=2`, `SOURCE_MISSING=1`) |
+
+## Artifact Checksums (SHA-256, 2026-12-29 Maturation Wave)
+
+- `dist/HyperBoostX-v3-Setup-x64.exe` (53,370,013 bytes): `9C068B352A5FD03B5E9627F8A6DD7FB09C5D924F32E669749974A64543C50F4C` (`NotSigned`)
+- `dist/HyperBoostX-v3-Portable-x64.zip` (75,762,480 bytes): `1BB92A04D0656D53FC3228546A59A86D9429E0DB780CFE133DEDC9FF1F64D7CB` (`NotSigned`)
+- `dist/SBOM.cdx.json` (6,047 bytes): `85D212B31051911DDEB3B4CEA748FED5338B2F660032E1DD50368054493C56A5`
+
+---
+
+*(Prior 2026-12-29 External Tools & Integrations record below retained for history.)*
+
 # HyperBoostX V3 — Final Acceptance Assessment (2026-12-29 External Tools & Integrations)
 
 ## Verdict

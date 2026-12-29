@@ -5,9 +5,11 @@ HyperBoostX V3 adalah aplikasi desktop Windows mandiri untuk diagnostics, perfor
 ## Status terbaru
 
 - Branch: [codex/hyperboostx-v3-feature-maturation](https://github.com/jxxzy/hyperboostx-v3/tree/codex/hyperboostx-v3-feature-maturation)
-- Latest checkpoint: current maturation branch (legacy subtree archive included under `legacy/`)
-- Target runtime: .NET 10, `net10.0-windows`, Windows x64
-- Automated test terakhir: **274/274 passed**
+- Target runtime: .NET 10, `net10.0-windows` (SDK `10.0.405`), Windows x64
+- Build & Automated tests terakhir: **0 Warning(s), 0 Error(s)** · **274/274 passed** (0 failed, 0 skipped) · **0 vulnerable NuGet packages**
+- Localization: **231 keys** × 6 packs (`en-US`, `id-ID`, `es-ES`, `pt-BR`, `ja-JP`, `zh-CN`), **0 diffs**
+- Registered ActionIds: **37** · External tools registry: **21 allowlisted (`MayBundle = false`, 0 bundled)**
+- UI Automation smoke: **73/73 routes PASS** (`artifacts/ui-smoke-20261229-maturation`, exit 0)
 - Current verdict: **DEVELOPMENT INCOMPLETE — NOT FINAL STABLE**
 
 Nama workspace `v3 stable final` adalah nama folder kerja, bukan klaim bahwa seluruh release gate sudah selesai.

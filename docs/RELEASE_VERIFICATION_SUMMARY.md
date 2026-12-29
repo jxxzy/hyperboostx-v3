@@ -1,18 +1,18 @@
-# HyperBoostX V3 — Release Verification Summary (2026-12-29 External Tools & Integrations)
+# HyperBoostX V3 — Release Verification Summary (2026-12-29 Maturation Wave)
 
 **Current verdict: `DEVELOPMENT INCOMPLETE`.**
 
-Current checkpoint (`net10.0-windows`, SDK `10.0.405`):
-- **Build & Automated Tests**: `dotnet build` **0 Warning(s), 0 Error(s)**; `dotnet test` **268/268 PASS** (0 failed, 0 skipped, 23s).
-- **Localization Parity**: **223 keys** each across 6 language packs (`en-US`, `id-ID`, `es-ES`, `pt-BR`, `ja-JP`, `zh-CN`), 0 diffs.
-- **Supply Chain**: `dotnet list HyperBoostX.sln package --vulnerable --include-transitive` — **0 vulnerable packages** across all 6 projects; `dist/SBOM.cdx.json` (6,047 bytes).
-- **Published UI Smoke (`scripts/ui-smoke.ps1`)**: **PASS** — **73/73 routes**, Settings round-trip/restart persistence, single-instance duplicate activation & isolation, and live `DetectExternalToolsButton` → **21 rows** in `ExternalToolsGrid` (`artifacts/ui-smoke-20261229-exttools2`, exit 0).
-- **Portable ZIP Smoke**: **PASS** (`hbx.exe self-check`).
+Current checkpoint (`codex/hyperboostx-v3-feature-maturation`, `net10.0-windows`, SDK `10.0.405`):
+- **Build & Automated Tests**: `dotnet build` **0 Warning(s), 0 Error(s)**; `dotnet test` **274/274 PASS** (0 failed, 0 skipped, 22s).
+- **Localization Parity**: **231 keys** each across 6 language packs (`en-US`, `id-ID`, `es-ES`, `pt-BR`, `ja-JP`, `zh-CN`), **0 diffs**.
+- **Supply Chain & Compliance**: `dotnet list HyperBoostX.sln package --vulnerable --include-transitive` — **0 vulnerable packages** across all 6 projects; `dist/SBOM.cdx.json` (6,047 bytes); 5 third-party compliance docs + synced root `THIRD_PARTY_NOTICES.md` (`0` bundled external tools, `MayBundle = false`).
+- **Published UI Smoke (`scripts/ui-smoke.ps1`)**: **PASS** — **73/73 routes**, Settings round-trip/restart persistence, single-instance duplicate activation & isolation (`artifacts/ui-smoke-20261229-maturation`, exit 0).
+- **Portable ZIP Smoke**: **PASS** — `hbx.exe self-check` (Integrity checked, 0 pending), `hbx.exe scan Power` (`Energy Performance Preference (EPP)`), `hbx.exe scan Creator` (4 active USB audio device(s) across 11 endpoint(s) with sample rate/channels/bit depth).
 - **Installer Lifecycle (`scripts/installer-smoke.ps1`)**: **SKIPPED** on this host to preserve the existing registered installation at `C:\Users\Josua\AppData\Local\Programs\HyperBoostX-v3`.
-- **Stable Gate (`scripts/validate_stable_gate.py`)**: **FAIL (expected)** — 4,052 total (`777 IMPLEMENTED_VERIFIED`, `3,275` mandatory not verified). Legacy parity: 606 (`540 IMPLEMENTED_VERIFIED`, `66 PARTIAL_VERIFIED`). Routes: 73 (`61 Implemented`, `12 Limited`, `0 Unsupported`).
+- **Stable Gate (`scripts/validate_stable_gate.py`)**: **FAIL (expected)** — 4,052 total (**3,275** mandatory not verified: `NOT_STARTED=3186`, `PARTIAL_VERIFIED=71`, `UI_BOUND_NOT_FEATURE_VERIFIED=12`, `UNSUPPORTED=3`, `SKIPPED=2`, `SOURCE_MISSING=1`). Routes: 73 (**61 Implemented**, **12 Limited**, **0 Unsupported**). Registered ActionIds: **37**.
 - **Checksums (`NotSigned`)**:
-  - `dist/HyperBoostX-v3-Setup-x64.exe` (53,355,391 bytes): `178B42900C755312D3DE33C4F34BA5E19F80D89241A5662B4EE8333A59C9F686`
-  - `dist/HyperBoostX-v3-Portable-x64.zip` (75,748,876 bytes): `1BDBCB14232E4113F8B07465D1EE5404B2034F270755FAA82F880CF4F3A12FDC`
+  - `dist/HyperBoostX-v3-Setup-x64.exe` (53,370,013 bytes): `9C068B352A5FD03B5E9627F8A6DD7FB09C5D924F32E669749974A64543C50F4C`
+  - `dist/HyperBoostX-v3-Portable-x64.zip` (75,762,480 bytes): `1BB92A04D0656D53FC3228546A59A86D9429E0DB780CFE133DEDC9FF1F64D7CB`
   - `dist/SBOM.cdx.json` (6,047 bytes): `85D212B31051911DDEB3B4CEA748FED5338B2F660032E1DD50368054493C56A5`
 
-See `docs/EXTERNAL_TOOLS_ARCHITECTURE.md`, `docs/FINAL_ACCEPTANCE.md`, `docs/IMPLEMENTATION_REFERENCE_CATALOG.md`, `docs/MENU_AUDIT_AND_DEDUP_MATRIX.md`, `docs/LEGACY_SOURCE_PROVENANCE.md`, and `docs/TRACEABILITY_GAP_CLASSIFICATION.md`.
+See `docs/EXTERNAL_TOOLS_ARCHITECTURE.md`, `docs/FINAL_ACCEPTANCE.md`, `docs/IMPLEMENTATION_REFERENCE_CATALOG.md`, `docs/LICENSE_MATRIX.md`, `docs/SOURCE_PROVENANCE.md`, `docs/THIRD_PARTY_NOTICES.md`, `docs/THIRD_PARTY_MODIFICATIONS.md`, `docs/MENU_AUDIT_AND_DEDUP_MATRIX.md`, `docs/LEGACY_SOURCE_PROVENANCE.md`, and `docs/TRACEABILITY_GAP_CLASSIFICATION.md`.

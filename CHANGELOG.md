@@ -1,5 +1,15 @@
 # Changelog — HyperBoostX V3
 
+## Unreleased — development incomplete (2026-12-29 Maturation Wave)
+
+- **`PowerPolicyDiagnostics.cs`**: Added `PERFEPP` (`36687f9e-e3a5-4dbf-b1dc-15eb381c50ef`) AC/DC Energy Performance Preference readback; added dedicated `CPU Turbo Diagnostics` panel (`IsCpuTurboDiagnostics`) and CSV export (`ExportCpuTimelineCsvCommand`).
+- **`VendorSoftwareDetection.cs` & `ShellViewModel.cs`**: Added dedicated 8-vendor `ScanHardwareVendorsAsync` (`MSI`, `ASUS`, `Corsair`, `NZXT`, `Lian Li`, `Logitech`, `Razer`, `Gigabyte`) across hardware/apps/processes/services/drivers with cooling exclusions, multi-suite conflict finding, and official HTTPS support links.
+- **`AudioEndpointDiagnostics.cs` & `MainWindow.xaml`**: Added read-only `PKEY_AudioEngine_DeviceFormat` (`ParseWaveFormatEx`) and `PKEY_Device_EnumeratorName` USB detection via `IPropertyStore(STGM_READ)`, fixed 64-bit `PROPVARIANT` union layout (`lpwstrVal`/`blobSize` at offset 8, `blobPtr` at offset 16), and added `Format` & `USB` columns on `AudioEndpointsGrid`.
+- **`SystemManagementProviders.cs` & `EnhancementsViewModel.cs`**: Added Scheduled Task `TriggerSummary`, `InstallDate`/`InstallLocation` fields on `InstalledAppRow`, UAC preview/consent Start/Stop commands for non-protected Windows Services (`windows.service.start`/`stop`) and Enable/Disable commands for non-protected Scheduled Tasks (`windows.task.enable`/`disable`) with protected-target guards, Debloat `OpenWindowsAppsSettingsCommand` (`ms-settings:appsfeatures`), and Trust Center provenance reporting (37 ActionIds, 21 external tools, `SBOM.cdx.json` SHA-256).
+- **Third-Party Compliance & Provenance**: Added `docs/third-party/permissions/README.md`, `docs/THIRD_PARTY_NOTICES.md` (synced with root `THIRD_PARTY_NOTICES.md`), `docs/LICENSE_MATRIX.md`, `docs/SOURCE_PROVENANCE.md`, and `docs/THIRD_PARTY_MODIFICATIONS.md` (`0` bundled external tools, `MayBundle = false`).
+- **Localization & Tests**: Expanded all 6 language packs to **231 keys** (**0 diffs**); added `tests/HyperBoostX.Tests/MaturationWaveTests.cs`.
+- **Verification**: **0 Warning(s), 0 Error(s)**, **274/274 tests PASS**, **0 vulnerable NuGet packages**, `scripts/package.ps1` **PASS**, portable ZIP smoke **PASS** (live EPP + 4 USB audio devices / 11 endpoints), and `scripts/ui-smoke.ps1` **PASS 73/73 routes** (`artifacts/ui-smoke-20261229-maturation`, exit 0). Verdict remains **`DEVELOPMENT INCOMPLETE`** (3,275 mandatory traceability items open; binaries `NotSigned`).
+
 ## Unreleased — development incomplete (2026-12-29 External Tools & Integrations)
 
 - Expanded **`ExternalToolRegistry`** to **21 allowlisted tools** (`presentmon`, `capframex`, `ocat`, `frameview`, `msi-afterburner`, `hwinfo-sdk`, `cpu-z`, `gpu-z`, `crystaldiskinfo`, `fancontrol`, `autoruns`, `process-explorer`, `windows-task-manager`, `wpr`, `wpa`, `latencymon`, `wiztree`, `treesize`, `everything`, `memtest86`, `occt`) with `MenuGroups`, `PrivacyNotice`, `FallbackNativeFeature`, `ExpectedPublishers`, and `MayBundle = false` for every tool.
