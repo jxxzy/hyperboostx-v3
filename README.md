@@ -62,6 +62,7 @@ All product features remain free. There are no Free/Pro/VIP tiers, paywalls, fab
 | Area | Current evidence |
 |---|---|
 | Product | HyperBoostX V3 — Complete Standalone Edition |
+| Latest source update | **main @ `f9a4fd4379095248145f2b6ce59a2cfa18fbb062`** — script-backend hardening, zero-rollback closure, static-risk fixes, and 16-gate release verification |
 | Target | Windows 10/11 x64 |
 | Runtime | .NET 10, <code>net10.0-windows</code>, SDK <code>10.0.405</code> |
 | Functional gate | **PASS — 16/16 strict automated checks** (`PROD-CONTRACTS`, `PROD-ACTION-COVERAGE`, `PROD-SYNC`, `PROD-SCRIPT-BACKEND`, `PROD-SCRIPT-SECURITY`, `PROD-SCRIPT-ROLLBACK`, `PROD-UI-ACTION-FLOW`, `PROD-LOCALIZATION-PARITY`, `PROD-LIGHTWEIGHT-PERFORMANCE`, `PROD-NO-PLACEHOLDER-COMMANDS`, `PROD-SECURITY`, `PROD-ICONS`, `PROD-LICENSES`, `PROD-SBOM`, `PROD-PACKAGE`, `PROD-BLOCKERS`) |
@@ -94,7 +95,7 @@ The complete navigation contract contains **14 groups, 73 routes, 371 subfeature
 | AI Intelligence | 3 | AI assistant, provider configuration, model status |
 | Optimization | 8 | One Click Boost, profiles, startup, debloat, advanced tweaks |
 | Gaming | 7 | Gaming mode, game discovery, FPS/frame time, gaming restore |
-| Hardware | 10 | CPU, GPU, memory, motherboard, sensors, devices, vendors |
+| Hardware | 8 | CPU, GPU, memory, motherboard, sensors, devices, vendors |
 | Windows | 10 | Services, tasks, updates, repair, boot, drivers, power |
 | Storage | 4 | Health, analyzer, cleanup preview, duplicate candidates |
 | Network | 3 | Ping, Wi-Fi, DNS benchmark, TCP/traceroute evidence |
@@ -102,7 +103,7 @@ The complete navigation contract contains **14 groups, 73 routes, 371 subfeature
 | Privacy & Security | 4 | Privacy, trust, firewall/UAC, credential boundaries |
 | Automation | 2 | Scheduled workflows and bounded automation |
 | Backup & Recovery | 3 | Snapshots, journal, emergency recovery |
-| Reports & Tests | 7 | Reports, benchmarks, self-check, verification, history |
+| Reports & Tests | 6 | Reports, benchmarks, self-check, verification, history |
 | Tools & Settings | 7 | Settings, localization, integrations, support evidence |
 
 <details>
@@ -286,6 +287,7 @@ hbx trust-audit | blockers | actions | registry
 hbx reports | games | games-discover | profiles | gaming-session
 hbx gaming-restore --yes | cleanup-scan | history | self-check | backup
 hbx verify <change-id>
+hbx verify-signed --require-signed
 hbx rollback <change-id> --yes
 hbx rollback-session <session-id> --yes
 hbx report <output.json>
@@ -331,7 +333,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/package.ps1
 For a real Authenticode package, supply an owner-controlled certificate thumbprint and timestamp server:
 
 ~~~powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File scripts/package.ps1 -CertificateThumbprint 'THUMBPRINT' -TimestampServer 'http://timestamp.digicert.com'
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/package.ps1 -CertificateThumbprint 'THUMBPRINT' -TimestampServer 'https://timestamp.digicert.com' -RequireSigned
 ~~~
 
 Generated <code>dist/</code>, <code>bin/</code>, <code>obj/</code>, <code>publish/</code>, and <code>artifacts/</code> outputs are local/CI artifacts and are intentionally excluded from the source commit.
@@ -372,7 +374,7 @@ The functional gate is green, but these environment gates remain open:
 | <code>BLK-LIC-006</code> | Closed | Optional HWiNFO compatibility decision |
 | <code>BLK-DATA-007</code> | Closed | Owner actual dataset and 365 technical-reference sign-off |
 
-Strict master traceability still reports **2,902 open mandatory items** across 4,052 total requirements (`1,150 IMPLEMENTED_VERIFIED`, `293 PARTIAL_VERIFIED`). Full 606-entry legacy functional parity is therefore not claimed. See [`dist/SHA256SUMS.txt`](dist/SHA256SUMS.txt) and [`dist/release-manifest.json`](dist/release-manifest.json) for current release package hashes.
+Strict master traceability still reports **2,902 open mandatory items** across 4,052 total requirements (`1,150 IMPLEMENTED_VERIFIED`, `293 PARTIAL_VERIFIED`). Full 606-entry legacy functional parity is therefore not claimed. Source-bound closure evidence is available in [`evidence/SHA256SUMS.txt`](evidence/SHA256SUMS.txt), [`evidence/closure-manifest.json`](evidence/closure-manifest.json), and [`evidence/FINAL-STABLE-GATE.md`](evidence/FINAL-STABLE-GATE.md). Package binaries and `dist/` remain CI/local outputs and are intentionally not committed to source.
 
 Do not call this release Stable until the blockers are closed with reproducible evidence. A successful source build, navigation smoke, unsigned package, or passing unit suite alone is not Stable certification.
 
@@ -436,7 +438,7 @@ legacy/               Historical V1–V2.10 source and migration provenance
 
 <p align="center">
   <strong>HyperBoostX V3</strong><br>
-  <sub>NEXORAID · LOCAL-FIRST · REVERSIBLE · EVIDENCE-DRIVEN</sub><br><br>
+  <sub>NEXORAID · LOCAL-FIRST · ACTION-FIRST · REVERSIBLE · EVIDENCE-DRIVEN</sub><br><br>
   <a href="https://github.com/jxxzy/hyperboostx-v3/releases">Releases</a> ·
   <a href="https://github.com/jxxzy/hyperboostx-v3/issues">Issues</a> ·
   <a href="https://github.com/jxxzy/hyperboostx-v3">Repository</a>
