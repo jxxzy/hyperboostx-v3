@@ -1,1 +1,1 @@
-<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType><AssemblyName>hbx</AssemblyName></PropertyGroup><ItemGroup><ProjectReference Include="../HyperBoostX.Windows/HyperBoostX.Windows.csproj"/></ItemGroup></Project>
+<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType><AssemblyName>hbx</AssemblyName><ApplicationIcon>../HyperBoostX.App/Assets/HyperBoostX.ico</ApplicationIcon></PropertyGroup><ItemGroup><ProjectReference Include="../HyperBoostX.Windows/HyperBoostX.Windows.csproj"/></ItemGroup></Project>

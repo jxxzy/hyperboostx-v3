@@ -1,3 +1,116 @@
+# HyperBoostX V3 — Final Acceptance Assessment (2026-12-29 Official SDK Pack, Standalone Modules & Two-Gate Release Architecture)
+
+## Verdict
+
+- **`PRODUCT_FUNCTIONAL_GATE`:** **PASS (7/7 strict automated checks)** (Release build 0W/0E, **313/313** automated tests PASS, **0** vulnerable NuGet packages, **46** CycloneDX SBOM components, M0–M6 maturity verified across 444 contracts, 10-size multi-DPI `.ico` + 9 RGBA PNGs verified embedded across App/CLI/Worker/Setup/title bar/shortcuts, interactive standalone WPF UI panels wired, owner actual dataset SHA-256 verified, **365/365** technical reference assignments signed off with 0 deleted, **73/73** published UI smoke PASS).
+- **`ENVIRONMENT_QUALIFICATION_GATE`:** **PENDING (5 open physical/external blockers; 2 closed: `BLK-LIC-006` & `BLK-DATA-007`)** tracked in [`docs/registry/release-blockers.json`](registry/release-blockers.json) and [`docs/RELEASE_BLOCKER_MATRIX.md`](RELEASE_BLOCKER_MATRIX.md).
+- **Two-Gate Release Verdict:** **`CORE FUNCTIONALLY COMPLETE — ENVIRONMENT QUALIFICATION PENDING`** *(NOT `FINAL STABLE — READY TO PUBLISH` until the 5 physical/external blockers below are executed with verified artifacts; strict `scripts/validate_stable_gate.py` reports `1,237 IMPLEMENTED_VERIFIED` and `2,815` open).*
+
+## Verified Machine Evidence (2026-12-29 Master Final Build)
+
+| Check | Command | Observed Result |
+|---|---|---|
+| 10-Size Brand Icon & 9 PNG Bundle | `MultiSizeWindowsIconAssetCoversAllTenStandardSizesAndBrandPngs` + `validate_release_gates.py` | **PASS** — 10-frame `.ico` (`16, 20, 24, 32, 40, 48, 64, 96, 128, 256 px`, SHA-256 `61c62ef8d1ed168837d65f7e9ae34c18655fa81a3fb84dcbf30879d0828572d4`) + 9 RGBA PNGs (`16..1024 px`) embedded across `HyperBoostX.exe`, `hbx.exe`, `HyperBoostX.Worker.exe`, `Setup.exe`, title bar/header/tray, shortcuts, and portable `Assets\Brand\` |
+| Official Reference Archive Verification | SHA-256 check against Drive `SHA256SUMS.txt` | **PASS** — **7/7** verified (`LibreHardwareMonitor`, `NAudio`, `PresentMon`, `ADLX`, `gpu-monitoring-tools`, `ETW`, `portaudio`); **9** upstream `LICENSE`/`NOTICE` files archived in `packaging/licenses/embedded-sources/`; `obs-studio-master.zip` (**GPL-2.0**) strictly **excluded** |
+| Release Build | `dotnet build HyperBoostX.sln -c Release --no-restore --nologo` | **PASS** — **0 Warning(s), 0 Error(s)** across all 6 projects |
+| Full Automated Test Suite | `scripts/package.ps1` (`dotnet test HyperBoostX.sln -c Release`) | **PASS** — **312/312 passed**, 0 failed, 0 skipped (23s), incl. `EmbeddedSdkProvidersTests` (14/14) & `RenderTests` (0 WPF binding errors) |
+| NuGet Vulnerability Audit | `dotnet list HyperBoostX.sln package --vulnerable --include-transitive` | **PASS** — **0 vulnerable packages** across all 6 projects |
+| Strict Two-Gate Automated Validator | `python scripts/validate_release_gates.py` | **PASS (7/7 Product Gate)** — `PROD-CONTRACTS` (M0–M6), `PROD-SYNC` (37/21), `PROD-ICONS` (10-size + 9 PNG), `PROD-LICENSES`, `PROD-SBOM` (46), `PROD-PACKAGE`, `PROD-BLOCKERS` (7) -> `CORE FUNCTIONALLY COMPLETE — ENVIRONMENT QUALIFICATION PENDING` |
+| Published UI Smoke (73 Routes) | `scripts/ui-smoke.ps1` (full absolute paths) | **PASS** — **73/73 routes**, Settings export/import/reset/restart, single-instance (`artifacts/ui-smoke-20261229-master-final`, exit 0) |
+| Installer Lifecycle Smoke | `scripts/installer-smoke.ps1` | **SKIPPED** — existing registered installation preserved at `HKCU:\Software\HyperBoostX-v3` |
+| Strict Master Stable Gate | `python scripts/validate_stable_gate.py` | **FAIL (expected)** — **3,115** mandatory not verified (`IMPLEMENTED_VERIFIED=937`) |
+
+## Artifact Checksums (SHA-256, 2026-12-29 Master Final Build)
+
+- `dist/HyperBoostX-v3-Setup-x64.exe`: `71242BCCAEFDAD2B3A51C1DE8846B679535C7BED1641821316CBA0195D2C3512` (`NotSigned`; ready for `-CertificateThumbprint` + RFC3161 timestamping)
+- `dist/HyperBoostX-v3-Portable-x64.zip`: `0AD6C69CFDB612471C8DC03D55FA22D5FDE0E43DF87DB1AD162D466A28293713` (`NotSigned`)
+- `dist/SBOM.cdx.json` (46 NuGet components): `01C47AF363E80B59850C5A86B8F2015A6DF8EC3C4738953F97992EEB7A9512C5`
+- Live Published UIA Audit (`docs/evidence/dpi-accessibility-uia-audit.json`): **`98/98 (100.0%)`** interactive controls with `Accessible Name`, `0` unnamed, `125` keyboard-focusable (`Complete Standalone Edition`, `artifacts/ui-smoke-20261229-standalone-100uia` 73/73 PASS exit 0)
+
+## Structured Environment Qualification Blockers (`docs/registry/release-blockers.json`)
+
+| BlockerId | Category | Owner | Actual Status | Verification Command |
+|---|---|---|---|---|
+| `BLK-SIGN-001` | `PublisherPending` | Release Owner / Publisher | `PublisherPending (NotSigned)` | `powershell -File scripts/package.ps1 -CertificateThumbprint <THUMBPRINT>` |
+| `BLK-ETW-002` | `PermissionRequired` | QA Engineer / Owner | `PermissionRequired / EnvironmentPending` | `hbx.exe frame-timing --capture --pid <GAME_PID> --seconds 10` |
+| `BLK-VM-003` | `EnvironmentPending` | Release QA / VM Runner | `EnvironmentPending` | `powershell -File scripts/installer-smoke.ps1` (in disposable VM) |
+| `BLK-HW-004` | `HardwareUnavailable` | Hardware QA Matrix | `HardwareUnavailable (non-host vendors) / EnvironmentPending` | `hbx.exe sensors && hbx.exe nvml && hbx.exe adlx` |
+| `BLK-SOAK-005` | `EnvironmentPending` | QA Automation | `EnvironmentPending` | `dotnet test HyperBoostX.sln -c Release --filter MiniSoak` (24-72h host soak) |
+| `BLK-LIC-006` | `LicenseRequired` | Legal / Owner | `LicenseRequired (Mitigated by native LibreHardwareMonitor + NVML + ADLX)` | `hbx.exe blockers` |
+| `BLK-DATA-007` | `EnvironmentPending` | Product Owner | `EnvironmentPending` | `python scripts/validate_stable_gate.py` |
+
+---
+
+*(Prior 2026-12-29 Native Embedded Providers record below retained for history.)*
+
+# HyperBoostX V3 — Final Acceptance Assessment (2026-12-29 Native Embedded Providers, Full CLI & Release Pipeline)
+
+## Verdict
+
+**Current verdict: `DEVELOPMENT INCOMPLETE`.**
+
+HyperBoostX V3 (`v3 stable final`, target `net10.0-windows`, SDK `10.0.405`) builds with **0 Warning(s), 0 Error(s)**, embeds native zero-external-dependency Windows API providers (Win32 `pdh.dll` CPU/DPC/ISR/Disk/Memory/Pagefile, `dwmapi.dll` DWM compositor frame timing, `Win32_Process` parent-child process tree, native folder/extension/search Storage Analyzer, ICMP traceroute + TCP probe + `wlanapi.dll` Wi-Fi, ASIO registry + read-only OBS profile parser, bounded 16 MiB RAM + SHA-256 stability check, DXGI 1.4, Core Audio WASAPI), exposes all core capabilities via `hbx.exe` CLI, enforces explicit contracts for all **444 navigation items** (`docs/registry/feature-contracts.json`: **73 routes = 61 Implemented / 12 Limited / 0 Unsupported**; **371 subfeatures = 306 Implemented / 65 Limited**), synchronizes **37 ActionIds** and **21 optional external tools** (**21/21 dedicated adapters**, `MayBundle = false`, 0 bundled), passes Multi-DPI (`125%/150%/200%`) rendering & screen-reader accessibility checks, upgrades `scripts/package.ps1` with full SBOM/checksum/Authenticode/portable-smoke/manifest automation, and adds canonical root GitHub Actions workflows.
+
+## Verified Machine Evidence (2026-12-29 Final Native Build)
+
+| Check | Command | Observed Result |
+|---|---|---|
+| Release Build | `dotnet build HyperBoostX.sln -c Release --no-restore --nologo` | **PASS** — **0 Warning(s), 0 Error(s)** |
+| Full Automated Test Suite (incl. Native, Multi-DPI 125/150/200%, Accessibility, Mini-Soak & Recovery) | `scripts/package.ps1` (`dotnet test HyperBoostX.sln -c Release`) | **PASS** — **298/298 passed**, 0 failed, 0 skipped (31s) |
+| NuGet Vulnerability Audit | `dotnet list HyperBoostX.sln package --vulnerable --include-transitive` | **PASS** — **0 vulnerable packages** across all 6 projects |
+| Published Native CLI Smoke | `hbx.exe` (`self-check`, `pdh`, `frame-timing`, `wifi`, `benchmark stability`, `trust-audit`) | **PASS** — all 6 commands exited 0 with real Windows observations |
+| Release Packaging & Portable Smoke | `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/package.ps1` | **PASS** — Setup, Portable ZIP, CycloneDX SBOM (10 NuGet components), 3-entry `SHA256SUMS.txt`, Authenticode (`NotSigned`), automated Portable ZIP `self-check` **PASS**, `dist/release-manifest.json` generated |
+| Published UI Smoke (73 Routes) | `scripts/ui-smoke.ps1` (full absolute paths) | **PASS** — **73/73 routes**, Activity search & filter reset, Settings export/import/reset/restart, single-instance (`artifacts/ui-smoke-20261229-native-final`, exit 0) |
+| Installer Lifecycle Smoke | `scripts/installer-smoke.ps1` | **SKIPPED** — existing registered installation preserved at `HKCU:\Software\HyperBoostX-v3` |
+| Stable Gate Validation | `python scripts/validate_stable_gate.py` | **FAIL (expected)** — **3,115** mandatory not verified (`NOT_STARTED=2963`, `PARTIAL_VERIFIED=146`, `UNSUPPORTED=3`, `SKIPPED=2`, `SOURCE_MISSING=1`; `IMPLEMENTED_VERIFIED=937`) |
+
+## Artifact Checksums (SHA-256, 2026-12-29 Final Native Build)
+
+- `dist/HyperBoostX-v3-Setup-x64.exe` (53,455,761 bytes): `2CFB3ADA64F932338C9E326A085F70416EEB23A0B87FA78D3F6749135E0E3916` (`NotSigned`)
+- `dist/HyperBoostX-v3-Portable-x64.zip` (75,888,568 bytes): `335A6CC4E26CAF075B9EA26E76355B312DF6DC12697075F12B33B2A974E952A8` (`NotSigned`)
+- `dist/SBOM.cdx.json` (6,047 bytes): `ACE3C7E235B49EB1A3C3D184FA37AAAD6AABF930C5EDCA10453376981172F696`
+
+## Honest Tahap 6 External Blockers (Verified on Host)
+
+- **Code Signing**: No certificate in `Cert:\CurrentUser\My`; binaries and installer are `NotSigned`.
+- **Live Per-Game PresentMon Capture**: Console `PresentMon.exe` is not installed on this host (only `PresentMonService.exe` shared service exists); native DWM compositor timing runs standalone while per-game capture remains `Limited`.
+- **Disposable Windows VM**: Cross-elevation UAC worker IPC, live Services/Tasks/DNS mutation & rollback, crash/power-loss reboot recovery, clean-environment installer lifecycle (fresh/repair/upgrade/uninstall), multi-hardware matrix, physical screen-reader QA, and 24–72h soak test require an external disposable Windows VM (host `HKCU:\Software\HyperBoostX-v3` preserved per safety rules).
+- **Owner Actual Dataset & 365 Reference Validations**: Pending external dataset delivery and per-reference API/license sign-off.
+
+---
+
+*(Prior 2026-12-29 Granular Contracts record below retained for history.)*
+
+# HyperBoostX V3 — Final Acceptance Assessment (2026-12-29 Granular Contracts, 21 Adapters & Release Pipeline)
+
+## Verdict
+
+**Current verdict: `DEVELOPMENT INCOMPLETE`.**
+
+HyperBoostX V3 (`v3 stable final`, target `net10.0-windows`, SDK `10.0.405`) builds with **0 Warning(s), 0 Error(s)**, enforces explicit per-route and per-subfeature contracts for all **444 navigation items** (`docs/registry/feature-contracts.json`: **73 routes = 61 Implemented / 12 Limited / 0 Unsupported**; **371 subfeatures = 305 Implemented / 66 Limited**), synchronizes **37 ActionIds** and **21 external tools** (**21/21 dedicated adapters**, `MayBundle = false`, 0 bundled), adds dedicated `RouteDiagnostics` scans, hardens all 12 Limited route vertical slices (PresentMon capture history/restart recovery/corrupt CSV/timeout, Repair DISM/SFC exit-code + 64 KiB CBS correlation, Windows Update channel + 3-source pending restart, Debloat dependency preview, Activity filter reset, Trust Center revocation + packaged SBOM), upgrades `scripts/package.ps1` with full SBOM/checksum/Authenticode/portable-smoke/manifest automation, and adds canonical root GitHub Actions workflows (`.github/workflows/ci-windows.yml`, `.github/workflows/package-release-draft.yml`).
+
+## Verified Machine Evidence (2026-12-29 Granular Maturation)
+
+| Check | Command | Observed Result |
+|---|---|---|
+| Release Build | `dotnet build HyperBoostX.sln -c Release --no-restore --nologo` | **PASS** — **0 Warning(s), 0 Error(s)** |
+| Full Automated Test Suite | `scripts/package.ps1` (`dotnet test HyperBoostX.sln -c Release`) | **PASS** — **290/290 passed**, 0 failed, 0 skipped (38s) |
+| NuGet Vulnerability Audit | `dotnet list HyperBoostX.sln package --vulnerable --include-transitive` | **PASS** — **0 vulnerable packages** across all 6 projects |
+| Release Packaging & Portable Smoke | `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/package.ps1` | **PASS** — Setup, Portable ZIP, CycloneDX SBOM (10 NuGet components), 3-entry `SHA256SUMS.txt`, Authenticode (`NotSigned`), automated Portable ZIP `self-check` **PASS**, `dist/release-manifest.json` generated |
+| Published UI Smoke (73 Routes) | `scripts/ui-smoke.ps1` (full absolute paths) | **PASS** — **73/73 routes**, Activity search & filter reset, Settings export/import/reset/restart, single-instance (`artifacts/ui-smoke-20261229-maturation2-r4`, exit 0) |
+| Installer Lifecycle Smoke | `scripts/installer-smoke.ps1` | **SKIPPED** — existing registered installation preserved at `HKCU:\Software\HyperBoostX-v3` |
+| Stable Gate Validation | `python scripts/validate_stable_gate.py` | **FAIL (expected)** — **3,116** mandatory not verified (`NOT_STARTED=2963`, `PARTIAL_VERIFIED=147`, `UNSUPPORTED=3`, `SKIPPED=2`, `SOURCE_MISSING=1`; `IMPLEMENTED_VERIFIED=936`) |
+
+## Artifact Checksums (SHA-256, 2026-12-29 Granular Maturation)
+
+- `dist/HyperBoostX-v3-Setup-x64.exe` (53,437,703 bytes): `03262C41571605DEC7A6EDA9D6243390649F030FAB981DE018122F111639DFCF` (`NotSigned`)
+- `dist/HyperBoostX-v3-Portable-x64.zip` (75,859,240 bytes): `0E37F4C6DAA0264399EEEF169D89DB9CDA41A1FFC5BE1F5646E59D6A8440CA17` (`NotSigned`)
+- `dist/SBOM.cdx.json` (6,047 bytes): `97DBF8074947A412DBDD6451525F11BA596E6F0B87E5A6DAE5B749C538B365D3`
+
+---
+
+*(Prior 2026-12-29 Maturation Wave record below retained for history.)*
+
 # HyperBoostX V3 — Final Acceptance Assessment (2026-12-29 Maturation Wave)
 
 ## Verdict

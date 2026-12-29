@@ -7994,7 +7994,7 @@
     "verification": "Automated C# test + 73-route UI smoke",
     "rollback": "ActionEngine DPAPI backup & rollback",
     "proposed_v3_center": "Optimize",
-    "mapping_note": "33 typed reversible actions with preview, consent, DPAPI backup, read-back verification, and rollback.",
+    "mapping_note": "37 typed reversible actions with preview, consent, DPAPI backup, read-back verification, and rollback.",
     "v3_action_ids": [
       "windows.visual.transparency.disable",
       "windows.visual.taskbar_animations.disable",
@@ -8018,7 +8018,7 @@
     "verification": "Automated C# test + 73-route UI smoke",
     "rollback": "ActionEngine DPAPI backup & rollback",
     "proposed_v3_center": "Optimize",
-    "mapping_note": "33 typed reversible actions with preview, consent, DPAPI backup, read-back verification, and rollback.",
+    "mapping_note": "37 typed reversible actions with preview, consent, DPAPI backup, read-back verification, and rollback.",
     "v3_action_ids": [
       "windows.visual.transparency.disable",
       "windows.visual.taskbar_animations.disable",
@@ -8202,7 +8202,7 @@
     "verification": "Automated C# test + 73-route UI smoke",
     "rollback": "ActionEngine DPAPI backup & rollback",
     "proposed_v3_center": "Optimize",
-    "mapping_note": "33 typed reversible actions with preview, consent, DPAPI backup, read-back verification, and rollback.",
+    "mapping_note": "37 typed reversible actions with preview, consent, DPAPI backup, read-back verification, and rollback.",
     "v3_action_ids": [
       "windows.visual.transparency.disable",
       "windows.visual.taskbar_animations.disable",
@@ -8226,7 +8226,7 @@
     "verification": "Automated C# test + 73-route UI smoke",
     "rollback": "ActionEngine DPAPI backup & rollback",
     "proposed_v3_center": "Optimize",
-    "mapping_note": "33 typed reversible actions with preview, consent, DPAPI backup, read-back verification, and rollback.",
+    "mapping_note": "37 typed reversible actions with preview, consent, DPAPI backup, read-back verification, and rollback.",
     "v3_action_ids": [
       "windows.visual.transparency.disable",
       "windows.visual.taskbar_animations.disable",
@@ -9179,7 +9179,7 @@
     "verification": "Automated C# test + 73-route UI smoke",
     "rollback": "ActionEngine DPAPI backup & rollback",
     "proposed_v3_center": "Optimize",
-    "mapping_note": "33 typed reversible actions with preview, consent, DPAPI backup, read-back verification, and rollback.",
+    "mapping_note": "37 typed reversible actions with preview, consent, DPAPI backup, read-back verification, and rollback.",
     "v3_action_ids": [
       "windows.visual.transparency.disable",
       "windows.visual.taskbar_animations.disable",
@@ -9203,7 +9203,7 @@
     "verification": "Automated C# test + 73-route UI smoke",
     "rollback": "ActionEngine DPAPI backup & rollback",
     "proposed_v3_center": "Optimize",
-    "mapping_note": "33 typed reversible actions with preview, consent, DPAPI backup, read-back verification, and rollback.",
+    "mapping_note": "37 typed reversible actions with preview, consent, DPAPI backup, read-back verification, and rollback.",
     "v3_action_ids": [
       "windows.visual.transparency.disable",
       "windows.visual.taskbar_animations.disable",
@@ -9227,7 +9227,7 @@
     "verification": "Automated C# test + 73-route UI smoke",
     "rollback": "ActionEngine DPAPI backup & rollback",
     "proposed_v3_center": "Optimize",
-    "mapping_note": "33 typed reversible actions with preview, consent, DPAPI backup, read-back verification, and rollback.",
+    "mapping_note": "37 typed reversible actions with preview, consent, DPAPI backup, read-back verification, and rollback.",
     "v3_action_ids": [
       "windows.visual.transparency.disable",
       "windows.visual.taskbar_animations.disable",

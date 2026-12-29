@@ -14,8 +14,8 @@ VIAddVersionKey "FileDescription" "HyperBoostX v3 Installer (unsigned developmen
 VIAddVersionKey "FileVersion" "3.0.0"
 VIAddVersionKey "LegalCopyright" "MR.4NONY 2026"
 !define MUI_ABORTWARNING
-!define MUI_ICON "..\src\HyperBoostX.App\Assets\HyperBoostX.ico"
-!define MUI_UNICON "..\src\HyperBoostX.App\Assets\HyperBoostX.ico"
+!define MUI_ICON "..\packaging\HyperBoostX.ico"
+!define MUI_UNICON "..\packaging\HyperBoostX.ico"
 !define MUI_WELCOMEPAGE_TEXT "Install HyperBoostX v3 for this Windows account.$\r$\n$\r$\nDiagnostics run locally. Windows changes require preview and approval inside the app.$\r$\n$\r$\nThis unsigned build has not passed all Stable release gates. See RELEASE_STATUS.md for verified scope."
 !define MUI_FINISHPAGE_RUN "$INSTDIR\HyperBoostX.exe"
 !define MUI_FINISHPAGE_RUN_TEXT "Open HyperBoostX"
@@ -56,13 +56,13 @@ Section "HyperBoostX" SEC_MAIN
  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\HyperBoostX-v3" "UninstallString" '"$INSTDIR\Uninstall.exe"'
  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\HyperBoostX-v3" "QuietUninstallString" '"$INSTDIR\Uninstall.exe" /S'
  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\HyperBoostX-v3" "InstallLocation" "$INSTDIR"
- WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\HyperBoostX-v3" "DisplayIcon" "$INSTDIR\HyperBoostX.exe"
+ WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\HyperBoostX-v3" "DisplayIcon" "$INSTDIR\HyperBoostX.exe,0"
  WriteRegDWORD HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\HyperBoostX-v3" "NoModify" 1
  WriteRegDWORD HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\HyperBoostX-v3" "NoRepair" 1
  CreateDirectory "$SMPROGRAMS\HyperBoostX v3"
- CreateShortcut "$SMPROGRAMS\HyperBoostX v3\HyperBoostX.lnk" "$INSTDIR\HyperBoostX.exe"
- CreateShortcut "$SMPROGRAMS\HyperBoostX v3\Uninstall.lnk" "$INSTDIR\Uninstall.exe"
- CreateShortcut "$DESKTOP\HyperBoostX v3.lnk" "$INSTDIR\HyperBoostX.exe"
+ CreateShortcut "$SMPROGRAMS\HyperBoostX v3\HyperBoostX.lnk" "$INSTDIR\HyperBoostX.exe" "" "$INSTDIR\HyperBoostX.exe" 0
+ CreateShortcut "$SMPROGRAMS\HyperBoostX v3\Uninstall.lnk" "$INSTDIR\Uninstall.exe" "" "$INSTDIR\Uninstall.exe" 0
+ CreateShortcut "$DESKTOP\HyperBoostX v3.lnk" "$INSTDIR\HyperBoostX.exe" "" "$INSTDIR\HyperBoostX.exe" 0
 SectionEnd
 
 Function un.onInit

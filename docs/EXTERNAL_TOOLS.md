@@ -4,14 +4,16 @@ HyperBoostX treats third-party tools as optional evidence sources or official ha
 
 ## Registry and policy
 
-`ExternalToolRegistry` currently describes 19 tools:
+`ExternalToolRegistry` currently describes **21 allowlisted tools** (`MayBundle = false`, 0 bundled):
 
-- PresentMon, CapFrameX, OCAT, FrameView
-- HWiNFO SDK
-- Windows Performance Recorder/Analyzer
-- Process Explorer and Autoruns
-- CPU-Z, GPU-Z, CrystalDiskInfo, OCCT, LatencyMon
-- WizTree, TreeSize, Everything, FanControl, MemTest86
+- **FPS & Frame Time**: PresentMon, CapFrameX, AMD OCAT, NVIDIA FrameView, MSI Afterburner / RTSS
+- **Hardware & Sensors**: HWiNFO SDK (`License Required`), CPU-Z, GPU-Z, CrystalDiskInfo, FanControl
+- **Startup & Process**: Autoruns, Process Explorer, Windows Task Manager
+- **Repair & Diagnostics**: Windows Performance Recorder (WPR), Windows Performance Analyzer (WPA), LatencyMon
+- **Storage**: WizTree, TreeSize, Everything
+- **Memory & Stability**: MemTest86, OCCT
+
+Every tool in the registry has a dedicated typed evidence adapter (`21/21` coverage — zero generic-only gaps) plus a documented native HyperBoostX equivalent so external tools are never mandatory dependencies.
 
 `ExternalToolDetection` searches only allowlisted executable names in the packaged directory, standard Program Files roots, and PATH. It records status, publisher, file version, SHA-256, timestamp, capabilities, supported report formats, and official URL. Missing tools remain `Missing`; HWiNFO remains `License Required` because its SDK/commercial embedding terms must be acquired and reviewed before integration or bundling.
 

@@ -21,21 +21,47 @@ public static class ExternalToolAdapterRegistry
         new CapFrameXAdapter(),
         new OcatAdapter(),
         new FrameViewAdapter(),
+        new MsiAfterburnerAdapter(),
         new HWiNFOAdapter(),
-        new WprAdapter(),
+        new CpuZAdapter(),
+        new GpuZAdapter(),
+        new CrystalDiskInfoAdapter(),
+        new FanControlAdapter(),
         new AutorunsAdapter(),
         new ProcessExplorerAdapter(),
-        new CompatibilityEvidenceAdapter()
+        new TaskManagerAdapter(),
+        new WprAdapter(),
+        new LatencyMonAdapter(),
+        new StorageScannerAdapter(),
+        new MemTest86Adapter(),
+        new OcctAdapter()
     ];
 
     public static IExternalToolAdapter For(string toolId) =>
         Adapters.FirstOrDefault(adapter => adapter.Supports(toolId))
         ?? throw new HbxException($"HBX-TOOL-0007: No evidence adapter registered for '{toolId}'.");
+
+    public static (AdapterCoverageStatus Coverage, string AdapterName) CoverageFor(string toolId, string licenseStatus)
+    {
+        var adapter = Adapters.FirstOrDefault(a => a.Supports(toolId));
+        if (adapter is null) return (AdapterCoverageStatus.DetectionOnly, "None");
+        if (string.Equals(licenseStatus, "License Required", StringComparison.OrdinalIgnoreCase))
+            return (AdapterCoverageStatus.LicenseBlocked, adapter.GetType().Name);
+        return (AdapterCoverageStatus.AdapterAvailable, adapter.GetType().Name);
+    }
 }
 
 internal static class AdapterParsingHelpers
 {
     public static string ReadUtf8(byte[] rawBytes) => Encoding.UTF8.GetString(rawBytes);
+
+    public static string[] ReadNonEmptyLines(byte[] rawBytes, string label = "Evidence file")
+    {
+        var text = ReadUtf8(rawBytes);
+        var lines = text.Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        if (lines.Length == 0) throw new HbxException($"HBX-TOOL-0008: {label} is empty.");
+        return lines;
+    }
 
     public static string[] SplitCsvLine(string line) => line.Split(',').Select(value => value.Trim().Trim('"')).ToArray();
 
@@ -69,10 +95,16 @@ internal static class AdapterParsingHelpers
         var size = rawBytes.LongLength;
         if (size == 0) throw new HbxException("HBX-TOOL-0008: ETL trace file is empty.");
         var magic = size >= 4 ? Convert.ToHexString(rawBytes, 0, 4) : Convert.ToHexString(rawBytes);
+        var lower = sourceName.ToLowerInvariant();
+        var focus = lower.Contains("boot") ? "Boot / Startup trace"
+            : lower.Contains("gpu") || lower.Contains("frame") ? "GPU / Frame-time trace"
+            : lower.Contains("dpc") || lower.Contains("isr") || lower.Contains("audio") ? "DPC / ISR latency trace"
+            : "General Windows ETW trace";
         return
         [
-            new("ETL header prefix", $"0x{magic} ({size:N0} bytes)", sourceName, "Direct", "Available"),
-            new("ETL import", "Metadata/hash recorded; ETW events are not executed or interpreted without Windows Performance Analyzer (wpa.exe).", "EvidenceImportService", "Guidance", "Limited")
+            new("ETL header prefix", $"0x{magic} ({size:N0} bytes · {size / 1048576d:F2} MiB)", sourceName, "Direct", "Available"),
+            new("Trace category hint", focus, sourceName, "Derived", "Available"),
+            new("ETL import", "Metadata and SHA-256 recorded. Open with Windows Performance Analyzer (wpa.exe) for deep ETW event decoding.", "WprAdapter", "Guidance", "Limited")
         ];
     }
 
@@ -92,6 +124,19 @@ internal static class AdapterParsingHelpers
         return count > 0 ? sum / count : null;
     }
 
+    public static double? MaxColumn(string[] lines, int colIndex, double min = double.NegativeInfinity, double max = double.PositiveInfinity)
+    {
+        if (colIndex < 0) return null;
+        double? best = null;
+        for (var i = 1; i < lines.Length; i++)
+        {
+            var fields = SplitCsvLine(lines[i]);
+            if (colIndex < fields.Length && TryParseDouble(fields[colIndex], out var v) && v >= min && v <= max)
+                best = best is null ? v : Math.Max(best.Value, v);
+        }
+        return best;
+    }
+
     public static double? PercentileColumn(string[] lines, int colIndex, double percentile, double min = double.NegativeInfinity, double max = double.PositiveInfinity)
     {
         if (colIndex < 0) return null;
@@ -109,6 +154,28 @@ internal static class AdapterParsingHelpers
         var hi = (int)Math.Ceiling(pos);
         return lo == hi ? values[lo] : values[lo] + (values[hi] - values[lo]) * (pos - lo);
     }
+
+    public static string? MatchFirstLineValue(string[] lines, params string[] prefixes)
+    {
+        foreach (var line in lines)
+        {
+            foreach (var prefix in prefixes)
+            {
+                var idx = line.IndexOf(prefix, StringComparison.OrdinalIgnoreCase);
+                if (idx < 0) continue;
+                var rest = line[(idx + prefix.Length)..].TrimStart(' ', '\t', ':', '=');
+                if (!string.IsNullOrWhiteSpace(rest)) return rest.Trim();
+            }
+        }
+        return null;
+    }
+
+    public static string StripHtml(string html)
+    {
+        var noScripts = Regex.Replace(html, @"<(script|style)[^>]*>.*?</\1>", " ", RegexOptions.IgnoreCase | RegexOptions.Singleline);
+        var text = Regex.Replace(noScripts, @"<[^>]+>", "\n");
+        return System.Net.WebUtility.HtmlDecode(text);
+    }
 }
 
 public sealed class PresentMonAdapter : IExternalToolAdapter
@@ -123,7 +190,7 @@ public sealed class PresentMonAdapter : IExternalToolAdapter
         if (format != "CSV") throw new HbxException($"HBX-TOOL-0005: Unsupported format '{format}' for PresentMon.");
 
         var text = AdapterParsingHelpers.ReadUtf8(rawBytes);
-        var lines = text.Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        var lines = AdapterParsingHelpers.ReadNonEmptyLines(rawBytes, "PresentMon CSV");
         var facts = new List<Fact> { new("Rows", Math.Max(0, lines.Length - 1).ToString("N0"), "CSV parser", "Measured", "Available") };
         facts.AddRange(FrameTimeAnalysis.AnalyzeCsv(text, sourceName).Facts);
 
@@ -163,7 +230,7 @@ public sealed class CapFrameXAdapter : IExternalToolAdapter
         if (format == "CSV")
         {
             var text = AdapterParsingHelpers.ReadUtf8(rawBytes);
-            var lines = text.Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+            var lines = AdapterParsingHelpers.ReadNonEmptyLines(rawBytes, "CapFrameX CSV");
             var facts = new List<Fact> { new("Rows", Math.Max(0, lines.Length - 1).ToString("N0"), "CSV parser", "Measured", "Available") };
             facts.AddRange(FrameTimeAnalysis.AnalyzeCsv(text, sourceName).Facts);
             return facts;
@@ -228,7 +295,7 @@ public sealed class OcatAdapter : IExternalToolAdapter
         if (format != "CSV") throw new HbxException($"HBX-TOOL-0005: Unsupported format '{format}' for AMD OCAT.");
 
         var text = AdapterParsingHelpers.ReadUtf8(rawBytes);
-        var lines = text.Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        var lines = AdapterParsingHelpers.ReadNonEmptyLines(rawBytes, "OCAT CSV");
         var facts = new List<Fact> { new("Rows", Math.Max(0, lines.Length - 1).ToString("N0"), "CSV parser", "Measured", "Available") };
         facts.AddRange(FrameTimeAnalysis.AnalyzeCsv(text, sourceName).Facts);
 
@@ -259,7 +326,7 @@ public sealed class FrameViewAdapter : IExternalToolAdapter
         if (format != "CSV") throw new HbxException($"HBX-TOOL-0005: Unsupported format '{format}' for NVIDIA FrameView.");
 
         var text = AdapterParsingHelpers.ReadUtf8(rawBytes);
-        var lines = text.Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        var lines = AdapterParsingHelpers.ReadNonEmptyLines(rawBytes, "FrameView CSV");
         var facts = new List<Fact> { new("Rows", Math.Max(0, lines.Length - 1).ToString("N0"), "CSV parser", "Measured", "Available") };
         var frameReport = FrameTimeAnalysis.AnalyzeCsv(text, sourceName);
         facts.AddRange(frameReport.Facts);
@@ -285,6 +352,61 @@ public sealed class FrameViewAdapter : IExternalToolAdapter
     }
 }
 
+public sealed class MsiAfterburnerAdapter : IExternalToolAdapter
+{
+    public string ToolId => "msi-afterburner";
+    public bool Supports(string toolId) => string.Equals(toolId, ToolId, StringComparison.OrdinalIgnoreCase);
+
+    public IReadOnlyList<Fact> ParseEvidence(string toolId, string fullPath, string format, byte[] rawBytes)
+    {
+        var sourceName = Path.GetFileName(fullPath);
+        var lines = AdapterParsingHelpers.ReadNonEmptyLines(rawBytes, "MSI Afterburner log");
+        var facts = new List<Fact>
+        {
+            new("Afterburner safety policy", "Read-only monitoring log import; HyperBoostX never injects RTSS or modifies GPU clocks, power limits, or voltages.", "MsiAfterburnerAdapter", "Guidance", "Available")
+        };
+
+        // HML files contain a header line prefixed with "02," listing sensor names and data lines prefixed with "80,"
+        var headerLineIndex = Array.FindIndex(lines, l =>
+            l.Contains("Framerate", StringComparison.OrdinalIgnoreCase) ||
+            l.Contains("Frametime", StringComparison.OrdinalIgnoreCase) ||
+            l.Contains("GPU usage", StringComparison.OrdinalIgnoreCase) ||
+            l.Contains("GPU temperature", StringComparison.OrdinalIgnoreCase));
+
+        if (headerLineIndex >= 0 && headerLineIndex < lines.Length - 1)
+        {
+            var dataLines = lines[(headerLineIndex + 1)..]
+                .Where(l => !l.StartsWith("00,", StringComparison.Ordinal) && !l.StartsWith("01,", StringComparison.Ordinal) && !l.StartsWith("03,", StringComparison.Ordinal))
+                .ToArray();
+            var normalizedTable = new[] { lines[headerLineIndex] }.Concat(dataLines).ToArray();
+            var headers = AdapterParsingHelpers.SplitCsvLine(lines[headerLineIndex]).Select(AdapterParsingHelpers.NormalizeHeader).ToArray();
+
+            var fpsIdx = Array.FindIndex(headers, h => h is "framerate" or "fps");
+            var ftIdx = Array.FindIndex(headers, h => h is "frametime" or "frametimems");
+            var gpuLoadIdx = Array.FindIndex(headers, h => h is "gpuusage" or "gpuload");
+            var gpuTempIdx = Array.FindIndex(headers, h => h is "gputemperature" or "gputemp");
+            var cpuLoadIdx = Array.FindIndex(headers, h => h is "cpuusage" or "cpuload");
+
+            facts.Add(new("Telemetry samples", dataLines.Length.ToString("N0"), sourceName, "Measured", "Available"));
+            if (AdapterParsingHelpers.AverageColumn(normalizedTable, fpsIdx, 0.1, 2000) is {} fps)
+                facts.Add(new("Average FPS", fps.ToString("F2", CultureInfo.InvariantCulture), sourceName, "Calculated", "Available"));
+            if (AdapterParsingHelpers.AverageColumn(normalizedTable, ftIdx, 0.1, 60_000) is {} ft)
+                facts.Add(new("Average frametime", string.Create(CultureInfo.InvariantCulture, $"{ft:F2} ms"), sourceName, "Calculated", "Available"));
+            if (AdapterParsingHelpers.AverageColumn(normalizedTable, gpuLoadIdx, 0, 100) is {} gLoad)
+                facts.Add(new("GPU load", string.Create(CultureInfo.InvariantCulture, $"mean {gLoad:F1}%"), sourceName, "Calculated", "Available"));
+            if (AdapterParsingHelpers.AverageColumn(normalizedTable, gpuTempIdx, 0, 130) is {} gTemp &&
+                AdapterParsingHelpers.MaxColumn(normalizedTable, gpuTempIdx, 0, 130) is {} gMax)
+                facts.Add(new("GPU temperature", string.Create(CultureInfo.InvariantCulture, $"mean {gTemp:F1} °C · max {gMax:F1} °C"), sourceName, "Calculated", "Available"));
+            if (AdapterParsingHelpers.AverageColumn(normalizedTable, cpuLoadIdx, 0, 100) is {} cLoad)
+                facts.Add(new("CPU load", string.Create(CultureInfo.InvariantCulture, $"mean {cLoad:F1}%"), sourceName, "Calculated", "Available"));
+            return facts;
+        }
+
+        facts.Add(new("Log lines", lines.Length.ToString("N0"), sourceName, "Measured", "Available"));
+        return facts;
+    }
+}
+
 public sealed class HWiNFOAdapter : IExternalToolAdapter
 {
     public string ToolId => "hwinfo-sdk";
@@ -302,8 +424,7 @@ public sealed class HWiNFOAdapter : IExternalToolAdapter
             facts.AddRange(AdapterParsingHelpers.SummarizeJson(rawBytes, sourceName));
             return facts;
         }
-        var text = AdapterParsingHelpers.ReadUtf8(rawBytes);
-        var lines = text.Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        var lines = AdapterParsingHelpers.ReadNonEmptyLines(rawBytes, "HWiNFO report");
         if (format == "CSV" && lines.Length >= 2)
         {
             var headers = AdapterParsingHelpers.SplitCsvLine(lines[0]);
@@ -330,6 +451,375 @@ public sealed class HWiNFOAdapter : IExternalToolAdapter
     }
 }
 
+public sealed class CpuZAdapter : IExternalToolAdapter
+{
+    public string ToolId => "cpu-z";
+    public bool Supports(string toolId) => string.Equals(toolId, ToolId, StringComparison.OrdinalIgnoreCase);
+
+    public IReadOnlyList<Fact> ParseEvidence(string toolId, string fullPath, string format, byte[] rawBytes)
+    {
+        var sourceName = Path.GetFileName(fullPath);
+        var raw = AdapterParsingHelpers.ReadUtf8(rawBytes);
+        var text = format == "HTML" ? AdapterParsingHelpers.StripHtml(raw) : raw;
+        var lines = text.Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        if (lines.Length == 0) throw new HbxException("HBX-TOOL-0008: CPU-Z report is empty.");
+
+        var facts = new List<Fact> { new("Report lines", lines.Length.ToString("N0"), sourceName, "Measured", "Available") };
+        if (format == "HTML")
+        {
+            var titleMatch = Regex.Match(raw, @"<title[^>]*>(.*?)</title>", RegexOptions.IgnoreCase | RegexOptions.Singleline);
+            if (titleMatch.Success)
+                facts.Add(new("HTML title", Regex.Replace(titleMatch.Groups[1].Value, @"\s+", " ").Trim(), sourceName, "Direct", "Available"));
+        }
+        void AddIfFound(string label, params string[] keys)
+        {
+            var val = AdapterParsingHelpers.MatchFirstLineValue(lines, keys);
+            if (!string.IsNullOrWhiteSpace(val)) facts.Add(new($"CPU-Z · {label}", val, sourceName, "Direct", "Available"));
+        }
+        AddIfFound("Processor", "Specification", "Name");
+        var rawName = AdapterParsingHelpers.MatchFirstLineValue(lines, "Name");
+        if (!string.IsNullOrWhiteSpace(rawName)) facts.Add(new("Name", rawName, sourceName, "Direct", "Available"));
+        AddIfFound("Cores / Threads", "Number of cores", "Cores");
+        AddIfFound("Motherboard", "Mainboard Model", "Model");
+        AddIfFound("Chipset", "Northbridge", "Chipset");
+        AddIfFound("Memory type", "Memory Type");
+        AddIfFound("Memory size", "Memory Size");
+        AddIfFound("DRAM frequency", "DRAM Frequency", "Memory Frequency");
+        AddIfFound("CAS latency", "CAS# latency (CL)", "CL");
+        AddIfFound("L3 cache", "L3 cache", "Level 3");
+        return facts;
+    }
+}
+
+public sealed class GpuZAdapter : IExternalToolAdapter
+{
+    public string ToolId => "gpu-z";
+    public bool Supports(string toolId) => string.Equals(toolId, ToolId, StringComparison.OrdinalIgnoreCase);
+
+    public IReadOnlyList<Fact> ParseEvidence(string toolId, string fullPath, string format, byte[] rawBytes)
+    {
+        var sourceName = Path.GetFileName(fullPath);
+        var lines = AdapterParsingHelpers.ReadNonEmptyLines(rawBytes, "GPU-Z report");
+        var facts = new List<Fact>();
+        if (format == "CSV" || lines[0].Contains(','))
+        {
+            var headers = AdapterParsingHelpers.SplitCsvLine(lines[0]).Select(AdapterParsingHelpers.NormalizeHeader).ToArray();
+            facts.Add(new("GPU-Z samples", Math.Max(0, lines.Length - 1).ToString("N0"), sourceName, "Measured", "Available"));
+            var clkIdx = Array.FindIndex(headers, h => h.Contains("gpuclock"));
+            var tempIdx = Array.FindIndex(headers, h => h.Contains("gputemperature"));
+            var loadIdx = Array.FindIndex(headers, h => h.Contains("gpuload"));
+            var vramIdx = Array.FindIndex(headers, h => h.Contains("memoryused"));
+            var pwrIdx = Array.FindIndex(headers, h => h.Contains("boardpowerdraw"));
+            if (AdapterParsingHelpers.AverageColumn(lines, clkIdx, 1, 10_000) is {} clk)
+                facts.Add(new("GPU-Z · GPU clock", string.Create(CultureInfo.InvariantCulture, $"mean {clk:F0} MHz"), sourceName, "Calculated", "Available"));
+            if (AdapterParsingHelpers.AverageColumn(lines, tempIdx, 0, 130) is {} temp && AdapterParsingHelpers.MaxColumn(lines, tempIdx, 0, 130) is {} maxT)
+                facts.Add(new("GPU-Z · GPU temperature", string.Create(CultureInfo.InvariantCulture, $"mean {temp:F1} °C · max {maxT:F1} °C"), sourceName, "Calculated", "Available"));
+            if (AdapterParsingHelpers.AverageColumn(lines, loadIdx, 0, 100) is {} load)
+                facts.Add(new("GPU-Z · GPU load", string.Create(CultureInfo.InvariantCulture, $"mean {load:F1}%"), sourceName, "Calculated", "Available"));
+            if (AdapterParsingHelpers.MaxColumn(lines, vramIdx, 0, 262_144) is {} vram)
+                facts.Add(new("GPU-Z · Peak VRAM used", string.Create(CultureInfo.InvariantCulture, $"{vram:F0} MB"), sourceName, "Calculated", "Available"));
+            if (AdapterParsingHelpers.AverageColumn(lines, pwrIdx, 0, 2000) is {} pwr)
+                facts.Add(new("GPU-Z · Board power", string.Create(CultureInfo.InvariantCulture, $"mean {pwr:F1} W"), sourceName, "Calculated", "Available"));
+            return facts;
+        }
+
+        facts.Add(new("Report lines", lines.Length.ToString("N0"), sourceName, "Measured", "Available"));
+        foreach (var (label, keys) in new (string, string[])[]
+        {
+            ("GPU", ["Name", "GPU"]),
+            ("BIOS version", ["BIOS Version"]),
+            ("Driver version", ["Driver Version"]),
+            ("Memory size", ["Memory Size"]),
+            ("Bus interface", ["Bus Interface"])
+        })
+        {
+            var val = AdapterParsingHelpers.MatchFirstLineValue(lines, keys);
+            if (!string.IsNullOrWhiteSpace(val)) facts.Add(new($"GPU-Z · {label}", val, sourceName, "Direct", "Available"));
+        }
+        return facts;
+    }
+}
+
+public sealed class CrystalDiskInfoAdapter : IExternalToolAdapter
+{
+    public string ToolId => "crystaldiskinfo";
+    public bool Supports(string toolId) => string.Equals(toolId, ToolId, StringComparison.OrdinalIgnoreCase);
+
+    public IReadOnlyList<Fact> ParseEvidence(string toolId, string fullPath, string format, byte[] rawBytes)
+    {
+        var sourceName = Path.GetFileName(fullPath);
+        var lines = AdapterParsingHelpers.ReadNonEmptyLines(rawBytes, "CrystalDiskInfo report");
+        var facts = new List<Fact> { new("Report lines", lines.Length.ToString("N0"), sourceName, "Measured", "Available") };
+        foreach (var (label, keys) in new (string, string[])[]
+        {
+            ("Drive model", ["Model"]),
+            ("Interface", ["Interface"]),
+            ("Health status", ["Health Status"]),
+            ("Temperature", ["Temperature"]),
+            ("Power on hours", ["Power On Hours"]),
+            ("Reallocated sectors", ["Reallocated Sectors Count"]),
+            ("Percentage used / wear", ["Percentage Used", "Available Spare"])
+        })
+        {
+            var val = AdapterParsingHelpers.MatchFirstLineValue(lines, keys);
+            if (!string.IsNullOrWhiteSpace(val)) facts.Add(new($"CrystalDiskInfo · {label}", val, sourceName, "Direct", "Available"));
+        }
+        return facts;
+    }
+}
+
+public sealed class OcctAdapter : IExternalToolAdapter
+{
+    public string ToolId => "occt";
+    public bool Supports(string toolId) => string.Equals(toolId, ToolId, StringComparison.OrdinalIgnoreCase);
+
+    public IReadOnlyList<Fact> ParseEvidence(string toolId, string fullPath, string format, byte[] rawBytes)
+    {
+        var sourceName = Path.GetFileName(fullPath);
+        if (format == "JSON")
+        {
+            using var doc = JsonDocument.Parse(AdapterParsingHelpers.ReadUtf8(rawBytes));
+            var facts = new List<Fact>();
+            if (doc.RootElement.ValueKind == JsonValueKind.Object)
+            {
+                foreach (var prop in new[] { "TestType", "Test", "Duration", "Errors", "ErrorCount", "Result", "Status", "MaxTemperature" })
+                    if (doc.RootElement.TryGetProperty(prop, out var val))
+                        facts.Add(new($"OCCT · {prop}", val.ToString(), sourceName, "Direct", "Available"));
+            }
+            if (facts.Count == 0) facts.AddRange(AdapterParsingHelpers.SummarizeJson(rawBytes, sourceName));
+            return facts;
+        }
+        var raw = AdapterParsingHelpers.ReadUtf8(rawBytes);
+        var text = format == "HTML" ? AdapterParsingHelpers.StripHtml(raw) : raw;
+        var lines = text.Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        if (lines.Length == 0) throw new HbxException("HBX-TOOL-0008: OCCT report is empty.");
+        var outFacts = new List<Fact> { new("OCCT lines", lines.Length.ToString("N0"), sourceName, "Measured", "Available") };
+        foreach (var (label, keys) in new (string, string[])[]
+        {
+            ("Test type", ["Test Type", "Test"]),
+            ("Duration", ["Duration"]),
+            ("Errors", ["Errors", "Error Count"]),
+            ("Max temperature", ["Max Temperature", "CPU Package", "Temperature"]),
+            ("Stability result", ["Result", "Status"])
+        })
+        {
+            var val = AdapterParsingHelpers.MatchFirstLineValue(lines, keys);
+            if (!string.IsNullOrWhiteSpace(val)) outFacts.Add(new($"OCCT · {label}", val, sourceName, "Direct", "Available"));
+        }
+        return outFacts;
+    }
+}
+
+public sealed class LatencyMonAdapter : IExternalToolAdapter
+{
+    public string ToolId => "latencymon";
+    public bool Supports(string toolId) => string.Equals(toolId, ToolId, StringComparison.OrdinalIgnoreCase);
+
+    public IReadOnlyList<Fact> ParseEvidence(string toolId, string fullPath, string format, byte[] rawBytes)
+    {
+        var sourceName = Path.GetFileName(fullPath);
+        var raw = AdapterParsingHelpers.ReadUtf8(rawBytes);
+        var text = format == "HTML" ? AdapterParsingHelpers.StripHtml(raw) : raw;
+        var lines = text.Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        if (lines.Length == 0) throw new HbxException("HBX-TOOL-0008: LatencyMon report is empty.");
+        var facts = new List<Fact> { new("Report lines", lines.Length.ToString("N0"), sourceName, "Measured", "Available") };
+        if (format == "HTML")
+        {
+            var titleMatch = Regex.Match(raw, @"<title[^>]*>(.*?)</title>", RegexOptions.IgnoreCase | RegexOptions.Singleline);
+            if (titleMatch.Success)
+                facts.Add(new("HTML title", Regex.Replace(titleMatch.Groups[1].Value, @"\s+", " ").Trim(), sourceName, "Direct", "Available"));
+        }
+        foreach (var (label, keys) in new (string, string[])[]
+        {
+            ("Highest ISR execution", ["Highest ISR routine execution time", "Highest ISR"]),
+            ("Highest DPC execution", ["Highest DPC routine execution time", "Highest DPC"]),
+            ("Highest offender driver", ["Driver with highest DPC", "Highest reported DPC routine", "Offender driver"]),
+            ("Hard pagefaults", ["Hard pagefault count", "Highest hard pagefault"]),
+            ("Conclusion", ["CONCLUSION", "Your system appears"])
+        })
+        {
+            var val = AdapterParsingHelpers.MatchFirstLineValue(lines, keys);
+            if (!string.IsNullOrWhiteSpace(val)) facts.Add(new($"LatencyMon · {label}", val, sourceName, "Direct", "Available"));
+        }
+        return facts;
+    }
+}
+
+public sealed class StorageScannerAdapter : IExternalToolAdapter
+{
+    private static readonly HashSet<string> Ids = new(StringComparer.OrdinalIgnoreCase) { "wiztree", "treesize", "everything" };
+    public string ToolId => "storage-scanner";
+    public bool Supports(string toolId) => Ids.Contains(toolId);
+
+    public IReadOnlyList<Fact> ParseEvidence(string toolId, string fullPath, string format, byte[] rawBytes)
+    {
+        var sourceName = Path.GetFileName(fullPath);
+        var lines = AdapterParsingHelpers.ReadNonEmptyLines(rawBytes, $"{toolId} export");
+        var facts = new List<Fact>
+        {
+            new("Deletion policy", "Read-only storage evidence import; HyperBoostX never deletes files from imported lists.", "StorageScannerAdapter", "Guidance", "Available")
+        };
+
+        if (format == "XML")
+        {
+            var doc = XDocument.Parse(AdapterParsingHelpers.ReadUtf8(rawBytes), LoadOptions.None);
+            facts.Add(new("XML root element", doc.Root?.Name.LocalName ?? "None", sourceName, "Direct", "Available"));
+            facts.Add(new("Scanned entries", doc.Descendants().Count().ToString("N0"), sourceName, "Measured", "Available"));
+            return facts;
+        }
+
+        if (format == "CSV" && lines.Length >= 2)
+        {
+            var headers = AdapterParsingHelpers.SplitCsvLine(lines[0]).Select(AdapterParsingHelpers.NormalizeHeader).ToArray();
+            var sizeIdx = Array.FindIndex(headers, h => h is "size" or "filesize" or "allocated" or "bytes");
+            var nameIdx = Array.FindIndex(headers, h => h is "filename" or "name" or "path" or "fullpath");
+            long totalBytes = 0;
+            var largest = new List<(string Name, long Size)>();
+            for (var i = 1; i < lines.Length; i++)
+            {
+                var row = AdapterParsingHelpers.SplitCsvLine(lines[i]);
+                long size = 0;
+                if (sizeIdx >= 0 && sizeIdx < row.Length && long.TryParse(row[sizeIdx].Replace(",", ""), NumberStyles.Integer, CultureInfo.InvariantCulture, out var parsed) && parsed > 0)
+                {
+                    size = parsed;
+                    totalBytes += size;
+                }
+                var label = nameIdx >= 0 && nameIdx < row.Length ? Path.GetFileName(row[nameIdx]) : $"Row {i}";
+                if (size > 0) largest.Add((label, size));
+            }
+            facts.Add(new("Entries scanned", (lines.Length - 1).ToString("N0"), sourceName, "Measured", "Available"));
+            if (totalBytes > 0)
+                facts.Add(new("Total reported size", $"{totalBytes / 1048576d:F2} MiB ({totalBytes:N0} bytes)", sourceName, "Calculated", "Available"));
+            if (largest.Count > 0)
+            {
+                var top = largest.OrderByDescending(x => x.Size).Take(5).Select(x => $"{x.Name} ({x.Size / 1048576d:F1} MiB)");
+                facts.Add(new("Largest items", string.Join("; ", top), sourceName, "Derived", "Available"));
+            }
+            return facts;
+        }
+
+        facts.Add(new("Listed entries", lines.Length.ToString("N0"), sourceName, "Measured", "Available"));
+        return facts;
+    }
+}
+
+public sealed class FanControlAdapter : IExternalToolAdapter
+{
+    public string ToolId => "fancontrol";
+    public bool Supports(string toolId) => string.Equals(toolId, ToolId, StringComparison.OrdinalIgnoreCase);
+
+    public IReadOnlyList<Fact> ParseEvidence(string toolId, string fullPath, string format, byte[] rawBytes)
+    {
+        var sourceName = Path.GetFileName(fullPath);
+        var facts = new List<Fact>
+        {
+            new("Cooling safety policy", "Strictly read-only FanControl visibility; HyperBoostX never alters fan curves, pump speeds, or cooling services.", "FanControlAdapter", "Guidance", "Available")
+        };
+
+        if (format == "JSON")
+        {
+            using var doc = JsonDocument.Parse(AdapterParsingHelpers.ReadUtf8(rawBytes));
+            var root = doc.RootElement;
+            if (root.ValueKind == JsonValueKind.Object)
+            {
+                if (root.TryGetProperty("Main", out var main) && main.ValueKind == JsonValueKind.Object)
+                {
+                    if (main.TryGetProperty("Controls", out var controls) && controls.ValueKind == JsonValueKind.Array)
+                        facts.Add(new("Fan controls configured", controls.GetArrayLength().ToString("N0"), sourceName, "Measured", "Available"));
+                    if (main.TryGetProperty("FanCurves", out var curves) && curves.ValueKind == JsonValueKind.Array)
+                        facts.Add(new("Fan curves configured", curves.GetArrayLength().ToString("N0"), sourceName, "Measured", "Available"));
+                    if (main.TryGetProperty("CustomSensors", out var sensors) && sensors.ValueKind == JsonValueKind.Array)
+                        facts.Add(new("Custom sensors", sensors.GetArrayLength().ToString("N0"), sourceName, "Measured", "Available"));
+                }
+                else
+                {
+                    facts.AddRange(AdapterParsingHelpers.SummarizeJson(rawBytes, sourceName));
+                }
+            }
+            return facts;
+        }
+
+        var lines = AdapterParsingHelpers.ReadNonEmptyLines(rawBytes, "FanControl CSV");
+        var headers = AdapterParsingHelpers.SplitCsvLine(lines[0]);
+        facts.Add(new("Fan/sensor columns", headers.Length.ToString("N0"), sourceName, "Measured", "Available"));
+        facts.Add(new("Samples", Math.Max(0, lines.Length - 1).ToString("N0"), sourceName, "Measured", "Available"));
+        return facts;
+    }
+}
+
+public sealed class MemTest86Adapter : IExternalToolAdapter
+{
+    public string ToolId => "memtest86";
+    public bool Supports(string toolId) => string.Equals(toolId, ToolId, StringComparison.OrdinalIgnoreCase);
+
+    public IReadOnlyList<Fact> ParseEvidence(string toolId, string fullPath, string format, byte[] rawBytes)
+    {
+        var sourceName = Path.GetFileName(fullPath);
+        var raw = AdapterParsingHelpers.ReadUtf8(rawBytes);
+        var text = format == "HTML" ? AdapterParsingHelpers.StripHtml(raw) : raw;
+        var lines = text.Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        if (lines.Length == 0) throw new HbxException("HBX-TOOL-0008: MemTest86 report is empty.");
+
+        var facts = new List<Fact> { new("Report lines", lines.Length.ToString("N0"), sourceName, "Measured", "Available") };
+        if (format == "HTML")
+        {
+            var titleMatch = Regex.Match(raw, @"<title[^>]*>(.*?)</title>", RegexOptions.IgnoreCase | RegexOptions.Singleline);
+            if (titleMatch.Success)
+                facts.Add(new("HTML title", Regex.Replace(titleMatch.Groups[1].Value, @"\s+", " ").Trim(), sourceName, "Direct", "Available"));
+        }
+        foreach (var (label, keys) in new (string, string[])[]
+        {
+            ("Result", ["Result"]),
+            ("Passes completed", ["Passes", "Pass"]),
+            ("Errors detected", ["Errors", "Total Errors"]),
+            ("Tested memory", ["RAM", "Memory Range", "Tested Memory"])
+        })
+        {
+            var val = AdapterParsingHelpers.MatchFirstLineValue(lines, keys);
+            if (!string.IsNullOrWhiteSpace(val)) facts.Add(new($"MemTest86 · {label}", val, sourceName, "Direct", "Available"));
+        }
+        return facts;
+    }
+}
+
+public sealed class TaskManagerAdapter : IExternalToolAdapter
+{
+    public string ToolId => "windows-task-manager";
+    public bool Supports(string toolId) => string.Equals(toolId, ToolId, StringComparison.OrdinalIgnoreCase);
+
+    public IReadOnlyList<Fact> ParseEvidence(string toolId, string fullPath, string format, byte[] rawBytes)
+    {
+        var sourceName = Path.GetFileName(fullPath);
+        var lines = AdapterParsingHelpers.ReadNonEmptyLines(rawBytes, "Task Manager snapshot");
+        var facts = new List<Fact>
+        {
+            new("Cross-check scope", "Read-only Task Manager process snapshot import for comparison with HyperBoostX Process & Task Manager.", "TaskManagerAdapter", "Guidance", "Available")
+        };
+
+        if (format == "CSV" && lines.Length >= 2)
+        {
+            var headers = AdapterParsingHelpers.SplitCsvLine(lines[0]).Select(AdapterParsingHelpers.NormalizeHeader).ToArray();
+            var nameIdx = Array.FindIndex(headers, h => h is "name" or "imagename" or "processname" or "process");
+            var memIdx = Array.FindIndex(headers, h => h.Contains("mem") || h.Contains("workingset"));
+            var cpuIdx = Array.FindIndex(headers, h => h.Contains("cpu"));
+            facts.Add(new("Snapshot processes", (lines.Length - 1).ToString("N0"), sourceName, "Measured", "Available"));
+            if (AdapterParsingHelpers.AverageColumn(lines, cpuIdx, 0, 100) is {} avgCpu)
+                facts.Add(new("Average process CPU", $"{avgCpu:F2}%", sourceName, "Calculated", "Available"));
+            if (nameIdx >= 0)
+            {
+                var names = lines.Skip(1).Select(l => AdapterParsingHelpers.SplitCsvLine(l)).Where(r => nameIdx < r.Length).Select(r => r[nameIdx]).Distinct(StringComparer.OrdinalIgnoreCase).Take(8);
+                facts.Add(new("Sampled processes", string.Join(", ", names), sourceName, "Direct", "Available"));
+            }
+            if (memIdx >= 0 && AdapterParsingHelpers.MaxColumn(lines, memIdx, 0, 1_048_576_000) is {} maxMem)
+                facts.Add(new("Peak reported memory field", maxMem.ToString("F1", CultureInfo.InvariantCulture), sourceName, "Calculated", "Available"));
+            return facts;
+        }
+
+        facts.Add(new("Snapshot lines", lines.Length.ToString("N0"), sourceName, "Measured", "Available"));
+        return facts;
+    }
+}
+
 public sealed class WprAdapter : IExternalToolAdapter
 {
     public string ToolId => "wpr";
@@ -350,9 +840,7 @@ public sealed class AutorunsAdapter : IExternalToolAdapter
     public IReadOnlyList<Fact> ParseEvidence(string toolId, string fullPath, string format, byte[] rawBytes)
     {
         var sourceName = Path.GetFileName(fullPath);
-        var text = AdapterParsingHelpers.ReadUtf8(rawBytes);
-        var lines = text.Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-        if (lines.Length == 0) throw new HbxException("HBX-TOOL-0008: Autoruns report is empty.");
+        var lines = AdapterParsingHelpers.ReadNonEmptyLines(rawBytes, "Autoruns report");
 
         if (format == "CSV")
         {
@@ -409,9 +897,7 @@ public sealed class ProcessExplorerAdapter : IExternalToolAdapter
     public IReadOnlyList<Fact> ParseEvidence(string toolId, string fullPath, string format, byte[] rawBytes)
     {
         var sourceName = Path.GetFileName(fullPath);
-        var text = AdapterParsingHelpers.ReadUtf8(rawBytes);
-        var lines = text.Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-        if (lines.Length == 0) throw new HbxException("HBX-TOOL-0008: Process Explorer export is empty.");
+        var lines = AdapterParsingHelpers.ReadNonEmptyLines(rawBytes, "Process Explorer export");
 
         var dllCount = lines.Count(l => l.Contains(".dll", StringComparison.OrdinalIgnoreCase));
         var exeCount = lines.Count(l => l.Contains(".exe", StringComparison.OrdinalIgnoreCase));
@@ -421,75 +907,6 @@ public sealed class ProcessExplorerAdapter : IExternalToolAdapter
             new("Executable references (.exe)", exeCount.ToString("N0"), sourceName, "Calculated", "Available"),
             new("Module references (.dll)", dllCount.ToString("N0"), sourceName, "Calculated", "Available")
         ];
-    }
-}
-
-public sealed class CompatibilityEvidenceAdapter : IExternalToolAdapter
-{
-    private static readonly HashSet<string> SupportedIds = new(StringComparer.OrdinalIgnoreCase)
-    {
-        "cpu-z", "gpu-z", "crystaldiskinfo", "occt", "msi-afterburner",
-        "latencymon", "wiztree", "treesize", "everything", "fancontrol", "memtest86"
-    };
-
-    public string ToolId => "compatibility";
-    public bool Supports(string toolId) => SupportedIds.Contains(toolId);
-
-    public IReadOnlyList<Fact> ParseEvidence(string toolId, string fullPath, string format, byte[] rawBytes)
-    {
-        var sourceName = Path.GetFileName(fullPath);
-        if (format == "JSON") return AdapterParsingHelpers.SummarizeJson(rawBytes, sourceName);
-
-        var text = AdapterParsingHelpers.ReadUtf8(rawBytes);
-        var lines = text.Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-        if (lines.Length == 0) throw new HbxException("HBX-TOOL-0008: Evidence file is empty.");
-
-        if (format == "XML")
-        {
-            var doc = XDocument.Parse(text, LoadOptions.None);
-            return
-            [
-                new("XML root element", doc.Root?.Name.LocalName ?? "None", sourceName, "Direct", "Available"),
-                new("XML element count", doc.Descendants().Count().ToString("N0"), sourceName, "Measured", "Available")
-            ];
-        }
-        if (format == "HTML")
-        {
-            var titleMatch = Regex.Match(text, @"<title[^>]*>(.*?)</title>", RegexOptions.IgnoreCase | RegexOptions.Singleline);
-            var title = titleMatch.Success ? Regex.Replace(titleMatch.Groups[1].Value, @"\s+", " ").Trim() : "Untitled HTML report";
-            return
-            [
-                new("HTML title", title, sourceName, "Direct", "Available"),
-                new("Report lines", lines.Length.ToString("N0"), sourceName, "Measured", "Available")
-            ];
-        }
-        if (format == "CSV")
-        {
-            var headers = AdapterParsingHelpers.SplitCsvLine(lines[0]);
-            var facts = new List<Fact>
-            {
-                new("Columns", headers.Length.ToString("N0"), sourceName, "Measured", "Available"),
-                new("Rows", Math.Max(0, lines.Length - 1).ToString("N0"), sourceName, "Measured", "Available")
-            };
-            if (headers.Length > 0)
-                facts.Add(new("Header preview", string.Join(", ", headers.Take(12)), sourceName, "Direct", "Available"));
-            return facts;
-        }
-        // TXT / LOG / HML read-only summary
-        var summary = new List<Fact>
-        {
-            new("Report lines", lines.Length.ToString("N0"), sourceName, "Measured", "Available")
-        };
-        if (toolId.Equals("fancontrol", StringComparison.OrdinalIgnoreCase))
-            summary.Add(new("Cooling policy", "Read-only import; HyperBoostX never alters FanControl curves or services.", "ExternalToolPolicy", "Guidance", "Available"));
-        foreach (var line in lines.Where(l => l.Contains(':') && l.Length <= 180).Take(8))
-        {
-            var sep = line.IndexOf(':');
-            var k = line[..sep].Trim();
-            var v = line[(sep + 1)..].Trim();
-            if (k.Length > 0 && v.Length > 0) summary.Add(new(k, v, sourceName, "Direct", "Available"));
-        }
-        return summary;
     }
 }
 

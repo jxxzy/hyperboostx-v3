@@ -96,6 +96,7 @@ public sealed partial class ShellViewModel
     public ICommand ClearWebhookCommand{get;private set;}=null!;
     public ICommand MarkNotificationReadCommand{get;private set;}=null!;
     public ICommand MarkAllNotificationsReadCommand{get;private set;}=null!;
+    public ICommand ClearNotificationFiltersCommand{get;private set;}=null!;
     public ICommand RefreshActivityCommand{get;private set;}=null!;
     private void InitializeIntegrations()
     {
@@ -119,6 +120,11 @@ public sealed partial class ShellViewModel
         {
             var count=Runtime.Notifications.MarkAllRead();RefreshNotifications();Status=$"{count} notification(s) marked as read locally.";
         },()=>!Busy&&UnreadNotificationCount>0);
+        ClearNotificationFiltersCommand=new Command(()=>
+        {
+            NotificationSearch="";NotificationSeverity="All";UnreadNotificationsOnly=false;
+            Status="Notification filters cleared.";
+        },()=>!Busy&&(!string.IsNullOrEmpty(NotificationSearch)||!string.Equals(NotificationSeverity,"All",StringComparison.OrdinalIgnoreCase)||UnreadNotificationsOnly));
         _aiEndpoint=Runtime.Journal.GetSetting("ai-endpoint",NvidiaProvider.DefaultEndpoint.AbsoluteUri);
         DiscoverModelsCommand=new Command(()=>Run(async t=>
         {

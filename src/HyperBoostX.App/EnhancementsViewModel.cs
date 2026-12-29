@@ -243,6 +243,12 @@ public sealed partial class ShellViewModel
     public ICommand PreviewDisableTaskCommand { get; private set; } = null!;
     public ICommand OpenWindowsAppsSettingsCommand { get; private set; } = null!;
     public ICommand ExportCpuTimelineCsvCommand { get; private set; } = null!;
+    public ICommand SamplePdhTelemetryCommand { get; private set; } = null!;
+    public ICommand StabilityCheckCommand { get; private set; } = null!;
+    public ICommand SampleDwmFrameTimingCommand { get; private set; } = null!;
+    public ICommand AnalyzeStorageFolderCommand { get; private set; } = null!;
+    public ICommand ScanProcessTreeCommand { get; private set; } = null!;
+    public ICommand TraceRouteCommand { get; private set; } = null!;
 
     private void InitializeEnhancements()
     {
@@ -530,13 +536,11 @@ public sealed partial class ShellViewModel
         PreviewSelectedAppUninstallCommand = new Command(() =>
         {
             if (SelectedClassifiedApp is not {} app) return;
-            var guidance = app.EssentialProtected
-                ? "BLOCKED: Essential Windows/driver/security/anti-cheat component. Do not uninstall."
-                : app.Excluded
-                    ? "EXCLUDED: Protected by your local exclusion list. Remove from exclusions first if you intend to uninstall via Windows Settings."
-                    : "OPTIONAL: Review dependencies, then uninstall safely via Windows Settings > Apps > Installed apps (no silent raw registry command is executed).";
-            Detail = $"Application: {app.Name}\nPublisher: {app.Publisher}\nVersion: {app.Version}\nScope: {app.Scope}\nClassification: {app.Classification}\n\n{guidance}";
-            Status = $"Uninstall preview shown for '{app.Name}' (read-only safety review).";
+            var preview = SystemManagementProviders.BuildUninstallPreview(app, DebloatExclusions);
+            Runtime.Journal.SaveReport(preview);
+            Show(preview);
+            Detail = string.Join("\n", preview.Facts.Select(f => $"{f.Name}: {f.Value}"));
+            Status = $"Uninstall preview shown for '{app.Name}' (read-only safety & dependency review).";
         }, () => !Busy && IsDebloat && SelectedClassifiedApp is not null);
 
         ScanWindowsRestorePointsCommand = new Command(() => Run(async token =>
@@ -625,8 +629,57 @@ public sealed partial class ShellViewModel
             var report = await WindowsOperations.RunSfcVerifyOnlyAsync(token);
             Runtime.Journal.SaveReport(report);
             Show(report);
-            Status = "SFC /verifyonly finished or reported unavailable/permission-required.";
+            Status = "SFC /verifyonly finished (allowlisted read-only check).";
         }), () => !Busy && IsRepair);
+
+        SamplePdhTelemetryCommand = new Command(() => Run(async token =>
+        {
+            var report = await NativePerformanceProviders.SamplePdhTelemetryAsync(token);
+            Runtime.Journal.SaveReport(report);
+            Show(report);
+            Status = "Native Windows PDH telemetry sampled (CPU, DPC/ISR, Disk, Memory, Pagefile).";
+        }), () => !Busy);
+
+        StabilityCheckCommand = new Command(() => Run(async token =>
+        {
+            var report = await NativePerformanceProviders.RunBoundedStabilityCheckAsync(token);
+            Runtime.Journal.SaveReport(report);
+            Show(report);
+            Status = "Bounded native RAM + SHA-256 compute consistency check completed.";
+        }), () => !Busy);
+
+        SampleDwmFrameTimingCommand = new Command(() => Run(async token =>
+        {
+            var report = await RouteDiagnostics.ScanFpsFrameTimeAsync(token);
+            Runtime.Journal.SaveReport(report);
+            Show(report);
+            Status = "Native DWM compositor frame timing sampled (zero external dependencies).";
+        }), () => !Busy);
+
+        AnalyzeStorageFolderCommand = new Command(() => Run(async token =>
+        {
+            var res = await NativeStorageAnalyzer.AnalyzeFolderAsync(FileAnalysisRoot, null, token);
+            var report = NativeStorageAnalyzer.ToReport(res);
+            Runtime.Journal.SaveReport(report);
+            Show(report);
+            Status = $"Native storage analysis completed: {res.FilesExamined:N0} files examined (read-only).";
+        }), () => !Busy && IsFileAnalysis && Directory.Exists(FileAnalysisRoot));
+
+        ScanProcessTreeCommand = new Command(() => Run(async token =>
+        {
+            var report = await NativeProcessInspector.ScanProcessTreeAsync(token);
+            Runtime.Journal.SaveReport(report);
+            Show(report);
+            Status = "Native Win32_Process parent-child process tree scanned.";
+        }), () => !Busy && IsProcesses);
+
+        TraceRouteCommand = new Command(() => Run(async token =>
+        {
+            var report = await NativeNetworkSuite.TraceRouteAsync(Host.Trim(), 10, token);
+            Runtime.Journal.SaveReport(report);
+            Show(report);
+            Status = "Native bounded ICMP traceroute completed.";
+        }), () => !Busy && IsNetwork);
 
         RunDismRestoreHealthCommand = new Command(() =>
         {

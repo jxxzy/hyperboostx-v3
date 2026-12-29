@@ -23,6 +23,84 @@ public static class WindowsOperations
         return new WindowsPrincipal(identity).IsInRole(WindowsBuiltInRole.Administrator);
     }
 
+    public static string InterpretDismExitCode(int exitCode) => exitCode switch
+    {
+        0 => "0 (Success — component store check completed without error)",
+        3010 => "3010 (Success — Windows restart required to complete servicing)",
+        740 => "740 (Elevation required — run from an Administrator context)",
+        87 => "87 (Invalid parameter reported by DISM)",
+        unchecked((int)0x800F081F) => "0x800F081F (Source files could not be found — verify Windows Update or offline repair source)",
+        unchecked((int)0x800F0906) => "0x800F0906 (Source files could not be downloaded — check network/WSUS policy)",
+        _ => $"{exitCode} (0x{exitCode:X8} — inspect CBS.log / DISM.log for servicing details)"
+    };
+
+    public static string InterpretSfcExitCode(int exitCode) => exitCode switch
+    {
+        0 => "0 (Completed — inspect stdout and CBS.log [SR] entries for integrity verification details)",
+        1 => "1 (Error or elevated permissions required — verify Administrator context and CBS.log)",
+        _ => $"{exitCode} (0x{exitCode:X8} — inspect CBS.log [SR] entries for details)"
+    };
+
+    public static Fact ReadCbsTailSummary(string? cbsPathOverride = null)
+    {
+        var path = cbsPathOverride ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "Logs", "CBS", "CBS.log");
+        if (!File.Exists(path))
+            return new("CBS.log correlation", "Unavailable: CBS.log file not found", path, "Unavailable", "Unavailable");
+        try
+        {
+            using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+            const int tailBytes = 64 * 1024;
+            if (stream.Length > tailBytes) stream.Seek(-tailBytes, SeekOrigin.End);
+            using var reader = new StreamReader(stream, Encoding.UTF8, true);
+            var text = reader.ReadToEnd();
+            var lines = text.Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+            var srCount = lines.Count(l => l.Contains("[SR]", StringComparison.OrdinalIgnoreCase));
+            var errCount = lines.Count(l => l.Contains("Cannot repair", StringComparison.OrdinalIgnoreCase) || l.Contains("Error", StringComparison.OrdinalIgnoreCase));
+            var lastSr = lines.LastOrDefault(l => l.Contains("[SR]", StringComparison.OrdinalIgnoreCase));
+            var excerpt = lastSr is null ? "No [SR] entries in last 64 KiB." : ReportExport.Redact(lastSr.Length > 160 ? lastSr[..160] + "…" : lastSr);
+            return new("CBS.log correlation", $"Last 64 KiB tail: {srCount} [SR] entry(ies), {errCount} error/cannot-repair mention(s). Latest [SR]: {excerpt}", path, "Measured", "Available");
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or SecurityException)
+        {
+            return new("CBS.log correlation", $"Unavailable ({ex.GetType().Name})", path, "Unavailable", "Unavailable");
+        }
+    }
+
+    public static IReadOnlyList<Fact> ReadPendingRestartIndicators()
+    {
+        var facts = new List<Fact>();
+        try
+        {
+            using var cbs = Registry.LocalMachine.OpenSubKey(@"SOFTWARE\Microsoft\Windows\CurrentVersion\Component Based Servicing\RebootPending");
+            facts.Add(new("Restart indicator · CBS RebootPending", cbs is not null ? "Pending restart flagged" : "Not flagged", @"HKLM\...\Component Based Servicing\RebootPending", "Direct", "Available"));
+        }
+        catch (Exception ex) when (ex is SecurityException or UnauthorizedAccessException or IOException)
+        {
+            facts.Add(new("Restart indicator · CBS RebootPending", "Unavailable: " + ex.GetType().Name, @"HKLM\...\CBS", "Unavailable", "Unavailable"));
+        }
+        try
+        {
+            using var wu = Registry.LocalMachine.OpenSubKey(@"SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\Auto Update\RebootRequired");
+            facts.Add(new("Restart indicator · Windows Update RebootRequired", wu is not null ? "Pending restart flagged" : "Not flagged", @"HKLM\...\WindowsUpdate\Auto Update\RebootRequired", "Direct", "Available"));
+        }
+        catch (Exception ex) when (ex is SecurityException or UnauthorizedAccessException or IOException)
+        {
+            facts.Add(new("Restart indicator · Windows Update RebootRequired", "Unavailable: " + ex.GetType().Name, @"HKLM\...\WindowsUpdate", "Unavailable", "Unavailable"));
+        }
+        try
+        {
+            using var sm = Registry.LocalMachine.OpenSubKey(@"SYSTEM\CurrentControlSet\Control\Session Manager");
+            var pendingRenames = sm?.GetValue("PendingFileRenameOperations") as string[];
+            var count = pendingRenames?.Count(s => !string.IsNullOrWhiteSpace(s)) ?? 0;
+            facts.Add(new("Restart indicator · PendingFileRenameOperations", count == 0 ? "0 queued rename entries" : $"{count} queued file-rename entry(ies)", @"HKLM\...\Session Manager", "Direct", "Available"));
+        }
+        catch (Exception ex) when (ex is SecurityException or UnauthorizedAccessException or IOException)
+        {
+            facts.Add(new("Restart indicator · PendingFileRenameOperations", "Unavailable: " + ex.GetType().Name, @"HKLM\...\Session Manager", "Unavailable", "Unavailable"));
+        }
+        return facts;
+    }
+
     public static Task<DiagnosticReport> RunDismCheckHealthAsync(CancellationToken token) =>
         RunAllowlistedDismAsync("DISM CheckHealth", ["/Online", "/Cleanup-Image", "/CheckHealth"], TimeSpan.FromMinutes(3), token);
 
@@ -82,8 +160,9 @@ public static class WindowsOperations
             var facts = new List<Fact>
             {
                 new("Operation", operationName, "WindowsOperations allowlist (read-only)", "Direct", "Available"),
-                new("Exit code", proc.ExitCode.ToString(), dismPath, "Measured", "Available"),
-                new("Output", string.IsNullOrWhiteSpace(stdout) ? "(no stdout)" : stdout.Trim(), "dism.exe stdout (bounded 16 KiB)", "Direct", "Available")
+                new("Exit code", InterpretDismExitCode(proc.ExitCode), dismPath, "Measured", "Available"),
+                new("Output", string.IsNullOrWhiteSpace(stdout) ? "(no stdout)" : stdout.Trim(), "dism.exe stdout (bounded 16 KiB)", "Direct", "Available"),
+                ReadCbsTailSummary()
             };
             if (!string.IsNullOrWhiteSpace(stderr))
                 facts.Add(new("Errors", stderr.Trim(), "dism.exe stderr (bounded 16 KiB)", "Direct", "Available"));
@@ -126,7 +205,7 @@ public static class WindowsOperations
             var stdoutTask=ReadBoundedAsync(proc.StandardOutput,linked.Token);var stderrTask=ReadBoundedAsync(proc.StandardError,linked.Token);
             await proc.WaitForExitAsync(linked.Token).ConfigureAwait(false);
             var stdout=await stdoutTask.ConfigureAwait(false);var stderr=await stderrTask.ConfigureAwait(false);
-            var facts=new List<Fact>{new("Operation",operationName,"WindowsOperations allowlist","Direct","Available"),new("Exit code",proc.ExitCode.ToString(),executablePath,"Measured","Available"),new("Output",string.IsNullOrWhiteSpace(stdout)?"(no stdout)":stdout.Trim(),$"{Path.GetFileName(executablePath)} stdout (bounded 16 KiB)","Direct","Available")};
+            var facts=new List<Fact>{new("Operation",operationName,"WindowsOperations allowlist","Direct","Available"),new("Exit code",InterpretSfcExitCode(proc.ExitCode),executablePath,"Measured","Available"),new("Output",string.IsNullOrWhiteSpace(stdout)?"(no stdout)":stdout.Trim(),$"{Path.GetFileName(executablePath)} stdout (bounded 16 KiB)","Direct","Available"),ReadCbsTailSummary()};
             if(!string.IsNullOrWhiteSpace(stderr))facts.Add(new("Errors",stderr.Trim(),$"{Path.GetFileName(executablePath)} stderr (bounded 16 KiB)","Direct","Available"));
             return new(operationName,DateTimeOffset.UtcNow,facts,[]);
         }
@@ -176,7 +255,8 @@ public static class WindowsOperations
     {
         var facts = new List<Fact>();
         facts.AddRange(ReadWindowsUpdatePolicy());
-        facts.Add(new("Pending search scope", "On-demand WUA COM Search(\"IsInstalled=0 and Type='Software' and IsHidden=0\"). Read-only; updates are not downloaded or installed.", "COM Microsoft.Update.Session", "Guidance", "Available"));
+        facts.AddRange(ReadPendingRestartIndicators());
+        facts.Add(new("Pending search scope", "On-demand WUA COM Search(\"IsInstalled=0 and IsHidden=0\"). Read-only; updates are not downloaded or installed. Microsoft Store app updates are managed separately by Microsoft Store.", "COM Microsoft.Update.Session", "Guidance", "Available"));
         try
         {
             var sessionType = Type.GetTypeFromProgID("Microsoft.Update.Session");
@@ -188,17 +268,26 @@ public static class WindowsOperations
             dynamic session = Activator.CreateInstance(sessionType)!;
             dynamic searcher = session.CreateUpdateSearcher();
             token.ThrowIfCancellationRequested();
-            dynamic result = searcher.Search("IsInstalled=0 and Type='Software' and IsHidden=0");
+            dynamic result = searcher.Search("IsInstalled=0 and IsHidden=0");
             int count = (int)result.Updates.Count;
-            facts.Add(new("Pending software updates", count == 0 ? "No pending software updates reported" : $"{count} pending software update(s) reported", "COM IUpdateSearcher::Search", "Direct", "Available"));
-            for (int i = 0; i < Math.Min(count, 20); i++)
+            int softwareCount = 0, driverCount = 0, defenderCount = 0;
+            var itemFacts = new List<Fact>();
+            for (int i = 0; i < Math.Min(count, 25); i++)
             {
                 token.ThrowIfCancellationRequested();
                 dynamic upd = result.Updates[i];
                 string title = Convert.ToString(upd.Title) ?? "Update";
                 bool downloaded = Convert.ToBoolean(upd.IsDownloaded);
-                facts.Add(new($"Pending · {title}", downloaded ? "Downloaded (awaiting install)" : "Available to download via Windows Settings", "COM IUpdateSearcher::Search", "Direct", "Available"));
+                string channel = "Software";
+                if (title.Contains("Defender", StringComparison.OrdinalIgnoreCase) || title.Contains("Security Intelligence", StringComparison.OrdinalIgnoreCase))
+                { channel = "Defender"; defenderCount++; }
+                else if (title.Contains("Driver", StringComparison.OrdinalIgnoreCase))
+                { channel = "Driver"; driverCount++; }
+                else softwareCount++;
+                itemFacts.Add(new($"Pending [{channel}] · {title}", downloaded ? "Downloaded (awaiting install)" : "Available via Windows Settings", "COM IUpdateSearcher::Search", "Direct", "Available"));
             }
+            facts.Add(new("Pending update summary", count == 0 ? "0 pending WUA updates reported" : $"{count} pending WUA update(s) (Software: {softwareCount}, Defender: {defenderCount}, Driver: {driverCount})", "COM IUpdateSearcher::Search", "Direct", "Available"));
+            facts.AddRange(itemFacts);
         }
         catch (Exception ex) when (ex is COMException or UnauthorizedAccessException or InvalidOperationException or Microsoft.CSharp.RuntimeBinder.RuntimeBinderException)
         {

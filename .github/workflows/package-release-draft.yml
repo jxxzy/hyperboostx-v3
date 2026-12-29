@@ -1,0 +1,113 @@
+name: Package Windows Release & Optional Draft
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_installer_smoke:
+        description: "Run clean-environment installer lifecycle smoke (fresh/repair/UI/uninstall)"
+        type: boolean
+        default: true
+      create_draft_release:
+        description: "Create a GitHub DRAFT prerelease (never auto-publishes)"
+        type: boolean
+        default: false
+      release_tag:
+        description: "Optional tag name when creating a draft prerelease (e.g. v3.0.0-rc.1)"
+        type: string
+        default: ""
+
+permissions:
+  contents: write
+
+jobs:
+  package-windows:
+    name: Build Installer, Portable ZIP, SBOM, Checksums & Manifest
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 10 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Ensure NSIS 3 is available
+        shell: pwsh
+        run: |
+          if (!(Get-Command makensis.exe -ErrorAction SilentlyContinue) -and !(Test-Path 'C:\Program Files (x86)\NSIS\makensis.exe')) {
+            choco install nsis --no-progress -y
+          }
+
+      - name: Run Full Release Packaging Pipeline
+        shell: pwsh
+        run: |
+          $argsList = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', 'scripts/package.ps1')
+          if ('${{ inputs.run_installer_smoke }}' -eq 'true') { $argsList += '-RunInstallerSmoke' }
+          & powershell @argsList
+          if ($LASTEXITCODE -ne 0) { throw "package.ps1 failed with exit $LASTEXITCODE" }
+
+      - name: Independently Verify SHA256SUMS.txt & Authenticode Status
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $lines = Get-Content -LiteralPath dist/SHA256SUMS.txt | Where-Object { -not [string]::IsNullOrWhiteSpace($_) }
+          if ($lines.Count -lt 3) { throw "Expected at least 3 entries in dist/SHA256SUMS.txt (Setup, Portable, SBOM)." }
+          foreach ($line in $lines) {
+            if ($line -notmatch '^([0-9A-Fa-f]{64})\s+(.+)$') { throw "Malformed checksum line: $line" }
+            $expected = $Matches[1].ToUpperInvariant()
+            $file = Join-Path 'dist' $Matches[2].Trim()
+            if (!(Test-Path -LiteralPath $file)) { throw "Checksum target missing: $file" }
+            $actual = (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash.ToUpperInvariant()
+            if ($actual -ne $expected) { throw "SHA-256 mismatch for $file (expected $expected, got $actual)" }
+            Write-Output "VERIFIED $file : $actual"
+          }
+          Get-Content -LiteralPath dist/release-manifest.json | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
+
+      - name: Upload Release Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: hyperboostx-v3-dist
+          path: |
+            dist/HyperBoostX-v3-Setup-x64.exe
+            dist/HyperBoostX-v3-Portable-x64.zip
+            dist/SBOM.cdx.json
+            dist/SHA256SUMS.txt
+            dist/release-manifest.json
+
+      - name: Create Draft Prerelease (Manual Opt-In Only)
+        if: ${{ inputs.create_draft_release && inputs.release_tag != '' }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: pwsh
+        run: |
+          $manifest = Get-Content -LiteralPath dist/release-manifest.json -Raw | ConvertFrom-Json
+          $notes = @(
+            "## HyperBoostX V3 — Draft Build (`$($manifest.verdict)`)",
+            "",
+            "- Commit: ``$($manifest.gitCommit)``",
+            "- Authenticode: ``$(($manifest.signatures | Where-Object { $_.file -eq 'HyperBoostX-v3-Setup-x64.exe' }).status)``",
+            "- Stable Gate: ``$($manifest.gates.stableGate)`` — $($manifest.gates.stableGateSummary)",
+            "- Portable Smoke: ``$($manifest.gates.portableSmoke)`` · Installer Smoke: ``$($manifest.gates.installerSmoke)``",
+            "",
+            "### SHA-256 Checksums",
+            '```text',
+            (Get-Content -LiteralPath dist/SHA256SUMS.txt -Raw).Trim(),
+            '```'
+          ) -join "`n"
+          $notesFile = Join-Path $env:RUNNER_TEMP 'draft-release-notes.md'
+          $notes | Set-Content -LiteralPath $notesFile -Encoding utf8
+          gh release create "${{ inputs.release_tag }}" `
+            dist/HyperBoostX-v3-Setup-x64.exe `
+            dist/HyperBoostX-v3-Portable-x64.zip `
+            dist/SBOM.cdx.json `
+            dist/SHA256SUMS.txt `
+            dist/release-manifest.json `
+            --draft --prerelease `
+            --title "HyperBoostX V3 ${{ inputs.release_tag }} (Draft)" `
+            --notes-file $notesFile

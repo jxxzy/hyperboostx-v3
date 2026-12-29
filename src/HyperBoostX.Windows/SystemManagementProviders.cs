@@ -252,7 +252,7 @@ public static class SystemManagementProviders
         var facts = new List<Fact>();
         var findings = new List<Finding>();
 
-        // 1. CBS.log inspection (read-only)
+        // 1. CBS.log inspection & bounded tail correlation (read-only)
         var cbsPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "Logs", "CBS", "CBS.log");
         if (File.Exists(cbsPath))
         {
@@ -264,6 +264,7 @@ public static class SystemManagementProviders
             catch (Exception e) { facts.Add(new("CBS servicing log", "Unavailable: " + e.GetType().Name, cbsPath, "Unavailable", "Unavailable")); }
         }
         else facts.Add(new("CBS servicing log", "Not present", cbsPath, "Direct", "Available"));
+        facts.Add(WindowsOperations.ReadCbsTailSummary(cbsPath));
 
         // 2. Last 48h System Critical/Error Events (read-only)
         try
@@ -317,8 +318,14 @@ public static class SystemManagementProviders
     public static Task<DiagnosticReport> ScanHardwareTunerAsync(CancellationToken token) => Task.Run(async () =>
     {
         var baseReport = await AdvancedDiagnostics.ScanCpuTurboAsync(token).ConfigureAwait(false);
+        var sensors = await new HardwareSensorProvider().SampleAsync(token).ConfigureAwait(false);
+        var nvml = await new NvidiaNvmlProvider().QueryAsync(token).ConfigureAwait(false);
+        var adlx = await new AmdAdlxProvider().QueryAsync(token).ConfigureAwait(false);
         var facts = baseReport.Facts.ToList();
-        facts.Insert(0, new("Hardware tuner policy matrix", "CPU power policy is readable; GPU preference and device power controls are exposed only when a validated Windows/vendor API is available. BIOS, voltage, multiplier, firmware, fan, and pump controls are not offered.", "Hardware tuner capability policy", "Guidance", "Available"));
+        facts.Insert(0, new("Hardware tuner policy matrix", "CPU power policy and native hardware sensors (LibreHardwareMonitorLib MPL-2.0, dynamic NVML, dynamic ADLX) are readable; GPU preference and device power controls are exposed only when a validated Windows/vendor API is available. BIOS, voltage, multiplier, firmware, fan, and pump controls are not offered.", "Hardware tuner capability policy", "Guidance", "Available"));
+        facts.AddRange(sensors.Facts);
+        facts.AddRange(nvml.Facts);
+        facts.AddRange(adlx.Facts);
         facts.Add(new("GPU preference control", "Unavailable: no validated generic Windows API is exposed by this build; use Windows Graphics settings for per-app preference.", "Windows Graphics settings handoff", "Unavailable", "Unavailable"));
         facts.Add(new("Device power controls", "Unavailable: device power state mutation is protected and requires a device-specific safe API.", "Safety Guard", "Unavailable", "Unavailable"));
         return baseReport with { Center = "Hardware Tuner", Facts = facts };
@@ -344,7 +351,7 @@ public static class SystemManagementProviders
         }
         facts.Add(new("ActionEngine allowlist", $"{runtime.Engine.Actions.Count} registered typed ActionId(s); 0 arbitrary shell/registry endpoints", "Runtime.Engine", "Direct", "Available"));
         facts.Add(new("External tool provenance", $"{ExternalToolRegistry.Definitions.Count} allowlisted definitions · 0 bundled · hwinfo-sdk: License Required", "ExternalToolRegistry", "Direct", "Available"));
-        var sbomPath = new[] { Path.Combine(baseDir, "SBOM.cdx.json"), Path.Combine(baseDir, "dist", "SBOM.cdx.json") }.FirstOrDefault(File.Exists);
+        var sbomPath = new[] { Path.Combine(baseDir, "docs", "SBOM.cdx.json"), Path.Combine(baseDir, "SBOM.cdx.json"), Path.Combine(baseDir, "dist", "SBOM.cdx.json") }.FirstOrDefault(File.Exists);
         if (sbomPath is not null)
         {
             var sbomHash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(File.ReadAllBytes(sbomPath)));
@@ -352,11 +359,42 @@ public static class SystemManagementProviders
         }
         else
         {
-            facts.Add(new("SBOM (CycloneDX)", "Not present beside current executable (distributed as dist/SBOM.cdx.json)", baseDir, "Unavailable", "Unavailable"));
+            facts.Add(new("SBOM (CycloneDX)", "Not present beside current executable (distributed as dist/SBOM.cdx.json and docs/SBOM.cdx.json in release packages)", baseDir, "Unavailable", "Unavailable"));
         }
         facts.Add(new("SQLite integrity", runtime.Journal.IntegrityCheck(), "PRAGMA quick_check", "Direct", "Available"));
         facts.Add(new("Plugin execution policy", "Fail-closed: manifest/hash/permission review only; untrusted assemblies are never loaded", "PluginManifestInspection", "Direct", "Available"));
+        facts.Add(new("Certificate revocation status", "Unavailable: local offline WinVerifyTrust inspection only; online CRL/OCSP revocation feeds are not queried.", "ReleasePackageInspection", "Unavailable", "Unavailable"));
+        facts.Add(new("Data sharing & credential boundary", "Local-only by default; credentials protected with DPAPI CurrentUser; explicit user consent required before AI or Discord webhook requests.", "PRIVACY.md / SafetyGuard", "Direct", "Available"));
+        var gateEval = ReleaseGateCatalog.Evaluate(true, true, true, sbomPath is not null, true, true);
+        facts.AddRange(gateEval.ToFacts());
         return new DiagnosticReport("Trust Center", DateTimeOffset.UtcNow, facts, []);
+    }
+
+    public static DiagnosticReport BuildUninstallPreview(InstalledAppRow app, IReadOnlyCollection<string> exclusions)
+    {
+        ArgumentNullException.ThrowIfNull(app);
+        var isExcluded = app.Excluded || exclusions.Contains(app.Name, StringComparer.OrdinalIgnoreCase);
+        var isStore = app.Scope.Contains("MSIX", StringComparison.OrdinalIgnoreCase) || app.Scope.Contains("AppX", StringComparison.OrdinalIgnoreCase);
+        var combined = $"{app.Name} {app.Publisher}".ToLowerInvariant();
+        var depHints = new List<string>();
+        if (app.EssentialProtected) depHints.Add("Classified Essential/Protected (Windows core, security, driver, runtime, or cooling utility) — removal blocked by Safety Guard.");
+        if (combined.Contains("visual c++") || combined.Contains(".net") || combined.Contains("runtime") || combined.Contains("webview2") || combined.Contains("directx"))
+            depHints.Add("Shared runtime dependency: other desktop applications or games may fail to launch if removed.");
+        if (combined.Contains("driver") || combined.Contains("nvidia") || combined.Contains("amd") || combined.Contains("intel") || combined.Contains("realtek"))
+            depHints.Add("Hardware/driver dependency: removing vendor driver packages may disrupt display, audio, or network hardware.");
+        if (isStore) depHints.Add("Store/MSIX package: verify Windows Store framework dependencies before removing via Windows Settings.");
+        if (depHints.Count == 0) depHints.Add("No obvious shared runtime/driver keyword match detected from registry/Appx metadata; inspect publisher and active usage before removing.");
+
+        var facts = new List<Fact>
+        {
+            new("Application", app.Name, app.Scope, "Direct", "Available"),
+            new("Publisher / Version", $"{app.Publisher} · {app.Version}", app.Scope, "Direct", "Available"),
+            new("Classification", app.EssentialProtected ? "Essential / Protected" : isExcluded ? "Excluded by user" : "Optional", "DebloatPolicy", "Derived", "Available"),
+            new("Package type", isStore ? "Store / MSIX / AppX package" : "Win32 Desktop application", app.Scope, "Direct", "Available"),
+            new("Dependency & impact analysis", string.Join(" ", depHints), "Metadata dependency analysis (read-only)", "Derived", "Available"),
+            new("Execution boundary", "HyperBoostX never executes raw UninstallString commands or bulk silent uninstalls. Use Windows Settings (ms-settings:appsfeatures) to remove optional apps.", "Safety Guard", "Guidance", "Available")
+        };
+        return new DiagnosticReport("Debloat Uninstall Preview", DateTimeOffset.UtcNow, facts, []);
     }
 
     public static IReadOnlyList<InstalledAppRow> ClassifyInstalledApps(DiagnosticReport inventoryReport, IReadOnlyCollection<string> exclusions)

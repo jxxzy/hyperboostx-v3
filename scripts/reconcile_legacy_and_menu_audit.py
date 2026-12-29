@@ -81,7 +81,7 @@ def reconcile_endpoint(endpoint: str, label: str, menu_key: str, runtime_ids: se
         return ("MIGRATE", "Power Optimization", "ApplyCommand / ScanCommand", "PowerAction / StorageAndCreatorDiagnostics.ReadBatteryHealth", "IMPLEMENTED_VERIFIED", ids, "Reversible Windows power plan switching with DPAPI backup/rollback and battery wear diagnostics.")
     if ep.startswith("/api/visual-effects/") or ep.startswith("/api/system-config/tweaks"):
         ids = [x for x in ["windows.visual.transparency.disable", "windows.visual.taskbar_animations.disable", "windows.visual.selection_shadow.disable"] if x in runtime_ids]
-        return ("MIGRATE", "Safe Tweak Library", "ApplyCommand / ActionFilter", "RegistryAction (26 safe HKCU actions) / ActionEngine", "IMPLEMENTED_VERIFIED", ids, "33 typed reversible actions with preview, consent, DPAPI backup, read-back verification, and rollback.")
+        return ("MIGRATE", "Safe Tweak Library", "ApplyCommand / ActionFilter", "RegistryAction (26 safe HKCU actions) / ActionEngine", "IMPLEMENTED_VERIFIED", ids, "37 typed reversible actions with preview, consent, DPAPI backup, read-back verification, and rollback.")
     if ep.startswith("/api/storage/"):
         ids = [x for x in ["windows.storage.storage_sense.enable"] if x in runtime_ids]
         return ("MIGRATE", "Storage Center", "ScanCommand / ApplyCommand", "DriveDiagnostics / StorageAndCreatorDiagnostics / FileAnalysis", "IMPLEMENTED_VERIFIED", ids, "Volumes, Recycle Bin, SMART/NVMe counters, TRIM/ScheduledDefrag, Storage Sense, and SHA-256 duplicate finder.")

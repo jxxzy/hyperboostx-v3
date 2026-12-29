@@ -1,9 +1,37 @@
+param(
+    [switch]$SkipTests,
+    [switch]$SkipPortableSmoke,
+    [switch]$RunInstallerSmoke,
+    [string]$CertificateThumbprint = '',
+    [string]$TimestampServer = 'http://timestamp.digicert.com'
+)
 $ErrorActionPreference='Stop'
 $root=Split-Path $PSScriptRoot -Parent
 Push-Location $root
 try {
- & dotnet test HyperBoostX.sln -c Release --nologo --logger 'trx;LogFileName=core.trx' --results-directory artifacts/test-results
- if($LASTEXITCODE -ne 0){throw 'Tests failed.'}
+ $testStatus='SKIPPED'
+ if(-not $SkipTests){
+  & dotnet test HyperBoostX.sln -c Release --nologo --logger 'trx;LogFileName=core.trx' --results-directory artifacts/test-results
+  if($LASTEXITCODE -ne 0){throw 'Tests failed.'}
+  $testStatus='PASS'
+ }
+
+ Write-Output 'Running NuGet vulnerability audit...'
+ $vulnOutput=& dotnet list HyperBoostX.sln package --vulnerable --include-transitive 2>&1
+ if($LASTEXITCODE -ne 0){throw 'NuGet vulnerability audit command failed.'}
+ $vulnLines=@($vulnOutput | Where-Object { $_ -match '^\s*>\s+\S' })
+ if($vulnLines.Count -gt 0){
+  $vulnLines | ForEach-Object { Write-Error $_ }
+  throw "Vulnerable NuGet package(s) detected: $($vulnLines.Count)"
+ }
+ $nugetAuditStatus='PASS (0 vulnerable packages)'
+
+ Write-Output 'Generating CycloneDX 1.5 SBOM...'
+ & python scripts/generate_sbom.py
+ if($LASTEXITCODE -ne 0){throw 'SBOM generation failed.'}
+ $sbomPath=Join-Path $root 'dist/SBOM.cdx.json'
+ if(!(Test-Path -LiteralPath $sbomPath)){throw 'dist/SBOM.cdx.json was not generated.'}
+
  $publish=Join-Path $root 'artifacts/publish/win-x64'
  # Preserve the previous payload and always publish into an empty directory.
  # A reused publish tree can silently ship stale DLLs and nested license folders.
@@ -15,6 +43,7 @@ try {
   if($resolved -ne $expected -or !$archive.StartsWith($allowed,[StringComparison]::OrdinalIgnoreCase) -or ((Get-Item -LiteralPath $resolved).Attributes -band [IO.FileAttributes]::ReparsePoint)){throw 'Unsafe publish directory.'}
   Move-Item -LiteralPath $resolved -Destination $archive
  }
+
  & dotnet publish src/HyperBoostX.App/HyperBoostX.App.csproj -c Release -r win-x64 --self-contained true -p:DebugType=None -p:DebugSymbols=false -o $publish
  if($LASTEXITCODE -ne 0){throw 'Desktop publish failed.'}
  & dotnet publish src/HyperBoostX.Cli/HyperBoostX.Cli.csproj -c Release -r win-x64 --self-contained true -p:DebugType=None -p:DebugSymbols=false -o $publish
@@ -22,10 +51,56 @@ try {
  & dotnet publish src/HyperBoostX.Worker/HyperBoostX.Worker.csproj -c Release -r win-x64 --self-contained true -p:DebugType=None -p:DebugSymbols=false -o $publish
  if($LASTEXITCODE -ne 0){throw 'Privileged worker publish failed.'}
  if(!(Test-Path -LiteralPath (Join-Path $publish 'HyperBoostX.Worker.exe'))){throw 'Published worker executable is missing.'}
- Copy-Item -LiteralPath README.md,RELEASE_STATUS.md,PRIVACY.md,THIRD_PARTY_NOTICES.md,CHANGELOG.md -Destination $publish
- New-Item -ItemType Directory -Force -Path (Join-Path $publish 'docs') | Out-Null
- Copy-Item -LiteralPath docs/AUDIT_FIX_2026-11-16.md,docs/INSTALL_GUIDE.md,docs/TROUBLESHOOTING.md,docs/SECURITY_THREAT_MODEL.md -Destination (Join-Path $publish 'docs')
+
+ $signingCert = $null
+ if(-not [string]::IsNullOrWhiteSpace($CertificateThumbprint)){
+  $cleanThumb = ($CertificateThumbprint -replace '\s','').ToUpperInvariant()
+  $signingCert = Get-ChildItem -Path Cert:\CurrentUser\My,Cert:\LocalMachine\My -CodeSigningCert -ErrorAction SilentlyContinue | Where-Object { $_.Thumbprint -eq $cleanThumb } | Select-Object -First 1
+  if($null -eq $signingCert){throw "Code signing certificate with thumbprint '$cleanThumb' not found in CurrentUser\\My or LocalMachine\\My."}
+  foreach($exeName in @('HyperBoostX.exe','HyperBoostX.Worker.exe','hbx.exe')){
+   $exePath = Join-Path $publish $exeName
+   $res = Set-AuthenticodeSignature -LiteralPath $exePath -Certificate $signingCert -HashAlgorithm SHA256 -TimestampServer $TimestampServer
+   if($res.Status -ne 'Valid'){throw "Authenticode signing failed for $exeName ($($res.Status)): $($res.StatusMessage)"}
+  }
+ }
+
+ $rootDocs=@('README.md','RELEASE_STATUS.md','PRIVACY.md','THIRD_PARTY_NOTICES.md','CHANGELOG.md')
+ Copy-Item -LiteralPath $rootDocs -Destination $publish
+
+ $publishDocs=Join-Path $publish 'docs'
+ New-Item -ItemType Directory -Force -Path $publishDocs | Out-Null
+ $docFiles=@(
+  'docs/AUDIT_FIX_2026-11-16.md',
+  'docs/INSTALL_GUIDE.md',
+  'docs/TROUBLESHOOTING.md',
+  'docs/SECURITY_THREAT_MODEL.md',
+  'docs/EXTERNAL_TOOLS.md',
+  'docs/LICENSE_MATRIX.md',
+  'docs/SOURCE_PROVENANCE.md',
+  'docs/THIRD_PARTY_MODIFICATIONS.md',
+  'docs/FINAL_ACCEPTANCE.md',
+  'docs/FEATURE_CONTRACTS.md',
+  'docs/FEATURE_ACCEPTANCE_MATRIX.md',
+  'docs/SAFETY_CONTRACT.md',
+  'docs/EMBEDDED_FEATURE_AUDIT.md',
+  'docs/EMBEDDED_INTEGRATION_MATRIX.md',
+  'docs/TOOL_CAPABILITY_COVERAGE.md',
+  'docs/ICON_BRANDING.md',
+  'docs/SECURITY_MODEL.md',
+  'docs/RELEASE_BLOCKER_MATRIX.md',
+  'docs/FEATURE_COMPLETENESS_BACKLOG.md',
+  'docs/FEATURE_MATURITY_MATRIX.md',
+  'docs/ROUTE_BEHAVIOR_MATRIX.md',
+  'docs/registry/release-blockers.json'
+ )
+ Copy-Item -LiteralPath $docFiles -Destination $publishDocs
+ Copy-Item -LiteralPath $sbomPath -Destination (Join-Path $publishDocs 'SBOM.cdx.json')
  Copy-Item -LiteralPath packaging/licenses -Destination $publish -Recurse -Force
+ $publishAssets=Join-Path $publish 'Assets'
+ New-Item -ItemType Directory -Force -Path $publishAssets | Out-Null
+ Copy-Item -LiteralPath src/HyperBoostX.App/Assets/HyperBoostX.ico -Destination (Join-Path $publishAssets 'HyperBoostX.ico') -Force
+ Copy-Item -LiteralPath src/HyperBoostX.App/Assets/Brand -Destination $publishAssets -Recurse -Force
+
  $files=Get-ChildItem -LiteralPath $publish -File -Recurse
  $install=@();$uninstall=@();$directories=@()
  foreach($file in $files){
@@ -39,10 +114,141 @@ try {
  foreach($dir in @($directories | Sort-Object -Unique | Sort-Object Length -Descending)){$uninstall += 'RMDir "$INSTDIR\'+$dir+'"'}
  $install | Set-Content -LiteralPath packaging/payload-install.nsh -Encoding UTF8
  $uninstall | Set-Content -LiteralPath packaging/payload-uninstall.nsh -Encoding UTF8
+
  New-Item -ItemType Directory -Force -Path dist | Out-Null
- & 'C:\Program Files (x86)\NSIS\makensis.exe' /WX /V2 packaging/installer.nsi
+ $makensis=$null
+ $cmd=Get-Command makensis.exe -ErrorAction SilentlyContinue
+ if($cmd){$makensis=$cmd.Source}
+ if(-not $makensis){
+  $makensis=@('C:\Program Files (x86)\NSIS\makensis.exe','C:\Program Files\NSIS\makensis.exe') | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
+ }
+ if(-not $makensis){throw 'NSIS makensis.exe was not found in PATH or standard Program Files locations.'}
+ & $makensis /WX /V2 packaging/installer.nsi
  if($LASTEXITCODE -ne 0){throw 'Installer compile failed.'}
- Compress-Archive -Path ($publish+'\*') -DestinationPath dist/HyperBoostX-v3-Portable-x64.zip -Force
- Get-FileHash dist/HyperBoostX-v3-Setup-x64.exe,dist/HyperBoostX-v3-Portable-x64.zip -Algorithm SHA256 | ForEach-Object {$_.Hash+'  '+(Split-Path $_.Path -Leaf)} | Set-Content -LiteralPath dist/SHA256SUMS.txt -Encoding ASCII
- Write-Output 'Installer, portable archive and checksums created in dist.'
+
+ $setupPath=Join-Path $root 'dist/HyperBoostX-v3-Setup-x64.exe'
+ if($null -ne $signingCert){
+  $setupRes = Set-AuthenticodeSignature -LiteralPath $setupPath -Certificate $signingCert -HashAlgorithm SHA256 -TimestampServer $TimestampServer
+  if($setupRes.Status -ne 'Valid'){throw "Authenticode signing failed for Setup ($($setupRes.Status)): $($setupRes.StatusMessage)"}
+ }
+ $portablePath=Join-Path $root 'dist/HyperBoostX-v3-Portable-x64.zip'
+ Compress-Archive -Path ($publish+'\*') -DestinationPath $portablePath -Force
+
+ $hashTargets=@($setupPath,$portablePath,$sbomPath)
+ $hashes=Get-FileHash -LiteralPath $hashTargets -Algorithm SHA256
+ $hashes | ForEach-Object {$_.Hash+'  '+(Split-Path $_.Path -Leaf)} | Set-Content -LiteralPath dist/SHA256SUMS.txt -Encoding ASCII
+
+ # Authenticode verification (honest — never fabricated)
+ $sigTargets=@(
+  (Join-Path $publish 'HyperBoostX.exe'),
+  (Join-Path $publish 'HyperBoostX.Worker.exe'),
+  (Join-Path $publish 'hbx.exe'),
+  $setupPath
+ )
+ $signatures=@()
+ foreach($bin in $sigTargets){
+  $sig=Get-AuthenticodeSignature -LiteralPath $bin
+  $signatures += [ordered]@{
+   file=(Split-Path $bin -Leaf)
+   status=$sig.Status.ToString()
+   signer=$(if($sig.SignerCertificate){$sig.SignerCertificate.Subject}else{$null})
+   timestamper=$(if($sig.TimeStamperCertificate){$sig.TimeStamperCertificate.Subject}else{$null})
+  }
+ }
+
+ # Automated portable ZIP smoke
+ $portableSmokeStatus='SKIPPED'
+ if(-not $SkipPortableSmoke){
+  $smokeRoot=Join-Path ([IO.Path]::GetTempPath()) ('HyperBoostX-portable-smoke-'+[Guid]::NewGuid().ToString('N'))
+  $smokeData=Join-Path $smokeRoot 'data'
+  $smokeExtract=Join-Path $smokeRoot 'app'
+  try {
+   Expand-Archive -LiteralPath $portablePath -DestinationPath $smokeExtract -Force
+   $requiredInZip=@(
+    'HyperBoostX.exe','HyperBoostX.Worker.exe','hbx.exe',
+    'docs\SBOM.cdx.json','docs\EXTERNAL_TOOLS.md','docs\LICENSE_MATRIX.md',
+    'docs\SOURCE_PROVENANCE.md','docs\THIRD_PARTY_MODIFICATIONS.md','docs\FINAL_ACCEPTANCE.md'
+   )
+   foreach($rel in $requiredInZip){
+    if(!(Test-Path -LiteralPath (Join-Path $smokeExtract $rel))){throw "Portable archive missing required file: $rel"}
+   }
+   & (Join-Path $smokeExtract 'hbx.exe') self-check --data-dir $smokeData | Out-Null
+   if($LASTEXITCODE -ne 0){throw 'Portable CLI self-check failed.'}
+   $portableSmokeStatus='PASS'
+  } finally {
+   if(Test-Path -LiteralPath $smokeRoot){Remove-Item -LiteralPath $smokeRoot -Recurse -Force -ErrorAction SilentlyContinue}
+  }
+ }
+
+ # Optional installer smoke (clean environment only)
+ $installerSmokeStatus='NOT_RUN'
+ if($RunInstallerSmoke){
+  if(Test-Path 'HKCU:\Software\HyperBoostX-v3'){
+   $installerSmokeStatus='SKIPPED_EXISTING_INSTALL'
+   Write-Warning 'Skipping installer smoke because HKCU:\Software\HyperBoostX-v3 already exists on this host.'
+  } else {
+   & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot 'installer-smoke.ps1')
+   if($LASTEXITCODE -ne 0){throw 'Installer smoke failed.'}
+   $installerSmokeStatus='PASS'
+  }
+ }
+
+ # Honest Stable Gate evaluation (never bypassed or fabricated)
+ $stableGateStatus='FAIL'
+ $stableGateDetail=''
+ $gateOut=& python scripts/validate_stable_gate.py 2>&1
+ if($LASTEXITCODE -eq 0){
+  $stableGateStatus='PASS'
+  $stableGateDetail=($gateOut -join "`n").Trim()
+ } else {
+  $stableGateStatus='FAIL'
+  $stableGateDetail=(($gateOut | Select-Object -First 3) -join ' | ').Trim()
+ }
+
+ $gitCommit=(& git rev-parse HEAD 2>$null | Select-Object -First 1)
+ $sbomObj=Get-Content -LiteralPath $sbomPath -Raw | ConvertFrom-Json
+ $setupSigned=($signatures | Where-Object { $_.file -eq 'HyperBoostX-v3-Setup-x64.exe' } | Select-Object -First 1).status
+ $verdict=$(if($stableGateStatus -eq 'PASS' -and $setupSigned -eq 'Valid' -and $installerSmokeStatus -eq 'PASS'){'FINAL STABLE — READY TO PUBLISH'}else{'DEVELOPMENT INCOMPLETE'})
+
+ $artifactEntries=@()
+ foreach($h in $hashes){
+  $fi=Get-Item -LiteralPath $h.Path
+  $leaf=Split-Path $h.Path -Leaf
+  $sigMatch=$signatures | Where-Object { $_.file -eq $leaf } | Select-Object -First 1
+  $artifactEntries += [ordered]@{
+   name=$leaf
+   bytes=$fi.Length
+   sha256=$h.Hash
+   authenticode=$(if($sigMatch){$sigMatch.status}else{'N/A'})
+  }
+ }
+
+ $manifest=[ordered]@{
+  schemaVersion=1
+  product='HyperBoostX V3'
+  version='3.0.0'
+  generatedAtUtc=[DateTimeOffset]::UtcNow.ToString('O')
+  gitCommit=$gitCommit
+  targetFramework='net10.0-windows'
+  verdict=$verdict
+  gates=[ordered]@{
+   tests=$testStatus
+   nugetVulnerabilityAudit=$nugetAuditStatus
+   portableSmoke=$portableSmokeStatus
+   installerSmoke=$installerSmokeStatus
+   stableGate=$stableGateStatus
+   stableGateSummary=$stableGateDetail
+  }
+  sbom=[ordered]@{
+   file='SBOM.cdx.json'
+   components=$sbomObj.components.Count
+   sha256=($hashes | Where-Object { (Split-Path $_.Path -Leaf) -eq 'SBOM.cdx.json' } | Select-Object -First 1).Hash
+  }
+  signatures=$signatures
+  artifacts=$artifactEntries
+ }
+ $manifestPath=Join-Path $root 'dist/release-manifest.json'
+ ($manifest | ConvertTo-Json -Depth 6) | Set-Content -LiteralPath $manifestPath -Encoding UTF8
+
+ Write-Output "Release pipeline completed: installer, portable archive, SBOM, SHA256SUMS.txt, and release-manifest.json created in dist. Verdict: $verdict"
 } finally {Pop-Location}

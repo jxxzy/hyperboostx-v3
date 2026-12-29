@@ -207,8 +207,12 @@ public static class AdvancedDiagnostics
     {
         var facts = new List<Fact>();
 
-        // 1. Windows Update policy (WSUS) & service state (wuauserv)
+        // 1. Windows Update policy (WSUS), pending restart indicators, & service state (wuauserv)
         facts.AddRange(WindowsOperations.ReadWindowsUpdatePolicy());
+        facts.AddRange(WindowsOperations.ReadPendingRestartIndicators());
+        facts.Add(new("Update channel scope",
+            "Separates WUA COM history (OS, Defender intelligence, and driver updates delivered via WUA) from Win32_QuickFixEngineering OS servicing hotfixes. Microsoft Store app updates are tracked separately by Microsoft Store.",
+            "Windows Update provider boundary", "Guidance", "Available"));
         try
         {
             using var svcSearcher = new ManagementObjectSearcher(@"root\cimv2", "SELECT State,StartMode,Status FROM Win32_Service WHERE Name='wuauserv'");

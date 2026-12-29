@@ -41,7 +41,7 @@ public static class ExternalToolDetection
                 string? path = null;
                 if (!ct.IsCancellationRequested)
                 {
-                    try { path = Find(roots, definition.ExecutableNames, ct); }
+                    try { path = FindAppPath(definition.ExecutableNames) ?? Find(roots, definition.ExecutableNames, ct); }
                     catch (OperationCanceledException) when (!token.IsCancellationRequested) { path = null; }
                 }
 
@@ -50,10 +50,13 @@ public static class ExternalToolDetection
                     var missingStatus = string.Equals(definition.LicenseStatus, "License Required", StringComparison.OrdinalIgnoreCase)
                         ? "License Required"
                         : "Missing";
+                    var integrationStatus = string.Equals(definition.LicenseStatus, "License Required", StringComparison.OrdinalIgnoreCase)
+                        ? "DetectedButLicenseRequired"
+                        : "ImportedEvidenceOnly";
                     observations.Add(new(definition.ToolId, definition.Name, definition.Publisher, missingStatus,
                         "", "", "", definition.LicenseStatus, definition.Capabilities, definition.SupportedFormats,
                         definition.OfficialUrl, DateTimeOffset.UtcNow, "Allowlisted local executable detection", "Not applicable",
-                        definition.PrivacyNotice, definition.FallbackNativeFeature, definition.MenuGroups, removed));
+                        definition.PrivacyNotice, definition.FallbackNativeFeature, definition.MenuGroups, removed, integrationStatus));
                     continue;
                 }
 
@@ -75,10 +78,19 @@ public static class ExternalToolDetection
                 var status = string.Equals(definition.LicenseStatus, "License Required", StringComparison.OrdinalIgnoreCase)
                     ? "License Required"
                     : "Detected";
+                var detailedIntegration = string.Equals(definition.LicenseStatus, "License Required", StringComparison.OrdinalIgnoreCase)
+                    ? "DetectedButLicenseRequired"
+                    : sigStatus.Contains("publisher mismatch", StringComparison.OrdinalIgnoreCase)
+                        ? "PublisherMismatch"
+                        : sigStatus.StartsWith("NotSigned", StringComparison.OrdinalIgnoreCase)
+                            ? "Unsigned"
+                            : definition.ToolId == "presentmon"
+                                ? "LiveProviderReady"
+                                : "Detected";
                 observations.Add(new(definition.ToolId, definition.Name, definition.Publisher, status,
                     path, version, hash, definition.LicenseStatus, definition.Capabilities, definition.SupportedFormats,
                     definition.OfficialUrl, DateTimeOffset.UtcNow, "Allowlisted local executable detection", sigStatus,
-                    definition.PrivacyNotice, definition.FallbackNativeFeature, definition.MenuGroups, removed));
+                    definition.PrivacyNotice, definition.FallbackNativeFeature, definition.MenuGroups, removed, detailedIntegration));
             }
             return (IReadOnlyList<ExternalToolObservation>)observations;
         }, token);
@@ -135,7 +147,7 @@ public static class ExternalToolDetection
         var pathEnv = Environment.GetEnvironmentVariable("PATH") ?? "";
         roots.AddRange(pathEnv.Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries));
 
-        // Add top-level Uninstall InstallLocation entries (read-only, bounded)
+        // Add top-level Uninstall InstallLocation and DisplayIcon directories (read-only, bounded)
         if (OperatingSystem.IsWindows())
         {
             foreach (var hive in new[] { RegistryHive.LocalMachine, RegistryHive.CurrentUser })
@@ -151,6 +163,8 @@ public static class ExternalToolDetection
                         using var sub = key.OpenSubKey(subName);
                         if (sub?.GetValue("InstallLocation") is string loc && !string.IsNullOrWhiteSpace(loc) && Directory.Exists(loc))
                             roots.Add(loc);
+                        if (sub?.GetValue("DisplayIcon") is string icon && ExtractDirectoryFromDisplayIcon(icon) is {} iconDir)
+                            roots.Add(iconDir);
                     }
                 }
                 catch (Exception ex) when (ex is SecurityException or UnauthorizedAccessException or IOException) { }
@@ -163,22 +177,101 @@ public static class ExternalToolDetection
             .ToArray();
     }
 
-    private static string? Find(IReadOnlyList<string> roots, IReadOnlyList<string> names, CancellationToken token)
+    public static string? ExtractDirectoryFromDisplayIcon(string? displayIcon)
+    {
+        if (string.IsNullOrWhiteSpace(displayIcon)) return null;
+        var cleaned = displayIcon.Trim();
+        var comma = cleaned.IndexOf(',');
+        if (comma > 0) cleaned = cleaned[..comma];
+        cleaned = cleaned.Trim().Trim('"');
+        if (string.IsNullOrWhiteSpace(cleaned) || cleaned.StartsWith(@"\\", StringComparison.Ordinal)) return null;
+        try
+        {
+            var dir = Path.GetDirectoryName(cleaned);
+            return !string.IsNullOrWhiteSpace(dir) && Directory.Exists(dir) ? dir : null;
+        }
+        catch { return null; }
+    }
+
+    private static string? FindAppPath(IReadOnlyList<string> names)
+    {
+        if (!OperatingSystem.IsWindows()) return null;
+        foreach (var hive in new[] { RegistryHive.LocalMachine, RegistryHive.CurrentUser })
+        foreach (var view in new[] { RegistryView.Registry64, RegistryView.Registry32 })
+        {
+            try
+            {
+                using var baseKey = RegistryKey.OpenBaseKey(hive, view);
+                foreach (var name in names)
+                {
+                    using var sub = baseKey.OpenSubKey($@"SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\{name}");
+                    var raw = sub?.GetValue("")?.ToString()?.Trim().Trim('"');
+                    if (string.IsNullOrWhiteSpace(raw) || !File.Exists(raw)) continue;
+                    try { return SafePaths.Local(raw); } catch (HbxException) { }
+                }
+            }
+            catch (Exception ex) when (ex is SecurityException or UnauthorizedAccessException or IOException) { }
+        }
+        return null;
+    }
+
+    public static string? Find(IReadOnlyList<string> roots, IReadOnlyList<string> names, CancellationToken token)
     {
         foreach (var root in roots)
         {
             token.ThrowIfCancellationRequested();
             if (!Directory.Exists(root)) continue;
+            var hit = SearchBounded(root, names, maxDepth: IsBroadRoot(root) ? 1 : 2, token);
+            if (hit is not null) return hit;
+        }
+        return null;
+    }
+
+    private static bool IsBroadRoot(string root)
+    {
+        var trimmed = root.TrimEnd('\\');
+        if (trimmed.Length <= 2) return true; // drive root like C:
+        var sys = Environment.SystemDirectory.TrimEnd('\\');
+        return string.Equals(trimmed, sys, StringComparison.OrdinalIgnoreCase);
+    }
+
+    private static string? SearchBounded(string root, IReadOnlyList<string> names, int maxDepth, CancellationToken token)
+    {
+        var queue = new Queue<(string Dir, int Depth)>();
+        queue.Enqueue((root, 0));
+        var visitedDirs = 0;
+        const int maxDirsPerRoot = 64;
+
+        while (queue.Count > 0 && visitedDirs < maxDirsPerRoot)
+        {
+            token.ThrowIfCancellationRequested();
+            var (dir, depth) = queue.Dequeue();
+            visitedDirs++;
+
             foreach (var name in names)
             {
-                var candidate = Path.Combine(root, name);
+                var candidate = Path.Combine(dir, name);
                 if (!File.Exists(candidate)) continue;
-                try
-                {
-                    return SafePaths.Local(candidate);
-                }
+                try { return SafePaths.Local(candidate); }
                 catch (HbxException) { }
             }
+
+            if (depth >= maxDepth) continue;
+            try
+            {
+                foreach (var sub in Directory.EnumerateDirectories(dir).Take(32))
+                {
+                    if (visitedDirs + queue.Count >= maxDirsPerRoot) break;
+                    try
+                    {
+                        var attrs = File.GetAttributes(sub);
+                        if ((attrs & FileAttributes.ReparsePoint) != 0) continue;
+                        queue.Enqueue((sub, depth + 1));
+                    }
+                    catch { }
+                }
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or SecurityException) { }
         }
         return null;
     }

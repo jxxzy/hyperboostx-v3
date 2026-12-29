@@ -289,6 +289,7 @@ public sealed partial class ShellViewModel:INotifyPropertyChanged
         InitializePluginManager();
         InitializeEnhancements();
         InitializeMemoryGuard();
+        InitializeStandaloneStudio();
         _selected=AllNavigation.FirstOrDefault(page=>page.FeatureId==runtime.Journal.GetSetting("last-feature"))??
                   AllNavigation.FirstOrDefault(page=>page.Name==runtime.Journal.GetSetting("last-page"))??AllNavigation[0];LoadPage();
         if(runtime.Journal.RecoveryNotice!="")Status=runtime.Journal.RecoveryNotice;
@@ -352,7 +353,7 @@ public sealed partial class ShellViewModel:INotifyPropertyChanged
         LoadEnhancementsPage();
         LoadExternalToolsPage();
         Notify(nameof(ObservationSummary));
-        foreach(var name in new[]{nameof(Title),nameof(Subtitle),nameof(Breadcrumb),nameof(SurfaceTitle),nameof(RouteBinding),nameof(RouteStatus),nameof(RouteDetail),nameof(FeatureId),nameof(RouteFeatures),nameof(IsRouteLimited),nameof(IsDashboard),nameof(IsSmartMemoryGuard),nameof(IsSmartScan),nameof(IsRepair),nameof(IsFrameTime),nameof(IsBenchmark),nameof(IsStutterAnalyzer),nameof(IsResearchMode),nameof(IsExternalToolsSurface),nameof(HasActions),nameof(HasTools),nameof(IsPower),nameof(IsStartup),nameof(IsNetwork),nameof(IsRestore),nameof(IsSettings),nameof(IsReports),nameof(IsTestCenter),nameof(IsFileAnalysis),nameof(IsAppLoadOptimizer),nameof(IsLcdGuard),nameof(IsNetworkProfiles),nameof(IsAutomation),nameof(IsUpdateCenter),nameof(IsPluginManager),nameof(IsDiagnostic),nameof(HasFindings)})Notify(name);
+        foreach(var name in new[]{nameof(Title),nameof(Subtitle),nameof(Breadcrumb),nameof(SurfaceTitle),nameof(RouteBinding),nameof(RouteStatus),nameof(RouteDetail),nameof(FeatureId),nameof(RouteFeatures),nameof(IsRouteLimited),nameof(IsDashboard),nameof(IsSmartMemoryGuard),nameof(IsSmartScan),nameof(IsRepair),nameof(IsFrameTime),nameof(IsBenchmark),nameof(IsStutterAnalyzer),nameof(IsResearchMode),nameof(IsExternalToolsSurface),nameof(IsStreamingCenter),nameof(IsStorageCenter),nameof(HasActions),nameof(HasTools),nameof(IsPower),nameof(IsStartup),nameof(IsNetwork),nameof(IsRestore),nameof(IsSettings),nameof(IsReports),nameof(IsTestCenter),nameof(IsFileAnalysis),nameof(IsAppLoadOptimizer),nameof(IsLcdGuard),nameof(IsNetworkProfiles),nameof(IsAutomation),nameof(IsUpdateCenter),nameof(IsPluginManager),nameof(IsDiagnostic),nameof(HasFindings)})Notify(name);
         CommandManager.InvalidateRequerySuggested();
     }
     private void SelectFileAnalysisFolder()
@@ -363,9 +364,11 @@ public sealed partial class ShellViewModel:INotifyPropertyChanged
     public async Task RunFileAnalysis(CancellationToken token)
     {
         DuplicateGroups.Clear();LargeFiles.Clear();FileAnalysisIssues.Clear();
-        var progress=new Progress<FileAnalysisProgress>(value=>FileAnalysisStatus=$"{value.FilesExamined:N0} file diperiksa · {FileAnalysisFormatting.Size(value.BytesHashed)} di-hash"+(string.IsNullOrWhiteSpace(value.CurrentPath)?"":$" · {value.CurrentPath}"));
+        var finished=false;
+        var progress=new Progress<FileAnalysisProgress>(value=>{if(!finished)FileAnalysisStatus=$"{value.FilesExamined:N0} file diperiksa · {FileAnalysisFormatting.Size(value.BytesHashed)} di-hash"+(string.IsNullOrWhiteSpace(value.CurrentPath)?"":$" · {value.CurrentPath}");});
         var threshold=checked(MinimumLargeFileMiB*1024L*1024L);
         var result=await FileAnalysis.ScanAsync(FileAnalysisRoot,threshold,progress,token);
+        finished=true;
         foreach(var group in result.Duplicates)DuplicateGroups.Add(group);
         foreach(var file in result.LargeFiles)LargeFiles.Add(file);
         foreach(var issue in result.Issues)FileAnalysisIssues.Add(issue);
@@ -455,7 +458,50 @@ public sealed partial class ShellViewModel:INotifyPropertyChanged
     private async Task Scan(CancellationToken token)
     {
         var center=SurfaceTitle;Status=$"Membaca {Title}…";
-        var report=Title switch{"Smart Scan"=>await Runtime.Diagnostics.ScanSmartAsync(SmartScanScope,token),"HyperBoost Score"=>await SystemHealthScore.MeasureAsync(token),"RGB Software Detector"=>await VendorSoftwareDetection.ScanRgbAsync(token),"Hardware Vendor Center"=>await VendorSoftwareDetection.ScanHardwareVendorsAsync(token),"Overlay Conflict Detector"=>await OverlaySoftwareDetection.ScanAsync(token),"Boot Optimizer"=>await BootDiagnostics.ScanAsync(token),"Drive Optimization"=>await DriveDiagnostics.ScanAsync(token),"LCD Performance Guard"=>await LcdPerformanceDetection.ScanAsync(LcdCpuThreshold,LcdMemoryThresholdMiB,LcdGamingOnly,Runtime.GamingSessions.Active,token),"App Load Optimizer"=>await InstalledApplicationDetection.ScanAsync(token),"MSI Safe Optimizer"=>await MsiSoftwareDetection.ScanAsync(token),"Network Profiles"=>await NetworkProfileDiagnostics.ScanAsync(NetworkProfileMode,token),"Driver Health"=>await AdvancedDiagnostics.ScanDriverHealthAsync(token),"Device Manager"=>await AdvancedDiagnostics.ScanDeviceManagerAsync(token),"CPU Turbo Diagnostics"=>await AdvancedDiagnostics.ScanCpuTurboTimelineAsync(token),"Hardware Tuner"=>await SystemManagementProviders.ScanHardwareTunerAsync(token),"Advanced Tweaks"=>await SystemManagementProviders.ScanAdvancedTweaksAsync(Runtime,token),"Windows Update"=>await AdvancedDiagnostics.ScanWindowsUpdateHistoryAsync(token),"Windows Services"=>await AdvancedDiagnostics.ScanWindowsServicesOnlyAsync(token),"Scheduled Tasks"=>await AdvancedDiagnostics.ScanScheduledTasksOnlyAsync(token),"GPU AI Assistant"=>await AdvancedDiagnostics.ScanGpuWorkloadAdvisoryAsync(token),_=>await Runtime.Diagnostics.ScanAsync(center,token)};token.ThrowIfCancellationRequested();Runtime.Journal.SaveReport(report);
+        var report=Title switch{
+            "Dashboard"=>await RouteDiagnostics.ScanDashboardAsync(Runtime,token),
+            "Smart Scan"=>await Runtime.Diagnostics.ScanSmartAsync(SmartScanScope,token),
+            "HyperBoost Score"=>await SystemHealthScore.MeasureAsync(token),
+            "One Click Boost" or "Safe Tweak Library"=>await RouteDiagnostics.ScanSafeTweakLibraryAsync(Runtime,token),
+            "Smart Memory Guard"=>await RouteDiagnostics.ScanSmartMemoryGuardAsync(token),
+            "Power Optimization"=>await RouteDiagnostics.ScanPowerOptimizationAsync(Runtime,token),
+            "CPU Optimization"=>await RouteDiagnostics.ScanCpuOptimizationAsync(token),
+            "Process & Task Manager"=>await RouteDiagnostics.ScanProcessManagerAsync(Runtime,token),
+            "Hardware Inventory"=>await RouteDiagnostics.ScanHardwareInventoryAsync(Runtime,token),
+            "GPU Center"=>await RouteDiagnostics.ScanGpuCenterAsync(Runtime,token),
+            "Laptop & Battery"=>await RouteDiagnostics.ScanLaptopBatteryAsync(token),
+            "Game Boost Engine" or "Auto Gaming Mode"=>await RouteDiagnostics.ScanGameBoostEngineAsync(Runtime,token),
+            "FPS & Frame Time"=>await RouteDiagnostics.ScanFpsFrameTimeAsync(token),
+            "Storage Center"=>await RouteDiagnostics.ScanStorageCenterAsync(Runtime,token),
+            "Network Center" or "DNS & Latency"=>await RouteDiagnostics.ScanNetworkCenterAsync(Runtime,token),
+            "Security Health"=>await RouteDiagnostics.ScanSecurityHealthAsync(Runtime,token),
+            "Startup Manager"=>await RouteDiagnostics.ScanStartupManagerAsync(Runtime,token),
+            "Windows Optimization"=>await RouteDiagnostics.ScanWindowsOptimizationAsync(Runtime,token),
+            "Streaming Center"=>await RouteDiagnostics.ScanStreamingCenterAsync(token),
+            "Audio & DJ Performance"=>await RouteDiagnostics.ScanAudioDjAsync(token),
+            "Webcam Diagnostics"=>await RouteDiagnostics.ScanWebcamDiagnosticsAsync(token),
+            "Privacy Center"=>await RouteDiagnostics.ScanPrivacyCenterAsync(token),
+            "RGB Software Detector"=>await VendorSoftwareDetection.ScanRgbAsync(token),
+            "Hardware Vendor Center"=>await VendorSoftwareDetection.ScanHardwareVendorsAsync(token),
+            "Overlay Conflict Detector"=>await OverlaySoftwareDetection.ScanAsync(token),
+            "Boot Optimizer"=>await BootDiagnostics.ScanAsync(token),
+            "Drive Optimization"=>await DriveDiagnostics.ScanAsync(token),
+            "LCD Performance Guard"=>await LcdPerformanceDetection.ScanAsync(LcdCpuThreshold,LcdMemoryThresholdMiB,LcdGamingOnly,Runtime.GamingSessions.Active,token),
+            "App Load Optimizer"=>await InstalledApplicationDetection.ScanAsync(token),
+            "MSI Safe Optimizer"=>await MsiSoftwareDetection.ScanAsync(token),
+            "Network Profiles"=>await NetworkProfileDiagnostics.ScanAsync(NetworkProfileMode,token),
+            "Driver Health"=>await AdvancedDiagnostics.ScanDriverHealthAsync(token),
+            "Device Manager"=>await AdvancedDiagnostics.ScanDeviceManagerAsync(token),
+            "CPU Turbo Diagnostics"=>await AdvancedDiagnostics.ScanCpuTurboTimelineAsync(token),
+            "Hardware Tuner"=>await SystemManagementProviders.ScanHardwareTunerAsync(token),
+            "Advanced Tweaks"=>await SystemManagementProviders.ScanAdvancedTweaksAsync(Runtime,token),
+            "Windows Update"=>await AdvancedDiagnostics.ScanWindowsUpdateHistoryAsync(token),
+            "Windows Services"=>await AdvancedDiagnostics.ScanWindowsServicesOnlyAsync(token),
+            "Scheduled Tasks"=>await AdvancedDiagnostics.ScanScheduledTasksOnlyAsync(token),
+            "GPU AI Assistant"=>await AdvancedDiagnostics.ScanGpuWorkloadAdvisoryAsync(token),
+            _=>await Runtime.Diagnostics.ScanAsync(center,token)
+        };
+        token.ThrowIfCancellationRequested();Runtime.Journal.SaveReport(report);
         if(Title=="HyperBoost Score")UpdateDashboardScore(report);
         else if(Title=="Dashboard"){try{var scoreReport=await SystemHealthScore.MeasureAsync(token);UpdateDashboardScore(scoreReport);}catch(OperationCanceledException){throw;}catch{}}
         if(SurfaceTitle==center){Show(report);RefreshTargets();}Status=$"{Title}: {report.Facts.Count} observasi terbaca. Tidak ada konfigurasi Windows yang diubah.";

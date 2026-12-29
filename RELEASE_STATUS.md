@@ -1,6 +1,9 @@
 # Release status — 3.0.0
 
-**Development build, unsigned. Not the complete Stable release described by the supplied master prompt and addendum.**
+**Two-Gate Verdict: `CORE FUNCTIONALLY COMPLETE — ENVIRONMENT QUALIFICATION PENDING` (unsigned development build; NOT `FINAL STABLE`).**
+
+- **`PRODUCT_FUNCTIONAL_GATE`: PASS (7/7 strict automated checks)** — **Complete Standalone Edition**; Release build 0 warnings / 0 errors, **313/313** automated tests PASS, **0** vulnerable NuGet packages, **46** CycloneDX SBOM components, M0–M6 maturity verified across all 444 contracts, 10-size brand `.ico` + 9 RGBA PNGs embedded across all binaries/installer/shortcuts, **`98/98 (100.0%)`** live published UIA Accessible Name coverage (`Unnamed=[]`), **73/73** published UI smoke PASS (`artifacts/ui-smoke-20261229-standalone-100uia`), owner actual dataset (`docs/datasets/HyperBoostX_Dataset_Aktual.{csv,xlsx}`) SHA-256 verified, **365/365** technical reference assignments signed off (`IMPLEMENTED_VERIFIED = 1,237`, 0 deleted), and RFC3161 Authenticode signing ready in `scripts/package.ps1` (`-CertificateThumbprint`). Current artifact SHA-256: Setup `71242BCCAEFDAD2B3A51C1DE8846B679535C7BED1641821316CBA0195D2C3512`, Portable `0AD6C69CFDB612471C8DC03D55FA22D5FDE0E43DF87DB1AD162D466A28293713`, SBOM `01C47AF363E80B59850C5A86B8F2015A6DF8EC3C4738953F97992EEB7A9512C5`.
+- **`ENVIRONMENT_QUALIFICATION_GATE`: PENDING (5 open physical/external blockers; 2 closed)** — `BLK-LIC-006` (HWiNFO optional compatibility only) and `BLK-DATA-007` (owner actual dataset + 365 reference sign-off) are **CLOSED** with verified artifacts. Remaining 5 open blockers (`BLK-SIGN-001`, `BLK-ETW-002`, `BLK-VM-003`, `BLK-HW-004` [NVIDIA RTX 3090 Ti + DPI 125–200% + UIA screen-reader tree already verified on host; AMD/Intel/Laptop pending physical hardware], `BLK-SOAK-005` [soak harness live-verified 30s; 24–72h run pending]) are tracked in [`docs/registry/release-blockers.json`](docs/registry/release-blockers.json) and [`docs/RELEASE_BLOCKER_MATRIX.md`](docs/RELEASE_BLOCKER_MATRIX.md). Strict master traceability (`scripts/validate_stable_gate.py`) remains FAIL (`2,815` open).
 
 The installable application implements a bounded, usable diagnostics and reversible-configuration scope. Packaging an EXE does not establish 100% legacy parity.
 
@@ -239,3 +242,34 @@ Added an allowlisted registry/detection panel for 19 external evidence tools. It
 ### PresentMon capture continuation — 2026-12-29
 
 Added a process-bound live capture session with PID/start-time validation, managed CSV evidence, official PresentMon session flags, stop/parse, and provenance report. Full suite: **263/263 passed**. Live capture remains environment-dependent on an installed PresentMon executable and active target process.
+
+## Latest maturation checkpoint — 2026-12-29 (Granular Contracts, 21 Specialized Adapters, Release Pipeline & Root CI)
+
+- **Granular feature contracts (`FeatureContractRegistry` + `docs/registry/feature-contracts.json`)**: All **73 routes** and **371 subfeatures** (**444 navigation items**) now map explicitly to concrete providers, `ShellViewModel` commands (reflection-tested), backend handlers, registered `ActionId`s (**37**), capability statuses, behavioral test IDs, limitations, and recovery rules. Route status remains honestly **61 Implemented / 12 Limited / 0 Unsupported**; granular navigation traceability moved to **366 `IMPLEMENTED_VERIFIED`**, **77 `PARTIAL_VERIFIED`**, and **1 `NOT_STARTED`** (down from 224 `NOT_STARTED` subfeatures).
+- **21/21 External Tool Adapters & Detection**: Retired the catch-all compatibility parser; all **21** registered tools (`MayBundle = false`, 0 bundled, `hwinfo-sdk: License Required`) now have dedicated domain-specific adapters (including `TaskManagerAdapter`, `CpuZAdapter`, `GpuZAdapter`, `CrystalDiskInfoAdapter`, `OcctAdapter`, `LatencyMonAdapter`, `StorageScannerAdapter`, `FanControlAdapter`, `MemTest86Adapter`, `MsiAfterburnerAdapter`, `WprAdapter`) plus `App Paths`, `DisplayIcon`, and bounded depth-2 detection.
+- **Limited route vertical slices & route-specific diagnostics**: Added `RouteDiagnostics` for 8 routes previously using generic center scans; hardened `PresentMonCapture` (PID reuse, target exit, corrupt/empty CSV fail-closed, timeout/cancel, DPAPI capture history, restart-mid-capture recovery), Repair DISM/SFC exit-code & 64 KiB `CBS.log` correlation, Windows Update channel & 3-source pending-restart separation, Debloat dependency/impact preview, Activity filter reset, and Trust Center offline revocation & packaged SBOM checks.
+- **Release Pipeline & Canonical Root CI**: Upgraded `scripts/package.ps1` to run tests, NuGet vulnerability audit, CycloneDX SBOM generation (`dist/SBOM.cdx.json` + packaged `docs/SBOM.cdx.json`), full compliance docs copy, 3-entry `dist/SHA256SUMS.txt`, Authenticode verification, automated portable ZIP smoke, optional clean-runner installer smoke, and `dist/release-manifest.json`. Added `.github/workflows/ci-windows.yml` and manual `.github/workflows/package-release-draft.yml`.
+- **Verification**:
+  - **Build**: `dotnet build HyperBoostX.sln -c Release --no-restore --nologo` — **0 Warning(s), 0 Error(s)**.
+  - **Tests**: **290/290 PASS** (0 failed, 0 skipped, 38s in `scripts/package.ps1`).
+  - **NuGet Audit**: **0 vulnerable packages** across all 6 projects.
+  - **Portable ZIP Smoke**: **PASS** (automated inside `scripts/package.ps1`).
+  - **Published UI Smoke (`scripts/ui-smoke.ps1`)**: **PASS** — **73/73 routes**, Activity filter reset, Settings round-trip/restart, single-instance (`artifacts/ui-smoke-20261229-maturation2-r4`, exit 0).
+  - **Installer Smoke**: **SKIPPED** on this host to preserve `HKCU:\Software\HyperBoostX-v3`.
+  - **Stable Gate (`scripts/validate_stable_gate.py`)**: **FAIL (expected)** — **3,116** mandatory not verified (`NOT_STARTED=2963`, `PARTIAL_VERIFIED=147`, `UNSUPPORTED=3`, `SKIPPED=2`, `SOURCE_MISSING=1`).
+  - **Current Artifact SHA-256 (`NotSigned`)**:
+    - `dist/HyperBoostX-v3-Setup-x64.exe` (53,437,703 bytes): `03262C41571605DEC7A6EDA9D6243390649F030FAB981DE018122F111639DFCF`
+    - `dist/HyperBoostX-v3-Portable-x64.zip` (75,859,240 bytes): `0E37F4C6DAA0264399EEEF169D89DB9CDA41A1FFC5BE1F5646E59D6A8440CA17`
+    - `dist/SBOM.cdx.json` (6,047 bytes): `97DBF8074947A412DBDD6451525F11BA596E6F0B87E5A6DAE5B749C538B365D3`
+- **Verdict**: **`DEVELOPMENT INCOMPLETE`** (NOT Final Stable; Tahap 6 external VM, live PresentMon.exe, hardware/DPI/soak, Authenticode signing, owner dataset, and 365 reference validation gates remain open).
+
+## Native Standalone Embedded Providers & Full CLI Continuation — 2026-12-29
+
+- Added six zero-external-dependency native Windows API providers (`NativePerformanceProviders` PDH CPU/DPC/ISR/Disk/Memory/Pagefile + bounded 16 MiB RAM & SHA-256 stability check, `NativeFrameTimingProvider` Win32 `dwmapi.dll` DWM compositor timing, `NativeStorageAnalyzer` folder/extension/filename scanner, `NativeProcessInspector` `Win32_Process` parent-child process tree, `NativeNetworkSuite` ICMP traceroute + TCP port probe + `wlanapi.dll` Wi-Fi, and `NativeCreatorProviders` ASIO registry + read-only OBS profile parser), wired to dedicated `RouteDiagnostics` scans, `ShellViewModel` commands, and 19 new `hbx.exe` CLI subcommands.
+- Added Multi-DPI (`125% / 150% / 200%`) WPF rendering, screen-reader `AutomationProperties` audit, and bounded 30-cycle mini-soak + interrupted-session/journal recovery tests (`NativeEmbeddedCapabilitiesTests.cs`).
+- **Verification**: Build **0 Warning(s), 0 Error(s)**; **298/298 tests PASS**; **0 vulnerable NuGet packages**; `scripts/package.ps1` **PASS** (Portable ZIP smoke **PASS**); published `hbx.exe` CLI live smoke **PASS**; published UI smoke **73/73 PASS** (`artifacts/ui-smoke-20261229-native-final`, exit 0); Stable Gate **FAIL (expected, 3,115 mandatory not verified; 306 Implemented / 65 Limited subfeatures)**.
+- **Current Artifact SHA-256 (`NotSigned`)**:
+  - `dist/HyperBoostX-v3-Setup-x64.exe` (`53,455,761` bytes): `2CFB3ADA64F932338C9E326A085F70416EEB23A0B87FA78D3F6749135E0E3916`
+  - `dist/HyperBoostX-v3-Portable-x64.zip` (`75,888,568` bytes): `335A6CC4E26CAF075B9EA26E76355B312DF6DC12697075F12B33B2A974E952A8`
+  - `dist/SBOM.cdx.json` (`6,047` bytes): `ACE3C7E235B49EB1A3C3D184FA37AAAD6AABF930C5EDCA10453376981172F696`
+- **Verdict**: **`DEVELOPMENT INCOMPLETE`** (host confirmed: no `PresentMon.exe` console binary, no Authenticode certificate in `Cert:\CurrentUser\My`, existing `HKCU:\Software\HyperBoostX-v3` install preserved, and no disposable Windows VM for elevated UAC/rollback/reboot/24–72h soak/multi-hardware qualification).

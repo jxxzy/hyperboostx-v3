@@ -103,6 +103,93 @@
    <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
    <Setter Property="Margin" Value="0,6"/>
   </Style>
+  <Style TargetType="RepeatButton">
+   <Setter Property="AutomationProperties.Name" Value="Scroll control"/>
+  </Style>
+  <Style TargetType="ScrollBar">
+   <Setter Property="Background" Value="Transparent"/>
+   <Setter Property="Width" Value="10"/>
+   <Setter Property="MinWidth" Value="10"/>
+   <Setter Property="Template">
+    <Setter.Value>
+     <ControlTemplate TargetType="ScrollBar">
+      <Grid Background="{TemplateBinding Background}">
+       <Grid.RowDefinitions>
+        <RowDefinition Height="14"/>
+        <RowDefinition Height="*"/>
+        <RowDefinition Height="14"/>
+       </Grid.RowDefinitions>
+       <RepeatButton x:Name="PART_LineUpButton" Grid.Row="0" Command="ScrollBar.LineUpCommand" Background="Transparent" BorderThickness="0" AutomationProperties.Name="Scroll up" AutomationProperties.AutomationId="PART_LineUpButton">
+        <Path Data="M 0 4 L 4 0 L 8 4 Z" Fill="{DynamicResource MutedBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+       </RepeatButton>
+       <Track x:Name="PART_Track" Grid.Row="1" IsDirectionReversed="True">
+        <Track.DecreaseRepeatButton>
+         <RepeatButton x:Name="PageUp" Command="ScrollBar.PageUpCommand" Opacity="0" Focusable="False" AutomationProperties.Name="Page up" AutomationProperties.AutomationId="PageUp"/>
+        </Track.DecreaseRepeatButton>
+        <Track.Thumb>
+         <Thumb AutomationProperties.Name="Scroll thumb">
+          <Thumb.Template>
+           <ControlTemplate TargetType="Thumb">
+            <Border Background="{DynamicResource BorderBrush}" CornerRadius="4" Margin="2,0"/>
+           </ControlTemplate>
+          </Thumb.Template>
+         </Thumb>
+        </Track.Thumb>
+        <Track.IncreaseRepeatButton>
+         <RepeatButton x:Name="PageDown" Command="ScrollBar.PageDownCommand" Opacity="0" Focusable="False" AutomationProperties.Name="Page down" AutomationProperties.AutomationId="PageDown"/>
+        </Track.IncreaseRepeatButton>
+       </Track>
+       <RepeatButton x:Name="PART_LineDownButton" Grid.Row="2" Command="ScrollBar.LineDownCommand" Background="Transparent" BorderThickness="0" AutomationProperties.Name="Scroll down" AutomationProperties.AutomationId="PART_LineDownButton">
+        <Path Data="M 0 0 L 4 4 L 8 0 Z" Fill="{DynamicResource MutedBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+       </RepeatButton>
+      </Grid>
+     </ControlTemplate>
+    </Setter.Value>
+   </Setter>
+   <Style.Triggers>
+    <Trigger Property="Orientation" Value="Horizontal">
+     <Setter Property="Width" Value="Auto"/>
+     <Setter Property="Height" Value="10"/>
+     <Setter Property="MinHeight" Value="10"/>
+     <Setter Property="Template">
+      <Setter.Value>
+       <ControlTemplate TargetType="ScrollBar">
+        <Grid Background="{TemplateBinding Background}">
+         <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="14"/>
+          <ColumnDefinition Width="*"/>
+          <ColumnDefinition Width="14"/>
+         </Grid.ColumnDefinitions>
+         <RepeatButton x:Name="PART_LineLeftButton" Grid.Column="0" Command="ScrollBar.LineLeftCommand" Background="Transparent" BorderThickness="0" AutomationProperties.Name="Scroll left" AutomationProperties.AutomationId="PART_LineLeftButton">
+          <Path Data="M 4 0 L 0 4 L 4 8 Z" Fill="{DynamicResource MutedBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+         </RepeatButton>
+         <Track x:Name="PART_Track" Grid.Column="1" IsDirectionReversed="False">
+          <Track.DecreaseRepeatButton>
+           <RepeatButton x:Name="PageLeft" Command="ScrollBar.PageLeftCommand" Opacity="0" Focusable="False" AutomationProperties.Name="Page left" AutomationProperties.AutomationId="PageLeft"/>
+          </Track.DecreaseRepeatButton>
+          <Track.Thumb>
+           <Thumb AutomationProperties.Name="Horizontal scroll thumb">
+            <Thumb.Template>
+             <ControlTemplate TargetType="Thumb">
+              <Border Background="{DynamicResource BorderBrush}" CornerRadius="4" Margin="0,2"/>
+             </ControlTemplate>
+            </Thumb.Template>
+           </Thumb>
+          </Track.Thumb>
+          <Track.IncreaseRepeatButton>
+           <RepeatButton x:Name="PageRight" Command="ScrollBar.PageRightCommand" Opacity="0" Focusable="False" AutomationProperties.Name="Page right" AutomationProperties.AutomationId="PageRight"/>
+          </Track.IncreaseRepeatButton>
+         </Track>
+         <RepeatButton x:Name="PART_LineRightButton" Grid.Column="2" Command="ScrollBar.LineRightCommand" Background="Transparent" BorderThickness="0" AutomationProperties.Name="Scroll right" AutomationProperties.AutomationId="PART_LineRightButton">
+          <Path Data="M 0 0 L 4 4 L 0 8 Z" Fill="{DynamicResource MutedBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+         </RepeatButton>
+        </Grid>
+       </ControlTemplate>
+      </Setter.Value>
+     </Setter>
+    </Trigger>
+   </Style.Triggers>
+  </Style>
   <Style TargetType="DataGrid">
    <Setter Property="Background" Value="{DynamicResource SurfaceBrush}"/>
    <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>

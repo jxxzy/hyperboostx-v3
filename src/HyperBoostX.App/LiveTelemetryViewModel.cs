@@ -9,6 +9,8 @@ public sealed partial class ShellViewModel
 {
     private readonly Telemetry _telemetry=new();
     private readonly Queue<double> _cpuPoints=new();
+    private readonly Queue<double> _ramPoints=new();
+    private readonly Queue<double> _gpuPoints=new();
     private CancellationTokenSource? _telemetryStop;
     private TelemetrySample? _liveSample;
     private string? _telemetryError;
@@ -128,7 +130,11 @@ public sealed partial class ShellViewModel
         _=>"Sampling"
     };
     public PointCollection CpuChart {get;private set;}=[];
+    public PointCollection RamChart {get;private set;}=[];
+    public PointCollection GpuChart {get;private set;}=[];
     public bool HasCpuSamples=>_cpuPoints.Count>1;
+    public bool HasRamSamples=>_ramPoints.Count>1;
+    public bool HasGpuSamples=>_gpuPoints.Count>1;
     public bool MemoryGuardEnabled{get=>_memoryGuard;set{Runtime.Journal.SetSetting("memory-guard",value.ToString());_memoryGuard=value;Notify();}}
     public void StartTelemetry()
     {
@@ -149,10 +155,37 @@ public sealed partial class ShellViewModel
                 {
                     var sample=await Task.Run(_telemetry.Sample,token);_liveSample=sample;_telemetryError=null;
                     if(sample.CpuPercent is {} cpu){_cpuPoints.Enqueue(cpu);while(_cpuPoints.Count>60)_cpuPoints.Dequeue();CpuChart=new PointCollection(_cpuPoints.Select((v,i)=>new Point(i*5,100-v)));}
+                    _ramPoints.Enqueue(sample.MemoryPercent);while(_ramPoints.Count>60)_ramPoints.Dequeue();RamChart=new PointCollection(_ramPoints.Select((v,i)=>new Point(i*5,100-v)));
                     if(IsDashboard && ticks % 4 == 0)
                     {
-                        var gpus = await GpuTelemetryProvider.ReadNvidiaSensorsAsync(token);
-                        _liveGpu = gpus.FirstOrDefault();
+                        var nvml = await new NvidiaNvmlProvider().QueryAsync(token);
+                        if (nvml.Status == CapabilityStatus.EmbeddedSdkReady && nvml.Data is { Count: > 0 } nvmlGpus)
+                        {
+                            var g0 = nvmlGpus[0];
+                            _liveGpu = new GpuSensorReading(
+                                g0.Name,
+                                "NVIDIA",
+                                g0.GpuUtilizationPercent,
+                                g0.MemoryUsedBytes.HasValue ? g0.MemoryUsedBytes.Value / 1048576d : null,
+                                g0.MemoryTotalBytes.HasValue ? g0.MemoryTotalBytes.Value / 1048576d : null,
+                                g0.GraphicsClockMhz,
+                                g0.TemperatureCelsius,
+                                g0.DriverVersion,
+                                "NVML (nvml.dll)",
+                                true,
+                                "Live native NVML telemetry");
+                        }
+                        else
+                        {
+                            var gpus = await GpuTelemetryProvider.ReadNvidiaSensorsAsync(token);
+                            _liveGpu = gpus.FirstOrDefault();
+                        }
+                        if (_liveGpu?.UtilizationPercent is {} gpuPct)
+                        {
+                            _gpuPoints.Enqueue(gpuPct);
+                            while (_gpuPoints.Count > 60) _gpuPoints.Dequeue();
+                            GpuChart = new PointCollection(_gpuPoints.Select((v, i) => new Point(i * 5, 100 - v)));
+                        }
                     }
                     if(MemoryGuardEnabled&&sample.MemoryPercent>=_memoryGuardThreshold&&DateTimeOffset.UtcNow-_lastMemoryNotice>TimeSpan.FromMinutes(_memoryGuardCooldownMinutes))
                     {

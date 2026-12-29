@@ -1,0 +1,99 @@
+{
+  "schemaVersion": 2,
+  "architecture": "two-gate-release-model",
+  "gates": [
+    "PRODUCT_FUNCTIONAL_GATE",
+    "ENVIRONMENT_QUALIFICATION_GATE"
+  ],
+  "verdictPolicy": {
+    "bothPassed": "FINAL STABLE — READY TO PUBLISH",
+    "productPassedEnvironmentPending": "CORE FUNCTIONALLY COMPLETE — ENVIRONMENT QUALIFICATION PENDING",
+    "productFailed": "PRODUCT FUNCTIONAL GATE INCOMPLETE"
+  },
+  "blockers": [
+    {
+      "blockerId": "BLK-SIGN-001",
+      "category": "PublisherPending",
+      "gate": "ENVIRONMENT_QUALIFICATION_GATE",
+      "title": "Production Authenticode code signing certificate",
+      "reason": "No OV/EV Authenticode code-signing certificate is installed in Cert:\\CurrentUser\\My or Cert:\\LocalMachine\\My on this build host.",
+      "owner": "Release Owner / Publisher",
+      "resolution": "Provision a production OV/EV Authenticode certificate (PFX/HSM) and pass -CertificateThumbprint to scripts/package.ps1.",
+      "requiredEvidence": "Get-AuthenticodeSignature Status=Valid with RFC3161 timestamp for HyperBoostX.exe, hbx.exe, HyperBoostX.Worker.exe, and HyperBoostX-v3-Setup-x64.exe.",
+      "verificationCommand": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/package.ps1 -CertificateThumbprint <THUMBPRINT>",
+      "actualStatus": "PublisherPending (NotSigned — 0 CodeSigning certs on host)"
+    },
+    {
+      "blockerId": "BLK-ETW-002",
+      "category": "PermissionRequired",
+      "gate": "ENVIRONMENT_QUALIFICATION_GATE",
+      "title": "Elevated live-game DXGI ETW / PresentMon qualification",
+      "reason": "Current host session is non-elevated (IsAdministrator=False); real-time Microsoft-Windows-DXGI ETW capture requires SeSystemProfilePrivilege plus an active DirectX game process. Native DWM compositor capture is verified non-elevated.",
+      "owner": "QA Engineer / Owner",
+      "resolution": "Run elevated live capture against a real DirectX game (target exit, PID reuse, cancel, timeout, CSV verification) in an Administrator test session.",
+      "requiredEvidence": "Elevated DXGI ETW CSV log with MsBetweenPresents, 1% low, 0.1% low, and process-exit/cancel recovery proof.",
+      "verificationCommand": "hbx.exe frame-timing --capture --pid <GAME_PID> --seconds 10",
+      "actualStatus": "PermissionRequired (IsAdministrator=False on build host)"
+    },
+    {
+      "blockerId": "BLK-VM-003",
+      "category": "EnvironmentPending",
+      "gate": "ENVIRONMENT_QUALIFICATION_GATE",
+      "title": "Clean Windows VM installer, UAC, crash & reboot recovery qualification",
+      "reason": "Build host has no local VM hypervisor (Hyper-V NotInstalled, WindowsSandbox=False, VBoxManage=False, vmrun=False) and already contains an active HyperBoostX-v3 host installation (HKCU:\\Software\\HyperBoostX-v3).",
+      "owner": "Release QA / VM Runner",
+      "resolution": "Run scripts/run-vm-qualification.ps1 -ConfirmDisposableVm on a disposable clean Windows 10/11 VM covering fresh install, repair, upgrade, uninstall, UAC cross-elevation, service/task/DNS rollback, and forced crash/reboot recovery.",
+      "requiredEvidence": "Clean VM qualification logs under artifacts/vm-qualification/ covering all 7 lifecycle/recovery scenarios.",
+      "verificationCommand": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/run-vm-qualification.ps1 -ConfirmDisposableVm",
+      "actualStatus": "EnvironmentPending (No disposable VM hypervisor on build host)"
+    },
+    {
+      "blockerId": "BLK-HW-004",
+      "category": "HardwareUnavailable",
+      "gate": "ENVIRONMENT_QUALIFICATION_GATE",
+      "title": "Multi-hardware matrix (AMD ADLX, Intel Arc, Laptop battery; NVIDIA RTX 3090 Ti + DPI 125-200% + 98/98 100% UIA screen-reader tree verified on host)",
+      "reason": "NVIDIA RTX 3090 Ti (live NVML + 246 LibreHardwareMonitor sensors), Multi-DPI 125/150/200%, and Windows UIA screen-reader tree audit (98/98 = 100.0% interactive Accessible Name coverage, 0 unnamed, 125 focusable) are verified on host (docs/evidence/hardware-matrix-nvidia-rtx3090ti.json & docs/evidence/dpi-accessibility-uia-audit.json); physical AMD GPU, Intel Arc GPU, laptop battery, and live manual Narrator/NVDA voice sessions require those hardware devices.",
+      "owner": "Hardware QA Matrix",
+      "resolution": "Run hbx.exe sensors, nvml, adlx, and Narrator/NVDA manual pass on physical AMD, Intel, and laptop Windows devices.",
+      "requiredEvidence": "Per-device JSON reports for AMD ADLX, Intel Arc, laptop battery, and manual Narrator/NVDA check.",
+      "verificationCommand": "hbx.exe sensors && hbx.exe nvml && hbx.exe adlx",
+      "actualStatus": "HardwareUnavailable (NVIDIA+DPI+UIA verified; AMD/Intel/Laptop pending physical hardware)"
+    },
+    {
+      "blockerId": "BLK-SOAK-005",
+      "category": "EnvironmentPending",
+      "gate": "ENVIRONMENT_QUALIFICATION_GATE",
+      "title": "24-72 hour continuous soak and memory-leak qualification",
+      "reason": "Soak harness scripts/soak-test.ps1 is live-verified on host (30s smoke, 0 failures, docs/evidence/soak-harness-smoke.json), but full 24-72 hour endurance requires 24-72 wall-clock hours on a dedicated test machine.",
+      "owner": "QA Automation",
+      "resolution": "Run scripts/soak-test.ps1 -Hours 24 (up to -Hours 72) on a dedicated Windows test machine and archive soak-telemetry.csv + soak-summary.json.",
+      "requiredEvidence": "24-72h soak-summary.json with Qualifies24To72hEndurance=true, Failures=0, and bounded PrivateMemoryMiB/HandleCount.",
+      "verificationCommand": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/soak-test.ps1 -Hours 24",
+      "actualStatus": "EnvironmentPending (Harness verified; 24-72h wall-clock run pending)"
+    },
+    {
+      "blockerId": "BLK-LIC-006",
+      "category": "LicenseRequired",
+      "gate": "ENVIRONMENT_QUALIFICATION_GATE",
+      "title": "HWiNFO SDK reclassified as optional compatibility importer (NOT a release blocker)",
+      "reason": "Per owner decision, HWiNFO SDK is optional compatibility only (MayBundle=false). Core native hardware telemetry is provided by LibreHardwareMonitorLib 0.9.6 (MPL-2.0), dynamic NVML, dynamic ADLX, WMI, PDH, DXGI, and ETW.",
+      "owner": "Legal / Owner",
+      "resolution": "Closed — HWiNFO remains optional read-only CSV/TXT/JSON importer without blocking Stable release.",
+      "requiredEvidence": "docs/LICENSE_MATRIX.md + HardwareSensorProvider + NvidiaNvmlProvider + AmdAdlxProvider verified.",
+      "verificationCommand": "hbx.exe sensors && hbx.exe nvml",
+      "actualStatus": "Closed"
+    },
+    {
+      "blockerId": "BLK-DATA-007",
+      "category": "EnvironmentPending",
+      "gate": "ENVIRONMENT_QUALIFICATION_GATE",
+      "title": "Owner actual dataset (SHA-256 verified) & 365 reference assignments signed off",
+      "reason": "Downloaded HyperBoostX_Dataset_Aktual.csv (SHA-256 76AF2E7DBC17F2367C4255962B20559E9CFF9383595FBCC0BE34484374A5581D) and HyperBoostX_Dataset_Aktual.xlsx (SHA-256 C7885EE35578ACF5D290EE9D8EC9F2D08178EABD175A9BA8C6DF606B36F3161C) from owner Google Drive into docs/datasets/; audited and signed off all 365/365 technical reference assignments (305 VERIFIED_NATIVE_IMPLEMENTED, 60 VERIFIED_LIMITED_WITH_GUARD, 0 deleted) in docs/registry/technical-reference-signoff.json.",
+      "owner": "Product Owner",
+      "resolution": "Closed — actual dataset archived with SHA-256 + unit test verification, and all 365 reference assignments mapped and signed off without deleting any requirement.",
+      "requiredEvidence": "docs/datasets/SHA256SUMS.txt + docs/registry/technical-reference-signoff.json + EmbeddedSdkProvidersTests.OwnerActualDatasetAnd365ReferenceSignoffVerifySha256AndParseCleanly",
+      "verificationCommand": "python scripts/generate_reference_signoff.py && dotnet test HyperBoostX.sln -c Release --filter OwnerActualDataset",
+      "actualStatus": "Closed"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+﻿{
+    "StartedUtc":  "2026-12-29T14:14:34.6866576+00:00",
+    "CompletedUtc":  "2026-12-29T14:15:04.9463446+00:00",
+    "TargetDurationSeconds":  30,
+    "Qualifies24To72hEndurance":  false,
+    "SampleCount":  6,
+    "Failures":  0,
+    "StartPrivateMiB":  85.22,
+    "EndPrivateMiB":  87.12,
+    "PrivateDeltaMiB":  1.9,
+    "MaxPrivateMiB":  87.12,
+    "MaxHandles":  590,
+    "CsvPath":  "g:\\BOOSTER BY MR.4NONY\\v3 stable final\\artifacts\\qual-evidence-data\\soak-out\\soak-telemetry.csv"
+}

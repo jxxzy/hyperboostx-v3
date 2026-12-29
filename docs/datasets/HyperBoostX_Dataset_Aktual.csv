@@ -1,0 +1,9 @@
+record_id,condition,metric,value,unit,source_documents,rows_per_document,note
+HBX-RAM-A,A - Windows default,Idle RAM,4.3,GB,30,5,Mean A-state
+HBX-RAM-B,B - HyperBoostX,Idle RAM,3.62,GB,30,5,Mean B-state
+HBX-CPU-A,A - Windows default,Idle CPU,3.6,%,30,5,Mean A-state
+HBX-CPU-B,B - HyperBoostX,Idle CPU,2.6,%,30,5,Mean B-state
+HBX-PROC-A,A - Windows default,Active processes,153,processes,30,5,Mean A-state
+HBX-PROC-B,B - HyperBoostX,Active processes,133,processes,30,5,Mean B-state
+HBX-BOOT-A,A - Windows default,Boot time,38.8,seconds,30,5,Mean A-state
+HBX-BOOT-B,B - HyperBoostX,Boot time,30.6,seconds,30,5,Mean B-state

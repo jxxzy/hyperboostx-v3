@@ -1,12 +1,21 @@
 # Feature contract inventory
 
-`HyperBoostX.App.FeatureContractRegistry` is the first machine-readable contract layer between the 73-route navigation catalog and implementation evidence. It creates one `FeatureContract` per route and one `SubfeatureContract` per navigation feature entry.
+`HyperBoostX.App.FeatureContractRegistry` is the canonical, machine-readable contract layer between the 73-route navigation catalog (`src/HyperBoostX.App/Assets/navigation.json`), the 37 registered reversible `ActionId`s (`docs/registry/runtime.json`), and verified behavioral tests.
 
-The contract records route identity, workspace surface, read-only/mutating intent, required permission, supported Windows scope, verification/recovery text, evidence path, and current route support. It is deliberately conservative:
+## Canonical export & enforcement
 
-- `Limited` contracts have no automatic behavioral evidence and are returned by `GapsFor`.
-- Rendering or navigation tests do not promote a route to `Implemented`.
-- Provider-specific `ActionId`, integration, recovery, and UI automation evidence must be added to each subfeature as its vertical slice is completed.
-- The registry is an audit/validation boundary, not a substitute for provider behavior.
+- Machine-readable snapshot: `docs/registry/feature-contracts.json` (verified byte-for-byte against `FeatureContractRegistry.ExportJson()` by `FeatureContractRegistryTests.ExportedFeatureContractsJsonMatchesLiveRegistry`).
+- Coverage: **73 unique routes** + **371 subfeatures** = **444 navigation items**.
+- Every subfeature explicitly declares:
+  - Concrete `Provider` (Windows API / native provider class — never `null` or surface-only placeholder)
+  - Exact `Command` verified via reflection against `ShellViewModel`
+  - Concrete `Handler` method
+  - Exact `ActionId` (verified against `Runtime.Engine.Actions` when mutating; `null` when read-only)
+  - Granular `CapabilityStatus` (`EmbeddedNativeReady`, `EmbeddedReadOnly`, `EmbeddedWithRollback`, `EvidenceImporterReady`, `HandoffOnly`, `PermissionRequired`, `HardwareUnavailable`, `Unsigned`, etc.)
+  - Behavioral `TestIds` (rendering or navigation smoke alone never promotes a subfeature to `Implemented`)
+  - Explicit `Limitation` and `Recovery` behavior
 
-The registry currently validates 73 unique route contracts and 12 Limited contracts. Its next use is to drive per-route command/provider/evidence completion without changing status labels prematurely.
+## Conservation rule
+
+- All **12 Limited routes** (`Activity & Notifications`, `Advanced Tweaks`, `CPU Turbo Diagnostics`, `Hardware Tuner`, `FPS & Frame Time`, `Hardware Vendor Center`, `Windows Services`, `Scheduled Tasks`, `Debloat Center`, `Windows Update`, `Repair & Troubleshooting`, `Trust Center`) remain `FeatureSupport.Limited` and return non-empty `GapsFor(routeName)`.
+- `scripts/generate_traceability.py` consumes `docs/registry/feature-contracts.json` directly so `docs/registry/requirement-traceability.json` and `docs/MENU_AUDIT_AND_DEDUP_MATRIX.md` stay synchronized with runtime truth.

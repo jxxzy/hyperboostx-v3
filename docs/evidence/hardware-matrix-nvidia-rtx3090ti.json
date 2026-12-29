@@ -1,0 +1,296 @@
+{
+  "CapturedAtUtc": "2026-12-29T14:14:27.2256351+00:00",
+  "HostMachine": "Windows x64 Desktop (NVIDIA GeForce RTX 3090 Ti)",
+  "OsVersion": "Microsoft Windows NT 10.0.26300.0",
+  "LogicalProcessors": 16,
+  "Nvml": {
+    "ProviderName": "NvidiaNvmlProvider",
+    "Status": 1,
+    "Summary": "Queried 1 NVIDIA GPU(s) directly via installed nvml.dll (driver 621.47).",
+    "Data": [
+      {
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 3090 Ti",
+        "DriverVersion": "621.47",
+        "TemperatureCelsius": 40,
+        "GpuUtilizationPercent": 15,
+        "MemoryUtilizationPercent": 16,
+        "MemoryUsedBytes": 1734582272,
+        "MemoryTotalBytes": 25757220864,
+        "GraphicsClockMhz": 240,
+        "MemoryClockMhz": 405,
+        "PowerUsageMilliwatts": 33297,
+        "FanSpeedPercent": 0
+      }
+    ],
+    "Facts": [
+      {
+        "Name": "NVIDIA NVML runtime",
+        "Value": "Dynamic nvml.dll loaded from C:\\WINDOWS\\system32\\nvml.dll (driver 621.47, 1 GPU(s))",
+        "Source": "NvidiaNvmlProvider",
+        "Quality": "Direct",
+        "Availability": "Available"
+      },
+      {
+        "Name": "NVML GPU #0: NVIDIA GeForce RTX 3090 Ti",
+        "Value": "Temp 40 C · GPU 15% · VRAM 1654/24564 MiB · Core 240 MHz · Mem 405 MHz · Power 33.3 W · Fan 0%",
+        "Source": "nvml.dll (dynamic)",
+        "Quality": "Measured",
+        "Availability": "Available"
+      }
+    ],
+    "Limitation": null,
+    "TimestampUtc": null,
+    "MeasuredAtUtc": "2026-12-29T21:14:27.9136873+07:00",
+    "IsReady": true
+  },
+  "Adlx": {
+    "ProviderName": "AmdAdlxProvider",
+    "Status": 10,
+    "Summary": "HardwareUnavailable: No AMD GPU (PCI vendor 0x1002) and no amdadlx64.dll installed on this host.",
+    "Data": [],
+    "Facts": [
+      {
+        "Name": "AMD ADLX",
+        "Value": "HardwareUnavailable: No AMD GPU (PCI vendor 0x1002) and no amdadlx64.dll installed on this host.",
+        "Source": "AmdAdlxProvider",
+        "Quality": "Unavailable",
+        "Availability": "Unavailable"
+      }
+    ],
+    "Limitation": "Requires an AMD GPU with AMD Software Adrenalin driver providing amdadlx64.dll (zero drivers bundled).",
+    "TimestampUtc": null,
+    "MeasuredAtUtc": "2026-12-29T21:14:28.1107538+07:00",
+    "IsReady": false
+  },
+  "SensorsSummary": {
+    "ProviderName": "HardwareSensorProvider",
+    "Status": 1,
+    "Summary": "Non-elevated mode: LibreHardwareMonitorLib (MPL-2.0) read 246 user-mode sensor(s). Ring0 CPU package/die temperature and motherboard SuperIO fans require elevation (PermissionRequired) when not exposed to standard users.",
+    "Limitation": "Ring0 CPU die / motherboard sensors require elevation."
+  },
+  "EtwProbe": {
+    "ProviderName": "EtwTraceProvider (TraceEvent)",
+    "Status": 9,
+    "Summary": "Non-elevated process: Microsoft-Windows-DXGI (ca11c036-0102-4a2d-a6ad-f03cfed5d3c9) real-time ETW capture requires Administrator elevation (SeSystemProfilePrivilege). Native DWM compositor timing remains available without elevation.",
+    "Data": {
+      "ProviderName": "Microsoft-Windows-DXGI",
+      "ProviderGuid": "ca11c036-0102-4a2d-a6ad-f03cfed5d3c9",
+      "IsElevated": false,
+      "CanStartKernelOrDxgiSession": false,
+      "DiagnosticsSummary": "Non-elevated process: Microsoft-Windows-DXGI (ca11c036-0102-4a2d-a6ad-f03cfed5d3c9) real-time ETW capture requires Administrator elevation (SeSystemProfilePrivilege). Native DWM compositor timing remains available without elevation."
+    },
+    "Facts": [
+      {
+        "Name": "ETW TraceEvent engine",
+        "Value": "Microsoft.Diagnostics.Tracing.TraceEvent 4.0.2 (MIT)",
+        "Source": "EtwTraceProvider",
+        "Quality": "Direct",
+        "Availability": "Available"
+      },
+      {
+        "Name": "DXGI ETW provider GUID",
+        "Value": "{ca11c036-0102-4a2d-a6ad-f03cfed5d3c9}",
+        "Source": "PresentData/Microsoft_Windows_DXGI.h",
+        "Quality": "Direct",
+        "Availability": "Available"
+      },
+      {
+        "Name": "ETW session privilege",
+        "Value": "Standard user (PermissionRequired for real-time DXGI ETW)",
+        "Source": "TraceEventSession.IsElevated",
+        "Quality": "Direct",
+        "Availability": "Limited"
+      }
+    ],
+    "Limitation": "Elevate to capture real-time DXGI Present ETW events; DWM fallback works non-elevated.",
+    "TimestampUtc": null,
+    "MeasuredAtUtc": "2026-12-29T21:14:29.0674755+07:00",
+    "IsReady": false
+  },
+  "FrameLabDwm": {
+    "ProviderName": "Native DWM Compositor (dwmapi.dll)",
+    "Status": 0,
+    "Summary": "52 frames captured via Native DWM Compositor (dwmapi.dll) (51.7 FPS avg, 1% low 27.4 FPS, P99 36.47 ms).",
+    "Data": {
+      "Source": "Native DWM Compositor (dwmapi.dll)",
+      "Status": 0,
+      "TargetPid": 0,
+      "TargetProcess": "DesktopCompositor",
+      "DurationSeconds": 1,
+      "SampleCount": 52,
+      "AverageFps": 51.69,
+      "AverageFrameTimeMs": 19.347,
+      "OnePercentLowFps": 27.42,
+      "ZeroPointOnePercentLowFps": 27.42,
+      "P95FrameTimeMs": 36.408,
+      "P99FrameTimeMs": 36.468,
+      "StutterCount": 0,
+      "HitchCount": 0,
+      "CsvEvidencePath": null,
+      "Note": "52 frames captured via Native DWM Compositor (dwmapi.dll) (51.7 FPS avg, 1% low 27.4 FPS, P99 36.47 ms)."
+    },
+    "Facts": [
+      {
+        "Name": "Frame timing provider",
+        "Value": "Native DWM Compositor (dwmapi.dll)",
+        "Source": "Native DWM Compositor (dwmapi.dll)",
+        "Quality": "Direct",
+        "Availability": "Available"
+      },
+      {
+        "Name": "Captured frame count",
+        "Value": "52 frame(s) in 1.00 s",
+        "Source": "Native DWM Compositor (dwmapi.dll)",
+        "Quality": "Measured",
+        "Availability": "Available"
+      },
+      {
+        "Name": "Average FPS / Frametime",
+        "Value": "51.69 FPS (19.35 ms)",
+        "Source": "Native DWM Compositor (dwmapi.dll)",
+        "Quality": "Measured",
+        "Availability": "Available"
+      },
+      {
+        "Name": "1% low / 0.1% low FPS",
+        "Value": "1% low 27.42 FPS · 0.1% low 27.42 FPS",
+        "Source": "Native DWM Compositor (dwmapi.dll)",
+        "Quality": "Measured",
+        "Availability": "Available"
+      },
+      {
+        "Name": "P95 / P99 frametime",
+        "Value": "P95 36.41 ms · P99 36.47 ms",
+        "Source": "Native DWM Compositor (dwmapi.dll)",
+        "Quality": "Measured",
+        "Availability": "Available"
+      },
+      {
+        "Name": "Stutter / Hitch count",
+        "Value": "0 stutter(s), 0 hitch(es)",
+        "Source": "Native DWM Compositor (dwmapi.dll)",
+        "Quality": "Measured",
+        "Availability": "Available"
+      }
+    ],
+    "Limitation": null,
+    "TimestampUtc": null,
+    "MeasuredAtUtc": "2026-12-29T21:14:30.2627591+07:00",
+    "IsReady": true
+  },
+  "Streaming": {
+    "ProviderName": "StreamingProvider",
+    "Status": 0,
+    "Summary": "Creator Studio ready with 3 encoder path(s) (WGC=True; zero GPL dependencies).",
+    "Data": {
+      "Status": 0,
+      "AvailableEncoders": [
+        "NVIDIA NVENC (nvEncodeAPI64.dll)",
+        "Windows Media Foundation (mfplat.dll)",
+        "CPU Software (16 logical threads)"
+      ],
+      "WindowsGraphicsCaptureSupported": true,
+      "GStreamerStatus": "Not installed (optional LGPL runtime; native Windows.Graphics.Capture + Media Foundation operates without it)",
+      "FfmpegLgplStatus": "Detected at C:\\Users\\Josua\\AppData\\Local\\Microsoft\\WinGet\\Packages\\Gyan.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe\\ffmpeg-9.1-full_build\\bin\\ffmpeg.exe but REJECTED for HyperBoostX pipeline because build enables GPL/nonfree flags (LGPL-only policy enforced).",
+      "GplComponentsExcluded": true,
+      "Facts": [
+        {
+          "Name": "Windows.Graphics.Capture readiness",
+          "Value": "Supported (Windows 10 1903+ D3D11/WGC)",
+          "Source": "MediaCaptureProvider",
+          "Quality": "Direct",
+          "Availability": "Available"
+        },
+        {
+          "Name": "Detected hardware/native encoders",
+          "Value": "NVIDIA NVENC (nvEncodeAPI64.dll) · Windows Media Foundation (mfplat.dll) · CPU Software (16 logical threads)",
+          "Source": "System32 Encoder Probe",
+          "Quality": "Direct",
+          "Availability": "Available"
+        },
+        {
+          "Name": "GStreamer LGPL runtime (optional)",
+          "Value": "Not installed (optional LGPL runtime; native Windows.Graphics.Capture + Media Foundation operates without it)",
+          "Source": "StreamingProvider",
+          "Quality": "Direct",
+          "Availability": "Available"
+        },
+        {
+          "Name": "FFmpeg LGPL-only check (optional)",
+          "Value": "Detected at C:\\Users\\Josua\\AppData\\Local\\Microsoft\\WinGet\\Packages\\Gyan.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe\\ffmpeg-9.1-full_build\\bin\\ffmpeg.exe but REJECTED for HyperBoostX pipeline because build enables GPL/nonfree flags (LGPL-only policy enforced).",
+          "Source": "StreamingProvider",
+          "Quality": "Direct",
+          "Availability": "Available"
+        },
+        {
+          "Name": "GPL license boundary",
+          "Value": "OBS Studio GPL-2.0 source is strictly excluded; HyperBoostX Creator Studio uses native Win32/WGC, Media Foundation, and optional LGPL-only pipelines.",
+          "Source": "LICENSE_MATRIX.md",
+          "Quality": "Guidance",
+          "Availability": "Available"
+        },
+        {
+          "Name": "Saved Creator Studio profiles",
+          "Value": "3 profile(s) ready for export/editing",
+          "Source": "StreamingProvider",
+          "Quality": "Direct",
+          "Availability": "Available"
+        }
+      ]
+    },
+    "Facts": [
+      {
+        "Name": "Windows.Graphics.Capture readiness",
+        "Value": "Supported (Windows 10 1903+ D3D11/WGC)",
+        "Source": "MediaCaptureProvider",
+        "Quality": "Direct",
+        "Availability": "Available"
+      },
+      {
+        "Name": "Detected hardware/native encoders",
+        "Value": "NVIDIA NVENC (nvEncodeAPI64.dll) · Windows Media Foundation (mfplat.dll) · CPU Software (16 logical threads)",
+        "Source": "System32 Encoder Probe",
+        "Quality": "Direct",
+        "Availability": "Available"
+      },
+      {
+        "Name": "GStreamer LGPL runtime (optional)",
+        "Value": "Not installed (optional LGPL runtime; native Windows.Graphics.Capture + Media Foundation operates without it)",
+        "Source": "StreamingProvider",
+        "Quality": "Direct",
+        "Availability": "Available"
+      },
+      {
+        "Name": "FFmpeg LGPL-only check (optional)",
+        "Value": "Detected at C:\\Users\\Josua\\AppData\\Local\\Microsoft\\WinGet\\Packages\\Gyan.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe\\ffmpeg-9.1-full_build\\bin\\ffmpeg.exe but REJECTED for HyperBoostX pipeline because build enables GPL/nonfree flags (LGPL-only policy enforced).",
+        "Source": "StreamingProvider",
+        "Quality": "Direct",
+        "Availability": "Available"
+      },
+      {
+        "Name": "GPL license boundary",
+        "Value": "OBS Studio GPL-2.0 source is strictly excluded; HyperBoostX Creator Studio uses native Win32/WGC, Media Foundation, and optional LGPL-only pipelines.",
+        "Source": "LICENSE_MATRIX.md",
+        "Quality": "Guidance",
+        "Availability": "Available"
+      },
+      {
+        "Name": "Saved Creator Studio profiles",
+        "Value": "3 profile(s) ready for export/editing",
+        "Source": "StreamingProvider",
+        "Quality": "Direct",
+        "Availability": "Available"
+      }
+    ],
+    "Limitation": null,
+    "TimestampUtc": null,
+    "MeasuredAtUtc": "2026-12-29T21:14:30.4962783+07:00",
+    "IsReady": true
+  },
+  "AudioMidiSummary": {
+    "ProviderName": "AudioMidiProvider (NAudio)",
+    "Status": 1,
+    "Summary": "NAudio enumerated 7 render, 4 capture, 2 ASIO, and 1 MIDI device(s)."
+  }
+}

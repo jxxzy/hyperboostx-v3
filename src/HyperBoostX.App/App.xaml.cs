@@ -2,6 +2,8 @@ using System.IO;
 using System.Security.Cryptography;
 using System.Text;
 using System.Windows;
+using System.Windows.Automation;
+using System.Windows.Controls.Primitives;
 using System.Windows.Media;
 using System.Windows.Interop;
 using HyperBoostX.Windows;
@@ -16,6 +18,59 @@ public partial class App:System.Windows.Application
     private CancellationTokenSource? _activationShutdown;
     private string? _root;
     private bool _ownsMutex;
+    static App()
+    {
+        EventManager.RegisterClassHandler(typeof(ScrollBar), FrameworkElement.LoadedEvent, new RoutedEventHandler(OnScrollBarLoaded));
+        EventManager.RegisterClassHandler(typeof(RepeatButton), FrameworkElement.LoadedEvent, new RoutedEventHandler(OnRepeatButtonLoaded));
+    }
+
+    private static void OnScrollBarLoaded(object sender, RoutedEventArgs e)
+    {
+        if (sender is DependencyObject root) LabelScrollBarButtons(root);
+    }
+
+    private static void OnRepeatButtonLoaded(object sender, RoutedEventArgs e)
+    {
+        if (sender is RepeatButton rb) LabelRepeatButton(rb);
+    }
+
+    private static void LabelRepeatButton(RepeatButton rb)
+    {
+        if (!string.IsNullOrWhiteSpace(AutomationProperties.GetName(rb))) return;
+        var autoId = AutomationProperties.GetAutomationId(rb);
+        var key = !string.IsNullOrWhiteSpace(rb.Name) ? rb.Name : autoId;
+        var label = key switch
+        {
+            "PART_LineUpButton" => "Scroll up",
+            "PART_LineDownButton" => "Scroll down",
+            "PART_LineLeftButton" => "Scroll left",
+            "PART_LineRightButton" => "Scroll right",
+            "PageUp" => "Page up",
+            "PageDown" => "Page down",
+            _ => rb.Command == ScrollBar.PageUpCommand ? "Page up"
+               : rb.Command == ScrollBar.PageDownCommand ? "Page down"
+               : rb.Command == ScrollBar.LineUpCommand ? "Scroll up"
+               : rb.Command == ScrollBar.LineDownCommand ? "Scroll down"
+               : rb.Command == ScrollBar.LineLeftCommand ? "Scroll left"
+               : rb.Command == ScrollBar.LineRightCommand ? "Scroll right"
+               : rb.Command == ScrollBar.PageLeftCommand ? "Page left"
+               : rb.Command == ScrollBar.PageRightCommand ? "Page right"
+               : "Scroll control"
+        };
+        AutomationProperties.SetName(rb, label);
+    }
+
+    private static void LabelScrollBarButtons(DependencyObject node)
+    {
+        var count = VisualTreeHelper.GetChildrenCount(node);
+        for (var i = 0; i < count; i++)
+        {
+            var child = VisualTreeHelper.GetChild(node, i);
+            if (child is RepeatButton rb) LabelRepeatButton(rb);
+            LabelScrollBarButtons(child);
+        }
+    }
+
     protected override void OnStartup(StartupEventArgs e)
     {
         System.Windows.Media.RenderOptions.ProcessRenderMode=System.Windows.Interop.RenderMode.SoftwareOnly;

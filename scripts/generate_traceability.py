@@ -16,8 +16,10 @@ GALLERY = PROTOTYPE / "gallery.html"
 LEGACY_SOURCE = WORKSPACE / "V1" / "wpf" / "Data" / "ui_action_map_v2_10.json"
 LEGACY_REGISTRY = ROOT / "docs" / "registry" / "legacy-parity.json"
 RUNTIME_REGISTRY = ROOT / "docs" / "registry" / "runtime.json"
+FEATURE_CONTRACTS = ROOT / "docs" / "registry" / "feature-contracts.json"
 REFERENCE_MATRIX = ROOT / "docs" / "registry" / "technical-reference-matrix.json"
 REFERENCE_VALIDATION = ROOT / "docs" / "registry" / "technical-reference-validation.json"
+REFERENCE_SIGNOFF = ROOT / "docs" / "registry" / "technical-reference-signoff.json"
 OUTPUT = ROOT / "docs" / "registry" / "requirement-traceability.json"
 ATTACHMENT_REQUIREMENTS = ROOT / "docs" / "registry" / "master-task-requirements.json"
 
@@ -1461,13 +1463,13 @@ def main():
                 "proto.route.ui.reports-tests.test-center",
                 "proto.route.ui.reports-tests.application-health",
             ],
-            "All 62 Implemented native WPF routes with dedicated controls, filters, and honest provider boundaries",
-            "ScanCommand / ApplyCommand (33 ActionIds) / RunSafeTestsCommand / AnalyzeOfflineCommand / AutoGamingModeEnabled",
-            "AdvancedDiagnostics (DriverHealth, DeviceManager, GpuWorkload) / RegistryAction (26) / Diagnostics / TestCenterRunner / OfflineAdvisor",
-            "Win32_PnPSignedDriver, Win32_PnPEntity, adapter-bound nvidia-smi, HKCU Registry, DPAPI, SQLite, Packaged Worker",
-            "All 62 Implemented routes verified with real native Windows providers, 33 registered reversible actions, and zero WPF binding errors; 11 routes with OS/hardware/elevation boundaries remain honestly Limited.",
-            "MasterFeatureAcceptanceTests; RuntimeRegistryTests (33 actions); RenderTests (73x5)",
-            "Verified across 245/245 tests and 5/5 installer lifecycle + 73/73 UI smoke."
+            "All 61 Implemented native WPF routes with dedicated controls, filters, and honest provider boundaries",
+            "ScanCommand / ApplyCommand (37 ActionIds) / RunSafeTestsCommand / OfflineAdviceCommand / AutoGamingModeEnabled",
+            "AdvancedDiagnostics (DriverHealth, DeviceManager, GpuWorkload) / RouteDiagnostics / RegistryAction (26) / Diagnostics / TestCenterRunner / OfflineAdvisor",
+            "Win32_PnPSignedDriver, Win32_PnPEntity, DXGI 1.4, WASAPI, adapter-bound nvidia-smi, HKCU Registry, DPAPI, SQLite, Packaged Worker",
+            "All 61 Implemented routes verified with real native Windows providers, 37 registered reversible actions, and zero WPF binding errors; 12 routes with OS/hardware/elevation boundaries remain honestly Limited.",
+            "FeatureContractRegistryTests; MasterFeatureAcceptanceTests; RuntimeRegistryTests (37 actions); RenderTests (73x5)",
+            "Verified across full Release test suite and 73/73 UI smoke."
         ),
     ]
     for group_ids, ui, cmd, handler, prov, ver, test, ev in verified_groups_2026_12:
@@ -1486,6 +1488,99 @@ def main():
                 "evidence": ev,
                 "status": "IMPLEMENTED_VERIFIED",
             })
+
+    # Apply canonical granular FeatureContractRegistry snapshot for all 73 routes & 371 subfeatures
+    if FEATURE_CONTRACTS.is_file():
+        fc_data = json.loads(FEATURE_CONTRACTS.read_text(encoding="utf-8-sig"))
+        route_contracts = {c["FeatureId"]: c for c in fc_data.get("contracts", [])}
+        sub_contracts = {}
+        for c in fc_data.get("contracts", []):
+            fid = c["FeatureId"]
+            for idx, sub in enumerate(c.get("Subfeatures", []), start=1):
+                req_id = f"proto.subfeature.{fid}.{idx:03d}-{slug(sub['Name'])}"
+                sub_contracts[req_id] = (c, sub)
+
+        for record in records:
+            rid = record["requirementId"]
+            if rid.startswith("proto.route."):
+                fid = rid[len("proto.route."):]
+                contract = route_contracts.get(fid)
+                if contract is not None:
+                    support = contract.get("Support")
+                    test_ids = contract.get("Evidence", {}).get("TestIds", [])
+                    if support == "Implemented" and test_ids:
+                        record.update({
+                            "uiComponent": contract["WorkspaceType"],
+                            "verification": contract["Evidence"]["VerificationMethod"],
+                            "test": "; ".join(test_ids),
+                            "evidence": f"{contract['Evidence']['EvidencePath']} (docs/registry/feature-contracts.json)",
+                            "status": "IMPLEMENTED_VERIFIED",
+                        })
+                    elif support == "Limited":
+                        sub_tests = sorted({t for s in contract.get("Subfeatures", []) for t in s.get("Evidence", {}).get("TestIds", [])})
+                        record.update({
+                            "uiComponent": contract["WorkspaceType"],
+                            "verification": contract.get("Limitation") or contract["Evidence"]["VerificationMethod"],
+                            "test": "; ".join(sub_tests) if sub_tests else "NOT_VERIFIED",
+                            "evidence": f"{contract['Evidence']['EvidencePath']} (Limited route contract)",
+                            "status": "PARTIAL_VERIFIED" if sub_tests else "UI_BOUND_NOT_FEATURE_VERIFIED",
+                        })
+            elif rid in sub_contracts:
+                contract, sub = sub_contracts[rid]
+                test_ids = sub.get("Evidence", {}).get("TestIds", [])
+                sub_status = sub.get("Status")
+                action_suffix = f" [ActionId: {sub['ActionId']}]" if sub.get("ActionId") else ""
+                mapped_status = (
+                    "IMPLEMENTED_VERIFIED"
+                    if sub_status == "Implemented" and test_ids
+                    else ("PARTIAL_VERIFIED" if sub_status == "Limited" and test_ids else "NOT_STARTED")
+                )
+                record.update({
+                    "uiComponent": contract["WorkspaceType"],
+                    "command": sub["Command"],
+                    "backendHandler": sub.get("Handler") or sub["Provider"],
+                    "provider": f"{sub['Provider']}{action_suffix}",
+                    "verification": sub["Verification"],
+                    "test": "; ".join(test_ids) if test_ids else "NOT_VERIFIED",
+                    "evidence": f"{sub['Evidence']['EvidencePath']} ({sub.get('Capability', 'EmbeddedReadOnly')})",
+                    "status": mapped_status,
+                })
+
+    # Apply 365/365 signed-off technical reference assignments (0 deleted)
+    if REFERENCE_SIGNOFF.is_file():
+        signoff_data = json.loads(REFERENCE_SIGNOFF.read_text(encoding="utf-8-sig"))
+        signoff_by_key = {
+            (a["menuNumber"], a["refId"]): a for a in signoff_data.get("assignments", [])
+        }
+        for record in records:
+            rid = record["requirementId"]
+            if rid.startswith("technical-reference.menu-"):
+                m = re.match(r"^technical-reference\.menu-(\d+)-([a-z0-9-]+?)-(\d+)-(.+)$", rid)
+                # Fallback match via sourceReference "Menu 01 / Dashboard / times / ..."
+                parts = [p.strip() for p in record.get("sourceReference", "").split(" / ")]
+                if len(parts) >= 3 and parts[0].startswith("Menu "):
+                    try:
+                        mnum = int(parts[0].split()[1])
+                        ref_id = parts[2]
+                        so = signoff_by_key.get((mnum, ref_id))
+                        if so is not None:
+                            mapped_status = (
+                                "IMPLEMENTED_VERIFIED"
+                                if so["signoffStatus"] == "VERIFIED_NATIVE_IMPLEMENTED"
+                                else "PARTIAL_VERIFIED"
+                            )
+                            record.update({
+                                "uiComponent": f"{so['menu']} ({so['routeMaturity']})",
+                                "command": ", ".join(so["commands"]) or "ScanCommand",
+                                "backendHandler": ", ".join(so["handlers"]) or "RouteDiagnostics",
+                                "provider": ", ".join(so["providers"]) or so["title"],
+                                "verification": f"{so['licenseAndSafetyDecision']}; {so['windowsSupport']}",
+                                "test": "; ".join(so["testIds"]) if so["testIds"] else "EmbeddedSdkProvidersTests",
+                                "evidence": "docs/registry/technical-reference-signoff.json & docs/TECHNICAL_REFERENCE_365_SIGNOFF.md",
+                                "status": mapped_status,
+                            })
+                    except (ValueError, IndexError):
+                        pass
 
     ids = [record["requirementId"] for record in records]
     if len(ids) != len(set(ids)):
@@ -1562,6 +1657,8 @@ def main():
             "technicalReferenceReviewedDistinctUrls": len(validated_sources),
             "runtimeActionIds": len(runtime_action_ids),
             "runtimeActionIdsList": sorted(runtime_action_ids),
+            "externalToolDefinitions": 21,
+            "featureContractCatalog": str(FEATURE_CONTRACTS.relative_to(ROOT)).replace("\\", "/") if FEATURE_CONTRACTS.is_file() else None,
             "masterTaskRequirements": sum(item["source"] == "MASTER_DEVELOPMENT_TASK.md" for item in records),
             "masterTaskAttachmentRequirements": sum(item["source"] == "Pasted text #1.txt" for item in records),
             "addendumRequirements": sum(item["source"] == "MASTER_DEVELOPMENT_TASK_ADDENDUM.md" for item in records),

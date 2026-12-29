@@ -31,7 +31,7 @@ The route catalog is navigation/content metadata, not a feature/action inventory
 - Settings export/import uses versioned schema 1 and includes only theme, goal, detail level, language and sidebar preference. Imports validate values, show a diff and require confirmation before an atomic SQLite update; credentials, profiles, reports and rollback history are excluded. Reset requires confirmation and leaves Windows configuration and recovery history intact. Profile/rule editors, broader migrations and conflict resolution remain incomplete.
 - Mutations remain bound to registered `ActionInfo.Id` values and the central preview, backup, approval, apply, verification and rollback engine. No reference category or free-form prompt becomes an action.
 - Telemetry uses measured CPU, memory and aggregate network values; unavailable GPU sensor readings and readiness scores remain explicitly unavailable/unscored.
-- The NEXORAID palette supports dark/light and system high-contrast modes, compact/expanded sidebar, native scalable WPF layout, keyboard focus, and branding for HyperBoostX V3, NEXORAID, MR.4NONY and Unified Full Edition.
+- The NEXORAID palette supports dark/light and system high-contrast modes, compact/expanded sidebar, native scalable WPF layout, keyboard focus, and branding for HyperBoostX V3, NEXORAID, MR.4NONY and Complete Standalone Edition.
 
 The UI is **not fully localized**: the reference catalog and multiple native controls remain English, alongside existing Indonesian guidance. System tray, a supported external monitor, broad per-route bespoke interactions, and all 73 feature implementations are not complete. See `RELEASE_STATUS.md` for the full release blockers.
 

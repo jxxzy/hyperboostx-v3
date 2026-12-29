@@ -25,6 +25,7 @@ public sealed partial class ShellViewModel
     public ObservableCollection<BenchmarkEntry> BenchmarkHistory {get;}=[];
     public ObservableCollection<ResearchTrial> ResearchHistory {get;}=[];
     public ObservableCollection<PresentMonCapture.CaptureProcess> CaptureProcesses {get;}=[];
+    public ObservableCollection<PresentMonCapture.FrameCaptureSessionRecord> CaptureHistory {get;}=[];
     private PresentMonCapture.CaptureProcess? _selectedCaptureProcess;
     private PresentMonCapture.CaptureSession? _captureSession;
     public PresentMonCapture.CaptureProcess? SelectedCaptureProcess{get=>_selectedCaptureProcess;set{_selectedCaptureProcess=value;Notify();CommandManager.InvalidateRequerySuggested();}}
@@ -105,12 +106,17 @@ public sealed partial class ShellViewModel
             if(SelectedCaptureProcess is not {} target)throw new HbxException("Select a process before starting capture.");
             if(!Confirm($"Start live PresentMon capture for {target.Name} (PID {target.Pid})? Capture output is written to the managed evidence directory and stopped only by the Stop button.","Start live frame capture"))return;
             _captureSession=await PresentMonCapture.CaptureSession.StartAsync(target,Runtime.Journal.Root,token);
+            PresentMonCapture.RecordActiveSession(Runtime.Documents,new(_captureSession.SessionId,target.Name,target.Pid,_captureSession.StartedAt,null,"Running",_captureSession.CsvPath,"Live capture in progress"));
             CaptureStatus=$"Live capture running · {target.Name} PID {target.Pid} · session {_captureSession.SessionId}";Notify(nameof(CaptureStatus));
         }),()=>!Busy&&(IsFrameTime||IsBenchmark)&&SelectedCaptureProcess is not null&&_captureSession is null);
         StopFrameCaptureCommand=new Command(()=>Run(async token=>
         {
             if(_captureSession is not {} session)return;
             var report=await session.StopAsync(token);await session.DisposeAsync();_captureSession=null;Runtime.Journal.SaveReport(report);Show(report);
+            var avgFps=report.Facts.FirstOrDefault(f=>f.Name=="Average FPS")?.Value;
+            var statusFact=report.Facts.FirstOrDefault(f=>f.Name=="Capture status")?.Value;
+            PresentMonCapture.CompleteSession(Runtime.Documents,new(session.SessionId,session.TargetName,session.ProcessId,session.StartedAt,DateTimeOffset.UtcNow,avgFps is not null?"Completed":"Unavailable",session.CsvPath,avgFps is not null?$"Average FPS {avgFps}":(statusFact??"No valid frames")));
+            RefreshCaptureHistory();
             CaptureStatus=$"Capture stopped · {session.SessionId}";Notify(nameof(CaptureStatus));
         }),()=>!Busy&&_captureSession is not null);
         AddResearchTrialCommand=new Command(()=>Run(_=>{var trial=Runtime.Research.Add(ResearchExperiment,ResearchWorkload,ResearchVariant,ResearchMetric,ParseNumber(ResearchValue),ResearchUnit,ResearchNotes);RefreshResearch();Status=$"Research trial {trial.Variant} saved locally.";return Task.CompletedTask;}),()=>!Busy&&IsResearchMode);
@@ -183,7 +189,13 @@ public sealed partial class ShellViewModel
             Plans.Clear();try{foreach(var plan in PowerAction.Plans())Plans.Add(plan);}catch(Exception e){Status=e.Message;}
             RefreshGames();Notify(nameof(GamingSessionStatus));Notify(nameof(HasGamingSession));
         }
-        if(IsBenchmark)RefreshBenchmarks();
+        if(IsBenchmark)
+        {
+            RefreshBenchmarks();
+            if(_captureSession is null && PresentMonCapture.RecoverInterruptedSession(Runtime.Documents) is {} recovered)
+                CaptureStatus=$"Recovered interrupted capture session {recovered.SessionId}.";
+            RefreshCaptureHistory();
+        }
         if(IsResearchMode)RefreshResearch();
         if(IsNotifications){RefreshNotifications();RefreshActivityHistory();}
         Notify(nameof(IsAiCenter));Notify(nameof(IsNotifications));Notify(nameof(IsIntegration));
@@ -244,6 +256,11 @@ public sealed partial class ShellViewModel
     {
         var baselineId=BaselineBenchmark?.Id;BenchmarkHistory.Clear();foreach(var entry in Runtime.Benchmarks.History())BenchmarkHistory.Add(entry);
         SelectedBenchmark=BenchmarkHistory.FirstOrDefault(b=>b.Id==selectedId)??BenchmarkHistory.FirstOrDefault();BaselineBenchmark=BenchmarkHistory.FirstOrDefault(b=>b.Id==baselineId)??BenchmarkHistory.Skip(1).FirstOrDefault();
+    }
+    private void RefreshCaptureHistory()
+    {
+        CaptureHistory.Clear();
+        foreach(var rec in PresentMonCapture.ReadHistory(Runtime.Documents))CaptureHistory.Add(rec);
     }
     private void RefreshResearch(){ResearchHistory.Clear();foreach(var trial in Runtime.Research.History())ResearchHistory.Add(trial);CommandManager.InvalidateRequerySuggested();}
     private void ExportGameLibrary()

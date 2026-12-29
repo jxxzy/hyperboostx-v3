@@ -1,0 +1,214 @@
+using System.IO;
+using System.Reflection;
+using System.Runtime.ExceptionServices;
+using System.Threading;
+using HyperBoostX.App;
+using HyperBoostX.Core;
+using HyperBoostX.Windows;
+using Xunit;
+
+namespace HyperBoostX.Tests;
+
+public sealed class FeatureContractRegistryTests
+{
+    private static string TempDir()
+    {
+        var dir = Path.Combine(Path.GetTempPath(), "HyperBoostX-contract-tests", Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(dir);
+        return dir;
+    }
+
+    private static void CleanupDir(string dir)
+    {
+        Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
+        if (Directory.Exists(dir)) Directory.Delete(dir, true);
+    }
+
+    [Fact]
+    public void RegistryCoversAll444NavigationItemsWithConcreteProvidersCommandsHandlersAndValidActionIds()
+    {
+        var dir = TempDir();
+        try
+        {
+            var rt = new Runtime(dir);
+            var validActionIds = rt.Engine.Actions.Select(a => a.Id).ToHashSet(StringComparer.Ordinal);
+            Assert.Equal(37, validActionIds.Count);
+
+            var contracts = FeatureContractRegistry.All;
+            Assert.Equal(73, contracts.Count);
+            Assert.Equal(61, contracts.Count(c => c.Support == FeatureSupport.Implemented));
+            Assert.Equal(12, contracts.Count(c => c.Support == FeatureSupport.Limited));
+            Assert.Equal(0, contracts.Count(c => c.Support == FeatureSupport.Unsupported));
+
+            var allSubfeatures = contracts.SelectMany(c => c.Subfeatures).ToArray();
+            Assert.Equal(371, allSubfeatures.Length);
+            Assert.Equal(444, contracts.Count + allSubfeatures.Length);
+            Assert.Equal(allSubfeatures.Length, allSubfeatures.Select(s => s.Id).Distinct(StringComparer.Ordinal).Count());
+
+            var vmProperties = typeof(ShellViewModel)
+                .GetProperties(BindingFlags.Public | BindingFlags.Instance)
+                .Select(p => p.Name)
+                .ToHashSet(StringComparer.Ordinal);
+
+            var genericRenderOnly = new HashSet<string>(StringComparer.Ordinal)
+            {
+                "RenderTests.AllPagesRenderWithoutBindingErrors",
+                "ShellTests.EveryNavigationPageHasItsExpectedCommands"
+            };
+
+            foreach (var contract in contracts)
+            {
+                foreach (var sub in contract.Subfeatures)
+                {
+                    Assert.False(string.IsNullOrWhiteSpace(sub.Provider), $"Missing provider on {sub.Id}");
+                    Assert.False(string.IsNullOrWhiteSpace(sub.Command), $"Missing command on {sub.Id}");
+                    Assert.False(string.IsNullOrWhiteSpace(sub.Handler), $"Missing handler on {sub.Id}");
+                    Assert.False(string.IsNullOrWhiteSpace(sub.Verification), $"Missing verification on {sub.Id}");
+                    Assert.False(string.IsNullOrWhiteSpace(sub.Recovery), $"Missing recovery on {sub.Id}");
+                    Assert.False(string.IsNullOrWhiteSpace(sub.Evidence.EvidencePath), $"Missing evidence path on {sub.Id}");
+
+                    // Every listed command/property must exist on ShellViewModel
+                    var cmdParts = sub.Command.Split('/', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
+                    Assert.NotEmpty(cmdParts);
+                    foreach (var cmd in cmdParts)
+                        Assert.True(vmProperties.Contains(cmd), $"ShellViewModel property '{cmd}' referenced by {sub.Id} does not exist.");
+
+                    // Every non-null ActionId must be one of the 37 registered actions
+                    if (sub.ActionId is not null)
+                        Assert.True(validActionIds.Contains(sub.ActionId), $"ActionId '{sub.ActionId}' on {sub.Id} is not registered in Runtime.Engine.");
+
+                    // Implemented subfeatures must have real behavioral test IDs (not generic render-only)
+                    if (sub.Status == FeatureSupport.Implemented)
+                    {
+                        Assert.NotEmpty(sub.Evidence.TestIds);
+                        Assert.Contains(sub.Evidence.TestIds, t => !genericRenderOnly.Contains(t));
+                    }
+                }
+
+                if (contract.Support == FeatureSupport.Limited)
+                {
+                    Assert.NotEmpty(FeatureContractRegistry.GapsFor(contract.RouteName));
+                    Assert.All(contract.Subfeatures, s => Assert.NotEqual(FeatureSupport.Implemented, s.Status));
+                }
+            }
+        }
+        finally { CleanupDir(dir); }
+    }
+
+    [Fact]
+    public void ExportedFeatureContractsJsonMatchesLiveRegistry()
+    {
+        var repoRoot = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", ".."));
+        var jsonPath = Path.Combine(repoRoot, "docs", "registry", "feature-contracts.json");
+        var expected = FeatureContractRegistry.ExportJson().Replace("\r\n", "\n");
+        if (string.Equals(Environment.GetEnvironmentVariable("HBX_SYNC_CONTRACTS"), "1", StringComparison.Ordinal))
+            File.WriteAllText(jsonPath, expected, new System.Text.UTF8Encoding(false));
+        Assert.True(File.Exists(jsonPath), $"Expected canonical contract export at {jsonPath}");
+        var actual = File.ReadAllText(jsonPath).Replace("\r\n", "\n");
+        Assert.Equal(expected, actual);
+    }
+
+    [Fact]
+    public void AiAssistantOfflineAdvisorDiagnosesExplainsAndSuggestsOnlyRegisteredActions()
+    {
+        var dir = TempDir();
+        try
+        {
+            var rt = new Runtime(dir);
+            var validIds = rt.Engine.Actions.Select(a => a.Id).ToHashSet(StringComparer.Ordinal);
+            var report = new DiagnosticReport("Smart Scan", DateTimeOffset.UtcNow,
+            [
+                new("RAM", "14.2 / 16.0 GiB in use · 1.8 GiB available", "GlobalMemoryStatusEx", "Measured", "Available"),
+                new("Disable transparency", "1 (Enabled)", "HKCU Registry", "Direct", "Available")
+            ],
+            [
+                new("Disable transparency", "Enabled", "Optional visual preference", "Direct", "windows.visual.transparency.disable")
+            ]);
+
+            var advice = NvidiaProvider.Offline(report);
+            Assert.False(string.IsNullOrWhiteSpace(advice.Source));
+            Assert.False(string.IsNullOrWhiteSpace(advice.Explanation));
+            Assert.All(advice.ActionIds, id => Assert.Contains(id, validIds));
+            Assert.Contains("windows.visual.transparency.disable", advice.ActionIds);
+        }
+        finally { CleanupDir(dir); }
+    }
+
+    [Fact]
+    public void GameDiscoveryFindsLocalFiveMAndRobloxClientsSafely()
+    {
+        var dir = TempDir();
+        try
+        {
+            var fiveMDir = Path.Combine(dir, "FiveM");
+            Directory.CreateDirectory(fiveMDir);
+            File.WriteAllText(Path.Combine(fiveMDir, "FiveM.exe"), "stub");
+
+            var robloxDir = Path.Combine(dir, "Roblox", "Versions", "version-test123");
+            Directory.CreateDirectory(robloxDir);
+            File.WriteAllText(Path.Combine(robloxDir, "RobloxPlayerBeta.exe"), "stub");
+
+            var found = GameDiscovery.DiscoverLocalClients(dir);
+            Assert.Equal(2, found.Count);
+            Assert.Contains(found, g => g.Name == "FiveM" && g.Launcher == "FiveM" && g.Executable.EndsWith("FiveM.exe", StringComparison.OrdinalIgnoreCase));
+            Assert.Contains(found, g => g.Name == "Roblox" && g.Launcher == "Roblox" && g.Executable.EndsWith("RobloxPlayerBeta.exe", StringComparison.OrdinalIgnoreCase));
+        }
+        finally { CleanupDir(dir); }
+    }
+
+    [Fact]
+    public async Task ExistingImplementedProvidersProduceRealObservations()
+    {
+        var dir = TempDir();
+        try
+        {
+            var rt = new Runtime(dir);
+
+            var streaming = await RouteDiagnostics.ScanStreamingCenterAsync(CancellationToken.None);
+            Assert.Equal("Streaming Center", streaming.Center);
+            Assert.Contains(streaming.Facts, f => f.Name.Contains("OBS", StringComparison.OrdinalIgnoreCase));
+            Assert.Contains(streaming.Facts, f => f.Name.Contains("NVENC", StringComparison.OrdinalIgnoreCase));
+
+            var audio = await RouteDiagnostics.ScanAudioDjAsync(CancellationToken.None);
+            Assert.Equal("Audio & DJ Performance", audio.Center);
+            Assert.Contains(audio.Facts, f => f.Name.Contains("Audio privacy", StringComparison.OrdinalIgnoreCase));
+
+            var webcam = await RouteDiagnostics.ScanWebcamDiagnosticsAsync(CancellationToken.None);
+            Assert.Equal("Webcam Diagnostics", webcam.Center);
+            Assert.Contains(webcam.Facts, f => f.Name.Contains("Capture device safety", StringComparison.OrdinalIgnoreCase));
+
+            var battery = await RouteDiagnostics.ScanLaptopBatteryAsync(CancellationToken.None);
+            Assert.Equal("Laptop & Battery", battery.Center);
+            Assert.Contains(battery.Facts, f => f.Name.Contains("Power source", StringComparison.OrdinalIgnoreCase));
+
+            var memGuard = await RouteDiagnostics.ScanSmartMemoryGuardAsync(CancellationToken.None);
+            Assert.Equal("Smart Memory Guard", memGuard.Center);
+            Assert.Contains(memGuard.Facts, f => f.Name == "Commit charge");
+
+            var cpuOpt = await RouteDiagnostics.ScanCpuOptimizationAsync(CancellationToken.None);
+            Assert.Equal("CPU Optimization", cpuOpt.Center);
+            Assert.Contains(cpuOpt.Facts, f => f.Name == "Eligible non-protected processes");
+
+            var privacy = await RouteDiagnostics.ScanPrivacyCenterAsync(CancellationToken.None);
+            Assert.Equal("Privacy Center", privacy.Center);
+            Assert.Contains(privacy.Facts, f => f.Name == "Local-first privacy boundary");
+
+            var gameBoost = await RouteDiagnostics.ScanGameBoostEngineAsync(rt, CancellationToken.None);
+            Assert.Equal("Game Boost Engine", gameBoost.Center);
+            Assert.Contains(gameBoost.Facts, f => f.Name == "Active gaming session");
+
+            var gpuAdv = await AdvancedDiagnostics.ScanGpuWorkloadAdvisoryAsync(CancellationToken.None);
+            Assert.Equal("GPU AI Assistant", gpuAdv.Center);
+            Assert.NotEmpty(gpuAdv.Facts);
+
+            var drv = await AdvancedDiagnostics.ScanDriverHealthAsync(CancellationToken.None);
+            Assert.Equal("Driver Health", drv.Center);
+            Assert.Contains(drv.Facts, f => f.Name == "Driver health summary");
+
+            var dev = await AdvancedDiagnostics.ScanDeviceManagerAsync(CancellationToken.None);
+            Assert.Equal("Device Manager", dev.Center);
+            Assert.Contains(dev.Facts, f => f.Name == "PnP device summary");
+        }
+        finally { CleanupDir(dir); }
+    }
+}

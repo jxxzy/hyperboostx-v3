@@ -1,0 +1,148 @@
+name: Windows CI Build, Test & Security Audit
+
+on:
+  push:
+    branches: [ main, "codex/**" ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-windows-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-test-audit:
+    name: Build, Test, NuGet Audit, Secret Scan & SBOM
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 10 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Restore dependencies
+        shell: pwsh
+        run: dotnet restore HyperBoostX.sln
+
+      - name: Build Release (0 warnings / 0 errors)
+        shell: pwsh
+        run: dotnet build HyperBoostX.sln -c Release --no-restore --nologo
+
+      - name: Run Automated Test Suite
+        shell: pwsh
+        run: dotnet test HyperBoostX.sln -c Release --no-build --nologo --logger "trx;LogFileName=ci-tests.trx" --results-directory artifacts/test-results
+
+      - name: NuGet Vulnerability Audit
+        shell: pwsh
+        run: |
+          $output = & dotnet list HyperBoostX.sln package --vulnerable --include-transitive 2>&1
+          $output | ForEach-Object { Write-Output $_ }
+          if ($LASTEXITCODE -ne 0) { throw "NuGet vulnerability audit failed." }
+          $vulns = @($output | Where-Object { $_ -match '^\s*>\s+\S' })
+          if ($vulns.Count -gt 0) {
+            throw "Vulnerable NuGet packages detected ($($vulns.Count))."
+          }
+
+      - name: Bounded Secret Scan (tracked source, scripts, docs)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $patterns = @(
+            '-----BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY-----',
+            'ghp_[A-Za-z0-9]{30,}',
+            'github_pat_[A-Za-z0-9_]{30,}',
+            'AKIA[0-9A-Z]{16}',
+            'https://discord\.com/api/webhooks/[0-9]+/[A-Za-z0-9_-]{20,}',
+            'nvapi-[A-Za-z0-9_-]{32,}'
+          )
+          $files = & git ls-files src scripts docs .github README.md RELEASE_STATUS.md DEVELOPMENT_PROGRESS.md
+          $hits = @()
+          foreach ($f in $files) {
+            if (!(Test-Path -LiteralPath $f)) { continue }
+            $content = Get-Content -LiteralPath $f -Raw -ErrorAction SilentlyContinue
+            if ([string]::IsNullOrEmpty($content)) { continue }
+            foreach ($p in $patterns) {
+              if ($content -match $p) { $hits += "$f matched $p" }
+            }
+          }
+          if ($hits.Count -gt 0) {
+            $hits | ForEach-Object { Write-Error $_ }
+            throw "Potential hardcoded secret detected."
+          }
+          Write-Output "Secret scan clean across $($files.Count) tracked files."
+
+      - name: Generate CycloneDX 1.5 SBOM
+        shell: pwsh
+        run: python scripts/generate_sbom.py
+
+      - name: Evaluate Canonical Stable Gate (honest audit)
+        shell: pwsh
+        run: |
+          $out = & python scripts/validate_stable_gate.py 2>&1
+          $exit = $LASTEXITCODE
+          $summary = @(
+            "### Canonical Stable Gate Status",
+            "",
+            "- **Exit code**: ``$exit`` ($(if ($exit -eq 0) { 'PASS' } else { 'CLOSED / DEVELOPMENT INCOMPLETE (expected)' }))",
+            '```text',
+            (($out | Select-Object -First 20) -join "`n"),
+            '```'
+          ) -join "`n"
+          $summary | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
+          $out | Select-Object -First 10 | ForEach-Object { Write-Output $_ }
+
+      - name: Upload Test Results & SBOM
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ci-test-results-and-sbom
+          path: |
+            artifacts/test-results/
+            dist/SBOM.cdx.json
+
+  ui-smoke:
+    name: Published Windows UI Automation Smoke (73 routes)
+    needs: build-test-audit
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 10 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Publish App and Worker (self-contained win-x64)
+        shell: pwsh
+        run: |
+          $pub = Join-Path $PWD "artifacts\ci-publish\win-x64"
+          dotnet publish src/HyperBoostX.App/HyperBoostX.App.csproj -c Release -r win-x64 --self-contained true -p:DebugType=None -p:DebugSymbols=false -o $pub
+          dotnet publish src/HyperBoostX.Worker/HyperBoostX.Worker.csproj -c Release -r win-x64 --self-contained true -p:DebugType=None -p:DebugSymbols=false -o $pub
+
+      - name: Run 73-Route UI Smoke
+        shell: pwsh
+        run: |
+          $exe = Join-Path $PWD "artifacts\ci-publish\win-x64\HyperBoostX.exe"
+          $data = Join-Path $PWD "artifacts\ci-ui-smoke-data"
+          $out = Join-Path $PWD "artifacts\ci-ui-smoke-evidence"
+          powershell -NoProfile -ExecutionPolicy Bypass -File scripts/ui-smoke.ps1 -Executable $exe -DataDirectory $data -OutputDirectory $out
+
+      - name: Upload UI Smoke Evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ci-ui-smoke-evidence
+          path: artifacts/ci-ui-smoke-evidence/

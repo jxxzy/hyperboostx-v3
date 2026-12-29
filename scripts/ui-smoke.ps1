@@ -243,14 +243,20 @@ foreach($route in $routes){
  }
  $results += [pscustomobject]@{Page=$page;Selected=$selected}
  if(!$selected){throw "Navigation failed: $page"}
- Start-Sleep -Milliseconds 80
  $titleCondition=New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::AutomationIdProperty,'CurrentPageTitle')
- $pageTitle=$window.FindFirst([System.Windows.Automation.TreeScope]::Descendants,$titleCondition)
+ $pageTitle=$null
+ $titleDeadline=[DateTime]::UtcNow.AddSeconds(5)
+ while([DateTime]::UtcNow -lt $titleDeadline){
+  $pageTitle=$window.FindFirst([System.Windows.Automation.TreeScope]::Descendants,$titleCondition)
+  if($pageTitle -and $pageTitle.Current.Name -eq $page){break}
+  Start-Sleep -Milliseconds 80
+ }
  if(!$pageTitle -or $pageTitle.Current.Name -ne $page){throw "Route selection did not load the expected page: $page"}
  if($page -eq 'Activity & Notifications'){
   $gridCondition=New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::AutomationIdProperty,'ActivityHistoryGrid')
   if(!$window.FindFirst([System.Windows.Automation.TreeScope]::Descendants,$gridCondition)){throw 'Action activity grid is unavailable.'}
   Set-ValueById 'NotificationSearch' 'HBX-TEST'
+  Invoke-ControlById 'ClearNotificationFiltersButton'
   Invoke-ControlById 'RefreshActivityButton'
   $restartCondition=New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::AutomationIdProperty,'PendingRestartSummary')
   $restart=$window.FindFirst([System.Windows.Automation.TreeScope]::Descendants,$restartCondition)
@@ -456,9 +462,14 @@ foreach($route in $routes){
  if($page -eq 'Settings'){
   foreach($id in @('ExportSettingsButton','ImportSettingsButton','ResetSettingsButton')){
    $controlCondition=New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::AutomationIdProperty,$id)
-   $control=$window.FindFirst([System.Windows.Automation.TreeScope]::Descendants,$controlCondition)
-   $invoke=$null
-   if(!$control -or !$control.Current.IsEnabled -or !$control.TryGetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern,[ref]$invoke)){throw "Settings workflow control is unavailable: $id"}
+   $btnDeadline=[DateTime]::UtcNow.AddSeconds(20)
+   $control=$null;$invoke=$null
+   while([DateTime]::UtcNow -lt $btnDeadline){
+    $control=$window.FindFirst([System.Windows.Automation.TreeScope]::Descendants,$controlCondition)
+    if($control -and $control.Current.IsEnabled -and $control.TryGetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern,[ref]$invoke)){break}
+    Start-Sleep -Milliseconds 100
+   }
+   if(!$control -or !$control.Current.IsEnabled -or !$invoke){throw "Settings workflow control is unavailable: $id"}
   }
   $settingsFile=Join-Path $OutputDirectory 'settings-roundtrip.json'
   if(Test-Path -LiteralPath $settingsFile){Remove-Item -LiteralPath $settingsFile -Force}
@@ -596,8 +607,15 @@ if(!$other.WaitForExit(10000)){throw 'Isolated independent-instance test process
 if($p.HasExited){throw 'Closing the distinct-data instance also terminated the original application.'}
 $settingsFlowEvidence.distinctDataDirectoryRunsSeparateInstance=$true
 $settingsFlowEvidence | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath (Join-Path $OutputDirectory 'settings-workflow.json') -Encoding UTF8
+$idleDeadline=[DateTime]::UtcNow.AddSeconds(20)
+$searchIdleCondition=New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::AutomationIdProperty,'NavigationSearch')
+while([DateTime]::UtcNow -lt $idleDeadline){
+ $navSearch=$window.FindFirst([System.Windows.Automation.TreeScope]::Descendants,$searchIdleCondition)
+ if($navSearch -and $navSearch.Current.IsEnabled){break}
+ Start-Sleep -Milliseconds 200
+}
 $window.GetCurrentPattern([System.Windows.Automation.WindowPattern]::Pattern).Close()
-if(!$p.WaitForExit(10000)){throw 'Restarted application did not exit cleanly.'}
+if(!$p.WaitForExit(15000)){throw 'Restarted application did not exit cleanly.'}
 Write-Output 'Settings workflows passed: export/privacy, import cancel/approval, reset decline/approval, persistence after restart.'
 Write-Output 'Single-instance workflows passed: duplicate launch activated existing window; distinct data directory launched separately and was stopped by test cleanup.'
 Write-Output ('UI smoke passed: '+$results.Count+' reference routes; exit code '+$p.ExitCode)

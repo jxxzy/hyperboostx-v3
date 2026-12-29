@@ -35,11 +35,13 @@ public sealed record ExternalToolObservation(
     string PrivacyNotice = "",
     string FallbackNativeFeature = "",
     IReadOnlyList<string>? MenuGroups = null,
-    bool Removed = false)
+    bool Removed = false,
+    string IntegrationStatus = "")
 {
     public string CapabilitiesDisplay => string.Join(", ", Capabilities);
     public string SupportedFormatsDisplay => SupportedFormats.Count == 0 ? "Handoff only" : string.Join(", ", SupportedFormats);
     public string MenuGroupsDisplay => MenuGroups is { Count: > 0 } ? string.Join(", ", MenuGroups) : "General";
+    public string EffectiveIntegrationStatus => string.IsNullOrWhiteSpace(IntegrationStatus) ? Status : IntegrationStatus;
 }
 
 public sealed record ExternalEvidenceRecord(
@@ -74,7 +76,13 @@ public static class ExternalToolPolicy
     public static readonly TimeSpan DefaultDetectionTimeout = TimeSpan.FromSeconds(15);
 
     private static readonly string[] AllowedExtensions = [".csv", ".json", ".txt", ".log", ".etl", ".html", ".xml", ".hml"];
-    private static readonly string[] AllowedStatuses = ["Detected", "Missing", "Unsupported", "License Required"];
+    private static readonly string[] AllowedStatuses =
+    [
+        "Detected", "DetectedButNoAdapter", "DetectedButLicenseRequired",
+        "ImportedEvidenceOnly", "LiveProviderReady", "HandoffOnly",
+        "Missing", "Unsupported", "License Required",
+        "PublisherMismatch", "Unsigned", "InvalidEvidence"
+    ];
 
     public static bool IsValidStatus(string status) => AllowedStatuses.Contains(status, StringComparer.Ordinal);
     public static bool IsAllowedEvidenceExtension(string extension) => AllowedExtensions.Contains(extension, StringComparer.OrdinalIgnoreCase);
@@ -269,11 +277,11 @@ public static class ExternalToolRegistry
             ["Taskmgr.exe"],
             "Windows component",
             ["process cross-check", "performance cross-check"],
-            [],
+            ["CSV", "TXT"],
             "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/taskmgr",
             false,
             ["Process"],
-            "Official Windows component handoff only; launched only with explicit user consent.",
+            "Official Windows component handoff and read-only process snapshot import; launched only with explicit user consent.",
             "Native Process & Task Manager and Dashboard live telemetry",
             ["Microsoft"]),
 
@@ -380,6 +388,25 @@ public static class ExternalToolRegistry
 
     public static IReadOnlyList<ExternalToolDefinition> ForMenuGroup(string group) =>
         Definitions.Where(definition => definition.MenuGroups.Contains(group, StringComparer.OrdinalIgnoreCase)).ToArray();
+
+    public static IReadOnlyList<IntegrationContract> IntegrationContracts() =>
+        Definitions.Select(def =>
+        {
+            var (coverage, adapterType) = ExternalToolAdapterRegistry.CoverageFor(def.ToolId, def.LicenseStatus);
+            return new IntegrationContract(
+                def.ToolId,
+                def.Name,
+                def.Publisher,
+                def.LicenseStatus,
+                coverage,
+                adapterType,
+                def.FallbackNativeFeature,
+                def.SupportedFormats,
+                def.MenuGroups,
+                def.OfficialUrl,
+                def.MayBundle,
+                def.PrivacyNotice);
+        }).ToArray();
 }
 
 public sealed class ExternalToolConfigStore(DocumentStore store)
@@ -398,6 +425,11 @@ public sealed class ExternalToolConfigStore(DocumentStore store)
 
     public IReadOnlyList<ExternalEvidenceRecord> ImportedHistory() =>
         Load().ImportedHistory.AsEnumerable().Reverse().ToArray();
+
+    public bool HasDuplicateImport(string toolId, string sha256) =>
+        Load().ImportedHistory.Any(r =>
+            string.Equals(r.ToolId, toolId, StringComparison.OrdinalIgnoreCase) &&
+            string.Equals(r.Sha256, sha256, StringComparison.OrdinalIgnoreCase));
 
     public void RemoveIntegration(string toolId)
     {
