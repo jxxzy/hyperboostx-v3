@@ -161,3 +161,7 @@ Verification on the working branch:
 ### Repair probe continuation — 2026-12-29
 
 The working branch now includes typed, allowlisted SFC `/verifyonly` and DISM `/RestoreHealth` probes. Non-elevated execution reports `PermissionRequired`; `/RestoreHealth` requires explicit UI consent and still does not auto-elevate. Verification: solution build **0 warnings / 0 errors**, focused repair/localization checks **2/2**, full suite **257/257** using the built binaries. Repair and Windows Update remain Limited pending disposable-VM elevation, exit-code, cancellation, CBS correlation, and recovery evidence.
+
+### FPS capability probe — 2026-12-29
+
+The branch now detects a real PresentMon executable and records version/provenance or an explicit `Unavailable` observation. CSV analysis remains the only fallback; no synthetic FPS is produced. Build passed with 0 warnings/errors and the full suite passed **258/258**. Live process-bound capture and UI automation remain open, so `FPS & Frame Time` stays Limited.

@@ -13,6 +13,7 @@ public sealed partial class ShellViewModel
     public bool IsGameLibrary=>SurfaceTitle=="Game Library";
     public bool IsBenchmark=>SurfaceTitle=="Benchmark Lab";
     public bool IsStutterAnalyzer=>Title=="Stutter Analyzer";
+    public bool IsFrameTime=>Title=="FPS & Frame Time"||IsStutterAnalyzer;
     public bool IsResearchMode=>Title=="Research Mode";
     public bool IsCleanup=>SurfaceTitle=="Cleanup";
     public ObservableCollection<CleanupCandidate> CleanupItems {get;}=[];
@@ -64,6 +65,7 @@ public sealed partial class ShellViewModel
     public ICommand CpuBenchmarkCommand{get;private set;}=null!;
     public ICommand StorageBenchmarkCommand{get;private set;}=null!;
     public ICommand ImportFrametimeCommand{get;private set;}=null!;
+    public ICommand InspectFrameCaptureCommand{get;private set;}=null!;
     public ICommand AddResearchTrialCommand{get;private set;}=null!;
     public ICommand AnalyzeResearchCommand{get;private set;}=null!;
     public ICommand ImportResearchDatasetCommand{get;private set;}=null!;
@@ -79,6 +81,12 @@ public sealed partial class ShellViewModel
             if(dialog.ShowDialog()==true){var info=new FileInfo(dialog.FileName);if(info.Length>64L*1024*1024)throw new HbxException("Frametime CSV maximum size is 64 MiB.");var report=FrameTimeAnalysis.AnalyzeCsv(File.ReadAllText(dialog.FileName),Path.GetFileName(dialog.FileName));Runtime.Journal.SaveReport(report);Show(report);Status="Frametime capture analyzed and stored in Reports.";}
             return Task.CompletedTask;
         }),()=>!Busy&&IsStutterAnalyzer);
+        InspectFrameCaptureCommand=new Command(()=>Run(_=>
+        {
+            var report=PresentMonCapture.Inspect();Runtime.Journal.SaveReport(report);Show(report);
+            Status=report.Facts.FirstOrDefault(f=>f.Name=="Live capture provider")?.Value??"PresentMon availability inspected.";
+            return Task.CompletedTask;
+        }),()=>!Busy&&IsFrameTime);
         AddResearchTrialCommand=new Command(()=>Run(_=>{var trial=Runtime.Research.Add(ResearchExperiment,ResearchWorkload,ResearchVariant,ResearchMetric,ParseNumber(ResearchValue),ResearchUnit,ResearchNotes);RefreshResearch();Status=$"Research trial {trial.Variant} saved locally.";return Task.CompletedTask;}),()=>!Busy&&IsResearchMode);
         AnalyzeResearchCommand=new Command(()=>Run(_=>{var report=Runtime.Research.Report(ResearchExperiment);Runtime.Journal.SaveReport(report);Show(report);Status="A/B/C/D experiment summary calculated from recorded trials.";return Task.CompletedTask;}),()=>!Busy&&IsResearchMode&&ResearchHistory.Any(t=>string.Equals(t.Experiment,ResearchExperiment,StringComparison.OrdinalIgnoreCase)));
         ImportResearchDatasetCommand=new Command(()=>Run(_=>

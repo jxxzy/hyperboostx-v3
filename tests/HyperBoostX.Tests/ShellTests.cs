@@ -44,7 +44,11 @@ public sealed class ShellTests
     });
     [Fact]public void StutterAnalyzerIsImplementedWithARealFrametimeImportCommand()=>Run(vm=>
     {
-        vm.Navigate("Stutter Analyzer");Assert.Equal(RouteSupport.Implemented,vm.RouteBinding.Support);Assert.True(vm.IsBenchmark);Assert.True(vm.IsStutterAnalyzer);Assert.True(vm.ImportFrametimeCommand.CanExecute(null));
+        vm.Navigate("Stutter Analyzer");Assert.Equal(RouteSupport.Implemented,vm.RouteBinding.Support);Assert.True(vm.IsBenchmark);Assert.True(vm.IsStutterAnalyzer);Assert.True(vm.ImportFrametimeCommand.CanExecute(null));Assert.True(vm.InspectFrameCaptureCommand.CanExecute(null));
+    });
+    [Fact]public void FpsRouteKeepsLiveCaptureUnavailableExplicitWhenPresentMonIsMissing()=>Run(vm=>
+    {
+        vm.Navigate("FPS & Frame Time");Assert.Equal(RouteSupport.Limited,vm.RouteBinding.Support);Assert.True(vm.IsFrameTime);Assert.True(vm.InspectFrameCaptureCommand.CanExecute(null));
     });
     [Fact]public void ResearchModeIsImplementedWithPersistedTrialCommands()=>Run(vm=>
     {
