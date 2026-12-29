@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 250" role="img" aria-labelledby="title desc">
+  <title id="title">HyperBoostX V3 safety pipeline</title>
+  <desc id="desc">Animated five-step flow from measurement to recovery.</desc>
+  <defs>
+    <linearGradient id="line" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#0fe4ff"/>
+      <stop offset=".5" stop-color="#70f4ff"/>
+      <stop offset="1" stop-color="#ff7114"/>
+    </linearGradient>
+    <filter id="glow" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="4" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect x="10" y="10" width="1380" height="230" rx="26" fill="#091522" stroke="#294257" stroke-width="2"/>
+  <path d="M125 108H1275" stroke="#1d3b50" stroke-width="8" stroke-linecap="round"/>
+  <path d="M125 108H1275" stroke="url(#line)" stroke-width="4" stroke-linecap="round" stroke-dasharray="12 24" filter="url(#glow)">
+    <animate attributeName="stroke-dashoffset" from="0" to="-72" dur="2s" repeatCount="indefinite"/>
+  </path>
+  <g font-family="Segoe UI, Arial, sans-serif" text-anchor="middle">
+    <g transform="translate(125 108)">
+      <circle r="35" fill="#0d2738" stroke="#0fe4ff" stroke-width="4"><animate attributeName="r" values="32;39;32" dur="2.4s" repeatCount="indefinite"/></circle>
+      <text y="7" fill="#f7fbff" font-size="19" font-weight="800">01</text>
+      <text y="-60" fill="#f7fbff" font-size="17" font-weight="800">MEASURE</text>
+      <text y="72" fill="#7fa4b8" font-size="13">read state</text>
+    </g>
+    <g transform="translate(412 108)">
+      <circle r="35" fill="#162638" stroke="#70f4ff" stroke-width="4"><animate attributeName="r" values="32;39;32" dur="2.4s" begin=".4s" repeatCount="indefinite"/></circle>
+      <text y="7" fill="#f7fbff" font-size="19" font-weight="800">02</text>
+      <text y="-60" fill="#f7fbff" font-size="17" font-weight="800">PREVIEW</text>
+      <text y="72" fill="#7fa4b8" font-size="13">show exact change</text>
+    </g>
+    <g transform="translate(700 108)">
+      <circle r="35" fill="#30251c" stroke="#ffb347" stroke-width="4"><animate attributeName="r" values="32;39;32" dur="2.4s" begin=".8s" repeatCount="indefinite"/></circle>
+      <text y="7" fill="#f7fbff" font-size="19" font-weight="800">03</text>
+      <text y="-60" fill="#f7fbff" font-size="17" font-weight="800">APPLY</text>
+      <text y="72" fill="#c5a873" font-size="13">explicit consent</text>
+    </g>
+    <g transform="translate(988 108)">
+      <circle r="35" fill="#172a2c" stroke="#2dffb2" stroke-width="4"><animate attributeName="r" values="32;39;32" dur="2.4s" begin="1.2s" repeatCount="indefinite"/></circle>
+      <text y="7" fill="#f7fbff" font-size="19" font-weight="800">04</text>
+      <text y="-60" fill="#f7fbff" font-size="17" font-weight="800">VERIFY</text>
+      <text y="72" fill="#83cdbd" font-size="13">read back result</text>
+    </g>
+    <g transform="translate(1275 108)">
+      <circle r="35" fill="#291b28" stroke="#ff7114" stroke-width="4"><animate attributeName="r" values="32;39;32" dur="2.4s" begin="1.6s" repeatCount="indefinite"/></circle>
+      <text y="7" fill="#f7fbff" font-size="19" font-weight="800">05</text>
+      <text y="-60" fill="#f7fbff" font-size="17" font-weight="800">RECOVER</text>
+      <text y="72" fill="#ff9b55" font-size="13">rollback when supported</text>
+    </g>
+  </g>
+</svg>
