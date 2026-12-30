@@ -62,7 +62,7 @@ All product features remain free. There are no Free/Pro/VIP tiers, paywalls, fab
 | Area | Current evidence |
 |---|---|
 | Product | HyperBoostX V3 — Complete Standalone Edition |
-| Latest source update | **main @ `f9a4fd4379095248145f2b6ce59a2cfa18fbb062`** — script-backend hardening, zero-rollback closure, static-risk fixes, and 16-gate release verification |
+| Latest source update | **main @ `c8ba8d3`** — 70 ActionIds, 42/42 live UI action smoke, 61/61 script-to-UI mapping, 62/62 Limited closure, hardened ACL/junction/publisher checks, and 21-gate release verification |
 | Target | Windows 10/11 x64 |
 | Runtime | .NET 10, <code>net10.0-windows</code>, SDK <code>10.0.405</code> |
 | Functional gate | **PASS — 21/21 strict automated checks** (`PROD-CONTRACTS`, `PROD-ACTION-COVERAGE`, `PROD-SYNC`, `PROD-SCRIPT-BACKEND`, `PROD-SCRIPT-SECURITY`, `PROD-SCRIPT-ROLLBACK`, `PROD-40-ROUTE-ACTION-SMOKE`, `PROD-SCRIPT-UI-MAPPING`, `PROD-NO-UNUSED-SCRIPTS`, `PROD-LIMITED-SUBFEATURE-CLOSURE`, `PROD-ROLLBACK-COVERAGE`, `PROD-UI-ACTION-FLOW`, `PROD-LOCALIZATION-PARITY`, `PROD-LIGHTWEIGHT-PERFORMANCE`, `PROD-NO-PLACEHOLDER-COMMANDS`, `PROD-SECURITY`, `PROD-ICONS`, `PROD-LICENSES`, `PROD-SBOM`, `PROD-PACKAGE`, `PROD-BLOCKERS`) |
@@ -288,6 +288,7 @@ hbx reports | games | games-discover | profiles | gaming-session
 hbx gaming-restore --yes | cleanup-scan | history | self-check | backup
 hbx verify <change-id>
 hbx verify-signed --require-signed
+hbx script list | verify | run
 hbx rollback <change-id> --yes
 hbx rollback-session <session-id> --yes
 hbx report <output.json>
