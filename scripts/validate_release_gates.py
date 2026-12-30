@@ -295,7 +295,7 @@ def check_lightweight_perf():
     if not LIGHTWEIGHT_PERF.is_file():
         return False, "docs/evidence/lightweight-performance.json missing (run scripts/measure-lightweight-perf.ps1)"
     d = json.loads(LIGHTWEIGHT_PERF.read_text(encoding="utf-8-sig"))
-    ok = d.get("startupWindowReadyMs", 99999) < 15000 and d.get("defaultLivePollingEnabled") is False and d.get("activeBackgroundTimerCountIdle", 1) == 0
+    ok = d.get("startupWindowReadyMs", 99999) < 3000 and d.get("defaultLivePollingEnabled") is False and d.get("activeBackgroundTimerCountIdle", 1) == 0
     return ok, f"startup={d.get('startupWindowReadyMs')}ms, idleWS={d.get('idleWorkingSetMiB')}MiB, idleCPU={d.get('idleCpuPercent')}%, idleTimers={d.get('activeBackgroundTimerCountIdle')}, cycled={d.get('primaryRoutesCycled')} primary routes"
 
 

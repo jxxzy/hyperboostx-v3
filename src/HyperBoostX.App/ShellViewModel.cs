@@ -499,6 +499,7 @@ public sealed partial class ShellViewModel:INotifyPropertyChanged
         if(IsRestore)RefreshHistory();
         if(IsReports){Reports.Clear();foreach(var report in Runtime.Journal.Reports())Reports.Add(report);if(Reports.FirstOrDefault() is {} latest)SelectedReport=latest;else{_report=null;Notify(nameof(SelectedReport));}}
         if(IsTestCenter)RefreshTestHistory();
+        if(IsSmartMemoryGuard)RefreshMemoryAlerts();
         if(surface=="Knowledge Base")LoadKnowledge();
         if(surface=="Repair")
         {

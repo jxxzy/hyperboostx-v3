@@ -58,7 +58,6 @@ public sealed partial class ShellViewModel
     {
         if (int.TryParse(Runtime.Journal.GetSetting("memory-guard-cooldown", "5"), out var cd))
             _memoryGuardCooldownMinutes = Math.Clamp(cd, 1, 60);
-        RefreshMemoryAlerts();
         ScanHighMemoryProcessesCommand = new Command(() => Run(async token =>
         {
             var report = await Task.Run(() => StorageAndCreatorDiagnostics.ScanHighMemoryProcesses(token), token);

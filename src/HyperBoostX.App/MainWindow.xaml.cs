@@ -17,19 +17,12 @@ public sealed class InverseBoolConverter:IValueConverter
 public partial class MainWindow:Window
 {
     private readonly ShellViewModel _vm;
-    private readonly WinForms.ContextMenuStrip _trayMenu=new();
-    private readonly Drawing.Icon _trayImage;
-    private readonly WinForms.NotifyIcon _trayIcon;
+    private WinForms.ContextMenuStrip? _trayMenu;
+    private Drawing.Icon? _trayImage;
+    private WinForms.NotifyIcon? _trayIcon;
     public MainWindow(ShellViewModel vm,bool initializeOnLoad=true)
     {
         _vm=vm;InitializeComponent();DataContext=vm;
-        _trayImage=Drawing.Icon.ExtractAssociatedIcon(Environment.ProcessPath??throw new InvalidOperationException("The application executable path is unavailable."))
-            ??throw new InvalidOperationException("The application icon could not be loaded for the system tray.");
-        _trayMenu.Items.Add(vm.Localization["TrayShow"],null,(_,_)=>RestoreFromTray());
-        _trayMenu.Items.Add(new WinForms.ToolStripSeparator());
-        _trayMenu.Items.Add(vm.Localization["TrayExit"],null,(_,_)=>Close());
-        _trayIcon=new WinForms.NotifyIcon{Icon=_trayImage,Text="HyperBoostX V3",ContextMenuStrip=_trayMenu,Visible=true};
-        _trayIcon.DoubleClick+=(_,_)=>RestoreFromTray();
         vm.Localization.PropertyChanged+=RefreshTrayLabels;
         try
         {
@@ -42,8 +35,8 @@ public partial class MainWindow:Window
                 {WindowStartupLocation=WindowStartupLocation.Manual;Left=saved.Left;Top=saved.Top;Width=saved.Width;Height=saved.Height;if(saved.Maximized)WindowState=WindowState.Maximized;}
             }
         }catch(Exception e)when(e is System.Text.Json.JsonException or ArgumentException){}
-        if(initializeOnLoad)Loaded+=(_,_)=>{vm.Initialize();vm.StartTelemetry();};
-        Closed+=(_,_)=>{vm.StopTelemetry();vm.Localization.PropertyChanged-=RefreshTrayLabels;_trayIcon.Visible=false;_trayIcon.Dispose();_trayMenu.Dispose();_trayImage.Dispose();};
+        if(initializeOnLoad)Loaded+=(_,_)=>{EnsureTrayInitialized();vm.Initialize();vm.StartTelemetry();};
+        Closed+=(_,_)=>{vm.StopTelemetry();vm.Localization.PropertyChanged-=RefreshTrayLabels;if(_trayIcon is not null){_trayIcon.Visible=false;_trayIcon.Dispose();_trayIcon=null;}_trayMenu?.Dispose();_trayMenu=null;_trayImage?.Dispose();_trayImage=null;};
         PreviewKeyDown+=(_,e)=>
         {
             if(e.Key==Key.K&&Keyboard.Modifiers.HasFlag(ModifierKeys.Control)){SearchBox.Focus();SearchBox.SelectAll();e.Handled=true;}
@@ -61,6 +54,18 @@ public partial class MainWindow:Window
             catch(Exception){/* Closing must remain available if settings storage fails. */}
         };
     }
+    private void EnsureTrayInitialized()
+    {
+        if(_trayIcon is not null)return;
+        _trayImage=Drawing.Icon.ExtractAssociatedIcon(Environment.ProcessPath??throw new InvalidOperationException("The application executable path is unavailable."))
+            ??throw new InvalidOperationException("The application icon could not be loaded for the system tray.");
+        _trayMenu=new WinForms.ContextMenuStrip();
+        _trayMenu.Items.Add(_vm.Localization["TrayShow"],null,(_,_)=>RestoreFromTray());
+        _trayMenu.Items.Add(new WinForms.ToolStripSeparator());
+        _trayMenu.Items.Add(_vm.Localization["TrayExit"],null,(_,_)=>Close());
+        _trayIcon=new WinForms.NotifyIcon{Icon=_trayImage,Text="HyperBoostX V3",ContextMenuStrip=_trayMenu,Visible=true};
+        _trayIcon.DoubleClick+=(_,_)=>RestoreFromTray();
+    }
     private void RestoreFromTray()
     {
         if(WindowState==WindowState.Minimized)WindowState=WindowState.Normal;
@@ -68,7 +73,7 @@ public partial class MainWindow:Window
     }
     private void RefreshTrayLabels(object? sender,PropertyChangedEventArgs e)
     {
-        if(e.PropertyName is not ("Language" or "Item[]"))return;
+        if(e.PropertyName is not ("Language" or "Item[]")||_trayMenu is null||_trayMenu.Items.Count<3)return;
         _trayMenu.Items[0].Text=_vm.Localization["TrayShow"];
         _trayMenu.Items[2].Text=_vm.Localization["TrayExit"];
     }

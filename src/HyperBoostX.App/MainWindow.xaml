@@ -10,6 +10,602 @@
   <DataTemplate x:Key="CompactGroupHeader">
    <TextBlock Text="· · ·" HorizontalAlignment="Center" Foreground="{DynamicResource MutedBrush}" FontSize="10" Margin="0,6"/>
   </DataTemplate>
+  <DataTemplate x:Key="LazyPanel_IsIntegration_04">
+     <local:IntegrationsPanel/>
+  </DataTemplate>
+  <DataTemplate x:Key="LazyPanel_IsTrustCenter_05">
+     <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1" CornerRadius="10" Padding="16" Margin="0,0,0,16">
+      <StackPanel>
+       <TextBlock Text="{Binding Localization[TrustAuditPanelTitle]}" FontSize="16" FontWeight="SemiBold"/>
+       <TextBlock Text="{Binding Localization[TrustAuditPanelIntro]}" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,5,0,10"/>
+       <WrapPanel>
+        <Button Content="{Binding Localization[RunUnifiedTrustAudit]}" Command="{Binding RunTrustAuditCommand}" Background="{DynamicResource AccentBrush}" Foreground="{DynamicResource AccentForegroundBrush}" BorderBrush="{DynamicResource AccentBrush}" AutomationProperties.AutomationId="RunTrustAuditButton"/>
+        <Button Content="{Binding Localization[RunTrustIntegrityRepairAction]}" Command="{Binding RunTrustIntegrityRepairCommand}" AutomationProperties.AutomationId="RunTrustIntegrityRepairButton"/>
+        <Button Content="{Binding Localization[ScriptBackendSecurityAction]}" Command="{Binding RunScriptVerifyHashesCommand}" AutomationProperties.AutomationId="RunScriptVerifyHashesButton"/>
+        <Button Content="{Binding Localization[VerifySignatureScript]}" Command="{Binding VerifySignatureScriptCommand}" AutomationProperties.AutomationId="VerifySignatureScriptButton"/>
+        <Button Content="{Binding Localization[VerifyWorkerManifestScript]}" Command="{Binding VerifyWorkerManifestScriptCommand}" AutomationProperties.AutomationId="VerifyWorkerManifestScriptButton"/>
+        <Button Content="{Binding Localization[VerifySqliteIntegrityScript]}" Command="{Binding VerifySqliteIntegrityScriptCommand}" AutomationProperties.AutomationId="VerifySqliteIntegrityScriptButton"/>
+        <Button Content="{Binding Localization[RepairFromTrustedPackage]}" Command="{Binding RepairFromTrustedPackageCommand}" AutomationProperties.AutomationId="RepairFromTrustedPackageButton"/>
+       </WrapPanel>
+      </StackPanel>
+     </Border>
+  </DataTemplate>
+  <DataTemplate x:Key="LazyPanel_IsExternalToolsSurface_06">
+     <local:ExternalToolsPanel/>
+  </DataTemplate>
+  <DataTemplate x:Key="LazyPanel_HasRouteExternalTools_07">
+     <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="14" Margin="0,0,0,14">
+      <StackPanel>
+       <DockPanel Margin="0,0,0,6">
+        <Button DockPanel.Dock="Right" Content="{Binding Localization[ManageIntegrations]}" Command="{Binding OpenExternalToolsSettingsCommand}" Padding="10,4" MinHeight="28"/>
+        <TextBlock Text="{Binding Localization[RelatedExternalTools]}" FontWeight="SemiBold" VerticalAlignment="Center"/>
+       </DockPanel>
+       <WrapPanel>
+        <ComboBox ItemsSource="{Binding RouteExternalTools}" SelectedItem="{Binding SelectedRouteExternalTool}" DisplayMemberPath="Name" Width="250" AutomationProperties.Name="{Binding Localization[RelatedExternalTools]}" AutomationProperties.AutomationId="RouteExternalToolsSelector"/>
+        <Button Content="{Binding Localization[ImportExternalEvidence]}" Command="{Binding ImportRouteExternalEvidenceCommand}" AutomationProperties.AutomationId="ImportRouteExternalEvidenceButton"/>
+        <Button Content="{Binding Localization[OpenExternalApp]}" Command="{Binding OpenRouteExternalToolAppCommand}"/>
+        <Button Content="{Binding Localization[OpenOfficialWebsite]}" Command="{Binding OpenRouteExternalToolWebsiteCommand}"/>
+       </WrapPanel>
+       <TextBlock Text="{Binding SelectedRouteExternalToolFormatsSummary}" Foreground="{DynamicResource MutedBrush}" FontSize="11" Margin="0,6,0,0"/>
+      </StackPanel>
+     </Border>
+  </DataTemplate>
+  <DataTemplate x:Key="LazyPanel_IsTestCenter_08">
+     <local:TestCenterPanel/>
+  </DataTemplate>
+  <DataTemplate x:Key="LazyPanel_IsGameLibrary_09">
+     <local:GameLibraryPanel/>
+  </DataTemplate>
+  <DataTemplate x:Key="LazyPanel_IsBenchmark_10">
+     <local:BenchmarkPanel/>
+  </DataTemplate>
+  <DataTemplate x:Key="LazyPanel_ShowFrameCapturePanel_11">
+     <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="12" Margin="0,0,0,12">
+      <StackPanel><TextBlock Text="{Binding Localization[FrameLabPanelTitle]}" FontWeight="SemiBold"/><TextBlock Text="{Binding Localization[FrameLabPanelIntro]}" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,4,0,8"/><WrapPanel><Button Content="{Binding Localization[CaptureNativeFrameLab]}" Command="{Binding CaptureNativeFrameLabCommand}" Background="{DynamicResource AccentBrush}" Foreground="{DynamicResource AccentForegroundBrush}" BorderBrush="{DynamicResource AccentBrush}" AutomationProperties.AutomationId="CaptureNativeFrameLabButton"/><Button Content="{Binding Localization[ExportFrameLabHtml]}" Command="{Binding ExportFrameLabHtmlCommand}" AutomationProperties.AutomationId="ExportFrameLabHtmlButton"/><Button Content="{Binding Localization[InspectProvider]}" Command="{Binding InspectFrameCaptureCommand}" AutomationProperties.AutomationId="InspectFrameCaptureButton"/><Button Content="{Binding Localization[RefreshProcesses]}" Command="{Binding RefreshCaptureProcessesCommand}" AutomationProperties.AutomationId="RefreshCaptureProcessesButton"/><ComboBox ItemsSource="{Binding CaptureProcesses}" SelectedItem="{Binding SelectedCaptureProcess}" Width="260" AutomationProperties.AutomationId="CaptureProcessSelector"/><Button Content="{Binding Localization[StartPresentMon]}" Command="{Binding StartFrameCaptureCommand}" AutomationProperties.AutomationId="StartFrameCaptureButton"/><Button Content="{Binding Localization[StopPresentMon]}" Command="{Binding StopFrameCaptureCommand}" AutomationProperties.AutomationId="StopFrameCaptureButton"/></WrapPanel><TextBlock Text="{Binding CaptureStatus}" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,8,0,0" AutomationProperties.AutomationId="CaptureStatus"/></StackPanel>
+     </Border>
+  </DataTemplate>
+  <DataTemplate x:Key="LazyPanel_IsCleanup_12">
+     <StackPanel Margin="0,0,0,16">
+      <TextBlock Text="{Binding Localization[CleanupExplanation]}" Margin="0,0,0,12"/>
+      <Button Content="{Binding Localization[ScanOldTemporaryFiles]}" Command="{Binding ScanCleanupCommand}" HorizontalAlignment="Left" Margin="0,0,0,12"/>
+      <DataGrid ItemsSource="{Binding CleanupItems}" SelectedItem="{Binding SelectedCleanup}" Height="220" AutomationProperties.Name="{Binding Localization[CleanupCandidates]}"><DataGrid.Columns><DataGridTextColumn Binding="{Binding Path}" Width="*"><DataGridTextColumn.HeaderTemplate><DataTemplate><TextBlock Text="{Binding DataContext.Localization[TemporaryFile],RelativeSource={RelativeSource AncestorType=DataGrid}}"/></DataTemplate></DataGridTextColumn.HeaderTemplate></DataGridTextColumn><DataGridTextColumn Binding="{Binding Size}" Width="110"><DataGridTextColumn.HeaderTemplate><DataTemplate><TextBlock Text="{Binding DataContext.Localization[Size],RelativeSource={RelativeSource AncestorType=DataGrid}}"/></DataTemplate></DataGridTextColumn.HeaderTemplate></DataGridTextColumn><DataGridTextColumn Binding="{Binding LastModified}" Width="160"><DataGridTextColumn.HeaderTemplate><DataTemplate><TextBlock Text="{Binding DataContext.Localization[Modified],RelativeSource={RelativeSource AncestorType=DataGrid}}"/></DataTemplate></DataGridTextColumn.HeaderTemplate></DataGridTextColumn></DataGrid.Columns></DataGrid>
+     </StackPanel>
+  </DataTemplate>
+  <DataTemplate x:Key="LazyPanel_IsFileAnalysis_13">
+     <StackPanel Margin="0,0,0,16">
+      <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="16" Margin="0,0,0,14">
+       <StackPanel>
+        <TextBlock Text="{Binding Localization[AnalyzeLocalFolderTitle]}" FontSize="16" FontWeight="SemiBold"/>
+        <TextBlock Text="{Binding Localization[AnalyzeLocalFolderIntro]}" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,5,0,12"/>
+        <DockPanel>
+         <Button DockPanel.Dock="Right" Content="{Binding Localization[ChooseFolder]}" Command="{Binding SelectFileAnalysisFolderCommand}" AutomationProperties.AutomationId="SelectFileAnalysisFolderButton" Margin="8,0,0,0"/>
+         <TextBox Text="{Binding FileAnalysisRoot,UpdateSourceTrigger=PropertyChanged}" AutomationProperties.AutomationId="FileAnalysisRoot"/>
+        </DockPanel>
+        <WrapPanel Margin="0,10,0,0">
+         <TextBlock Text="{Binding Localization[LargeFileThresholdMib]}" VerticalAlignment="Center" Foreground="{DynamicResource MutedBrush}" Margin="0,0,8,0"/>
+         <TextBox Text="{Binding MinimumLargeFileMiB,UpdateSourceTrigger=PropertyChanged}" Width="100" AutomationProperties.AutomationId="LargeFileThreshold"/>
+         <TextBlock Text="{Binding Localization[ExclusionPatterns]}" VerticalAlignment="Center" Foreground="{DynamicResource MutedBrush}" Margin="12,0,8,0"/>
+         <TextBox Text="{Binding FileAnalysisExclusions,UpdateSourceTrigger=PropertyChanged}" Width="240" ToolTip="{Binding Localization[FileAnalysisExclusionsTooltip]}" AutomationProperties.Name="{Binding Localization[FileAnalysisExclusionsLabel]}" AutomationProperties.AutomationId="FileAnalysisExclusions"/>
+         <Button Content="{Binding Localization[StartAnalysis]}" Command="{Binding RunFileAnalysisCommand}" Background="{DynamicResource AccentBrush}" Foreground="{DynamicResource AccentForegroundBrush}" BorderBrush="{DynamicResource AccentBrush}" AutomationProperties.AutomationId="RunFileAnalysisButton"/>
+        </WrapPanel>
+        <TextBlock Text="{Binding FileAnalysisStatus}" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,10,0,0" AutomationProperties.AutomationId="FileAnalysisStatus"/>
+       </StackPanel>
+      </Border>
+      <DockPanel Margin="0,0,0,7">
+       <Button DockPanel.Dock="Right" Content="{Binding Localization[QuarantineSelectedDuplicate]}" Command="{Binding QuarantineSelectedDuplicateCommand}" AutomationProperties.AutomationId="QuarantineSelectedDuplicateButton"/>
+       <TextBlock Text="{Binding Localization[VerifiedDuplicateGroups]}" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center"/>
+      </DockPanel>
+      <DataGrid ItemsSource="{Binding DuplicateGroups}" SelectedItem="{Binding SelectedDuplicateGroup}" Height="210" AutomationProperties.AutomationId="DuplicateGroupsGrid" Margin="0,0,0,14"><DataGrid.Columns><DataGridTextColumn Binding="{Binding SizeDisplay}" Width="100"><DataGridTextColumn.HeaderTemplate><DataTemplate><TextBlock Text="{Binding DataContext.Localization[Size],RelativeSource={RelativeSource AncestorType=DataGrid}}"/></DataTemplate></DataGridTextColumn.HeaderTemplate></DataGridTextColumn><DataGridTextColumn Binding="{Binding Files.Count}" Width="80"><DataGridTextColumn.HeaderTemplate><DataTemplate><TextBlock Text="{Binding DataContext.Localization[ColCount],RelativeSource={RelativeSource AncestorType=DataGrid}}"/></DataTemplate></DataGridTextColumn.HeaderTemplate></DataGridTextColumn><DataGridTextColumn Binding="{Binding PotentialDuplicateSizeDisplay}" Width="120"><DataGridTextColumn.HeaderTemplate><DataTemplate><TextBlock Text="{Binding DataContext.Localization[ColPotentialSavings],RelativeSource={RelativeSource AncestorType=DataGrid}}"/></DataTemplate></DataGridTextColumn.HeaderTemplate></DataGridTextColumn><DataGridTextColumn Binding="{Binding PathsDisplay}" Width="*"><DataGridTextColumn.HeaderTemplate><DataTemplate><TextBlock Text="{Binding DataContext.Localization[ColFilePaths],RelativeSource={RelativeSource AncestorType=DataGrid}}"/></DataTemplate></DataGridTextColumn.HeaderTemplate></DataGridTextColumn></DataGrid.Columns></DataGrid>
+      <TextBlock Text="{Binding Localization[LargeFiles]}" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,7"/>
+      <DataGrid ItemsSource="{Binding LargeFiles}" Height="210" AutomationProperties.AutomationId="LargeFilesGrid" Margin="0,0,0,14"><DataGrid.Columns><DataGridTextColumn Binding="{Binding SizeDisplay}" Width="110"><DataGridTextColumn.HeaderTemplate><DataTemplate><TextBlock Text="{Binding DataContext.Localization[Size],RelativeSource={RelativeSource AncestorType=DataGrid}}"/></DataTemplate></DataGridTextColumn.HeaderTemplate></DataGridTextColumn><DataGridTextColumn Binding="{Binding LastWriteTimeDisplay}" Width="180"><DataGridTextColumn.HeaderTemplate><DataTemplate><TextBlock Text="{Binding DataContext.Localization[ColLastModified],RelativeSource={RelativeSource AncestorType=DataGrid}}"/></DataTemplate></DataGridTextColumn.HeaderTemplate></DataGridTextColumn><DataGridTextColumn Binding="{Binding Path}" Width="*"><DataGridTextColumn.HeaderTemplate><DataTemplate><TextBlock Text="{Binding DataContext.Localization[ColPath],RelativeSource={RelativeSource AncestorType=DataGrid}}"/></DataTemplate></DataGridTextColumn.HeaderTemplate></DataGridTextColumn></DataGrid.Columns></DataGrid>
+      <ItemsControl ItemsSource="{Binding FileAnalysisIssues}"><ItemsControl.ItemTemplate><DataTemplate><TextBlock Text="{Binding ErrorCode}" ToolTip="{Binding Message}" Foreground="{DynamicResource WarningBrush}"/></DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
+     </StackPanel>
+  </DataTemplate>
+  <DataTemplate x:Key="LazyPanel_IsAppLoadOptimizer_14">
+     <StackPanel Margin="0,0,0,16">
+      <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="16">
+       <StackPanel>
+        <TextBlock Text="{Binding Localization[MeasureAppLaunchTitle]}" FontSize="16" FontWeight="SemiBold"/>
+        <TextBlock Text="{Binding Localization[MeasureAppLaunchIntro]}" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,5,0,12"/>
+        <DockPanel>
+         <Button DockPanel.Dock="Right" Content="{Binding Localization[ChooseApplication]}" Command="{Binding SelectAppLoadExecutableCommand}" AutomationProperties.AutomationId="SelectAppLoadExecutableButton" Margin="8,0,0,0"/>
+         <TextBox Text="{Binding AppLoadExecutable,UpdateSourceTrigger=PropertyChanged}" AutomationProperties.AutomationId="AppLoadExecutable"/>
+        </DockPanel>
+        <Button Content="{Binding Localization[StartMeasurement]}" Command="{Binding MeasureAppLoadCommand}" Background="{DynamicResource AccentBrush}" Foreground="{DynamicResource AccentForegroundBrush}" BorderBrush="{DynamicResource AccentBrush}" HorizontalAlignment="Left" Margin="0,10,0,0" AutomationProperties.AutomationId="MeasureAppLoadButton"/>
+       </StackPanel>
+      </Border>
+     </StackPanel>
+  </DataTemplate>
+  <DataTemplate x:Key="LazyPanel_IsLcdGuard_15">
+     <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="16" Margin="0,0,0,16">
+      <StackPanel>
+       <TextBlock Text="{Binding Localization[LcdPolicyTitle]}" FontSize="16" FontWeight="SemiBold"/>
+       <TextBlock Text="{Binding Localization[LcdPolicyIntro]}" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,5,0,10"/>
+       <WrapPanel><TextBlock Text="{Binding Localization[CpuThresholdPct]}" VerticalAlignment="Center"/><TextBox Text="{Binding LcdCpuThreshold,UpdateSourceTrigger=PropertyChanged}" Width="80" AutomationProperties.AutomationId="LcdCpuThreshold"/><TextBlock Text="{Binding Localization[MemoryThresholdMib]}" VerticalAlignment="Center" Margin="12,0,0,0"/><TextBox Text="{Binding LcdMemoryThresholdMiB,UpdateSourceTrigger=PropertyChanged}" Width="90" AutomationProperties.AutomationId="LcdMemoryThreshold"/><CheckBox Content="{Binding Localization[AlertOnlyGaming]}" IsChecked="{Binding LcdGamingOnly}" VerticalAlignment="Center" Margin="12,0,0,0" AutomationProperties.AutomationId="LcdGamingOnly"/></WrapPanel>
+      </StackPanel>
+     </Border>
+  </DataTemplate>
+  <DataTemplate x:Key="LazyPanel_IsSmartScan_16">
+     <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1" CornerRadius="10" Padding="14" Margin="0,0,0,14">
+      <WrapPanel VerticalAlignment="Center">
+       <TextBlock Text="{Binding Localization[SmartScanScopeLabel]}" VerticalAlignment="Center" FontWeight="SemiBold" Margin="0,0,10,0"/>
+       <ComboBox ItemsSource="{Binding SmartScanScopes}" SelectedItem="{Binding SmartScanScope}" Width="180" AutomationProperties.Name="Smart Scan scope" AutomationProperties.AutomationId="SmartScanScopeSelector"/>
+       <Button Content="{Binding Localization[RunSmartScan]}" Command="{Binding ScanCommand}" Background="{DynamicResource AccentBrush}" Foreground="{DynamicResource AccentForegroundBrush}" BorderBrush="{DynamicResource AccentBrush}" FontWeight="SemiBold" AutomationProperties.AutomationId="RunScopedSmartScanButton"/>
+      </WrapPanel>
+     </Border>
+  </DataTemplate>
+  <DataTemplate x:Key="LazyPanel_IsProfilesPanel_17">
+     <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1" CornerRadius="10" Padding="16" Margin="0,0,0,16">
+      <StackPanel>
+       <TextBlock Text="{Binding Localization[ProfilesBatchTitle]}" FontSize="16" FontWeight="SemiBold"/>
+       <TextBlock Text="{Binding Localization[ProfilesBatchIntro]}" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,5,0,10"/>
+       <WrapPanel>
+        <ComboBox ItemsSource="{Binding AvailableProfiles}" SelectedItem="{Binding SelectedProfile}" Width="300" AutomationProperties.Name="Performance profile" AutomationProperties.AutomationId="PerformanceProfileSelector"/>
+        <Button Content="{Binding Localization[PreviewApplyProfile]}" Command="{Binding PreviewAndApplyProfileCommand}" Background="{DynamicResource AccentBrush}" Foreground="{DynamicResource AccentForegroundBrush}" BorderBrush="{DynamicResource AccentBrush}" FontWeight="SemiBold" AutomationProperties.AutomationId="PreviewApplyProfileButton"/>
+        <Button Content="{Binding Localization[DuplicateProfile]}" Command="{Binding DuplicateProfileCommand}" AutomationProperties.AutomationId="DuplicateProfileButton"/>
+        <Button Content="{Binding Localization[DeleteProfile]}" Command="{Binding DeleteCustomProfileCommand}" AutomationProperties.AutomationId="DeleteProfileButton"/>
+        <Button Content="{Binding Localization[ExportProfile]}" Command="{Binding ExportProfilesCommand}" AutomationProperties.AutomationId="ExportProfileButton"/>
+        <Button Content="{Binding Localization[ImportProfile]}" Command="{Binding ImportProfilesCommand}" AutomationProperties.AutomationId="ImportProfileButton"/>
+       </WrapPanel>
+       <TextBlock Text="{Binding SelectedProfileSummary}" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,10,0,0"/>
+      </StackPanel>
+     </Border>
+  </DataTemplate>
+  <DataTemplate x:Key="LazyPanel_IsDebloat_18">
+     <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="16" Margin="0,0,0,16">
+      <StackPanel>
+       <TextBlock Text="{Binding Localization[DebloatExclusionsTitle]}" FontSize="16" FontWeight="SemiBold"/>
+       <TextBlock Text="{Binding Localization[DebloatExclusionsIntro]}" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,5,0,10"/>
+       <WrapPanel Margin="0,0,0,8">
+        <Button Content="{Binding Localization[ScanClassifyApps]}" Command="{Binding LoadClassifiedAppsCommand}" Background="{DynamicResource AccentBrush}" Foreground="{DynamicResource AccentForegroundBrush}" BorderBrush="{DynamicResource AccentBrush}" AutomationProperties.AutomationId="LoadClassifiedAppsButton"/>
+        <Button Content="{Binding Localization[ScanAppxScript]}" Command="{Binding ScanAppxPackagesScriptCommand}" AutomationProperties.AutomationId="ScanAppxPackagesScriptButton"/>
+        <Button Content="{Binding Localization[ScanWin32Script]}" Command="{Binding ScanWin32AppsScriptCommand}" AutomationProperties.AutomationId="ScanWin32AppsScriptButton"/>
+        <Button Content="{Binding Localization[PreviewUninstallInfo]}" Command="{Binding PreviewSelectedAppUninstallCommand}" AutomationProperties.AutomationId="PreviewAppUninstallButton"/>
+        <Button Content="{Binding Localization[PreviewAppScript]}" Command="{Binding PreviewAppScriptCommand}" AutomationProperties.AutomationId="PreviewAppScriptButton"/>
+        <Button Content="{Binding Localization[UninstallAllowlistedApp]}" Command="{Binding UninstallAllowlistedAppCommand}" AutomationProperties.AutomationId="UninstallAllowlistedAppButton"/>
+        <Button Content="{Binding Localization[CreateRestorePoint]}" Command="{Binding CreateSystemRestorePointCommand}" AutomationProperties.AutomationId="CreateSystemRestorePointButton"/>
+        <Button Content="{Binding Localization[ExcludeSelectedApp]}" Command="{Binding ExcludeSelectedAppCommand}" AutomationProperties.AutomationId="ExcludeSelectedAppButton"/>
+        <Button Content="{Binding Localization[ScanDebloatLeftoversAction]}" Command="{Binding ScanDebloatLeftoversCommand}" AutomationProperties.AutomationId="ScanDebloatLeftoversButton"/>
+        <Button Content="{Binding Localization[OpenWindowsAppsSettings]}" Command="{Binding OpenWindowsAppsSettingsCommand}" AutomationProperties.AutomationId="OpenWindowsAppsSettingsButton"/>
+       </WrapPanel>
+       <DataGrid ItemsSource="{Binding ClassifiedApps}" SelectedItem="{Binding SelectedClassifiedApp}" Height="160" Margin="0,0,0,10" AutomationProperties.Name="Classified installed applications" AutomationProperties.AutomationId="ClassifiedAppsGrid">
+        <DataGrid.Columns>
+         <DataGridTextColumn Binding="{Binding Name}" Width="*"><DataGridTextColumn.HeaderTemplate><DataTemplate><TextBlock Text="{Binding DataContext.Localization[ColApplication],RelativeSource={RelativeSource AncestorType=DataGrid}}"/></DataTemplate></DataGridTextColumn.HeaderTemplate></DataGridTextColumn>
+         <DataGridTextColumn Binding="{Binding Publisher}" Width="160"><DataGridTextColumn.HeaderTemplate><DataTemplate><TextBlock Text="{Binding DataContext.Localization[ColPublisher],RelativeSource={RelativeSource AncestorType=DataGrid}}"/></DataTemplate></DataGridTextColumn.HeaderTemplate></DataGridTextColumn>
+         <DataGridTextColumn Binding="{Binding Version}" Width="100"><DataGridTextColumn.HeaderTemplate><DataTemplate><TextBlock Text="{Binding DataContext.Localization[ColVersion],RelativeSource={RelativeSource AncestorType=DataGrid}}"/></DataTemplate></DataGridTextColumn.HeaderTemplate></DataGridTextColumn>
+         <DataGridTextColumn Binding="{Binding Classification}" Width="150"><DataGridTextColumn.HeaderTemplate><DataTemplate><TextBlock Text="{Binding DataContext.Localization[ColClassification],RelativeSource={RelativeSource AncestorType=DataGrid}}"/></DataTemplate></DataGridTextColumn.HeaderTemplate></DataGridTextColumn>
+        </DataGrid.Columns>
+       </DataGrid>
+       <WrapPanel>
+        <TextBox Text="{Binding NewDebloatExclusion,UpdateSourceTrigger=PropertyChanged}" Width="260" AutomationProperties.Name="Application exclusion name" AutomationProperties.AutomationId="DebloatExclusionInput"/>
+        <Button Content="{Binding Localization[AddExclusion]}" Command="{Binding AddDebloatExclusionCommand}" AutomationProperties.AutomationId="AddDebloatExclusionButton"/>
+        <Button Content="{Binding Localization[RemoveExclusion]}" Command="{Binding RemoveDebloatExclusionCommand}"/>
+       </WrapPanel>
+       <ListBox ItemsSource="{Binding DebloatExclusions}" SelectedItem="{Binding SelectedDebloatExclusion}" MaxHeight="90" Margin="0,8,0,0" AutomationProperties.Name="Debloat exclusions"/>
+      </StackPanel>
+     </Border>
+  </DataTemplate>
+  <DataTemplate x:Key="LazyPanel_IsWindowsServices_19">
+     <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1" CornerRadius="10" Padding="16" Margin="0,0,0,16">
+      <StackPanel>
+       <TextBlock Text="{Binding Localization[ServicesPanelTitle]}" FontSize="16" FontWeight="SemiBold"/>
+       <TextBlock Text="{Binding Localization[ServicesPanelIntro]}" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,5,0,10"/>
+       <WrapPanel Margin="0,0,0,8">
+        <Button Content="{Binding Localization[LoadServicesDependencies]}" Command="{Binding LoadServicesDetailedCommand}" Background="{DynamicResource AccentBrush}" Foreground="{DynamicResource AccentForegroundBrush}" BorderBrush="{DynamicResource AccentBrush}" AutomationProperties.AutomationId="LoadServicesDetailedButton"/>
+        <Button Content="{Binding Localization[StartServiceAction]}" Command="{Binding PreviewStartServiceCommand}" AutomationProperties.AutomationId="PreviewStartServiceButton"/>
+        <Button Content="{Binding Localization[StopServiceAction]}" Command="{Binding PreviewStopServiceCommand}" AutomationProperties.AutomationId="PreviewStopServiceButton"/>
+        <Button Content="{Binding Localization[RestartServiceAction]}" Command="{Binding PreviewRestartServiceCommand}" AutomationProperties.AutomationId="PreviewRestartServiceButton"/>
+        <Button Content="{Binding Localization[SetServiceManualAction]}" Command="{Binding PreviewSetServiceManualCommand}" AutomationProperties.AutomationId="PreviewSetServiceManualButton"/>
+        <TextBox Text="{Binding ServiceSearch,UpdateSourceTrigger=PropertyChanged}" Width="200" ToolTip="Search service name..." AutomationProperties.Name="Search services"/>
+        <ComboBox ItemsSource="{Binding ServiceStateFilters}" SelectedItem="{Binding ServiceStateFilter}" Width="110" AutomationProperties.Name="Filter service state"/>
+       </WrapPanel>
+       <DataGrid ItemsSource="{Binding FilteredServices}" SelectedItem="{Binding SelectedService}" Height="180" AutomationProperties.Name="Windows services table" AutomationProperties.AutomationId="ServicesDetailedGrid">
+        <DataGrid.Columns>
+         <DataGridTextColumn Binding="{Binding DisplayName}" Width="*"><DataGridTextColumn.HeaderTemplate><DataTemplate><TextBlock Text="{Binding DataContext.Localization[ColDisplayName],RelativeSource={RelativeSource AncestorType=DataGrid}}"/></DataTemplate></DataGridTextColumn.HeaderTemplate></DataGridTextColumn>
+         <DataGridTextColumn Binding="{Binding Name}" Width="140"><DataGridTextColumn.HeaderTemplate><DataTemplate><TextBlock Text="{Binding DataContext.Localization[ColService],RelativeSource={RelativeSource AncestorType=DataGrid}}"/></DataTemplate></DataGridTextColumn.HeaderTemplate></DataGridTextColumn>
+         <DataGridTextColumn Binding="{Binding State}" Width="85"><DataGridTextColumn.HeaderTemplate><DataTemplate><TextBlock Text="{Binding DataContext.Localization[ColState],RelativeSource={RelativeSource AncestorType=DataGrid}}"/></DataTemplate></DataGridTextColumn.HeaderTemplate></DataGridTextColumn>
+         <DataGridTextColumn Binding="{Binding StartMode}" Width="90"><DataGridTextColumn.HeaderTemplate><DataTemplate><TextBlock Text="{Binding DataContext.Localization[ColStartMode],RelativeSource={RelativeSource AncestorType=DataGrid}}"/></DataTemplate></DataGridTextColumn.HeaderTemplate></DataGridTextColumn>
+         <DataGridCheckBoxColumn Binding="{Binding Protected}" Width="75"><DataGridCheckBoxColumn.HeaderTemplate><DataTemplate><TextBlock Text="{Binding DataContext.Localization[ColProtected],RelativeSource={RelativeSource AncestorType=DataGrid}}"/></DataTemplate></DataGridCheckBoxColumn.HeaderTemplate></DataGridCheckBoxColumn>
+        </DataGrid.Columns>
+       </DataGrid>
+       <TextBlock Text="{Binding SelectedServiceDetail}" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,8,0,0"/>
+      </StackPanel>
+     </Border>
+  </DataTemplate>
+  <DataTemplate x:Key="LazyPanel_IsScheduledTasks_20">
+     <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1" CornerRadius="10" Padding="16" Margin="0,0,0,16">
+      <StackPanel>
+       <TextBlock Text="{Binding Localization[TasksPanelTitle]}" FontSize="16" FontWeight="SemiBold"/>
+       <TextBlock Text="{Binding Localization[TasksPanelIntro]}" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,5,0,10"/>
+       <WrapPanel Margin="0,0,0,8">
+        <Button Content="{Binding Localization[LoadScheduledTasks]}" Command="{Binding LoadScheduledTasksDetailedCommand}" Background="{DynamicResource AccentBrush}" Foreground="{DynamicResource AccentForegroundBrush}" BorderBrush="{DynamicResource AccentBrush}" AutomationProperties.AutomationId="LoadScheduledTasksDetailedButton"/>
+        <Button Content="{Binding Localization[EnableTaskAction]}" Command="{Binding PreviewEnableTaskCommand}" AutomationProperties.AutomationId="PreviewEnableTaskButton"/>
+        <Button Content="{Binding Localization[DisableTaskAction]}" Command="{Binding PreviewDisableTaskCommand}" AutomationProperties.AutomationId="PreviewDisableTaskButton"/>
+        <Button Content="{Binding Localization[RunTaskNowAction]}" Command="{Binding RunSelectedTaskNowCommand}" AutomationProperties.AutomationId="RunSelectedTaskButton"/>
+        <Button Content="{Binding Localization[ExportTaskXmlAction]}" Command="{Binding ExportSelectedTaskXmlCommand}" AutomationProperties.AutomationId="ExportTaskXmlButton"/>
+        <Button Content="{Binding Localization[RestoreTaskXmlAction]}" Command="{Binding RestoreSelectedTaskXmlCommand}" AutomationProperties.AutomationId="RestoreTaskXmlButton"/>
+        <TextBox Text="{Binding TaskSearch,UpdateSourceTrigger=PropertyChanged}" Width="200" ToolTip="Search task name or path..." AutomationProperties.Name="Search scheduled tasks"/>
+        <ComboBox ItemsSource="{Binding TaskStateFilters}" SelectedItem="{Binding TaskStateFilter}" Width="110" AutomationProperties.Name="Filter task state"/>
+       </WrapPanel>
+       <DataGrid ItemsSource="{Binding FilteredTasks}" SelectedItem="{Binding SelectedTask}" Height="180" AutomationProperties.Name="Scheduled tasks table" AutomationProperties.AutomationId="ScheduledTasksDetailedGrid">
+        <DataGrid.Columns>
+         <DataGridTextColumn Binding="{Binding Name}" Width="*"><DataGridTextColumn.HeaderTemplate><DataTemplate><TextBlock Text="{Binding DataContext.Localization[ColTask],RelativeSource={RelativeSource AncestorType=DataGrid}}"/></DataTemplate></DataGridTextColumn.HeaderTemplate></DataGridTextColumn>
+         <DataGridTextColumn Binding="{Binding State}" Width="85"><DataGridTextColumn.HeaderTemplate><DataTemplate><TextBlock Text="{Binding DataContext.Localization[ColState],RelativeSource={RelativeSource AncestorType=DataGrid}}"/></DataTemplate></DataGridTextColumn.HeaderTemplate></DataGridTextColumn>
+         <DataGridTextColumn Binding="{Binding LastRun}" Width="125"><DataGridTextColumn.HeaderTemplate><DataTemplate><TextBlock Text="{Binding DataContext.Localization[ColLastRun],RelativeSource={RelativeSource AncestorType=DataGrid}}"/></DataTemplate></DataGridTextColumn.HeaderTemplate></DataGridTextColumn>
+         <DataGridTextColumn Binding="{Binding NextRun}" Width="125"><DataGridTextColumn.HeaderTemplate><DataTemplate><TextBlock Text="{Binding DataContext.Localization[ColNextRun],RelativeSource={RelativeSource AncestorType=DataGrid}}"/></DataTemplate></DataGridTextColumn.HeaderTemplate></DataGridTextColumn>
+         <DataGridTextColumn Binding="{Binding LastResult}" Width="105"><DataGridTextColumn.HeaderTemplate><DataTemplate><TextBlock Text="{Binding DataContext.Localization[ColLastResult],RelativeSource={RelativeSource AncestorType=DataGrid}}"/></DataTemplate></DataGridTextColumn.HeaderTemplate></DataGridTextColumn>
+        </DataGrid.Columns>
+       </DataGrid>
+       <TextBlock Text="{Binding SelectedTaskDetail}" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,8,0,0"/>
+      </StackPanel>
+     </Border>
+  </DataTemplate>
+  <DataTemplate x:Key="LazyPanel_IsHardwareVendorCenter_21">
+     <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1" CornerRadius="10" Padding="16" Margin="0,0,0,16">
+      <StackPanel>
+       <TextBlock Text="{Binding Localization[HardwareVendorPanelTitle]}" FontSize="16" FontWeight="SemiBold"/>
+       <TextBlock Text="{Binding Localization[HardwareVendorPanelIntro]}" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,5,0,10"/>
+       <WrapPanel>
+        <Button Content="{Binding Localization[DriverHealthAudit]}" Command="{Binding DriverHealthScriptCommand}" Background="{DynamicResource AccentBrush}" Foreground="{DynamicResource AccentForegroundBrush}" BorderBrush="{DynamicResource AccentBrush}" AutomationProperties.AutomationId="DriverHealthScriptButton"/>
+        <Button Content="{Binding Localization[RescanDevicesAdmin]}" Command="{Binding RescanDevicesScriptCommand}" AutomationProperties.AutomationId="RescanDevicesScriptButton"/>
+        <Button Content="{Binding Localization[OfficialDriverPortals]}" Command="{Binding OfficialDriverPortalScriptCommand}" AutomationProperties.AutomationId="OfficialDriverPortalScriptButton"/>
+       </WrapPanel>
+      </StackPanel>
+     </Border>
+  </DataTemplate>
+  <DataTemplate x:Key="LazyPanel_IsGpuRoute_22">
+     <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1" CornerRadius="10" Padding="16" Margin="0,0,0,16">
+      <StackPanel>
+       <TextBlock Text="{Binding Localization[GpuAdapterSelectorTitle]}" FontSize="16" FontWeight="SemiBold"/>
+       <TextBlock Text="{Binding Localization[GpuAdapterSelectorIntro]}" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,5,0,10"/>
+       <WrapPanel>
+        <ComboBox ItemsSource="{Binding DetectedGpuAdapters}" SelectedItem="{Binding SelectedGpuAdapter}" Width="380" AutomationProperties.Name="{Binding Localization[GpuAdapterSelectorTitle]}" AutomationProperties.AutomationId="GpuAdapterSelector"/>
+        <Button Content="{Binding Localization[RefreshGpuAdapters]}" Command="{Binding RefreshGpuAdaptersCommand}" Background="{DynamicResource AccentBrush}" Foreground="{DynamicResource AccentForegroundBrush}" BorderBrush="{DynamicResource AccentBrush}" AutomationProperties.AutomationId="RefreshGpuAdaptersButton"/>
+       </WrapPanel>
+       <TextBlock Text="{Binding SelectedGpuAdapterDetail}" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,10,0,0" AutomationProperties.AutomationId="SelectedGpuAdapterDetail"/>
+      </StackPanel>
+     </Border>
+  </DataTemplate>
+  <DataTemplate x:Key="LazyPanel_IsWindowsOptimization_23">
+     <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="16" Margin="0,0,0,16">
+      <StackPanel>
+       <TextBlock Text="{Binding Localization[WindowsOptionalFeaturesTitle]}" FontSize="16" FontWeight="SemiBold"/>
+       <TextBlock Text="{Binding Localization[WindowsOptionalFeaturesIntro]}" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,5,0,10"/>
+       <Button Content="{Binding Localization[InspectOptionalFeatures]}" Command="{Binding ScanWindowsOptionalFeaturesCommand}" HorizontalAlignment="Left" AutomationProperties.AutomationId="ScanOptionalFeaturesButton"/>
+      </StackPanel>
+     </Border>
+  </DataTemplate>
+  <DataTemplate x:Key="LazyPanel_IsWindowsUpdate_24">
+     <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1" CornerRadius="10" Padding="16" Margin="0,0,0,16">
+      <StackPanel>
+       <TextBlock Text="{Binding Localization[WindowsUpdatePanelTitle]}" FontSize="16" FontWeight="SemiBold"/>
+       <TextBlock Text="{Binding Localization[WindowsUpdatePanelIntro]}" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,5,0,10"/>
+       <WrapPanel>
+        <Button Content="{Binding Localization[LoadUpdateHistory]}" Command="{Binding LoadUpdateHistoryCommand}" Background="{DynamicResource AccentBrush}" Foreground="{DynamicResource AccentForegroundBrush}" BorderBrush="{DynamicResource AccentBrush}" AutomationProperties.AutomationId="LoadUpdateHistoryButton"/>
+        <Button Content="{Binding Localization[CheckPendingUpdates]}" Command="{Binding ScanPendingUpdatesCommand}" AutomationProperties.AutomationId="CheckPendingUpdatesButton"/>
+        <Button Content="{Binding Localization[ScanUpdatesScript]}" Command="{Binding ScanUpdatesScriptCommand}" AutomationProperties.AutomationId="ScanUpdatesScriptButton"/>
+        <Button Content="{Binding Localization[UpdateHistoryScript]}" Command="{Binding LoadUpdateHistoryScriptCommand}" AutomationProperties.AutomationId="LoadUpdateHistoryScriptButton"/>
+        <Button Content="{Binding Localization[UpdateRecoveryReport]}" Command="{Binding RunUpdateRecoveryReportCommand}" AutomationProperties.AutomationId="RunUpdateRecoveryReportButton"/>
+        <Button Content="{Binding Localization[OpenWindowsUpdateSettings]}" Command="{Binding OpenWindowsUpdateSettingsCommand}" AutomationProperties.AutomationId="OpenWindowsUpdateSettingsButton"/>
+       </WrapPanel>
+      </StackPanel>
+     </Border>
+  </DataTemplate>
+  <DataTemplate x:Key="LazyPanel_IsCpuTurboDiagnostics_25">
+     <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1" CornerRadius="10" Padding="16" Margin="0,0,0,16">
+      <StackPanel>
+       <TextBlock Text="{Binding Localization[CpuTurboPanelTitle]}" FontSize="16" FontWeight="SemiBold"/>
+       <TextBlock Text="{Binding Localization[CpuTurboPanelIntro]}" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,5,0,10"/>
+       <WrapPanel>
+        <Button Content="{Binding Localization[ExportCpuTimelineCsv]}" Command="{Binding ExportCpuTimelineCsvCommand}" AutomationProperties.AutomationId="ExportCpuTimelineCsvButton"/>
+        <ComboBox ItemsSource="{Binding CpuBoostModes}" SelectedItem="{Binding SelectedCpuBoostMode}" Width="90" AutomationProperties.Name="{Binding Localization[ApplyCpuBoostMode]}" AutomationProperties.AutomationId="CpuBoostModeSelector"/>
+        <Button Content="{Binding Localization[ApplyCpuBoostMode]}" Command="{Binding ApplyCpuBoostModeCommand}" AutomationProperties.AutomationId="ApplyCpuBoostModeButton"/>
+        <Button Content="{Binding Localization[ApplyCpuMinMaxState]}" Command="{Binding ApplyCpuMinMaxStateCommand}" AutomationProperties.AutomationId="ApplyCpuMinMaxStateButton"/>
+        <Button Content="{Binding Localization[RestoreCpuPolicyScript]}" Command="{Binding RestoreCpuPolicyScriptCommand}" AutomationProperties.AutomationId="RestoreCpuPolicyScriptButton"/>
+       </WrapPanel>
+      </StackPanel>
+     </Border>
+  </DataTemplate>
+  <DataTemplate x:Key="LazyPanel_IsAudioDjRoute_26">
+     <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1" CornerRadius="10" Padding="16" Margin="0,0,0,16">
+      <StackPanel>
+       <TextBlock Text="{Binding Localization[AudioStudioTitle]}" FontSize="16" FontWeight="SemiBold"/>
+       <TextBlock Text="{Binding Localization[AudioEndpointsIntro]}" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,5,0,10"/>
+       <WrapPanel Margin="0,0,0,10">
+        <Button Content="{Binding Localization[RefreshAudioEndpoints]}" Command="{Binding RefreshAudioEndpointsCommand}" Background="{DynamicResource AccentBrush}" Foreground="{DynamicResource AccentForegroundBrush}" BorderBrush="{DynamicResource AccentBrush}" AutomationProperties.AutomationId="RefreshAudioEndpointsButton"/>
+        <Button Content="{Binding Localization[ScanAudioMidiStudio]}" Command="{Binding ScanAudioMidiStudioCommand}" AutomationProperties.AutomationId="ScanAudioMidiStudioButton"/>
+        <Button Content="{Binding Localization[AnalyzeDjTrack]}" Command="{Binding AnalyzeDjTrackCommand}" AutomationProperties.AutomationId="AnalyzeDjTrackButton"/>
+        <Button Content="{Binding Localization[SyncDjDecks]}" Command="{Binding SyncDjDecksCommand}" AutomationProperties.AutomationId="SyncDjDecksButton"/>
+        <Button Content="{Binding Localization[RenderDjMix]}" Command="{Binding RenderDjMixCommand}" AutomationProperties.AutomationId="RenderDjMixButton"/>
+        <Button Content="{Binding Localization[GenerateSpeakerTestTone]}" Command="{Binding GenerateSpeakerTestToneCommand}" AutomationProperties.AutomationId="GenerateSpeakerTestToneButton"/>
+        <Button Content="{Binding Localization[RecordLoopbackTest]}" Command="{Binding RecordLoopbackTestCommand}" AutomationProperties.AutomationId="RecordLoopbackTestButton"/>
+        <Button Content="{Binding Localization[ScanDawVst3]}" Command="{Binding ScanDawVst3Command}" AutomationProperties.AutomationId="ScanDawVst3Button"/>
+       </WrapPanel>
+       <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+        <TextBlock Text="{Binding Localization[DjCrossfaderLabel]}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+        <Slider Minimum="-1" Maximum="1" Value="{Binding DjCrossfader,Mode=TwoWay}" Width="180" VerticalAlignment="Center" AutomationProperties.Name="DJ crossfader"/>
+       </StackPanel>
+       <TextBlock Text="{Binding DjStudioStatus}" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,0,0,8" AutomationProperties.AutomationId="DjStudioStatus"/>
+       <DataGrid ItemsSource="{Binding AudioEndpoints}" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False" Height="180" AutomationProperties.Name="Active Core Audio endpoints" AutomationProperties.AutomationId="AudioEndpointsGrid">
+        <DataGrid.Columns>
+         <DataGridTextColumn Binding="{Binding Flow}" Width="90"><DataGridTextColumn.HeaderTemplate><DataTemplate><TextBlock Text="{Binding DataContext.Localization[ColFlow],RelativeSource={RelativeSource AncestorType=DataGrid}}"/></DataTemplate></DataGridTextColumn.HeaderTemplate></DataGridTextColumn>
+         <DataGridTextColumn Binding="{Binding FriendlyName}" Width="*"><DataGridTextColumn.HeaderTemplate><DataTemplate><TextBlock Text="{Binding DataContext.Localization[ColEndpoint],RelativeSource={RelativeSource AncestorType=DataGrid}}"/></DataTemplate></DataGridTextColumn.HeaderTemplate></DataGridTextColumn>
+         <DataGridTextColumn Binding="{Binding FormatSummary}" Width="165"><DataGridTextColumn.HeaderTemplate><DataTemplate><TextBlock Text="{Binding DataContext.Localization[ColFormat],RelativeSource={RelativeSource AncestorType=DataGrid}}"/></DataTemplate></DataGridTextColumn.HeaderTemplate></DataGridTextColumn>
+         <DataGridCheckBoxColumn Binding="{Binding IsUsb}" Width="60"><DataGridCheckBoxColumn.HeaderTemplate><DataTemplate><TextBlock Text="{Binding DataContext.Localization[ColUsb],RelativeSource={RelativeSource AncestorType=DataGrid}}"/></DataTemplate></DataGridCheckBoxColumn.HeaderTemplate></DataGridCheckBoxColumn>
+         <DataGridCheckBoxColumn Binding="{Binding IsDefault}" Width="75"><DataGridCheckBoxColumn.HeaderTemplate><DataTemplate><TextBlock Text="{Binding DataContext.Localization[ColDefault],RelativeSource={RelativeSource AncestorType=DataGrid}}"/></DataTemplate></DataGridCheckBoxColumn.HeaderTemplate></DataGridCheckBoxColumn>
+        </DataGrid.Columns>
+       </DataGrid>
+      </StackPanel>
+     </Border>
+  </DataTemplate>
+  <DataTemplate x:Key="LazyPanel_IsStreamingCenter_27">
+     <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1" CornerRadius="10" Padding="16" Margin="0,0,0,16">
+      <StackPanel>
+       <TextBlock Text="{Binding Localization[CreatorStudioTitle]}" FontSize="16" FontWeight="SemiBold"/>
+       <TextBlock Text="{Binding Localization[CreatorStudioIntro]}" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,5,0,10"/>
+       <WrapPanel>
+        <Button Content="{Binding Localization[InspectCreatorEncoders]}" Command="{Binding InspectStreamingStudioCommand}" Background="{DynamicResource AccentBrush}" Foreground="{DynamicResource AccentForegroundBrush}" BorderBrush="{DynamicResource AccentBrush}" AutomationProperties.AutomationId="InspectStreamingStudioButton"/>
+        <Button Content="{Binding Localization[CaptureNativeScreen]}" Command="{Binding CaptureNativeScreenCommand}" AutomationProperties.AutomationId="CaptureNativeScreenButton"/>
+        <Button Content="{Binding Localization[ListWindowSources]}" Command="{Binding ListCaptureWindowsCommand}" AutomationProperties.AutomationId="ListCaptureWindowsButton"/>
+        <Button Content="{Binding Localization[ExportStreamingProfiles]}" Command="{Binding ExportStreamingProfilesCommand}" AutomationProperties.AutomationId="ExportStreamingProfilesButton"/>
+       </WrapPanel>
+      </StackPanel>
+     </Border>
+  </DataTemplate>
+  <DataTemplate x:Key="LazyPanel_IsStorageCenter_28">
+     <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1" CornerRadius="10" Padding="16" Margin="0,0,0,16">
+      <StackPanel>
+       <TextBlock Text="{Binding Localization[NativeStorageTitle]}" FontSize="16" FontWeight="SemiBold"/>
+       <TextBlock Text="{Binding Localization[NativeStorageIntro]}" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,5,0,10"/>
+       <Button Content="{Binding Localization[AnalyzeStorageFolder]}" Command="{Binding AnalyzeNativeStorageFolderCommand}" Background="{DynamicResource AccentBrush}" Foreground="{DynamicResource AccentForegroundBrush}" BorderBrush="{DynamicResource AccentBrush}" HorizontalAlignment="Left" AutomationProperties.AutomationId="AnalyzeStorageFolderButton"/>
+      </StackPanel>
+     </Border>
+  </DataTemplate>
+  <DataTemplate x:Key="LazyPanel_IsBeforeAfterReport_29">
+     <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="16" Margin="0,0,0,16">
+      <StackPanel>
+       <TextBlock Text="{Binding Localization[CompareReportsTitle]}" FontSize="16" FontWeight="SemiBold"/>
+       <TextBlock Text="{Binding Localization[CompareReportsIntro]}" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,5,0,10"/>
+       <WrapPanel>
+        <ComboBox ItemsSource="{Binding Reports}" SelectedItem="{Binding CompareBaselineReport}" DisplayMemberPath="DisplayName" Width="280" AutomationProperties.Name="Baseline report" AutomationProperties.AutomationId="CompareBaselineReport"/>
+        <ComboBox ItemsSource="{Binding Reports}" SelectedItem="{Binding CompareCurrentReport}" DisplayMemberPath="DisplayName" Width="280" AutomationProperties.Name="Comparison report" AutomationProperties.AutomationId="CompareCurrentReport"/>
+        <Button Content="{Binding Localization[CompareReports]}" Command="{Binding CompareReportsCommand}" Background="{DynamicResource AccentBrush}" Foreground="{DynamicResource AccentForegroundBrush}" BorderBrush="{DynamicResource AccentBrush}" AutomationProperties.AutomationId="CompareReportsButton"/>
+       </WrapPanel>
+      </StackPanel>
+     </Border>
+  </DataTemplate>
+  <DataTemplate x:Key="LazyPanel_HasActions_30">
+     <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="18" Margin="0,0,0,16">
+      <StackPanel>
+       <DockPanel Margin="0,0,0,12">
+        <TextBox DockPanel.Dock="Right" Text="{Binding ActionFilter,UpdateSourceTrigger=PropertyChanged}" Width="210" ToolTip="{Binding Localization[FilterActions]}" AutomationProperties.Name="{Binding Localization[FilterActions]}" AutomationProperties.AutomationId="ActionFilterBox"/>
+        <TextBlock Text="{Binding Localization[ControlledChanges]}" FontSize="11" Foreground="{DynamicResource AccentBrush}" FontWeight="Bold" VerticalAlignment="Center"/>
+       </DockPanel>
+       <WrapPanel><ComboBox ItemsSource="{Binding ActionsView}" SelectedItem="{Binding SelectedAction}" DisplayMemberPath="Name" Width="320" AutomationProperties.Name="{Binding Localization[SelectAction]}"/><Button Content="{Binding Localization[PreviewApply]}" Command="{Binding ApplyCommand}" AutomationProperties.AutomationId="PreviewAction"/></WrapPanel>
+       <TextBlock Text="{Binding ActionDescription}" Foreground="{DynamicResource MutedBrush}" Margin="0,12,0,8"/>
+       <ComboBox ItemsSource="{Binding Plans}" SelectedItem="{Binding SelectedPlan}" Visibility="{Binding IsPower,Converter={StaticResource BoolVisibility}}" AutomationProperties.Name="{Binding Localization[PowerPlan]}" HorizontalAlignment="Left" Width="340"/>
+       <ComboBox ItemsSource="{Binding StartupItems}" SelectedItem="{Binding SelectedStartup}" Visibility="{Binding IsStartup,Converter={StaticResource BoolVisibility}}" AutomationProperties.Name="{Binding Localization[StartupTarget]}" HorizontalAlignment="Left" Width="340"/>
+       <ComboBox ItemsSource="{Binding StartupFolderItems}" SelectedItem="{Binding SelectedStartupFolderItem}" Visibility="{Binding IsStartup,Converter={StaticResource BoolVisibility}}" AutomationProperties.Name="Startup folder item" AutomationProperties.AutomationId="StartupFolderTarget" HorizontalAlignment="Left" Width="340" Margin="0,6,0,0"/>
+       <StackPanel Visibility="{Binding IsProcesses,Converter={StaticResource BoolVisibility}}" Margin="0,8,0,0">
+        <WrapPanel Margin="0,0,0,8">
+         <TextBox Text="{Binding ProcessSearch,UpdateSourceTrigger=PropertyChanged}" Width="240" ToolTip="{Binding Localization[FilterProcesses]}" AutomationProperties.Name="{Binding Localization[FilterProcesses]}" AutomationProperties.AutomationId="ProcessSearchBox"/>
+         <Button Content="{Binding Localization[RefreshProcesses]}" Command="{Binding RefreshSafeProcessesCommand}"/>
+        </WrapPanel>
+        <DataGrid ItemsSource="{Binding FilteredSafeProcesses}" SelectedItem="{Binding SelectedSafeProcess,Mode=TwoWay}" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False" Height="185" Margin="0,0,0,8" AutomationProperties.Name="Non-protected processes table" AutomationProperties.AutomationId="SafeProcessesGrid">
+         <DataGrid.Columns>
+          <DataGridTextColumn Binding="{Binding Name}" Width="*"><DataGridTextColumn.HeaderTemplate><DataTemplate><TextBlock Text="{Binding DataContext.Localization[ColProcess],RelativeSource={RelativeSource AncestorType=DataGrid}}"/></DataTemplate></DataGridTextColumn.HeaderTemplate></DataGridTextColumn>
+          <DataGridTextColumn Binding="{Binding Pid}" Width="75"><DataGridTextColumn.HeaderTemplate><DataTemplate><TextBlock Text="{Binding DataContext.Localization[ColPid],RelativeSource={RelativeSource AncestorType=DataGrid}}"/></DataTemplate></DataGridTextColumn.HeaderTemplate></DataGridTextColumn>
+          <DataGridTextColumn Binding="{Binding Priority}" Width="105"><DataGridTextColumn.HeaderTemplate><DataTemplate><TextBlock Text="{Binding DataContext.Localization[ColPriority],RelativeSource={RelativeSource AncestorType=DataGrid}}"/></DataTemplate></DataGridTextColumn.HeaderTemplate></DataGridTextColumn>
+          <DataGridTextColumn Binding="{Binding MemoryMiB,StringFormat=F1}" Width="105"><DataGridTextColumn.HeaderTemplate><DataTemplate><TextBlock Text="{Binding DataContext.Localization[ColMemoryMib],RelativeSource={RelativeSource AncestorType=DataGrid}}"/></DataTemplate></DataGridTextColumn.HeaderTemplate></DataGridTextColumn>
+          <DataGridTextColumn Binding="{Binding SessionId}" Width="70"><DataGridTextColumn.HeaderTemplate><DataTemplate><TextBlock Text="{Binding DataContext.Localization[ColSession],RelativeSource={RelativeSource AncestorType=DataGrid}}"/></DataTemplate></DataGridTextColumn.HeaderTemplate></DataGridTextColumn>
+         </DataGrid.Columns>
+        </DataGrid>
+        <TextBlock Text="{Binding SelectedProcessDetail}" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,0,0,8" AutomationProperties.AutomationId="SelectedProcessDetail"/>
+        <WrapPanel>
+         <ComboBox ItemsSource="{Binding FilteredSafeProcesses}" SelectedItem="{Binding SelectedSafeProcess}" Width="300" AutomationProperties.Name="Safe process target" AutomationProperties.AutomationId="SafeProcessTarget"/>
+         <ComboBox ItemsSource="{Binding AllowedPriorities}" SelectedItem="{Binding SelectedPriorityClass}" Width="135" AutomationProperties.Name="Process priority class" AutomationProperties.AutomationId="ProcessPriorityClass"/>
+         <ComboBox ItemsSource="{Binding AllowedAffinityPresets}" SelectedItem="{Binding SelectedAffinityPreset}" Width="135" AutomationProperties.Name="Process CPU affinity preset" AutomationProperties.AutomationId="ProcessAffinityPreset"/>
+         <Button Content="{Binding Localization[SuspendGuarded]}" Command="{Binding SuspendSelectedProcessCommand}" AutomationProperties.AutomationId="SuspendProcessButton"/>
+         <Button Content="{Binding Localization[ResumeGuarded]}" Command="{Binding ResumeSelectedProcessCommand}" AutomationProperties.AutomationId="ResumeProcessButton"/>
+         <Button Content="{Binding Localization[TrimWorkingSetAction]}" Command="{Binding TrimSelectedProcessWorkingSetCommand}" AutomationProperties.AutomationId="TrimProcessWorkingSetButton"/>
+        </WrapPanel>
+       </StackPanel>
+      </StackPanel>
+     </Border>
+  </DataTemplate>
+  <DataTemplate x:Key="LazyPanel_IsNetwork_31">
+     <WrapPanel Margin="0,0,0,16"><TextBox Text="{Binding Host,UpdateSourceTrigger=PropertyChanged}" Width="230" Margin="0,0,10,0" AutomationProperties.Name="{Binding Localization[HostOrIp]}" AutomationProperties.AutomationId="NetworkTestHost"/><Button Content="{Binding Localization[MeasurePing]}" Command="{Binding PingCommand}"/><Button Content="{Binding Localization[ResolveDns]}" Command="{Binding ResolveDnsCommand}" AutomationProperties.AutomationId="ResolveDnsButton"/><Button Content="{Binding Localization[BenchmarkDns]}" Command="{Binding BenchmarkDnsCommand}" AutomationProperties.AutomationId="BenchmarkDnsButton"/><Button Content="{Binding Localization[TracerouteAction]}" Command="{Binding RunTracerouteCommand}" AutomationProperties.AutomationId="TracerouteButton"/><Button Content="{Binding Localization[Tcp443Probe]}" Command="{Binding RunTcpProbeCommand}" AutomationProperties.AutomationId="TcpProbeButton"/><Button Content="{Binding Localization[MtuRoutesWifi]}" Command="{Binding InspectNetworkMtuRoutesCommand}" AutomationProperties.AutomationId="InspectMtuRoutesButton"/></WrapPanel>
+  </DataTemplate>
+  <DataTemplate x:Key="LazyPanel_IsNetworkProfiles_32">
+     <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="14" Margin="0,0,0,16"><StackPanel><TextBlock Text="{Binding Localization[NetworkProfileDnsTitle]}" FontSize="16" FontWeight="SemiBold"/><TextBlock Text="{Binding Localization[NetworkProfileDnsIntro]}" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,5,0,8"/><TextBlock Text="{Binding Localization[DiagnosticsPolicy]}" Foreground="{DynamicResource MutedBrush}"/><ComboBox ItemsSource="{Binding NetworkProfileModes}" SelectedItem="{Binding NetworkProfileMode}" Width="220" HorizontalAlignment="Left" AutomationProperties.AutomationId="NetworkProfileMode"/><TextBlock Text="{Binding Localization[DnsAdapter]}" Foreground="{DynamicResource MutedBrush}" Margin="0,10,0,0"/><ComboBox ItemsSource="{Binding DnsAdapters}" SelectedItem="{Binding SelectedDnsAdapter}" Width="520" HorizontalAlignment="Left" AutomationProperties.AutomationId="DnsAdapter"/><TextBlock Text="{Binding Localization[DnsPreset]}" Foreground="{DynamicResource MutedBrush}" Margin="0,10,0,0"/><ComboBox ItemsSource="{Binding DnsPresets}" SelectedItem="{Binding SelectedDnsPreset}" Width="220" HorizontalAlignment="Left" AutomationProperties.AutomationId="DnsPreset"/></StackPanel></Border>
+  </DataTemplate>
+  <DataTemplate x:Key="LazyPanel_HasFindings_33">
+     <Border Background="{DynamicResource SurfaceBrush}" CornerRadius="10" Padding="18" Margin="0,0,0,16">
+      <StackPanel><TextBlock Text="{Binding Localization[FindingsRecommendations]}" FontSize="11" Foreground="{DynamicResource AccentBrush}" FontWeight="Bold"/><ItemsControl ItemsSource="{Binding Findings}"><ItemsControl.ItemTemplate><DataTemplate><StackPanel Margin="0,14,0,4"><TextBlock Text="{Binding Title}" FontWeight="SemiBold"/><TextBlock Text="{Binding Evidence}" Foreground="{DynamicResource MutedBrush}" Margin="0,4"/><TextBlock Text="{Binding Recommendation}"/><TextBlock Text="{Binding Confidence}" FontSize="11" Foreground="{DynamicResource MutedBrush}" Margin="0,5,0,0"/></StackPanel></DataTemplate></ItemsControl.ItemTemplate></ItemsControl></StackPanel>
+     </Border>
+  </DataTemplate>
+  <DataTemplate x:Key="LazyPanel_IsSnapshotCenter_34">
+     <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1" CornerRadius="10" Padding="16" Margin="0,0,0,16">
+      <StackPanel>
+       <TextBlock Text="{Binding Localization[SnapshotsTitle]}" FontSize="16" FontWeight="SemiBold"/>
+       <TextBlock Text="{Binding Localization[SnapshotsIntro]}" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,5,0,10"/>
+       <WrapPanel Margin="0,0,0,10">
+        <TextBox Text="{Binding NewSnapshotName,UpdateSourceTrigger=PropertyChanged}" Width="240" AutomationProperties.Name="Snapshot name" AutomationProperties.AutomationId="SnapshotNameInput"/>
+        <Button Content="{Binding Localization[CreateSnapshot]}" Command="{Binding CreateSnapshotCommand}" Background="{DynamicResource AccentBrush}" Foreground="{DynamicResource AccentForegroundBrush}" BorderBrush="{DynamicResource AccentBrush}" AutomationProperties.AutomationId="CreateSnapshotButton"/>
+        <Button Content="{Binding Localization[CompareVsLive]}" Command="{Binding CompareSnapshotCommand}" AutomationProperties.AutomationId="CompareSnapshotButton"/>
+        <Button Content="{Binding Localization[RestoreSnapshotAction]}" Command="{Binding RestoreSnapshotCommand}" AutomationProperties.AutomationId="RestoreSnapshotButton"/>
+        <Button Content="{Binding Localization[InspectRestorePoints]}" Command="{Binding ScanWindowsRestorePointsCommand}" AutomationProperties.AutomationId="ScanRestorePointsButton"/>
+        <Button Content="{Binding Localization[DeleteSnapshot]}" Command="{Binding DeleteSnapshotCommand}"/>
+       </WrapPanel>
+       <ListBox ItemsSource="{Binding Snapshots}" SelectedItem="{Binding SelectedSnapshot}" MaxHeight="130" AutomationProperties.AutomationId="SnapshotsList"/>
+      </StackPanel>
+     </Border>
+  </DataTemplate>
+  <DataTemplate x:Key="LazyPanel_IsEmergencyRecovery_35">
+     <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource WarningBrush}" BorderThickness="1" CornerRadius="10" Padding="16" Margin="0,0,0,16">
+      <StackPanel>
+       <TextBlock Text="{Binding Localization[EmergencyRecoveryTitle]}" FontSize="16" FontWeight="SemiBold"/>
+       <TextBlock Text="{Binding Localization[EmergencyRecoveryIntro]}" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,5,0,10"/>
+       <TextBlock Text="{Binding SafeRecoveryModeLabel}" Foreground="{DynamicResource AccentBrush}" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,8" AutomationProperties.AutomationId="SafeRecoveryModeStatus"/>
+       <WrapPanel>
+        <Button Content="{Binding Localization[RunReconcileIntegrity]}" Command="{Binding RunEmergencyReconcileCommand}" Background="{DynamicResource AccentBrush}" Foreground="{DynamicResource AccentForegroundBrush}" BorderBrush="{DynamicResource AccentBrush}" AutomationProperties.AutomationId="RunEmergencyReconcileButton"/>
+        <Button Content="{Binding Localization[BackupCleanupOrphans]}" Command="{Binding CleanupOrphanTransactionsCommand}" AutomationProperties.AutomationId="CleanupOrphanTransactionsButton"/>
+        <Button Content="{Binding Localization[EnterSafeRecoveryMode]}" Command="{Binding RelaunchSafeRecoveryCommand}" AutomationProperties.AutomationId="EnterSafeRecoveryModeButton"/>
+        <Button Content="{Binding Localization[BackupDatabase]}" Command="{Binding BackupCommand}" AutomationProperties.AutomationId="BackupDatabaseButton"/>
+       </WrapPanel>
+      </StackPanel>
+     </Border>
+  </DataTemplate>
+  <DataTemplate x:Key="LazyPanel_IsAutoGamingMode_36">
+     <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1" CornerRadius="10" Padding="16" Margin="0,0,0,16">
+      <StackPanel>
+       <TextBlock Text="{Binding Localization[AutoGamingModeTitle]}" FontSize="16" FontWeight="SemiBold"/>
+       <TextBlock Text="{Binding Localization[AutoGamingModeIntro]}" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,5,0,10"/>
+       <CheckBox Content="{Binding Localization[EnableAutoGamingMode]}" IsChecked="{Binding AutoGamingModeEnabled}" AutomationProperties.AutomationId="AutoGamingModeToggle"/>
+      </StackPanel>
+     </Border>
+  </DataTemplate>
+  <DataTemplate x:Key="LazyPanel_IsCreatorRoute_37">
+     <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1" CornerRadius="10" Padding="14" Margin="0,0,0,14">
+      <WrapPanel VerticalAlignment="Center">
+       <TextBlock Text="{Binding Localization[CreatorProfileExportNotice]}" VerticalAlignment="Center" Foreground="{DynamicResource MutedBrush}" Margin="0,0,12,0"/>
+       <Button Content="{Binding Localization[ExportCreatorProfileJson]}" Command="{Binding ExportCreatorProfileCommand}" AutomationProperties.AutomationId="ExportCreatorProfileButton"/>
+      </WrapPanel>
+     </Border>
+  </DataTemplate>
+  <DataTemplate x:Key="LazyPanel_IsRestore_38">
+     <StackPanel>
+      <WrapPanel Margin="0,0,0,14"><Button Content="{Binding Localization[VerifyCurrentState]}" Command="{Binding VerifyCommand}"/><Button Content="{Binding Localization[RestoreSelected]}" Command="{Binding RollbackCommand}"/><Button Content="{Binding Localization[RollbackSession]}" Command="{Binding RollbackSessionCommand}" AutomationProperties.AutomationId="RollbackSessionButton"/><Button Content="{Binding Localization[ExportActionLogJson]}" Command="{Binding ExportActionLogCommand}" AutomationProperties.AutomationId="ExportActionLogButton"/></WrapPanel>
+      <DataGrid ItemsSource="{Binding History}" SelectedItem="{Binding SelectedChange}" Height="340" AutomationProperties.Name="{Binding Localization[ChangeHistory]}"><DataGrid.Columns><DataGridTextColumn Binding="{Binding ActionId}" Width="*"><DataGridTextColumn.HeaderTemplate><DataTemplate><TextBlock Text="{Binding DataContext.Localization[Action],RelativeSource={RelativeSource AncestorType=DataGrid}}"/></DataTemplate></DataGridTextColumn.HeaderTemplate></DataGridTextColumn><DataGridTextColumn Binding="{Binding Status}" Width="155"><DataGridTextColumn.HeaderTemplate><DataTemplate><TextBlock Text="{Binding DataContext.Localization[Status],RelativeSource={RelativeSource AncestorType=DataGrid}}"/></DataTemplate></DataGridTextColumn.HeaderTemplate></DataGridTextColumn><DataGridTextColumn Binding="{Binding StartedAt,StringFormat=yyyy-MM-dd HH:mm}" Width="160"><DataGridTextColumn.HeaderTemplate><DataTemplate><TextBlock Text="{Binding DataContext.Localization[Started],RelativeSource={RelativeSource AncestorType=DataGrid}}"/></DataTemplate></DataGridTextColumn.HeaderTemplate></DataGridTextColumn></DataGrid.Columns></DataGrid>
+      <TextBlock Text="{Binding Localization[NoHistoryEntries]}" Foreground="{DynamicResource MutedBrush}" Margin="0,10,0,16"/>
+     </StackPanel>
+  </DataTemplate>
+  <DataTemplate x:Key="LazyPanel_IsSettings_39">
+     <StackPanel>
+      <TextBlock Text="{Binding Localization[Language]}" FontWeight="SemiBold" Margin="0,0,0,8"/><ComboBox ItemsSource="{Binding LanguageOptions}" SelectedValuePath="Code" DisplayMemberPath="DisplayName" SelectedValue="{Binding Language,UpdateSourceTrigger=PropertyChanged}" HorizontalAlignment="Left" Width="280"/><TextBlock Text="{Binding Localization[CoverageNotice]}" Foreground="{DynamicResource MutedBrush}" FontSize="11" Margin="0,6,0,0"/>
+      <TextBlock Text="{Binding Localization[Appearance]}" FontWeight="SemiBold" Margin="0,18,0,8"/><ComboBox ItemsSource="{Binding Themes}" SelectedItem="{Binding Theme}" HorizontalAlignment="Left" Width="280"/>
+      <TextBlock Text="{Binding Localization[YourGoal]}" FontWeight="SemiBold" Margin="0,18,0,8"/><ComboBox ItemsSource="{Binding Goals}" SelectedItem="{Binding Goal}" HorizontalAlignment="Left" Width="280"/>
+      <TextBlock Text="{Binding Localization[DetailLevelSafety]}" FontWeight="SemiBold" Margin="0,18,0,8"/><ComboBox ItemsSource="{Binding Modes}" SelectedItem="{Binding Mode}" HorizontalAlignment="Left" Width="280"/>
+      <TextBlock Text="{Binding Localization[Privacy]}" FontSize="20" Margin="0,24,0,10"/><TextBlock Text="{Binding Localization[LocalDiagnosticsOnly]}" Foreground="{DynamicResource MutedBrush}"/>
+      <TextBlock Text="{Binding DataLocation}" Margin="0,12,0,16"/><Button Content="{Binding Localization[BackupDatabase]}" Command="{Binding BackupCommand}" HorizontalAlignment="Left"/>
+      <TextBlock Text="{Binding Localization[SettingsDataScope]}" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,14,0,8"/>
+      <WrapPanel Margin="0,0,0,12">
+       <Button Content="{Binding Localization[ExportSettings]}" Command="{Binding ExportSettingsCommand}" AutomationProperties.AutomationId="ExportSettingsButton"/>
+       <Button Content="{Binding Localization[ImportSettings]}" Command="{Binding ImportSettingsCommand}" AutomationProperties.AutomationId="ImportSettingsButton"/>
+       <Button Content="{Binding Localization[ResetPreferences]}" Command="{Binding ResetSettingsCommand}" AutomationProperties.AutomationId="ResetSettingsButton"/>
+       <Button Content="{Binding Localization[UndoSettingsChange]}" Command="{Binding UndoLastSettingsChangeCommand}" AutomationProperties.AutomationId="UndoSettingsChangeButton"/>
+      </WrapPanel>
+      <TextBlock Text="{Binding Localization[BuildInfo]}" Foreground="{DynamicResource MutedBrush}" Margin="0,24,0,0"/>
+     </StackPanel>
+  </DataTemplate>
+  <DataTemplate x:Key="LazyPanel_IsAutomation_40">
+     <StackPanel>
+      <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="16" Margin="0,0,0,14">
+       <StackPanel>
+        <TextBlock Text="{Binding Localization[OptInLocalAutomation]}" FontSize="16" FontWeight="SemiBold"/><TextBlock Text="{Binding Localization[OptInLocalAutomationIntro]}" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,5,0,10"/>
+        <WrapPanel><TextBlock Text="{Binding Localization[LabelName]}" VerticalAlignment="Center"/><TextBox Text="{Binding AutomationName,UpdateSourceTrigger=PropertyChanged}" Width="150" AutomationProperties.AutomationId="AutomationName"/><TextBlock Text="{Binding Localization[LabelAction]}" VerticalAlignment="Center" Margin="8,0,0,0"/><ComboBox ItemsSource="{Binding AutomationActions}" SelectedItem="{Binding AutomationAction}" Width="125" AutomationProperties.AutomationId="AutomationAction"/><TextBlock Text="{Binding Localization[LabelCondition]}" VerticalAlignment="Center" Margin="8,0,0,0"/><ComboBox ItemsSource="{Binding AutomationConditions}" SelectedItem="{Binding AutomationCondition}" Width="110" AutomationProperties.AutomationId="AutomationCondition"/></WrapPanel>
+        <WrapPanel Margin="0,8,0,0"><TextBlock Text="{Binding Localization[IntervalMinutes]}" VerticalAlignment="Center"/><TextBox Text="{Binding AutomationIntervalMinutes,UpdateSourceTrigger=PropertyChanged}" Width="70" AutomationProperties.AutomationId="AutomationInterval"/><TextBlock Text="{Binding Localization[CooldownMinutes]}" VerticalAlignment="Center" Margin="8,0,0,0"/><TextBox Text="{Binding AutomationCooldownMinutes,UpdateSourceTrigger=PropertyChanged}" Width="70" AutomationProperties.AutomationId="AutomationCooldown"/><Button Content="{Binding Localization[CreatePausedRule]}" Command="{Binding AddAutomationRuleCommand}" AutomationProperties.AutomationId="AddAutomationRuleButton"/></WrapPanel>
+       </StackPanel>
+      </Border>
+      <DataGrid ItemsSource="{Binding AutomationRuleItems}" SelectedItem="{Binding SelectedAutomationRule}" Height="180" AutomationProperties.AutomationId="AutomationRulesGrid"><DataGrid.Columns><DataGridTextColumn Binding="{Binding Name}" Width="*"><DataGridTextColumn.HeaderTemplate><DataTemplate><TextBlock Text="{Binding DataContext.Localization[LabelName],RelativeSource={RelativeSource AncestorType=DataGrid}}"/></DataTemplate></DataGridTextColumn.HeaderTemplate></DataGridTextColumn><DataGridTextColumn Binding="{Binding Action}" Width="120"><DataGridTextColumn.HeaderTemplate><DataTemplate><TextBlock Text="{Binding DataContext.Localization[LabelAction],RelativeSource={RelativeSource AncestorType=DataGrid}}"/></DataTemplate></DataGridTextColumn.HeaderTemplate></DataGridTextColumn><DataGridTextColumn Binding="{Binding Condition}" Width="100"><DataGridTextColumn.HeaderTemplate><DataTemplate><TextBlock Text="{Binding DataContext.Localization[LabelCondition],RelativeSource={RelativeSource AncestorType=DataGrid}}"/></DataTemplate></DataGridTextColumn.HeaderTemplate></DataGridTextColumn><DataGridCheckBoxColumn Binding="{Binding Enabled}" Width="70"><DataGridCheckBoxColumn.HeaderTemplate><DataTemplate><TextBlock Text="{Binding DataContext.Localization[ColEnabled],RelativeSource={RelativeSource AncestorType=DataGrid}}"/></DataTemplate></DataGridCheckBoxColumn.HeaderTemplate></DataGridCheckBoxColumn><DataGridTextColumn Binding="{Binding LastRunAt}" Width="150"><DataGridTextColumn.HeaderTemplate><DataTemplate><TextBlock Text="{Binding DataContext.Localization[ColLastRun],RelativeSource={RelativeSource AncestorType=DataGrid}}"/></DataTemplate></DataGridTextColumn.HeaderTemplate></DataGridTextColumn></DataGrid.Columns></DataGrid>
+      <WrapPanel Margin="0,8,0,12"><Button Content="{Binding Localization[EnableSelected]}" Command="{Binding EnableAutomationRuleCommand}" AutomationProperties.AutomationId="EnableAutomationRuleButton"/><Button Content="{Binding Localization[PauseSelected]}" Command="{Binding PauseAutomationRuleCommand}"/><Button Content="{Binding Localization[RemoveSelected]}" Command="{Binding RemoveAutomationRuleCommand}"/><Button Content="{Binding Localization[UndoAutomationAction]}" Command="{Binding UndoLastAutomationChangeCommand}" AutomationProperties.AutomationId="UndoAutomationRuleButton"/><Button Content="{Binding Localization[EmergencyStopAll]}" Command="{Binding EmergencyStopAutomationCommand}" AutomationProperties.AutomationId="EmergencyStopAutomationButton"/></WrapPanel>
+      <DataGrid ItemsSource="{Binding AutomationHistory}" Height="180" AutomationProperties.AutomationId="AutomationHistoryGrid"><DataGrid.Columns><DataGridTextColumn Binding="{Binding StartedAt}" Width="160"><DataGridTextColumn.HeaderTemplate><DataTemplate><TextBlock Text="{Binding DataContext.Localization[ColStarted],RelativeSource={RelativeSource AncestorType=DataGrid}}"/></DataTemplate></DataGridTextColumn.HeaderTemplate></DataGridTextColumn><DataGridTextColumn Binding="{Binding RuleName}" Width="*"><DataGridTextColumn.HeaderTemplate><DataTemplate><TextBlock Text="{Binding DataContext.Localization[ColRule],RelativeSource={RelativeSource AncestorType=DataGrid}}"/></DataTemplate></DataGridTextColumn.HeaderTemplate></DataGridTextColumn><DataGridTextColumn Binding="{Binding Action}" Width="110"><DataGridTextColumn.HeaderTemplate><DataTemplate><TextBlock Text="{Binding DataContext.Localization[LabelAction],RelativeSource={RelativeSource AncestorType=DataGrid}}"/></DataTemplate></DataGridTextColumn.HeaderTemplate></DataGridTextColumn><DataGridTextColumn Binding="{Binding Result}" Width="80"><DataGridTextColumn.HeaderTemplate><DataTemplate><TextBlock Text="{Binding DataContext.Localization[ColResult],RelativeSource={RelativeSource AncestorType=DataGrid}}"/></DataTemplate></DataGridTextColumn.HeaderTemplate></DataGridTextColumn><DataGridTextColumn Binding="{Binding Evidence}" Width="2*"><DataGridTextColumn.HeaderTemplate><DataTemplate><TextBlock Text="{Binding DataContext.Localization[ColEvidence],RelativeSource={RelativeSource AncestorType=DataGrid}}"/></DataTemplate></DataGridTextColumn.HeaderTemplate></DataGridTextColumn></DataGrid.Columns></DataGrid>
+     </StackPanel>
+  </DataTemplate>
+  <DataTemplate x:Key="LazyPanel_IsUpdateCenter_41">
+     <StackPanel>
+      <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="16" Margin="0,0,0,14">
+       <StackPanel>
+        <TextBlock Text="{Binding Localization[SignedPackageInspection]}" FontSize="16" FontWeight="SemiBold"/><TextBlock Text="{Binding Localization[SignedPackageInspectionIntro]}" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,5,0,10"/>
+        <Button Content="{Binding Localization[InspectCurrentExe]}" Command="{Binding InspectCurrentPackageCommand}" HorizontalAlignment="Left" AutomationProperties.AutomationId="InspectCurrentPackageButton"/>
+        <DockPanel Margin="0,8,0,0"><Button DockPanel.Dock="Right" Content="{Binding Localization[SelectPackage]}" Command="{Binding SelectUpdatePackageCommand}" Margin="8,0,0,0"/><TextBox Text="{Binding UpdatePackagePath,UpdateSourceTrigger=PropertyChanged}" AutomationProperties.AutomationId="UpdatePackagePath"/></DockPanel>
+        <Button Content="{Binding Localization[InspectSelectedPackage]}" Command="{Binding InspectUpdatePackageCommand}" HorizontalAlignment="Left" Margin="0,8,0,0" AutomationProperties.AutomationId="InspectUpdatePackageButton"/>
+       </StackPanel>
+      </Border>
+      <TextBlock Text="{Binding Localization[InspectionHistory]}" FontWeight="SemiBold"/><ListBox ItemsSource="{Binding UpdateInspectionHistory}" DisplayMemberPath="DisplayName" MaxHeight="150" Margin="0,6,0,14" AutomationProperties.AutomationId="UpdateInspectionHistory"/>
+     </StackPanel>
+  </DataTemplate>
+  <DataTemplate x:Key="LazyPanel_IsPluginManager_42">
+     <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="16" Margin="0,0,0,14">
+      <StackPanel>
+       <TextBlock Text="{Binding Localization[PluginReviewTitle]}" FontSize="16" FontWeight="SemiBold"/><TextBlock Text="{Binding Localization[PluginReviewIntro]}" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,5,0,8"/>
+       <TextBlock Text="{Binding PluginDirectory}" TextWrapping="Wrap" AutomationProperties.AutomationId="PluginDirectory"/><Button Content="{Binding Localization[ReviewPluginPackages]}" Command="{Binding ReviewPluginsCommand}" HorizontalAlignment="Left" Margin="0,8,0,0" AutomationProperties.AutomationId="ReviewPluginsButton"/>
+      </StackPanel>
+     </Border>
+  </DataTemplate>
+  <DataTemplate x:Key="LazyPanel_IsSmartMemoryGuard_43">
+     <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1" CornerRadius="10" Padding="16" Margin="0,0,0,16">
+      <StackPanel>
+       <TextBlock Text="{Binding Localization[SmartMemoryGuardTitle]}" FontSize="16" FontWeight="SemiBold"/>
+       <TextBlock Text="{Binding Localization[SmartMemoryGuardIntro]}" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,5,0,10"/>
+       <WrapPanel Margin="0,0,0,10">
+        <CheckBox Content="{Binding Localization[EnableMemoryGuardAlerts]}" IsChecked="{Binding MemoryGuardEnabled}" VerticalAlignment="Center" Margin="0,0,14,0" AutomationProperties.AutomationId="SmartMemoryGuardEnabled"/>
+        <TextBlock Text="{Binding Localization[ThresholdPct]}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+        <TextBox Text="{Binding MemoryGuardThreshold,UpdateSourceTrigger=PropertyChanged}" Width="60" Margin="0,0,14,0" AutomationProperties.AutomationId="SmartMemoryGuardThreshold"/>
+        <TextBlock Text="{Binding Localization[CooldownMin]}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+        <TextBox Text="{Binding MemoryGuardCooldownMinutes,UpdateSourceTrigger=PropertyChanged}" Width="60" Margin="0,0,14,0" AutomationProperties.AutomationId="SmartMemoryGuardCooldown"/>
+        <Button Content="{Binding Localization[InspectHighMemoryProcesses]}" Command="{Binding ScanHighMemoryProcessesCommand}" Background="{DynamicResource AccentBrush}" Foreground="{DynamicResource AccentForegroundBrush}" BorderBrush="{DynamicResource AccentBrush}" AutomationProperties.AutomationId="ScanHighMemoryProcessesButton"/>
+        <Button Content="{Binding Localization[ApplyMemoryGuardPolicy]}" Command="{Binding ApplyMemoryGuardPolicyCommand}" AutomationProperties.AutomationId="ApplyMemoryGuardPolicyButton"/>
+        <Button Content="{Binding Localization[ResetMemoryGuardAction]}" Command="{Binding ResetMemoryGuardPolicyCommand}" AutomationProperties.AutomationId="ResetMemoryGuardPolicyButton"/>
+        <Button Content="{Binding Localization[ClearAlertHistory]}" Command="{Binding ClearMemoryAlertsCommand}"/>
+       </WrapPanel>
+       <WrapPanel Margin="0,0,0,8">
+        <TextBlock Text="{Binding Localization[ExcludedAlertProcesses]}" VerticalAlignment="Center" Foreground="{DynamicResource MutedBrush}" Margin="0,0,8,0"/>
+        <TextBox Text="{Binding MemoryGuardExclusions,UpdateSourceTrigger=PropertyChanged}" Width="280" ToolTip="Comma-separated process names excluded from Memory Guard alerts (e.g. obs64, sqlservr)" AutomationProperties.Name="Memory Guard process exclusions" AutomationProperties.AutomationId="MemoryGuardExclusions"/>
+       </WrapPanel>
+       <TextBlock Text="{Binding Localization[PressureAlertHistory]}" FontWeight="SemiBold" Margin="0,4,0,4"/>
+       <ListBox ItemsSource="{Binding MemoryPressureAlerts}" MaxHeight="120" AutomationProperties.AutomationId="MemoryPressureAlertsList"/>
+      </StackPanel>
+     </Border>
+  </DataTemplate>
+  <DataTemplate x:Key="LazyPanel_IsRepair_44">
+     <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1" CornerRadius="10" Padding="16" Margin="0,0,0,16">
+      <StackPanel>
+       <TextBlock Text="{Binding Localization[OfflineErrorAnalyzerTitle]}" FontSize="16" FontWeight="SemiBold"/>
+       <TextBlock Text="{Binding Localization[OfflineErrorAnalyzerIntro]}" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,5,0,10"/>
+       <WrapPanel>
+        <TextBox Text="{Binding ErrorCodeInput,UpdateSourceTrigger=PropertyChanged}" Width="240" ToolTip="e.g., 0x80070005, 0x800F081F, HBX-SAFE-0006" AutomationProperties.Name="Error code" AutomationProperties.AutomationId="ErrorCodeInput"/>
+        <Button Content="{Binding Localization[AnalyzeErrorCode]}" Command="{Binding AnalyzeErrorCodeCommand}" Background="{DynamicResource AccentBrush}" Foreground="{DynamicResource AccentForegroundBrush}" BorderBrush="{DynamicResource AccentBrush}" AutomationProperties.AutomationId="AnalyzeErrorCodeButton"/>
+        <Button Content="{Binding Localization[ScanCbsEvents]}" Command="{Binding ScanSystemEventsCommand}" AutomationProperties.AutomationId="ScanSystemEventsButton"/>
+        <Button Content="{Binding Localization[SfcVerifyOnly]}" Command="{Binding RunSfcVerifyOnlyCommand}" AutomationProperties.AutomationId="SfcVerifyOnlyButton"/>
+        <Button Content="{Binding Localization[SfcScanNow]}" Command="{Binding RunSfcScanNowCommand}" AutomationProperties.AutomationId="SfcScanNowButton"/>
+        <Button Content="{Binding Localization[ChkdskReadOnly]}" Command="{Binding RunChkdskReadOnlyCommand}" AutomationProperties.AutomationId="ChkdskReadOnlyButton"/>
+        <Button Content="{Binding Localization[FlushDnsCache]}" Command="{Binding FlushDnsCacheCommand}" AutomationProperties.AutomationId="FlushDnsCacheButton"/>
+        <Button Content="{Binding Localization[RunNetworkResetPreviewAction]}" Command="{Binding RunNetworkResetPreviewCommand}" AutomationProperties.AutomationId="RunNetworkResetPreviewButton"/>
+        <Button Content="{Binding Localization[DismCheckHealth]}" Command="{Binding RunDismCheckHealthCommand}" AutomationProperties.AutomationId="DismCheckHealthButton"/>
+        <Button Content="{Binding Localization[DismScanHealth]}" Command="{Binding RunDismScanHealthCommand}" AutomationProperties.AutomationId="DismScanHealthButton"/>
+        <Button Content="{Binding Localization[DismRestoreHealth]}" Command="{Binding RunDismRestoreHealthCommand}" AutomationProperties.AutomationId="DismRestoreHealthButton"/>
+        <Button Content="{Binding Localization[CbsReportScript]}" Command="{Binding RunCbsReportScriptCommand}" AutomationProperties.AutomationId="RunCbsReportScriptButton"/>
+        <Button Content="{Binding Localization[EventReportScript]}" Command="{Binding RunEventReportScriptCommand}" AutomationProperties.AutomationId="RunEventReportScriptButton"/>
+       </WrapPanel>
+      </StackPanel>
+     </Border>
+  </DataTemplate>
+  <DataTemplate x:Key="LazyPanel_IsReports_45">
+     <StackPanel>
+      <TextBlock Text="{Binding Localization[LocalReports]}" FontSize="24" FontWeight="SemiBold"/><TextBlock Text="{Binding Localization[SupportBundleConsent]}" Foreground="{DynamicResource MutedBrush}" Margin="0,12,0,14"/>
+      <WrapPanel Margin="0,0,0,10"><TextBlock Text="{Binding Localization[Search]}" VerticalAlignment="Center" Margin="0,0,8,0"/><TextBox Text="{Binding ReportSearch,UpdateSourceTrigger=PropertyChanged}" Width="260" AutomationProperties.Name="Filter saved reports" AutomationProperties.AutomationId="ReportSearchBox"/></WrapPanel>
+      <ComboBox ItemsSource="{Binding Reports}" SelectedItem="{Binding SelectedReport}" DisplayMemberPath="DisplayName" AutomationProperties.Name="{Binding Localization[SavedReports]}" Margin="0,0,0,12"/>
+      <WrapPanel><Button Content="{Binding Localization[ExportSelectedReport]}" Command="{Binding ExportCommand}"/><Button Content="{Binding Localization[PrivacyRedactionPreview]}" Command="{Binding PreviewRedactedReportCommand}" AutomationProperties.AutomationId="PreviewRedactedReportButton"/><Button Content="{Binding Localization[CreateSupportZip]}" Command="{Binding SupportCommand}"/></WrapPanel>
+      <TextBlock Text="{Binding ObservationSummary}" Margin="0,20,0,0" Foreground="{DynamicResource MutedBrush}"/>
+     </StackPanel>
+  </DataTemplate>
+  <DataTemplate x:Key="LazyPanel_HasTools_46">
+     <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="18" Margin="0,0,0,16">
+      <StackPanel><TextBlock Text="{Binding Localization[WindowsTools]}" FontSize="11" Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,12"/><WrapPanel><ComboBox ItemsSource="{Binding Tools}" SelectedItem="{Binding SelectedHandoff}" Width="300" AutomationProperties.Name="{Binding Localization[WindowsTools]}"/><Button Content="{Binding Localization[OpenWindowsTool]}" Command="{Binding OpenToolCommand}"/></WrapPanel></StackPanel>
+     </Border>
+  </DataTemplate>
+  <DataTemplate x:Key="LazyPanel_HasFacts_47">
+     <StackPanel>
+      <DockPanel Margin="0,0,0,10"><Button DockPanel.Dock="Right" Content="{Binding Localization[Export]}" Command="{Binding ExportCommand}" Padding="12,5" MinHeight="30"/><TextBlock DockPanel.Dock="Right" Text="{Binding Localization[Search]}" Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center" Margin="0,0,8,0"/><TextBox DockPanel.Dock="Right" Text="{Binding FactFilter,UpdateSourceTrigger=PropertyChanged}" Width="220" Margin="0,0,8,0" ToolTip="{Binding Localization[Search]}" AutomationProperties.Name="{Binding Localization[Search]}" AutomationProperties.AutomationId="ObservationFilter"/><TextBlock Text="{Binding Localization[Observations]}" Foreground="{DynamicResource MutedBrush}" FontSize="11" VerticalAlignment="Center"/></DockPanel>
+      <DataGrid ItemsSource="{Binding FactsView}" SelectedItem="{Binding SelectedFact,Mode=TwoWay}" Height="340" AutomationProperties.Name="{Binding Localization[Observations]}" AutomationProperties.AutomationId="ObservationFacts"><DataGrid.Columns><DataGridTextColumn Binding="{Binding Name}" Width="220"><DataGridTextColumn.HeaderTemplate><DataTemplate><TextBlock Text="{Binding DataContext.Localization[Observation],RelativeSource={RelativeSource AncestorType=DataGrid}}"/></DataTemplate></DataGridTextColumn.HeaderTemplate></DataGridTextColumn><DataGridTextColumn Binding="{Binding Value}" Width="*"><DataGridTextColumn.HeaderTemplate><DataTemplate><TextBlock Text="{Binding DataContext.Localization[Value],RelativeSource={RelativeSource AncestorType=DataGrid}}"/></DataTemplate></DataGridTextColumn.HeaderTemplate></DataGridTextColumn><DataGridTextColumn Binding="{Binding Quality}" Width="100"><DataGridTextColumn.HeaderTemplate><DataTemplate><TextBlock Text="{Binding DataContext.Localization[Evidence],RelativeSource={RelativeSource AncestorType=DataGrid}}"/></DataTemplate></DataGridTextColumn.HeaderTemplate></DataGridTextColumn></DataGrid.Columns><DataGrid.RowStyle><Style TargetType="DataGridRow"><Setter Property="ToolTip"><Setter.Value><TextBlock Text="{Binding Source}" MaxWidth="600"/></Setter.Value></Setter></Style></DataGrid.RowStyle></DataGrid>
+      <Border Visibility="{Binding HasFactDetails,Converter={StaticResource BoolVisibility}}" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="12" Margin="0,10,0,0"><TextBlock Text="{Binding FactDetails}" TextWrapping="Wrap" Foreground="{DynamicResource MutedBrush}" AutomationProperties.Name="{Binding FactDetails}" AutomationProperties.AutomationId="FactDetailsText"/></Border>
+      <TextBlock Text="{Binding ObservationSummary}" FontSize="11" Foreground="{DynamicResource MutedBrush}" Margin="0,10,0,0"/>
+     </StackPanel>
+  </DataTemplate>
+  <DataTemplate x:Key="LazyPanel_HasDetail_48">
+     <TextBox Text="{Binding Detail,Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap" MaxHeight="220" VerticalScrollBarVisibility="Auto" Margin="0,16,0,0" AutomationProperties.Name="{Binding Localization[OperationDetails]}"/>
+  </DataTemplate>
  </Window.Resources>
  <Grid>
   <Grid.RowDefinitions><RowDefinition Height="58"/><RowDefinition Height="*"/></Grid.RowDefinitions>
@@ -279,512 +875,636 @@
        </Grid>
       </Border>
      </StackPanel>
-     <local:IntegrationsPanel Visibility="{Binding IsIntegration,Converter={StaticResource BoolVisibility}}"/>
-     <Border Visibility="{Binding IsTrustCenter,Converter={StaticResource BoolVisibility}}" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1" CornerRadius="10" Padding="16" Margin="0,0,0,16">
-      <StackPanel>
-       <TextBlock Text="{Binding Localization[TrustAuditPanelTitle]}" FontSize="16" FontWeight="SemiBold"/>
-       <TextBlock Text="{Binding Localization[TrustAuditPanelIntro]}" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,5,0,10"/>
-       <WrapPanel>
-        <Button Content="{Binding Localization[RunUnifiedTrustAudit]}" Command="{Binding RunTrustAuditCommand}" Background="{DynamicResource AccentBrush}" Foreground="{DynamicResource AccentForegroundBrush}" BorderBrush="{DynamicResource AccentBrush}" AutomationProperties.AutomationId="RunTrustAuditButton"/>
-        <Button Content="{Binding Localization[RunTrustIntegrityRepairAction]}" Command="{Binding RunTrustIntegrityRepairCommand}" AutomationProperties.AutomationId="RunTrustIntegrityRepairButton"/>
-        <Button Content="{Binding Localization[ScriptBackendSecurityAction]}" Command="{Binding RunScriptVerifyHashesCommand}" AutomationProperties.AutomationId="RunScriptVerifyHashesButton"/>
-        <Button Content="{Binding Localization[VerifySignatureScript]}" Command="{Binding VerifySignatureScriptCommand}" AutomationProperties.AutomationId="VerifySignatureScriptButton"/>
-        <Button Content="{Binding Localization[VerifyWorkerManifestScript]}" Command="{Binding VerifyWorkerManifestScriptCommand}" AutomationProperties.AutomationId="VerifyWorkerManifestScriptButton"/>
-        <Button Content="{Binding Localization[VerifySqliteIntegrityScript]}" Command="{Binding VerifySqliteIntegrityScriptCommand}" AutomationProperties.AutomationId="VerifySqliteIntegrityScriptButton"/>
-        <Button Content="{Binding Localization[RepairFromTrustedPackage]}" Command="{Binding RepairFromTrustedPackageCommand}" AutomationProperties.AutomationId="RepairFromTrustedPackageButton"/>
-       </WrapPanel>
-      </StackPanel>
-     </Border>
-     <local:ExternalToolsPanel Visibility="{Binding IsExternalToolsSurface,Converter={StaticResource BoolVisibility}}"/>
-     <Border Visibility="{Binding HasRouteExternalTools,Converter={StaticResource BoolVisibility}}" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="14" Margin="0,0,0,14">
-      <StackPanel>
-       <DockPanel Margin="0,0,0,6">
-        <Button DockPanel.Dock="Right" Content="{Binding Localization[ManageIntegrations]}" Command="{Binding OpenExternalToolsSettingsCommand}" Padding="10,4" MinHeight="28"/>
-        <TextBlock Text="{Binding Localization[RelatedExternalTools]}" FontWeight="SemiBold" VerticalAlignment="Center"/>
-       </DockPanel>
-       <WrapPanel>
-        <ComboBox ItemsSource="{Binding RouteExternalTools}" SelectedItem="{Binding SelectedRouteExternalTool}" DisplayMemberPath="Name" Width="250" AutomationProperties.Name="{Binding Localization[RelatedExternalTools]}" AutomationProperties.AutomationId="RouteExternalToolsSelector"/>
-        <Button Content="{Binding Localization[ImportExternalEvidence]}" Command="{Binding ImportRouteExternalEvidenceCommand}" AutomationProperties.AutomationId="ImportRouteExternalEvidenceButton"/>
-        <Button Content="{Binding Localization[OpenExternalApp]}" Command="{Binding OpenRouteExternalToolAppCommand}"/>
-        <Button Content="{Binding Localization[OpenOfficialWebsite]}" Command="{Binding OpenRouteExternalToolWebsiteCommand}"/>
-       </WrapPanel>
-       <TextBlock Text="{Binding SelectedRouteExternalToolFormatsSummary}" Foreground="{DynamicResource MutedBrush}" FontSize="11" Margin="0,6,0,0"/>
-      </StackPanel>
-     </Border>
-     <local:TestCenterPanel Visibility="{Binding IsTestCenter,Converter={StaticResource BoolVisibility}}"/>
-     <local:GameLibraryPanel Visibility="{Binding IsGameLibrary,Converter={StaticResource BoolVisibility}}"/>
-     <local:BenchmarkPanel Visibility="{Binding IsBenchmark,Converter={StaticResource BoolVisibility}}"/>
-     <Border Visibility="{Binding ShowFrameCapturePanel,Converter={StaticResource BoolVisibility}}" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="12" Margin="0,0,0,12">
-      <StackPanel><TextBlock Text="{Binding Localization[FrameLabPanelTitle]}" FontWeight="SemiBold"/><TextBlock Text="{Binding Localization[FrameLabPanelIntro]}" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,4,0,8"/><WrapPanel><Button Content="{Binding Localization[CaptureNativeFrameLab]}" Command="{Binding CaptureNativeFrameLabCommand}" Background="{DynamicResource AccentBrush}" Foreground="{DynamicResource AccentForegroundBrush}" BorderBrush="{DynamicResource AccentBrush}" AutomationProperties.AutomationId="CaptureNativeFrameLabButton"/><Button Content="{Binding Localization[ExportFrameLabHtml]}" Command="{Binding ExportFrameLabHtmlCommand}" AutomationProperties.AutomationId="ExportFrameLabHtmlButton"/><Button Content="{Binding Localization[InspectProvider]}" Command="{Binding InspectFrameCaptureCommand}" AutomationProperties.AutomationId="InspectFrameCaptureButton"/><Button Content="{Binding Localization[RefreshProcesses]}" Command="{Binding RefreshCaptureProcessesCommand}" AutomationProperties.AutomationId="RefreshCaptureProcessesButton"/><ComboBox ItemsSource="{Binding CaptureProcesses}" SelectedItem="{Binding SelectedCaptureProcess}" Width="260" AutomationProperties.AutomationId="CaptureProcessSelector"/><Button Content="{Binding Localization[StartPresentMon]}" Command="{Binding StartFrameCaptureCommand}" AutomationProperties.AutomationId="StartFrameCaptureButton"/><Button Content="{Binding Localization[StopPresentMon]}" Command="{Binding StopFrameCaptureCommand}" AutomationProperties.AutomationId="StopFrameCaptureButton"/></WrapPanel><TextBlock Text="{Binding CaptureStatus}" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,8,0,0" AutomationProperties.AutomationId="CaptureStatus"/></StackPanel>
-     </Border>
-     <StackPanel Visibility="{Binding IsCleanup,Converter={StaticResource BoolVisibility}}" Margin="0,0,0,16">
-      <TextBlock Text="{Binding Localization[CleanupExplanation]}" Margin="0,0,0,12"/>
-      <Button Content="{Binding Localization[ScanOldTemporaryFiles]}" Command="{Binding ScanCleanupCommand}" HorizontalAlignment="Left" Margin="0,0,0,12"/>
-      <DataGrid ItemsSource="{Binding CleanupItems}" SelectedItem="{Binding SelectedCleanup}" Height="220" AutomationProperties.Name="{Binding Localization[CleanupCandidates]}"><DataGrid.Columns><DataGridTextColumn Header="{Binding Localization[TemporaryFile]}" Binding="{Binding Path}" Width="*"/><DataGridTextColumn Header="{Binding Localization[Size]}" Binding="{Binding Size}" Width="110"/><DataGridTextColumn Header="{Binding Localization[Modified]}" Binding="{Binding LastModified}" Width="160"/></DataGrid.Columns></DataGrid>
-     </StackPanel>
-     <StackPanel Visibility="{Binding IsFileAnalysis,Converter={StaticResource BoolVisibility}}" Margin="0,0,0,16">
-      <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="16" Margin="0,0,0,14">
-       <StackPanel>
-        <TextBlock Text="{Binding Localization[AnalyzeLocalFolderTitle]}" FontSize="16" FontWeight="SemiBold"/>
-        <TextBlock Text="{Binding Localization[AnalyzeLocalFolderIntro]}" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,5,0,12"/>
-        <DockPanel>
-         <Button DockPanel.Dock="Right" Content="{Binding Localization[ChooseFolder]}" Command="{Binding SelectFileAnalysisFolderCommand}" AutomationProperties.AutomationId="SelectFileAnalysisFolderButton" Margin="8,0,0,0"/>
-         <TextBox Text="{Binding FileAnalysisRoot,UpdateSourceTrigger=PropertyChanged}" AutomationProperties.AutomationId="FileAnalysisRoot"/>
-        </DockPanel>
-        <WrapPanel Margin="0,10,0,0">
-         <TextBlock Text="{Binding Localization[LargeFileThresholdMib]}" VerticalAlignment="Center" Foreground="{DynamicResource MutedBrush}" Margin="0,0,8,0"/>
-         <TextBox Text="{Binding MinimumLargeFileMiB,UpdateSourceTrigger=PropertyChanged}" Width="100" AutomationProperties.AutomationId="LargeFileThreshold"/>
-         <TextBlock Text="{Binding Localization[ExclusionPatterns]}" VerticalAlignment="Center" Foreground="{DynamicResource MutedBrush}" Margin="12,0,8,0"/>
-         <TextBox Text="{Binding FileAnalysisExclusions,UpdateSourceTrigger=PropertyChanged}" Width="240" ToolTip="{Binding Localization[FileAnalysisExclusionsTooltip]}" AutomationProperties.Name="{Binding Localization[FileAnalysisExclusionsLabel]}" AutomationProperties.AutomationId="FileAnalysisExclusions"/>
-         <Button Content="{Binding Localization[StartAnalysis]}" Command="{Binding RunFileAnalysisCommand}" Background="{DynamicResource AccentBrush}" Foreground="{DynamicResource AccentForegroundBrush}" BorderBrush="{DynamicResource AccentBrush}" AutomationProperties.AutomationId="RunFileAnalysisButton"/>
-        </WrapPanel>
-        <TextBlock Text="{Binding FileAnalysisStatus}" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,10,0,0" AutomationProperties.AutomationId="FileAnalysisStatus"/>
-       </StackPanel>
-      </Border>
-      <DockPanel Margin="0,0,0,7">
-       <Button DockPanel.Dock="Right" Content="{Binding Localization[QuarantineSelectedDuplicate]}" Command="{Binding QuarantineSelectedDuplicateCommand}" AutomationProperties.AutomationId="QuarantineSelectedDuplicateButton"/>
-       <TextBlock Text="{Binding Localization[VerifiedDuplicateGroups]}" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center"/>
-      </DockPanel>
-      <DataGrid ItemsSource="{Binding DuplicateGroups}" SelectedItem="{Binding SelectedDuplicateGroup}" Height="210" AutomationProperties.AutomationId="DuplicateGroupsGrid" Margin="0,0,0,14"><DataGrid.Columns><DataGridTextColumn Header="{Binding Localization[Size]}" Binding="{Binding SizeDisplay}" Width="100"/><DataGridTextColumn Header="{Binding Localization[ColCount]}" Binding="{Binding Files.Count}" Width="80"/><DataGridTextColumn Header="{Binding Localization[ColPotentialSavings]}" Binding="{Binding PotentialDuplicateSizeDisplay}" Width="120"/><DataGridTextColumn Header="{Binding Localization[ColFilePaths]}" Binding="{Binding PathsDisplay}" Width="*"/></DataGrid.Columns></DataGrid>
-      <TextBlock Text="{Binding Localization[LargeFiles]}" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,7"/>
-      <DataGrid ItemsSource="{Binding LargeFiles}" Height="210" AutomationProperties.AutomationId="LargeFilesGrid" Margin="0,0,0,14"><DataGrid.Columns><DataGridTextColumn Header="{Binding Localization[Size]}" Binding="{Binding SizeDisplay}" Width="110"/><DataGridTextColumn Header="{Binding Localization[ColLastModified]}" Binding="{Binding LastWriteTimeDisplay}" Width="180"/><DataGridTextColumn Header="{Binding Localization[ColPath]}" Binding="{Binding Path}" Width="*"/></DataGrid.Columns></DataGrid>
-      <ItemsControl ItemsSource="{Binding FileAnalysisIssues}"><ItemsControl.ItemTemplate><DataTemplate><TextBlock Text="{Binding ErrorCode}" ToolTip="{Binding Message}" Foreground="{DynamicResource WarningBrush}"/></DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
-     </StackPanel>
-     <StackPanel Visibility="{Binding IsAppLoadOptimizer,Converter={StaticResource BoolVisibility}}" Margin="0,0,0,16">
-      <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="16">
-       <StackPanel>
-        <TextBlock Text="{Binding Localization[MeasureAppLaunchTitle]}" FontSize="16" FontWeight="SemiBold"/>
-        <TextBlock Text="{Binding Localization[MeasureAppLaunchIntro]}" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,5,0,12"/>
-        <DockPanel>
-         <Button DockPanel.Dock="Right" Content="{Binding Localization[ChooseApplication]}" Command="{Binding SelectAppLoadExecutableCommand}" AutomationProperties.AutomationId="SelectAppLoadExecutableButton" Margin="8,0,0,0"/>
-         <TextBox Text="{Binding AppLoadExecutable,UpdateSourceTrigger=PropertyChanged}" AutomationProperties.AutomationId="AppLoadExecutable"/>
-        </DockPanel>
-        <Button Content="{Binding Localization[StartMeasurement]}" Command="{Binding MeasureAppLoadCommand}" Background="{DynamicResource AccentBrush}" Foreground="{DynamicResource AccentForegroundBrush}" BorderBrush="{DynamicResource AccentBrush}" HorizontalAlignment="Left" Margin="0,10,0,0" AutomationProperties.AutomationId="MeasureAppLoadButton"/>
-       </StackPanel>
-      </Border>
-     </StackPanel>
-     <Border Visibility="{Binding IsLcdGuard,Converter={StaticResource BoolVisibility}}" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="16" Margin="0,0,0,16">
-      <StackPanel>
-       <TextBlock Text="{Binding Localization[LcdPolicyTitle]}" FontSize="16" FontWeight="SemiBold"/>
-       <TextBlock Text="{Binding Localization[LcdPolicyIntro]}" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,5,0,10"/>
-       <WrapPanel><TextBlock Text="{Binding Localization[CpuThresholdPct]}" VerticalAlignment="Center"/><TextBox Text="{Binding LcdCpuThreshold,UpdateSourceTrigger=PropertyChanged}" Width="80" AutomationProperties.AutomationId="LcdCpuThreshold"/><TextBlock Text="{Binding Localization[MemoryThresholdMib]}" VerticalAlignment="Center" Margin="12,0,0,0"/><TextBox Text="{Binding LcdMemoryThresholdMiB,UpdateSourceTrigger=PropertyChanged}" Width="90" AutomationProperties.AutomationId="LcdMemoryThreshold"/><CheckBox Content="{Binding Localization[AlertOnlyGaming]}" IsChecked="{Binding LcdGamingOnly}" VerticalAlignment="Center" Margin="12,0,0,0" AutomationProperties.AutomationId="LcdGamingOnly"/></WrapPanel>
-      </StackPanel>
-     </Border>
-     <Border Visibility="{Binding IsSmartScan,Converter={StaticResource BoolVisibility}}" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1" CornerRadius="10" Padding="14" Margin="0,0,0,14">
-      <WrapPanel VerticalAlignment="Center">
-       <TextBlock Text="{Binding Localization[SmartScanScopeLabel]}" VerticalAlignment="Center" FontWeight="SemiBold" Margin="0,0,10,0"/>
-       <ComboBox ItemsSource="{Binding SmartScanScopes}" SelectedItem="{Binding SmartScanScope}" Width="180" AutomationProperties.Name="Smart Scan scope" AutomationProperties.AutomationId="SmartScanScopeSelector"/>
-       <Button Content="{Binding Localization[RunSmartScan]}" Command="{Binding ScanCommand}" Background="{DynamicResource AccentBrush}" Foreground="{DynamicResource AccentForegroundBrush}" BorderBrush="{DynamicResource AccentBrush}" FontWeight="SemiBold" AutomationProperties.AutomationId="RunScopedSmartScanButton"/>
-      </WrapPanel>
-     </Border>
-     <Border Visibility="{Binding IsProfilesPanel,Converter={StaticResource BoolVisibility}}" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1" CornerRadius="10" Padding="16" Margin="0,0,0,16">
-      <StackPanel>
-       <TextBlock Text="{Binding Localization[ProfilesBatchTitle]}" FontSize="16" FontWeight="SemiBold"/>
-       <TextBlock Text="{Binding Localization[ProfilesBatchIntro]}" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,5,0,10"/>
-       <WrapPanel>
-        <ComboBox ItemsSource="{Binding AvailableProfiles}" SelectedItem="{Binding SelectedProfile}" Width="300" AutomationProperties.Name="Performance profile" AutomationProperties.AutomationId="PerformanceProfileSelector"/>
-        <Button Content="{Binding Localization[PreviewApplyProfile]}" Command="{Binding PreviewAndApplyProfileCommand}" Background="{DynamicResource AccentBrush}" Foreground="{DynamicResource AccentForegroundBrush}" BorderBrush="{DynamicResource AccentBrush}" FontWeight="SemiBold" AutomationProperties.AutomationId="PreviewApplyProfileButton"/>
-        <Button Content="{Binding Localization[DuplicateProfile]}" Command="{Binding DuplicateProfileCommand}" AutomationProperties.AutomationId="DuplicateProfileButton"/>
-        <Button Content="{Binding Localization[DeleteProfile]}" Command="{Binding DeleteCustomProfileCommand}" AutomationProperties.AutomationId="DeleteProfileButton"/>
-        <Button Content="{Binding Localization[ExportProfile]}" Command="{Binding ExportProfilesCommand}" AutomationProperties.AutomationId="ExportProfileButton"/>
-        <Button Content="{Binding Localization[ImportProfile]}" Command="{Binding ImportProfilesCommand}" AutomationProperties.AutomationId="ImportProfileButton"/>
-       </WrapPanel>
-       <TextBlock Text="{Binding SelectedProfileSummary}" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,10,0,0"/>
-      </StackPanel>
-     </Border>
-     <Border Visibility="{Binding IsDebloat,Converter={StaticResource BoolVisibility}}" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="16" Margin="0,0,0,16">
-      <StackPanel>
-       <TextBlock Text="{Binding Localization[DebloatExclusionsTitle]}" FontSize="16" FontWeight="SemiBold"/>
-       <TextBlock Text="{Binding Localization[DebloatExclusionsIntro]}" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,5,0,10"/>
-       <WrapPanel Margin="0,0,0,8">
-        <Button Content="{Binding Localization[ScanClassifyApps]}" Command="{Binding LoadClassifiedAppsCommand}" Background="{DynamicResource AccentBrush}" Foreground="{DynamicResource AccentForegroundBrush}" BorderBrush="{DynamicResource AccentBrush}" AutomationProperties.AutomationId="LoadClassifiedAppsButton"/>
-        <Button Content="{Binding Localization[ScanAppxScript]}" Command="{Binding ScanAppxPackagesScriptCommand}" AutomationProperties.AutomationId="ScanAppxPackagesScriptButton"/>
-        <Button Content="{Binding Localization[ScanWin32Script]}" Command="{Binding ScanWin32AppsScriptCommand}" AutomationProperties.AutomationId="ScanWin32AppsScriptButton"/>
-        <Button Content="{Binding Localization[PreviewUninstallInfo]}" Command="{Binding PreviewSelectedAppUninstallCommand}" AutomationProperties.AutomationId="PreviewAppUninstallButton"/>
-        <Button Content="{Binding Localization[PreviewAppScript]}" Command="{Binding PreviewAppScriptCommand}" AutomationProperties.AutomationId="PreviewAppScriptButton"/>
-        <Button Content="{Binding Localization[UninstallAllowlistedApp]}" Command="{Binding UninstallAllowlistedAppCommand}" AutomationProperties.AutomationId="UninstallAllowlistedAppButton"/>
-        <Button Content="{Binding Localization[CreateRestorePoint]}" Command="{Binding CreateSystemRestorePointCommand}" AutomationProperties.AutomationId="CreateSystemRestorePointButton"/>
-        <Button Content="{Binding Localization[ExcludeSelectedApp]}" Command="{Binding ExcludeSelectedAppCommand}" AutomationProperties.AutomationId="ExcludeSelectedAppButton"/>
-        <Button Content="{Binding Localization[ScanDebloatLeftoversAction]}" Command="{Binding ScanDebloatLeftoversCommand}" AutomationProperties.AutomationId="ScanDebloatLeftoversButton"/>
-        <Button Content="{Binding Localization[OpenWindowsAppsSettings]}" Command="{Binding OpenWindowsAppsSettingsCommand}" AutomationProperties.AutomationId="OpenWindowsAppsSettingsButton"/>
-       </WrapPanel>
-       <DataGrid ItemsSource="{Binding ClassifiedApps}" SelectedItem="{Binding SelectedClassifiedApp}" Height="160" Margin="0,0,0,10" AutomationProperties.Name="Classified installed applications" AutomationProperties.AutomationId="ClassifiedAppsGrid">
-        <DataGrid.Columns>
-         <DataGridTextColumn Header="{Binding Localization[ColApplication]}" Binding="{Binding Name}" Width="*"/>
-         <DataGridTextColumn Header="{Binding Localization[ColPublisher]}" Binding="{Binding Publisher}" Width="160"/>
-         <DataGridTextColumn Header="{Binding Localization[ColVersion]}" Binding="{Binding Version}" Width="100"/>
-         <DataGridTextColumn Header="{Binding Localization[ColClassification]}" Binding="{Binding Classification}" Width="150"/>
-        </DataGrid.Columns>
-       </DataGrid>
-       <WrapPanel>
-        <TextBox Text="{Binding NewDebloatExclusion,UpdateSourceTrigger=PropertyChanged}" Width="260" AutomationProperties.Name="Application exclusion name" AutomationProperties.AutomationId="DebloatExclusionInput"/>
-        <Button Content="{Binding Localization[AddExclusion]}" Command="{Binding AddDebloatExclusionCommand}" AutomationProperties.AutomationId="AddDebloatExclusionButton"/>
-        <Button Content="{Binding Localization[RemoveExclusion]}" Command="{Binding RemoveDebloatExclusionCommand}"/>
-       </WrapPanel>
-       <ListBox ItemsSource="{Binding DebloatExclusions}" SelectedItem="{Binding SelectedDebloatExclusion}" MaxHeight="90" Margin="0,8,0,0" AutomationProperties.Name="Debloat exclusions"/>
-      </StackPanel>
-     </Border>
-     <Border Visibility="{Binding IsWindowsServices,Converter={StaticResource BoolVisibility}}" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1" CornerRadius="10" Padding="16" Margin="0,0,0,16">
-      <StackPanel>
-       <TextBlock Text="{Binding Localization[ServicesPanelTitle]}" FontSize="16" FontWeight="SemiBold"/>
-       <TextBlock Text="{Binding Localization[ServicesPanelIntro]}" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,5,0,10"/>
-       <WrapPanel Margin="0,0,0,8">
-        <Button Content="{Binding Localization[LoadServicesDependencies]}" Command="{Binding LoadServicesDetailedCommand}" Background="{DynamicResource AccentBrush}" Foreground="{DynamicResource AccentForegroundBrush}" BorderBrush="{DynamicResource AccentBrush}" AutomationProperties.AutomationId="LoadServicesDetailedButton"/>
-        <Button Content="{Binding Localization[StartServiceAction]}" Command="{Binding PreviewStartServiceCommand}" AutomationProperties.AutomationId="PreviewStartServiceButton"/>
-        <Button Content="{Binding Localization[StopServiceAction]}" Command="{Binding PreviewStopServiceCommand}" AutomationProperties.AutomationId="PreviewStopServiceButton"/>
-        <Button Content="{Binding Localization[RestartServiceAction]}" Command="{Binding PreviewRestartServiceCommand}" AutomationProperties.AutomationId="PreviewRestartServiceButton"/>
-        <Button Content="{Binding Localization[SetServiceManualAction]}" Command="{Binding PreviewSetServiceManualCommand}" AutomationProperties.AutomationId="PreviewSetServiceManualButton"/>
-        <TextBox Text="{Binding ServiceSearch,UpdateSourceTrigger=PropertyChanged}" Width="200" ToolTip="Search service name..." AutomationProperties.Name="Search services"/>
-        <ComboBox ItemsSource="{Binding ServiceStateFilters}" SelectedItem="{Binding ServiceStateFilter}" Width="110" AutomationProperties.Name="Filter service state"/>
-       </WrapPanel>
-       <DataGrid ItemsSource="{Binding FilteredServices}" SelectedItem="{Binding SelectedService}" Height="180" AutomationProperties.Name="Windows services table" AutomationProperties.AutomationId="ServicesDetailedGrid">
-        <DataGrid.Columns>
-         <DataGridTextColumn Header="{Binding Localization[ColDisplayName]}" Binding="{Binding DisplayName}" Width="*"/>
-         <DataGridTextColumn Header="{Binding Localization[ColService]}" Binding="{Binding Name}" Width="140"/>
-         <DataGridTextColumn Header="{Binding Localization[ColState]}" Binding="{Binding State}" Width="85"/>
-         <DataGridTextColumn Header="{Binding Localization[ColStartMode]}" Binding="{Binding StartMode}" Width="90"/>
-         <DataGridCheckBoxColumn Header="{Binding Localization[ColProtected]}" Binding="{Binding Protected}" Width="75"/>
-        </DataGrid.Columns>
-       </DataGrid>
-       <TextBlock Text="{Binding SelectedServiceDetail}" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,8,0,0"/>
-      </StackPanel>
-     </Border>
-     <Border Visibility="{Binding IsScheduledTasks,Converter={StaticResource BoolVisibility}}" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1" CornerRadius="10" Padding="16" Margin="0,0,0,16">
-      <StackPanel>
-       <TextBlock Text="{Binding Localization[TasksPanelTitle]}" FontSize="16" FontWeight="SemiBold"/>
-       <TextBlock Text="{Binding Localization[TasksPanelIntro]}" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,5,0,10"/>
-       <WrapPanel Margin="0,0,0,8">
-        <Button Content="{Binding Localization[LoadScheduledTasks]}" Command="{Binding LoadScheduledTasksDetailedCommand}" Background="{DynamicResource AccentBrush}" Foreground="{DynamicResource AccentForegroundBrush}" BorderBrush="{DynamicResource AccentBrush}" AutomationProperties.AutomationId="LoadScheduledTasksDetailedButton"/>
-        <Button Content="{Binding Localization[EnableTaskAction]}" Command="{Binding PreviewEnableTaskCommand}" AutomationProperties.AutomationId="PreviewEnableTaskButton"/>
-        <Button Content="{Binding Localization[DisableTaskAction]}" Command="{Binding PreviewDisableTaskCommand}" AutomationProperties.AutomationId="PreviewDisableTaskButton"/>
-        <Button Content="{Binding Localization[RunTaskNowAction]}" Command="{Binding RunSelectedTaskNowCommand}" AutomationProperties.AutomationId="RunSelectedTaskButton"/>
-        <Button Content="{Binding Localization[ExportTaskXmlAction]}" Command="{Binding ExportSelectedTaskXmlCommand}" AutomationProperties.AutomationId="ExportTaskXmlButton"/>
-        <Button Content="{Binding Localization[RestoreTaskXmlAction]}" Command="{Binding RestoreSelectedTaskXmlCommand}" AutomationProperties.AutomationId="RestoreTaskXmlButton"/>
-        <TextBox Text="{Binding TaskSearch,UpdateSourceTrigger=PropertyChanged}" Width="200" ToolTip="Search task name or path..." AutomationProperties.Name="Search scheduled tasks"/>
-        <ComboBox ItemsSource="{Binding TaskStateFilters}" SelectedItem="{Binding TaskStateFilter}" Width="110" AutomationProperties.Name="Filter task state"/>
-       </WrapPanel>
-       <DataGrid ItemsSource="{Binding FilteredTasks}" SelectedItem="{Binding SelectedTask}" Height="180" AutomationProperties.Name="Scheduled tasks table" AutomationProperties.AutomationId="ScheduledTasksDetailedGrid">
-        <DataGrid.Columns>
-         <DataGridTextColumn Header="{Binding Localization[ColTask]}" Binding="{Binding Name}" Width="*"/>
-         <DataGridTextColumn Header="{Binding Localization[ColState]}" Binding="{Binding State}" Width="85"/>
-         <DataGridTextColumn Header="{Binding Localization[ColLastRun]}" Binding="{Binding LastRun}" Width="125"/>
-         <DataGridTextColumn Header="{Binding Localization[ColNextRun]}" Binding="{Binding NextRun}" Width="125"/>
-         <DataGridTextColumn Header="{Binding Localization[ColLastResult]}" Binding="{Binding LastResult}" Width="105"/>
-        </DataGrid.Columns>
-       </DataGrid>
-       <TextBlock Text="{Binding SelectedTaskDetail}" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,8,0,0"/>
-      </StackPanel>
-     </Border>
-     <Border Visibility="{Binding IsHardwareVendorCenter,Converter={StaticResource BoolVisibility}}" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1" CornerRadius="10" Padding="16" Margin="0,0,0,16">
-      <StackPanel>
-       <TextBlock Text="{Binding Localization[HardwareVendorPanelTitle]}" FontSize="16" FontWeight="SemiBold"/>
-       <TextBlock Text="{Binding Localization[HardwareVendorPanelIntro]}" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,5,0,10"/>
-       <WrapPanel>
-        <Button Content="{Binding Localization[DriverHealthAudit]}" Command="{Binding DriverHealthScriptCommand}" Background="{DynamicResource AccentBrush}" Foreground="{DynamicResource AccentForegroundBrush}" BorderBrush="{DynamicResource AccentBrush}" AutomationProperties.AutomationId="DriverHealthScriptButton"/>
-        <Button Content="{Binding Localization[RescanDevicesAdmin]}" Command="{Binding RescanDevicesScriptCommand}" AutomationProperties.AutomationId="RescanDevicesScriptButton"/>
-        <Button Content="{Binding Localization[OfficialDriverPortals]}" Command="{Binding OfficialDriverPortalScriptCommand}" AutomationProperties.AutomationId="OfficialDriverPortalScriptButton"/>
-       </WrapPanel>
-      </StackPanel>
-     </Border>
-     <Border Visibility="{Binding IsGpuRoute,Converter={StaticResource BoolVisibility}}" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1" CornerRadius="10" Padding="16" Margin="0,0,0,16">
-      <StackPanel>
-       <TextBlock Text="{Binding Localization[GpuAdapterSelectorTitle]}" FontSize="16" FontWeight="SemiBold"/>
-       <TextBlock Text="{Binding Localization[GpuAdapterSelectorIntro]}" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,5,0,10"/>
-       <WrapPanel>
-        <ComboBox ItemsSource="{Binding DetectedGpuAdapters}" SelectedItem="{Binding SelectedGpuAdapter}" Width="380" AutomationProperties.Name="{Binding Localization[GpuAdapterSelectorTitle]}" AutomationProperties.AutomationId="GpuAdapterSelector"/>
-        <Button Content="{Binding Localization[RefreshGpuAdapters]}" Command="{Binding RefreshGpuAdaptersCommand}" Background="{DynamicResource AccentBrush}" Foreground="{DynamicResource AccentForegroundBrush}" BorderBrush="{DynamicResource AccentBrush}" AutomationProperties.AutomationId="RefreshGpuAdaptersButton"/>
-       </WrapPanel>
-       <TextBlock Text="{Binding SelectedGpuAdapterDetail}" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,10,0,0" AutomationProperties.AutomationId="SelectedGpuAdapterDetail"/>
-      </StackPanel>
-     </Border>
-     <Border Visibility="{Binding IsWindowsOptimization,Converter={StaticResource BoolVisibility}}" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="16" Margin="0,0,0,16">
-      <StackPanel>
-       <TextBlock Text="{Binding Localization[WindowsOptionalFeaturesTitle]}" FontSize="16" FontWeight="SemiBold"/>
-       <TextBlock Text="{Binding Localization[WindowsOptionalFeaturesIntro]}" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,5,0,10"/>
-       <Button Content="{Binding Localization[InspectOptionalFeatures]}" Command="{Binding ScanWindowsOptionalFeaturesCommand}" HorizontalAlignment="Left" AutomationProperties.AutomationId="ScanOptionalFeaturesButton"/>
-      </StackPanel>
-     </Border>
-     <Border Visibility="{Binding IsWindowsUpdate,Converter={StaticResource BoolVisibility}}" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1" CornerRadius="10" Padding="16" Margin="0,0,0,16">
-      <StackPanel>
-       <TextBlock Text="{Binding Localization[WindowsUpdatePanelTitle]}" FontSize="16" FontWeight="SemiBold"/>
-       <TextBlock Text="{Binding Localization[WindowsUpdatePanelIntro]}" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,5,0,10"/>
-       <WrapPanel>
-        <Button Content="{Binding Localization[LoadUpdateHistory]}" Command="{Binding LoadUpdateHistoryCommand}" Background="{DynamicResource AccentBrush}" Foreground="{DynamicResource AccentForegroundBrush}" BorderBrush="{DynamicResource AccentBrush}" AutomationProperties.AutomationId="LoadUpdateHistoryButton"/>
-        <Button Content="{Binding Localization[CheckPendingUpdates]}" Command="{Binding ScanPendingUpdatesCommand}" AutomationProperties.AutomationId="CheckPendingUpdatesButton"/>
-        <Button Content="{Binding Localization[ScanUpdatesScript]}" Command="{Binding ScanUpdatesScriptCommand}" AutomationProperties.AutomationId="ScanUpdatesScriptButton"/>
-        <Button Content="{Binding Localization[UpdateHistoryScript]}" Command="{Binding LoadUpdateHistoryScriptCommand}" AutomationProperties.AutomationId="LoadUpdateHistoryScriptButton"/>
-        <Button Content="{Binding Localization[UpdateRecoveryReport]}" Command="{Binding RunUpdateRecoveryReportCommand}" AutomationProperties.AutomationId="RunUpdateRecoveryReportButton"/>
-        <Button Content="{Binding Localization[OpenWindowsUpdateSettings]}" Command="{Binding OpenWindowsUpdateSettingsCommand}" AutomationProperties.AutomationId="OpenWindowsUpdateSettingsButton"/>
-       </WrapPanel>
-      </StackPanel>
-     </Border>
-     <Border Visibility="{Binding IsCpuTurboDiagnostics,Converter={StaticResource BoolVisibility}}" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1" CornerRadius="10" Padding="16" Margin="0,0,0,16">
-      <StackPanel>
-       <TextBlock Text="{Binding Localization[CpuTurboPanelTitle]}" FontSize="16" FontWeight="SemiBold"/>
-       <TextBlock Text="{Binding Localization[CpuTurboPanelIntro]}" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,5,0,10"/>
-       <WrapPanel>
-        <Button Content="{Binding Localization[ExportCpuTimelineCsv]}" Command="{Binding ExportCpuTimelineCsvCommand}" AutomationProperties.AutomationId="ExportCpuTimelineCsvButton"/>
-        <ComboBox ItemsSource="{Binding CpuBoostModes}" SelectedItem="{Binding SelectedCpuBoostMode}" Width="90" AutomationProperties.Name="{Binding Localization[ApplyCpuBoostMode]}" AutomationProperties.AutomationId="CpuBoostModeSelector"/>
-        <Button Content="{Binding Localization[ApplyCpuBoostMode]}" Command="{Binding ApplyCpuBoostModeCommand}" AutomationProperties.AutomationId="ApplyCpuBoostModeButton"/>
-        <Button Content="{Binding Localization[ApplyCpuMinMaxState]}" Command="{Binding ApplyCpuMinMaxStateCommand}" AutomationProperties.AutomationId="ApplyCpuMinMaxStateButton"/>
-        <Button Content="{Binding Localization[RestoreCpuPolicyScript]}" Command="{Binding RestoreCpuPolicyScriptCommand}" AutomationProperties.AutomationId="RestoreCpuPolicyScriptButton"/>
-       </WrapPanel>
-      </StackPanel>
-     </Border>
-     <Border Visibility="{Binding IsAudioDjRoute,Converter={StaticResource BoolVisibility}}" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1" CornerRadius="10" Padding="16" Margin="0,0,0,16">
-      <StackPanel>
-       <TextBlock Text="{Binding Localization[AudioStudioTitle]}" FontSize="16" FontWeight="SemiBold"/>
-       <TextBlock Text="{Binding Localization[AudioEndpointsIntro]}" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,5,0,10"/>
-       <WrapPanel Margin="0,0,0,10">
-        <Button Content="{Binding Localization[RefreshAudioEndpoints]}" Command="{Binding RefreshAudioEndpointsCommand}" Background="{DynamicResource AccentBrush}" Foreground="{DynamicResource AccentForegroundBrush}" BorderBrush="{DynamicResource AccentBrush}" AutomationProperties.AutomationId="RefreshAudioEndpointsButton"/>
-        <Button Content="{Binding Localization[ScanAudioMidiStudio]}" Command="{Binding ScanAudioMidiStudioCommand}" AutomationProperties.AutomationId="ScanAudioMidiStudioButton"/>
-        <Button Content="{Binding Localization[AnalyzeDjTrack]}" Command="{Binding AnalyzeDjTrackCommand}" AutomationProperties.AutomationId="AnalyzeDjTrackButton"/>
-        <Button Content="{Binding Localization[SyncDjDecks]}" Command="{Binding SyncDjDecksCommand}" AutomationProperties.AutomationId="SyncDjDecksButton"/>
-        <Button Content="{Binding Localization[RenderDjMix]}" Command="{Binding RenderDjMixCommand}" AutomationProperties.AutomationId="RenderDjMixButton"/>
-        <Button Content="{Binding Localization[GenerateSpeakerTestTone]}" Command="{Binding GenerateSpeakerTestToneCommand}" AutomationProperties.AutomationId="GenerateSpeakerTestToneButton"/>
-        <Button Content="{Binding Localization[RecordLoopbackTest]}" Command="{Binding RecordLoopbackTestCommand}" AutomationProperties.AutomationId="RecordLoopbackTestButton"/>
-        <Button Content="{Binding Localization[ScanDawVst3]}" Command="{Binding ScanDawVst3Command}" AutomationProperties.AutomationId="ScanDawVst3Button"/>
-       </WrapPanel>
-       <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-        <TextBlock Text="{Binding Localization[DjCrossfaderLabel]}" VerticalAlignment="Center" Margin="0,0,10,0"/>
-        <Slider Minimum="-1" Maximum="1" Value="{Binding DjCrossfader,Mode=TwoWay}" Width="180" VerticalAlignment="Center" AutomationProperties.Name="DJ crossfader"/>
-       </StackPanel>
-       <TextBlock Text="{Binding DjStudioStatus}" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,0,0,8" AutomationProperties.AutomationId="DjStudioStatus"/>
-       <DataGrid ItemsSource="{Binding AudioEndpoints}" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False" Height="180" AutomationProperties.Name="Active Core Audio endpoints" AutomationProperties.AutomationId="AudioEndpointsGrid">
-        <DataGrid.Columns>
-         <DataGridTextColumn Header="{Binding Localization[ColFlow]}" Binding="{Binding Flow}" Width="90"/>
-         <DataGridTextColumn Header="{Binding Localization[ColEndpoint]}" Binding="{Binding FriendlyName}" Width="*"/>
-         <DataGridTextColumn Header="{Binding Localization[ColFormat]}" Binding="{Binding FormatSummary}" Width="165"/>
-         <DataGridCheckBoxColumn Header="{Binding Localization[ColUsb]}" Binding="{Binding IsUsb}" Width="60"/>
-         <DataGridCheckBoxColumn Header="{Binding Localization[ColDefault]}" Binding="{Binding IsDefault}" Width="75"/>
-        </DataGrid.Columns>
-       </DataGrid>
-      </StackPanel>
-     </Border>
-     <Border Visibility="{Binding IsStreamingCenter,Converter={StaticResource BoolVisibility}}" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1" CornerRadius="10" Padding="16" Margin="0,0,0,16">
-      <StackPanel>
-       <TextBlock Text="{Binding Localization[CreatorStudioTitle]}" FontSize="16" FontWeight="SemiBold"/>
-       <TextBlock Text="{Binding Localization[CreatorStudioIntro]}" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,5,0,10"/>
-       <WrapPanel>
-        <Button Content="{Binding Localization[InspectCreatorEncoders]}" Command="{Binding InspectStreamingStudioCommand}" Background="{DynamicResource AccentBrush}" Foreground="{DynamicResource AccentForegroundBrush}" BorderBrush="{DynamicResource AccentBrush}" AutomationProperties.AutomationId="InspectStreamingStudioButton"/>
-        <Button Content="{Binding Localization[CaptureNativeScreen]}" Command="{Binding CaptureNativeScreenCommand}" AutomationProperties.AutomationId="CaptureNativeScreenButton"/>
-        <Button Content="{Binding Localization[ListWindowSources]}" Command="{Binding ListCaptureWindowsCommand}" AutomationProperties.AutomationId="ListCaptureWindowsButton"/>
-        <Button Content="{Binding Localization[ExportStreamingProfiles]}" Command="{Binding ExportStreamingProfilesCommand}" AutomationProperties.AutomationId="ExportStreamingProfilesButton"/>
-       </WrapPanel>
-      </StackPanel>
-     </Border>
-     <Border Visibility="{Binding IsStorageCenter,Converter={StaticResource BoolVisibility}}" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1" CornerRadius="10" Padding="16" Margin="0,0,0,16">
-      <StackPanel>
-       <TextBlock Text="{Binding Localization[NativeStorageTitle]}" FontSize="16" FontWeight="SemiBold"/>
-       <TextBlock Text="{Binding Localization[NativeStorageIntro]}" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,5,0,10"/>
-       <Button Content="{Binding Localization[AnalyzeStorageFolder]}" Command="{Binding AnalyzeNativeStorageFolderCommand}" Background="{DynamicResource AccentBrush}" Foreground="{DynamicResource AccentForegroundBrush}" BorderBrush="{DynamicResource AccentBrush}" HorizontalAlignment="Left" AutomationProperties.AutomationId="AnalyzeStorageFolderButton"/>
-      </StackPanel>
-     </Border>
-     <Border Visibility="{Binding IsBeforeAfterReport,Converter={StaticResource BoolVisibility}}" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="16" Margin="0,0,0,16">
-      <StackPanel>
-       <TextBlock Text="{Binding Localization[CompareReportsTitle]}" FontSize="16" FontWeight="SemiBold"/>
-       <TextBlock Text="{Binding Localization[CompareReportsIntro]}" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,5,0,10"/>
-       <WrapPanel>
-        <ComboBox ItemsSource="{Binding Reports}" SelectedItem="{Binding CompareBaselineReport}" DisplayMemberPath="DisplayName" Width="280" AutomationProperties.Name="Baseline report" AutomationProperties.AutomationId="CompareBaselineReport"/>
-        <ComboBox ItemsSource="{Binding Reports}" SelectedItem="{Binding CompareCurrentReport}" DisplayMemberPath="DisplayName" Width="280" AutomationProperties.Name="Comparison report" AutomationProperties.AutomationId="CompareCurrentReport"/>
-        <Button Content="{Binding Localization[CompareReports]}" Command="{Binding CompareReportsCommand}" Background="{DynamicResource AccentBrush}" Foreground="{DynamicResource AccentForegroundBrush}" BorderBrush="{DynamicResource AccentBrush}" AutomationProperties.AutomationId="CompareReportsButton"/>
-       </WrapPanel>
-      </StackPanel>
-     </Border>
-     <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="18" Margin="0,0,0,16" Visibility="{Binding HasActions,Converter={StaticResource BoolVisibility}}">
-      <StackPanel>
-       <DockPanel Margin="0,0,0,12">
-        <TextBox DockPanel.Dock="Right" Text="{Binding ActionFilter,UpdateSourceTrigger=PropertyChanged}" Width="210" ToolTip="{Binding Localization[FilterActions]}" AutomationProperties.Name="{Binding Localization[FilterActions]}" AutomationProperties.AutomationId="ActionFilterBox"/>
-        <TextBlock Text="{Binding Localization[ControlledChanges]}" FontSize="11" Foreground="{DynamicResource AccentBrush}" FontWeight="Bold" VerticalAlignment="Center"/>
-       </DockPanel>
-       <WrapPanel><ComboBox ItemsSource="{Binding ActionsView}" SelectedItem="{Binding SelectedAction}" DisplayMemberPath="Name" Width="320" AutomationProperties.Name="{Binding Localization[SelectAction]}"/><Button Content="{Binding Localization[PreviewApply]}" Command="{Binding ApplyCommand}" AutomationProperties.AutomationId="PreviewAction"/></WrapPanel>
-       <TextBlock Text="{Binding ActionDescription}" Foreground="{DynamicResource MutedBrush}" Margin="0,12,0,8"/>
-       <ComboBox ItemsSource="{Binding Plans}" SelectedItem="{Binding SelectedPlan}" Visibility="{Binding IsPower,Converter={StaticResource BoolVisibility}}" AutomationProperties.Name="{Binding Localization[PowerPlan]}" HorizontalAlignment="Left" Width="340"/>
-       <ComboBox ItemsSource="{Binding StartupItems}" SelectedItem="{Binding SelectedStartup}" Visibility="{Binding IsStartup,Converter={StaticResource BoolVisibility}}" AutomationProperties.Name="{Binding Localization[StartupTarget]}" HorizontalAlignment="Left" Width="340"/>
-       <ComboBox ItemsSource="{Binding StartupFolderItems}" SelectedItem="{Binding SelectedStartupFolderItem}" Visibility="{Binding IsStartup,Converter={StaticResource BoolVisibility}}" AutomationProperties.Name="Startup folder item" AutomationProperties.AutomationId="StartupFolderTarget" HorizontalAlignment="Left" Width="340" Margin="0,6,0,0"/>
-       <StackPanel Visibility="{Binding IsProcesses,Converter={StaticResource BoolVisibility}}" Margin="0,8,0,0">
-        <WrapPanel Margin="0,0,0,8">
-         <TextBox Text="{Binding ProcessSearch,UpdateSourceTrigger=PropertyChanged}" Width="240" ToolTip="{Binding Localization[FilterProcesses]}" AutomationProperties.Name="{Binding Localization[FilterProcesses]}" AutomationProperties.AutomationId="ProcessSearchBox"/>
-         <Button Content="{Binding Localization[RefreshProcesses]}" Command="{Binding RefreshSafeProcessesCommand}"/>
-        </WrapPanel>
-        <DataGrid ItemsSource="{Binding FilteredSafeProcesses}" SelectedItem="{Binding SelectedSafeProcess,Mode=TwoWay}" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False" Height="185" Margin="0,0,0,8" AutomationProperties.Name="Non-protected processes table" AutomationProperties.AutomationId="SafeProcessesGrid">
-         <DataGrid.Columns>
-          <DataGridTextColumn Header="{Binding Localization[ColProcess]}" Binding="{Binding Name}" Width="*"/>
-          <DataGridTextColumn Header="{Binding Localization[ColPid]}" Binding="{Binding Pid}" Width="75"/>
-          <DataGridTextColumn Header="{Binding Localization[ColPriority]}" Binding="{Binding Priority}" Width="105"/>
-          <DataGridTextColumn Header="{Binding Localization[ColMemoryMib]}" Binding="{Binding MemoryMiB,StringFormat=F1}" Width="105"/>
-          <DataGridTextColumn Header="{Binding Localization[ColSession]}" Binding="{Binding SessionId}" Width="70"/>
-         </DataGrid.Columns>
-        </DataGrid>
-        <TextBlock Text="{Binding SelectedProcessDetail}" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,0,0,8" AutomationProperties.AutomationId="SelectedProcessDetail"/>
-        <WrapPanel>
-         <ComboBox ItemsSource="{Binding FilteredSafeProcesses}" SelectedItem="{Binding SelectedSafeProcess}" Width="300" AutomationProperties.Name="Safe process target" AutomationProperties.AutomationId="SafeProcessTarget"/>
-         <ComboBox ItemsSource="{Binding AllowedPriorities}" SelectedItem="{Binding SelectedPriorityClass}" Width="135" AutomationProperties.Name="Process priority class" AutomationProperties.AutomationId="ProcessPriorityClass"/>
-         <ComboBox ItemsSource="{Binding AllowedAffinityPresets}" SelectedItem="{Binding SelectedAffinityPreset}" Width="135" AutomationProperties.Name="Process CPU affinity preset" AutomationProperties.AutomationId="ProcessAffinityPreset"/>
-         <Button Content="{Binding Localization[SuspendGuarded]}" Command="{Binding SuspendSelectedProcessCommand}" AutomationProperties.AutomationId="SuspendProcessButton"/>
-         <Button Content="{Binding Localization[ResumeGuarded]}" Command="{Binding ResumeSelectedProcessCommand}" AutomationProperties.AutomationId="ResumeProcessButton"/>
-         <Button Content="{Binding Localization[TrimWorkingSetAction]}" Command="{Binding TrimSelectedProcessWorkingSetCommand}" AutomationProperties.AutomationId="TrimProcessWorkingSetButton"/>
-        </WrapPanel>
-       </StackPanel>
-      </StackPanel>
-     </Border>
-     <WrapPanel Margin="0,0,0,16" Visibility="{Binding IsNetwork,Converter={StaticResource BoolVisibility}}"><TextBox Text="{Binding Host,UpdateSourceTrigger=PropertyChanged}" Width="230" Margin="0,0,10,0" AutomationProperties.Name="{Binding Localization[HostOrIp]}" AutomationProperties.AutomationId="NetworkTestHost"/><Button Content="{Binding Localization[MeasurePing]}" Command="{Binding PingCommand}"/><Button Content="{Binding Localization[ResolveDns]}" Command="{Binding ResolveDnsCommand}" AutomationProperties.AutomationId="ResolveDnsButton"/><Button Content="{Binding Localization[BenchmarkDns]}" Command="{Binding BenchmarkDnsCommand}" AutomationProperties.AutomationId="BenchmarkDnsButton"/><Button Content="{Binding Localization[TracerouteAction]}" Command="{Binding RunTracerouteCommand}" AutomationProperties.AutomationId="TracerouteButton"/><Button Content="{Binding Localization[Tcp443Probe]}" Command="{Binding RunTcpProbeCommand}" AutomationProperties.AutomationId="TcpProbeButton"/><Button Content="{Binding Localization[MtuRoutesWifi]}" Command="{Binding InspectNetworkMtuRoutesCommand}" AutomationProperties.AutomationId="InspectMtuRoutesButton"/></WrapPanel>
-     <Border Visibility="{Binding IsNetworkProfiles,Converter={StaticResource BoolVisibility}}" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="14" Margin="0,0,0,16"><StackPanel><TextBlock Text="{Binding Localization[NetworkProfileDnsTitle]}" FontSize="16" FontWeight="SemiBold"/><TextBlock Text="{Binding Localization[NetworkProfileDnsIntro]}" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,5,0,8"/><TextBlock Text="{Binding Localization[DiagnosticsPolicy]}" Foreground="{DynamicResource MutedBrush}"/><ComboBox ItemsSource="{Binding NetworkProfileModes}" SelectedItem="{Binding NetworkProfileMode}" Width="220" HorizontalAlignment="Left" AutomationProperties.AutomationId="NetworkProfileMode"/><TextBlock Text="{Binding Localization[DnsAdapter]}" Foreground="{DynamicResource MutedBrush}" Margin="0,10,0,0"/><ComboBox ItemsSource="{Binding DnsAdapters}" SelectedItem="{Binding SelectedDnsAdapter}" Width="520" HorizontalAlignment="Left" AutomationProperties.AutomationId="DnsAdapter"/><TextBlock Text="{Binding Localization[DnsPreset]}" Foreground="{DynamicResource MutedBrush}" Margin="0,10,0,0"/><ComboBox ItemsSource="{Binding DnsPresets}" SelectedItem="{Binding SelectedDnsPreset}" Width="220" HorizontalAlignment="Left" AutomationProperties.AutomationId="DnsPreset"/></StackPanel></Border>
-     <Border Visibility="{Binding HasFindings,Converter={StaticResource BoolVisibility}}" Background="{DynamicResource SurfaceBrush}" CornerRadius="10" Padding="18" Margin="0,0,0,16">
-      <StackPanel><TextBlock Text="{Binding Localization[FindingsRecommendations]}" FontSize="11" Foreground="{DynamicResource AccentBrush}" FontWeight="Bold"/><ItemsControl ItemsSource="{Binding Findings}"><ItemsControl.ItemTemplate><DataTemplate><StackPanel Margin="0,14,0,4"><TextBlock Text="{Binding Title}" FontWeight="SemiBold"/><TextBlock Text="{Binding Evidence}" Foreground="{DynamicResource MutedBrush}" Margin="0,4"/><TextBlock Text="{Binding Recommendation}"/><TextBlock Text="{Binding Confidence}" FontSize="11" Foreground="{DynamicResource MutedBrush}" Margin="0,5,0,0"/></StackPanel></DataTemplate></ItemsControl.ItemTemplate></ItemsControl></StackPanel>
-     </Border>
-     <Border Visibility="{Binding IsSnapshotCenter,Converter={StaticResource BoolVisibility}}" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1" CornerRadius="10" Padding="16" Margin="0,0,0,16">
-      <StackPanel>
-       <TextBlock Text="{Binding Localization[SnapshotsTitle]}" FontSize="16" FontWeight="SemiBold"/>
-       <TextBlock Text="{Binding Localization[SnapshotsIntro]}" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,5,0,10"/>
-       <WrapPanel Margin="0,0,0,10">
-        <TextBox Text="{Binding NewSnapshotName,UpdateSourceTrigger=PropertyChanged}" Width="240" AutomationProperties.Name="Snapshot name" AutomationProperties.AutomationId="SnapshotNameInput"/>
-        <Button Content="{Binding Localization[CreateSnapshot]}" Command="{Binding CreateSnapshotCommand}" Background="{DynamicResource AccentBrush}" Foreground="{DynamicResource AccentForegroundBrush}" BorderBrush="{DynamicResource AccentBrush}" AutomationProperties.AutomationId="CreateSnapshotButton"/>
-        <Button Content="{Binding Localization[CompareVsLive]}" Command="{Binding CompareSnapshotCommand}" AutomationProperties.AutomationId="CompareSnapshotButton"/>
-        <Button Content="{Binding Localization[RestoreSnapshotAction]}" Command="{Binding RestoreSnapshotCommand}" AutomationProperties.AutomationId="RestoreSnapshotButton"/>
-        <Button Content="{Binding Localization[InspectRestorePoints]}" Command="{Binding ScanWindowsRestorePointsCommand}" AutomationProperties.AutomationId="ScanRestorePointsButton"/>
-        <Button Content="{Binding Localization[DeleteSnapshot]}" Command="{Binding DeleteSnapshotCommand}"/>
-       </WrapPanel>
-       <ListBox ItemsSource="{Binding Snapshots}" SelectedItem="{Binding SelectedSnapshot}" MaxHeight="130" AutomationProperties.AutomationId="SnapshotsList"/>
-      </StackPanel>
-     </Border>
-     <Border Visibility="{Binding IsEmergencyRecovery,Converter={StaticResource BoolVisibility}}" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource WarningBrush}" BorderThickness="1" CornerRadius="10" Padding="16" Margin="0,0,0,16">
-      <StackPanel>
-       <TextBlock Text="{Binding Localization[EmergencyRecoveryTitle]}" FontSize="16" FontWeight="SemiBold"/>
-       <TextBlock Text="{Binding Localization[EmergencyRecoveryIntro]}" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,5,0,10"/>
-       <TextBlock Text="{Binding SafeRecoveryModeLabel}" Foreground="{DynamicResource AccentBrush}" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,8" AutomationProperties.AutomationId="SafeRecoveryModeStatus"/>
-       <WrapPanel>
-        <Button Content="{Binding Localization[RunReconcileIntegrity]}" Command="{Binding RunEmergencyReconcileCommand}" Background="{DynamicResource AccentBrush}" Foreground="{DynamicResource AccentForegroundBrush}" BorderBrush="{DynamicResource AccentBrush}" AutomationProperties.AutomationId="RunEmergencyReconcileButton"/>
-        <Button Content="{Binding Localization[BackupCleanupOrphans]}" Command="{Binding CleanupOrphanTransactionsCommand}" AutomationProperties.AutomationId="CleanupOrphanTransactionsButton"/>
-        <Button Content="{Binding Localization[EnterSafeRecoveryMode]}" Command="{Binding RelaunchSafeRecoveryCommand}" AutomationProperties.AutomationId="EnterSafeRecoveryModeButton"/>
-        <Button Content="{Binding Localization[BackupDatabase]}" Command="{Binding BackupCommand}" AutomationProperties.AutomationId="BackupDatabaseButton"/>
-       </WrapPanel>
-      </StackPanel>
-     </Border>
-     <Border Visibility="{Binding IsAutoGamingMode,Converter={StaticResource BoolVisibility}}" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1" CornerRadius="10" Padding="16" Margin="0,0,0,16">
-      <StackPanel>
-       <TextBlock Text="{Binding Localization[AutoGamingModeTitle]}" FontSize="16" FontWeight="SemiBold"/>
-       <TextBlock Text="{Binding Localization[AutoGamingModeIntro]}" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,5,0,10"/>
-       <CheckBox Content="{Binding Localization[EnableAutoGamingMode]}" IsChecked="{Binding AutoGamingModeEnabled}" AutomationProperties.AutomationId="AutoGamingModeToggle"/>
-      </StackPanel>
-     </Border>
-     <Border Visibility="{Binding IsCreatorRoute,Converter={StaticResource BoolVisibility}}" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1" CornerRadius="10" Padding="14" Margin="0,0,0,14">
-      <WrapPanel VerticalAlignment="Center">
-       <TextBlock Text="{Binding Localization[CreatorProfileExportNotice]}" VerticalAlignment="Center" Foreground="{DynamicResource MutedBrush}" Margin="0,0,12,0"/>
-       <Button Content="{Binding Localization[ExportCreatorProfileJson]}" Command="{Binding ExportCreatorProfileCommand}" AutomationProperties.AutomationId="ExportCreatorProfileButton"/>
-      </WrapPanel>
-     </Border>
-     <StackPanel Visibility="{Binding IsRestore,Converter={StaticResource BoolVisibility}}">
-      <WrapPanel Margin="0,0,0,14"><Button Content="{Binding Localization[VerifyCurrentState]}" Command="{Binding VerifyCommand}"/><Button Content="{Binding Localization[RestoreSelected]}" Command="{Binding RollbackCommand}"/><Button Content="{Binding Localization[RollbackSession]}" Command="{Binding RollbackSessionCommand}" AutomationProperties.AutomationId="RollbackSessionButton"/><Button Content="{Binding Localization[ExportActionLogJson]}" Command="{Binding ExportActionLogCommand}" AutomationProperties.AutomationId="ExportActionLogButton"/></WrapPanel>
-      <DataGrid ItemsSource="{Binding History}" SelectedItem="{Binding SelectedChange}" Height="340" AutomationProperties.Name="{Binding Localization[ChangeHistory]}"><DataGrid.Columns><DataGridTextColumn Header="{Binding Localization[Action]}" Binding="{Binding ActionId}" Width="*"/><DataGridTextColumn Header="{Binding Localization[Status]}" Binding="{Binding Status}" Width="155"/><DataGridTextColumn Header="{Binding Localization[Started]}" Binding="{Binding StartedAt,StringFormat=yyyy-MM-dd HH:mm}" Width="160"/></DataGrid.Columns></DataGrid>
-      <TextBlock Text="{Binding Localization[NoHistoryEntries]}" Foreground="{DynamicResource MutedBrush}" Margin="0,10,0,16"/>
-     </StackPanel>
-     <StackPanel Visibility="{Binding IsSettings,Converter={StaticResource BoolVisibility}}">
-      <TextBlock Text="{Binding Localization[Language]}" FontWeight="SemiBold" Margin="0,0,0,8"/><ComboBox ItemsSource="{Binding LanguageOptions}" SelectedValuePath="Code" DisplayMemberPath="DisplayName" SelectedValue="{Binding Language,UpdateSourceTrigger=PropertyChanged}" HorizontalAlignment="Left" Width="280"/><TextBlock Text="{Binding Localization[CoverageNotice]}" Foreground="{DynamicResource MutedBrush}" FontSize="11" Margin="0,6,0,0"/>
-      <TextBlock Text="{Binding Localization[Appearance]}" FontWeight="SemiBold" Margin="0,18,0,8"/><ComboBox ItemsSource="{Binding Themes}" SelectedItem="{Binding Theme}" HorizontalAlignment="Left" Width="280"/>
-      <TextBlock Text="{Binding Localization[YourGoal]}" FontWeight="SemiBold" Margin="0,18,0,8"/><ComboBox ItemsSource="{Binding Goals}" SelectedItem="{Binding Goal}" HorizontalAlignment="Left" Width="280"/>
-      <TextBlock Text="{Binding Localization[DetailLevelSafety]}" FontWeight="SemiBold" Margin="0,18,0,8"/><ComboBox ItemsSource="{Binding Modes}" SelectedItem="{Binding Mode}" HorizontalAlignment="Left" Width="280"/>
-      <TextBlock Text="{Binding Localization[Privacy]}" FontSize="20" Margin="0,24,0,10"/><TextBlock Text="{Binding Localization[LocalDiagnosticsOnly]}" Foreground="{DynamicResource MutedBrush}"/>
-      <TextBlock Text="{Binding DataLocation}" Margin="0,12,0,16"/><Button Content="{Binding Localization[BackupDatabase]}" Command="{Binding BackupCommand}" HorizontalAlignment="Left"/>
-      <TextBlock Text="{Binding Localization[SettingsDataScope]}" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,14,0,8"/>
-      <WrapPanel Margin="0,0,0,12">
-       <Button Content="{Binding Localization[ExportSettings]}" Command="{Binding ExportSettingsCommand}" AutomationProperties.AutomationId="ExportSettingsButton"/>
-       <Button Content="{Binding Localization[ImportSettings]}" Command="{Binding ImportSettingsCommand}" AutomationProperties.AutomationId="ImportSettingsButton"/>
-       <Button Content="{Binding Localization[ResetPreferences]}" Command="{Binding ResetSettingsCommand}" AutomationProperties.AutomationId="ResetSettingsButton"/>
-       <Button Content="{Binding Localization[UndoSettingsChange]}" Command="{Binding UndoLastSettingsChangeCommand}" AutomationProperties.AutomationId="UndoSettingsChangeButton"/>
-      </WrapPanel>
-      <TextBlock Text="{Binding Localization[BuildInfo]}" Foreground="{DynamicResource MutedBrush}" Margin="0,24,0,0"/>
-     </StackPanel>
-     <StackPanel Visibility="{Binding IsAutomation,Converter={StaticResource BoolVisibility}}">
-      <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="16" Margin="0,0,0,14">
-       <StackPanel>
-        <TextBlock Text="{Binding Localization[OptInLocalAutomation]}" FontSize="16" FontWeight="SemiBold"/><TextBlock Text="{Binding Localization[OptInLocalAutomationIntro]}" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,5,0,10"/>
-        <WrapPanel><TextBlock Text="{Binding Localization[LabelName]}" VerticalAlignment="Center"/><TextBox Text="{Binding AutomationName,UpdateSourceTrigger=PropertyChanged}" Width="150" AutomationProperties.AutomationId="AutomationName"/><TextBlock Text="{Binding Localization[LabelAction]}" VerticalAlignment="Center" Margin="8,0,0,0"/><ComboBox ItemsSource="{Binding AutomationActions}" SelectedItem="{Binding AutomationAction}" Width="125" AutomationProperties.AutomationId="AutomationAction"/><TextBlock Text="{Binding Localization[LabelCondition]}" VerticalAlignment="Center" Margin="8,0,0,0"/><ComboBox ItemsSource="{Binding AutomationConditions}" SelectedItem="{Binding AutomationCondition}" Width="110" AutomationProperties.AutomationId="AutomationCondition"/></WrapPanel>
-        <WrapPanel Margin="0,8,0,0"><TextBlock Text="{Binding Localization[IntervalMinutes]}" VerticalAlignment="Center"/><TextBox Text="{Binding AutomationIntervalMinutes,UpdateSourceTrigger=PropertyChanged}" Width="70" AutomationProperties.AutomationId="AutomationInterval"/><TextBlock Text="{Binding Localization[CooldownMinutes]}" VerticalAlignment="Center" Margin="8,0,0,0"/><TextBox Text="{Binding AutomationCooldownMinutes,UpdateSourceTrigger=PropertyChanged}" Width="70" AutomationProperties.AutomationId="AutomationCooldown"/><Button Content="{Binding Localization[CreatePausedRule]}" Command="{Binding AddAutomationRuleCommand}" AutomationProperties.AutomationId="AddAutomationRuleButton"/></WrapPanel>
-       </StackPanel>
-      </Border>
-      <DataGrid ItemsSource="{Binding AutomationRuleItems}" SelectedItem="{Binding SelectedAutomationRule}" Height="180" AutomationProperties.AutomationId="AutomationRulesGrid"><DataGrid.Columns><DataGridTextColumn Header="{Binding Localization[LabelName]}" Binding="{Binding Name}" Width="*"/><DataGridTextColumn Header="{Binding Localization[LabelAction]}" Binding="{Binding Action}" Width="120"/><DataGridTextColumn Header="{Binding Localization[LabelCondition]}" Binding="{Binding Condition}" Width="100"/><DataGridCheckBoxColumn Header="{Binding Localization[ColEnabled]}" Binding="{Binding Enabled}" Width="70"/><DataGridTextColumn Header="{Binding Localization[ColLastRun]}" Binding="{Binding LastRunAt}" Width="150"/></DataGrid.Columns></DataGrid>
-      <WrapPanel Margin="0,8,0,12"><Button Content="{Binding Localization[EnableSelected]}" Command="{Binding EnableAutomationRuleCommand}" AutomationProperties.AutomationId="EnableAutomationRuleButton"/><Button Content="{Binding Localization[PauseSelected]}" Command="{Binding PauseAutomationRuleCommand}"/><Button Content="{Binding Localization[RemoveSelected]}" Command="{Binding RemoveAutomationRuleCommand}"/><Button Content="{Binding Localization[UndoAutomationAction]}" Command="{Binding UndoLastAutomationChangeCommand}" AutomationProperties.AutomationId="UndoAutomationRuleButton"/><Button Content="{Binding Localization[EmergencyStopAll]}" Command="{Binding EmergencyStopAutomationCommand}" AutomationProperties.AutomationId="EmergencyStopAutomationButton"/></WrapPanel>
-      <DataGrid ItemsSource="{Binding AutomationHistory}" Height="180" AutomationProperties.AutomationId="AutomationHistoryGrid"><DataGrid.Columns><DataGridTextColumn Header="{Binding Localization[ColStarted]}" Binding="{Binding StartedAt}" Width="160"/><DataGridTextColumn Header="{Binding Localization[ColRule]}" Binding="{Binding RuleName}" Width="*"/><DataGridTextColumn Header="{Binding Localization[LabelAction]}" Binding="{Binding Action}" Width="110"/><DataGridTextColumn Header="{Binding Localization[ColResult]}" Binding="{Binding Result}" Width="80"/><DataGridTextColumn Header="{Binding Localization[ColEvidence]}" Binding="{Binding Evidence}" Width="2*"/></DataGrid.Columns></DataGrid>
-     </StackPanel>
-     <StackPanel Visibility="{Binding IsUpdateCenter,Converter={StaticResource BoolVisibility}}">
-      <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="16" Margin="0,0,0,14">
-       <StackPanel>
-        <TextBlock Text="{Binding Localization[SignedPackageInspection]}" FontSize="16" FontWeight="SemiBold"/><TextBlock Text="{Binding Localization[SignedPackageInspectionIntro]}" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,5,0,10"/>
-        <Button Content="{Binding Localization[InspectCurrentExe]}" Command="{Binding InspectCurrentPackageCommand}" HorizontalAlignment="Left" AutomationProperties.AutomationId="InspectCurrentPackageButton"/>
-        <DockPanel Margin="0,8,0,0"><Button DockPanel.Dock="Right" Content="{Binding Localization[SelectPackage]}" Command="{Binding SelectUpdatePackageCommand}" Margin="8,0,0,0"/><TextBox Text="{Binding UpdatePackagePath,UpdateSourceTrigger=PropertyChanged}" AutomationProperties.AutomationId="UpdatePackagePath"/></DockPanel>
-        <Button Content="{Binding Localization[InspectSelectedPackage]}" Command="{Binding InspectUpdatePackageCommand}" HorizontalAlignment="Left" Margin="0,8,0,0" AutomationProperties.AutomationId="InspectUpdatePackageButton"/>
-       </StackPanel>
-      </Border>
-      <TextBlock Text="{Binding Localization[InspectionHistory]}" FontWeight="SemiBold"/><ListBox ItemsSource="{Binding UpdateInspectionHistory}" DisplayMemberPath="DisplayName" MaxHeight="150" Margin="0,6,0,14" AutomationProperties.AutomationId="UpdateInspectionHistory"/>
-     </StackPanel>
-     <Border Visibility="{Binding IsPluginManager,Converter={StaticResource BoolVisibility}}" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="16" Margin="0,0,0,14">
-      <StackPanel>
-       <TextBlock Text="{Binding Localization[PluginReviewTitle]}" FontSize="16" FontWeight="SemiBold"/><TextBlock Text="{Binding Localization[PluginReviewIntro]}" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,5,0,8"/>
-       <TextBlock Text="{Binding PluginDirectory}" TextWrapping="Wrap" AutomationProperties.AutomationId="PluginDirectory"/><Button Content="{Binding Localization[ReviewPluginPackages]}" Command="{Binding ReviewPluginsCommand}" HorizontalAlignment="Left" Margin="0,8,0,0" AutomationProperties.AutomationId="ReviewPluginsButton"/>
-      </StackPanel>
-     </Border>
-     <Border Visibility="{Binding IsSmartMemoryGuard,Converter={StaticResource BoolVisibility}}" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1" CornerRadius="10" Padding="16" Margin="0,0,0,16">
-      <StackPanel>
-       <TextBlock Text="{Binding Localization[SmartMemoryGuardTitle]}" FontSize="16" FontWeight="SemiBold"/>
-       <TextBlock Text="{Binding Localization[SmartMemoryGuardIntro]}" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,5,0,10"/>
-       <WrapPanel Margin="0,0,0,10">
-        <CheckBox Content="{Binding Localization[EnableMemoryGuardAlerts]}" IsChecked="{Binding MemoryGuardEnabled}" VerticalAlignment="Center" Margin="0,0,14,0" AutomationProperties.AutomationId="SmartMemoryGuardEnabled"/>
-        <TextBlock Text="{Binding Localization[ThresholdPct]}" VerticalAlignment="Center" Margin="0,0,6,0"/>
-        <TextBox Text="{Binding MemoryGuardThreshold,UpdateSourceTrigger=PropertyChanged}" Width="60" Margin="0,0,14,0" AutomationProperties.AutomationId="SmartMemoryGuardThreshold"/>
-        <TextBlock Text="{Binding Localization[CooldownMin]}" VerticalAlignment="Center" Margin="0,0,6,0"/>
-        <TextBox Text="{Binding MemoryGuardCooldownMinutes,UpdateSourceTrigger=PropertyChanged}" Width="60" Margin="0,0,14,0" AutomationProperties.AutomationId="SmartMemoryGuardCooldown"/>
-        <Button Content="{Binding Localization[InspectHighMemoryProcesses]}" Command="{Binding ScanHighMemoryProcessesCommand}" Background="{DynamicResource AccentBrush}" Foreground="{DynamicResource AccentForegroundBrush}" BorderBrush="{DynamicResource AccentBrush}" AutomationProperties.AutomationId="ScanHighMemoryProcessesButton"/>
-        <Button Content="{Binding Localization[ApplyMemoryGuardPolicy]}" Command="{Binding ApplyMemoryGuardPolicyCommand}" AutomationProperties.AutomationId="ApplyMemoryGuardPolicyButton"/>
-        <Button Content="{Binding Localization[ResetMemoryGuardAction]}" Command="{Binding ResetMemoryGuardPolicyCommand}" AutomationProperties.AutomationId="ResetMemoryGuardPolicyButton"/>
-        <Button Content="{Binding Localization[ClearAlertHistory]}" Command="{Binding ClearMemoryAlertsCommand}"/>
-       </WrapPanel>
-       <WrapPanel Margin="0,0,0,8">
-        <TextBlock Text="{Binding Localization[ExcludedAlertProcesses]}" VerticalAlignment="Center" Foreground="{DynamicResource MutedBrush}" Margin="0,0,8,0"/>
-        <TextBox Text="{Binding MemoryGuardExclusions,UpdateSourceTrigger=PropertyChanged}" Width="280" ToolTip="Comma-separated process names excluded from Memory Guard alerts (e.g. obs64, sqlservr)" AutomationProperties.Name="Memory Guard process exclusions" AutomationProperties.AutomationId="MemoryGuardExclusions"/>
-       </WrapPanel>
-       <TextBlock Text="{Binding Localization[PressureAlertHistory]}" FontWeight="SemiBold" Margin="0,4,0,4"/>
-       <ListBox ItemsSource="{Binding MemoryPressureAlerts}" MaxHeight="120" AutomationProperties.AutomationId="MemoryPressureAlertsList"/>
-      </StackPanel>
-     </Border>
-     <Border Visibility="{Binding IsRepair,Converter={StaticResource BoolVisibility}}" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1" CornerRadius="10" Padding="16" Margin="0,0,0,16">
-      <StackPanel>
-       <TextBlock Text="{Binding Localization[OfflineErrorAnalyzerTitle]}" FontSize="16" FontWeight="SemiBold"/>
-       <TextBlock Text="{Binding Localization[OfflineErrorAnalyzerIntro]}" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,5,0,10"/>
-       <WrapPanel>
-        <TextBox Text="{Binding ErrorCodeInput,UpdateSourceTrigger=PropertyChanged}" Width="240" ToolTip="e.g., 0x80070005, 0x800F081F, HBX-SAFE-0006" AutomationProperties.Name="Error code" AutomationProperties.AutomationId="ErrorCodeInput"/>
-        <Button Content="{Binding Localization[AnalyzeErrorCode]}" Command="{Binding AnalyzeErrorCodeCommand}" Background="{DynamicResource AccentBrush}" Foreground="{DynamicResource AccentForegroundBrush}" BorderBrush="{DynamicResource AccentBrush}" AutomationProperties.AutomationId="AnalyzeErrorCodeButton"/>
-        <Button Content="{Binding Localization[ScanCbsEvents]}" Command="{Binding ScanSystemEventsCommand}" AutomationProperties.AutomationId="ScanSystemEventsButton"/>
-        <Button Content="{Binding Localization[SfcVerifyOnly]}" Command="{Binding RunSfcVerifyOnlyCommand}" AutomationProperties.AutomationId="SfcVerifyOnlyButton"/>
-        <Button Content="{Binding Localization[SfcScanNow]}" Command="{Binding RunSfcScanNowCommand}" AutomationProperties.AutomationId="SfcScanNowButton"/>
-        <Button Content="{Binding Localization[ChkdskReadOnly]}" Command="{Binding RunChkdskReadOnlyCommand}" AutomationProperties.AutomationId="ChkdskReadOnlyButton"/>
-        <Button Content="{Binding Localization[FlushDnsCache]}" Command="{Binding FlushDnsCacheCommand}" AutomationProperties.AutomationId="FlushDnsCacheButton"/>
-        <Button Content="{Binding Localization[RunNetworkResetPreviewAction]}" Command="{Binding RunNetworkResetPreviewCommand}" AutomationProperties.AutomationId="RunNetworkResetPreviewButton"/>
-        <Button Content="{Binding Localization[DismCheckHealth]}" Command="{Binding RunDismCheckHealthCommand}" AutomationProperties.AutomationId="DismCheckHealthButton"/>
-        <Button Content="{Binding Localization[DismScanHealth]}" Command="{Binding RunDismScanHealthCommand}" AutomationProperties.AutomationId="DismScanHealthButton"/>
-        <Button Content="{Binding Localization[DismRestoreHealth]}" Command="{Binding RunDismRestoreHealthCommand}" AutomationProperties.AutomationId="DismRestoreHealthButton"/>
-        <Button Content="{Binding Localization[CbsReportScript]}" Command="{Binding RunCbsReportScriptCommand}" AutomationProperties.AutomationId="RunCbsReportScriptButton"/>
-        <Button Content="{Binding Localization[EventReportScript]}" Command="{Binding RunEventReportScriptCommand}" AutomationProperties.AutomationId="RunEventReportScriptButton"/>
-       </WrapPanel>
-      </StackPanel>
-     </Border>
-     <StackPanel Visibility="{Binding IsReports,Converter={StaticResource BoolVisibility}}">
-      <TextBlock Text="{Binding Localization[LocalReports]}" FontSize="24" FontWeight="SemiBold"/><TextBlock Text="{Binding Localization[SupportBundleConsent]}" Foreground="{DynamicResource MutedBrush}" Margin="0,12,0,14"/>
-      <WrapPanel Margin="0,0,0,10"><TextBlock Text="{Binding Localization[Search]}" VerticalAlignment="Center" Margin="0,0,8,0"/><TextBox Text="{Binding ReportSearch,UpdateSourceTrigger=PropertyChanged}" Width="260" AutomationProperties.Name="Filter saved reports" AutomationProperties.AutomationId="ReportSearchBox"/></WrapPanel>
-      <ComboBox ItemsSource="{Binding Reports}" SelectedItem="{Binding SelectedReport}" DisplayMemberPath="DisplayName" AutomationProperties.Name="{Binding Localization[SavedReports]}" Margin="0,0,0,12"/>
-      <WrapPanel><Button Content="{Binding Localization[ExportSelectedReport]}" Command="{Binding ExportCommand}"/><Button Content="{Binding Localization[PrivacyRedactionPreview]}" Command="{Binding PreviewRedactedReportCommand}" AutomationProperties.AutomationId="PreviewRedactedReportButton"/><Button Content="{Binding Localization[CreateSupportZip]}" Command="{Binding SupportCommand}"/></WrapPanel>
-      <TextBlock Text="{Binding ObservationSummary}" Margin="0,20,0,0" Foreground="{DynamicResource MutedBrush}"/>
-     </StackPanel>
-     <Border Visibility="{Binding HasTools,Converter={StaticResource BoolVisibility}}" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="18" Margin="0,0,0,16">
-      <StackPanel><TextBlock Text="{Binding Localization[WindowsTools]}" FontSize="11" Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,12"/><WrapPanel><ComboBox ItemsSource="{Binding Tools}" SelectedItem="{Binding SelectedHandoff}" Width="300" AutomationProperties.Name="{Binding Localization[WindowsTools]}"/><Button Content="{Binding Localization[OpenWindowsTool]}" Command="{Binding OpenToolCommand}"/></WrapPanel></StackPanel>
-     </Border>
-     <StackPanel Visibility="{Binding HasFacts,Converter={StaticResource BoolVisibility}}">
-      <DockPanel Margin="0,0,0,10"><Button DockPanel.Dock="Right" Content="{Binding Localization[Export]}" Command="{Binding ExportCommand}" Padding="12,5" MinHeight="30"/><TextBlock DockPanel.Dock="Right" Text="{Binding Localization[Search]}" Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center" Margin="0,0,8,0"/><TextBox DockPanel.Dock="Right" Text="{Binding FactFilter,UpdateSourceTrigger=PropertyChanged}" Width="220" Margin="0,0,8,0" ToolTip="{Binding Localization[Search]}" AutomationProperties.Name="{Binding Localization[Search]}" AutomationProperties.AutomationId="ObservationFilter"/><TextBlock Text="{Binding Localization[Observations]}" Foreground="{DynamicResource MutedBrush}" FontSize="11" VerticalAlignment="Center"/></DockPanel>
-      <DataGrid ItemsSource="{Binding FactsView}" SelectedItem="{Binding SelectedFact,Mode=TwoWay}" Height="340" AutomationProperties.Name="{Binding Localization[Observations]}" AutomationProperties.AutomationId="ObservationFacts"><DataGrid.Columns><DataGridTextColumn Header="{Binding Localization[Observation]}" Binding="{Binding Name}" Width="220"/><DataGridTextColumn Header="{Binding Localization[Value]}" Binding="{Binding Value}" Width="*"/><DataGridTextColumn Header="{Binding Localization[Evidence]}" Binding="{Binding Quality}" Width="100"/></DataGrid.Columns><DataGrid.RowStyle><Style TargetType="DataGridRow"><Setter Property="ToolTip"><Setter.Value><TextBlock Text="{Binding Source}" MaxWidth="600"/></Setter.Value></Setter></Style></DataGrid.RowStyle></DataGrid>
-      <Border Visibility="{Binding HasFactDetails,Converter={StaticResource BoolVisibility}}" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="12" Margin="0,10,0,0"><TextBlock Text="{Binding FactDetails}" TextWrapping="Wrap" Foreground="{DynamicResource MutedBrush}" AutomationProperties.Name="{Binding FactDetails}" AutomationProperties.AutomationId="FactDetailsText"/></Border>
-      <TextBlock Text="{Binding ObservationSummary}" FontSize="11" Foreground="{DynamicResource MutedBrush}" Margin="0,10,0,0"/>
-     </StackPanel>
-     <TextBox Text="{Binding Detail,Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap" MaxHeight="220" VerticalScrollBarVisibility="Auto" Margin="0,16,0,0" Visibility="{Binding HasDetail,Converter={StaticResource BoolVisibility}}" AutomationProperties.Name="{Binding Localization[OperationDetails]}"/>
+     <ContentControl Content="{Binding}" Focusable="False">
+      <ContentControl.Style>
+       <Style TargetType="ContentControl">
+        <Setter Property="Visibility" Value="Collapsed"/>
+        <Setter Property="ContentTemplate" Value="{x:Null}"/>
+        <Style.Triggers>
+         <DataTrigger Binding="{Binding IsIntegration}" Value="True">
+          <Setter Property="Visibility" Value="Visible"/>
+          <Setter Property="ContentTemplate" Value="{StaticResource LazyPanel_IsIntegration_04}"/>
+         </DataTrigger>
+        </Style.Triggers>
+       </Style>
+      </ContentControl.Style>
+     </ContentControl>
+     <ContentControl Content="{Binding}" Focusable="False">
+      <ContentControl.Style>
+       <Style TargetType="ContentControl">
+        <Setter Property="Visibility" Value="Collapsed"/>
+        <Setter Property="ContentTemplate" Value="{x:Null}"/>
+        <Style.Triggers>
+         <DataTrigger Binding="{Binding IsTrustCenter}" Value="True">
+          <Setter Property="Visibility" Value="Visible"/>
+          <Setter Property="ContentTemplate" Value="{StaticResource LazyPanel_IsTrustCenter_05}"/>
+         </DataTrigger>
+        </Style.Triggers>
+       </Style>
+      </ContentControl.Style>
+     </ContentControl>
+     <ContentControl Content="{Binding}" Focusable="False">
+      <ContentControl.Style>
+       <Style TargetType="ContentControl">
+        <Setter Property="Visibility" Value="Collapsed"/>
+        <Setter Property="ContentTemplate" Value="{x:Null}"/>
+        <Style.Triggers>
+         <DataTrigger Binding="{Binding IsExternalToolsSurface}" Value="True">
+          <Setter Property="Visibility" Value="Visible"/>
+          <Setter Property="ContentTemplate" Value="{StaticResource LazyPanel_IsExternalToolsSurface_06}"/>
+         </DataTrigger>
+        </Style.Triggers>
+       </Style>
+      </ContentControl.Style>
+     </ContentControl>
+     <ContentControl Content="{Binding}" Focusable="False">
+      <ContentControl.Style>
+       <Style TargetType="ContentControl">
+        <Setter Property="Visibility" Value="Collapsed"/>
+        <Setter Property="ContentTemplate" Value="{x:Null}"/>
+        <Style.Triggers>
+         <DataTrigger Binding="{Binding HasRouteExternalTools}" Value="True">
+          <Setter Property="Visibility" Value="Visible"/>
+          <Setter Property="ContentTemplate" Value="{StaticResource LazyPanel_HasRouteExternalTools_07}"/>
+         </DataTrigger>
+        </Style.Triggers>
+       </Style>
+      </ContentControl.Style>
+     </ContentControl>
+     <ContentControl Content="{Binding}" Focusable="False">
+      <ContentControl.Style>
+       <Style TargetType="ContentControl">
+        <Setter Property="Visibility" Value="Collapsed"/>
+        <Setter Property="ContentTemplate" Value="{x:Null}"/>
+        <Style.Triggers>
+         <DataTrigger Binding="{Binding IsTestCenter}" Value="True">
+          <Setter Property="Visibility" Value="Visible"/>
+          <Setter Property="ContentTemplate" Value="{StaticResource LazyPanel_IsTestCenter_08}"/>
+         </DataTrigger>
+        </Style.Triggers>
+       </Style>
+      </ContentControl.Style>
+     </ContentControl>
+     <ContentControl Content="{Binding}" Focusable="False">
+      <ContentControl.Style>
+       <Style TargetType="ContentControl">
+        <Setter Property="Visibility" Value="Collapsed"/>
+        <Setter Property="ContentTemplate" Value="{x:Null}"/>
+        <Style.Triggers>
+         <DataTrigger Binding="{Binding IsGameLibrary}" Value="True">
+          <Setter Property="Visibility" Value="Visible"/>
+          <Setter Property="ContentTemplate" Value="{StaticResource LazyPanel_IsGameLibrary_09}"/>
+         </DataTrigger>
+        </Style.Triggers>
+       </Style>
+      </ContentControl.Style>
+     </ContentControl>
+     <ContentControl Content="{Binding}" Focusable="False">
+      <ContentControl.Style>
+       <Style TargetType="ContentControl">
+        <Setter Property="Visibility" Value="Collapsed"/>
+        <Setter Property="ContentTemplate" Value="{x:Null}"/>
+        <Style.Triggers>
+         <DataTrigger Binding="{Binding IsBenchmark}" Value="True">
+          <Setter Property="Visibility" Value="Visible"/>
+          <Setter Property="ContentTemplate" Value="{StaticResource LazyPanel_IsBenchmark_10}"/>
+         </DataTrigger>
+        </Style.Triggers>
+       </Style>
+      </ContentControl.Style>
+     </ContentControl>
+     <ContentControl Content="{Binding}" Focusable="False">
+      <ContentControl.Style>
+       <Style TargetType="ContentControl">
+        <Setter Property="Visibility" Value="Collapsed"/>
+        <Setter Property="ContentTemplate" Value="{x:Null}"/>
+        <Style.Triggers>
+         <DataTrigger Binding="{Binding ShowFrameCapturePanel}" Value="True">
+          <Setter Property="Visibility" Value="Visible"/>
+          <Setter Property="ContentTemplate" Value="{StaticResource LazyPanel_ShowFrameCapturePanel_11}"/>
+         </DataTrigger>
+        </Style.Triggers>
+       </Style>
+      </ContentControl.Style>
+     </ContentControl>
+     <ContentControl Content="{Binding}" Focusable="False">
+      <ContentControl.Style>
+       <Style TargetType="ContentControl">
+        <Setter Property="Visibility" Value="Collapsed"/>
+        <Setter Property="ContentTemplate" Value="{x:Null}"/>
+        <Style.Triggers>
+         <DataTrigger Binding="{Binding IsCleanup}" Value="True">
+          <Setter Property="Visibility" Value="Visible"/>
+          <Setter Property="ContentTemplate" Value="{StaticResource LazyPanel_IsCleanup_12}"/>
+         </DataTrigger>
+        </Style.Triggers>
+       </Style>
+      </ContentControl.Style>
+     </ContentControl>
+     <ContentControl Content="{Binding}" Focusable="False">
+      <ContentControl.Style>
+       <Style TargetType="ContentControl">
+        <Setter Property="Visibility" Value="Collapsed"/>
+        <Setter Property="ContentTemplate" Value="{x:Null}"/>
+        <Style.Triggers>
+         <DataTrigger Binding="{Binding IsFileAnalysis}" Value="True">
+          <Setter Property="Visibility" Value="Visible"/>
+          <Setter Property="ContentTemplate" Value="{StaticResource LazyPanel_IsFileAnalysis_13}"/>
+         </DataTrigger>
+        </Style.Triggers>
+       </Style>
+      </ContentControl.Style>
+     </ContentControl>
+     <ContentControl Content="{Binding}" Focusable="False">
+      <ContentControl.Style>
+       <Style TargetType="ContentControl">
+        <Setter Property="Visibility" Value="Collapsed"/>
+        <Setter Property="ContentTemplate" Value="{x:Null}"/>
+        <Style.Triggers>
+         <DataTrigger Binding="{Binding IsAppLoadOptimizer}" Value="True">
+          <Setter Property="Visibility" Value="Visible"/>
+          <Setter Property="ContentTemplate" Value="{StaticResource LazyPanel_IsAppLoadOptimizer_14}"/>
+         </DataTrigger>
+        </Style.Triggers>
+       </Style>
+      </ContentControl.Style>
+     </ContentControl>
+     <ContentControl Content="{Binding}" Focusable="False">
+      <ContentControl.Style>
+       <Style TargetType="ContentControl">
+        <Setter Property="Visibility" Value="Collapsed"/>
+        <Setter Property="ContentTemplate" Value="{x:Null}"/>
+        <Style.Triggers>
+         <DataTrigger Binding="{Binding IsLcdGuard}" Value="True">
+          <Setter Property="Visibility" Value="Visible"/>
+          <Setter Property="ContentTemplate" Value="{StaticResource LazyPanel_IsLcdGuard_15}"/>
+         </DataTrigger>
+        </Style.Triggers>
+       </Style>
+      </ContentControl.Style>
+     </ContentControl>
+     <ContentControl Content="{Binding}" Focusable="False">
+      <ContentControl.Style>
+       <Style TargetType="ContentControl">
+        <Setter Property="Visibility" Value="Collapsed"/>
+        <Setter Property="ContentTemplate" Value="{x:Null}"/>
+        <Style.Triggers>
+         <DataTrigger Binding="{Binding IsSmartScan}" Value="True">
+          <Setter Property="Visibility" Value="Visible"/>
+          <Setter Property="ContentTemplate" Value="{StaticResource LazyPanel_IsSmartScan_16}"/>
+         </DataTrigger>
+        </Style.Triggers>
+       </Style>
+      </ContentControl.Style>
+     </ContentControl>
+     <ContentControl Content="{Binding}" Focusable="False">
+      <ContentControl.Style>
+       <Style TargetType="ContentControl">
+        <Setter Property="Visibility" Value="Collapsed"/>
+        <Setter Property="ContentTemplate" Value="{x:Null}"/>
+        <Style.Triggers>
+         <DataTrigger Binding="{Binding IsProfilesPanel}" Value="True">
+          <Setter Property="Visibility" Value="Visible"/>
+          <Setter Property="ContentTemplate" Value="{StaticResource LazyPanel_IsProfilesPanel_17}"/>
+         </DataTrigger>
+        </Style.Triggers>
+       </Style>
+      </ContentControl.Style>
+     </ContentControl>
+     <ContentControl Content="{Binding}" Focusable="False">
+      <ContentControl.Style>
+       <Style TargetType="ContentControl">
+        <Setter Property="Visibility" Value="Collapsed"/>
+        <Setter Property="ContentTemplate" Value="{x:Null}"/>
+        <Style.Triggers>
+         <DataTrigger Binding="{Binding IsDebloat}" Value="True">
+          <Setter Property="Visibility" Value="Visible"/>
+          <Setter Property="ContentTemplate" Value="{StaticResource LazyPanel_IsDebloat_18}"/>
+         </DataTrigger>
+        </Style.Triggers>
+       </Style>
+      </ContentControl.Style>
+     </ContentControl>
+     <ContentControl Content="{Binding}" Focusable="False">
+      <ContentControl.Style>
+       <Style TargetType="ContentControl">
+        <Setter Property="Visibility" Value="Collapsed"/>
+        <Setter Property="ContentTemplate" Value="{x:Null}"/>
+        <Style.Triggers>
+         <DataTrigger Binding="{Binding IsWindowsServices}" Value="True">
+          <Setter Property="Visibility" Value="Visible"/>
+          <Setter Property="ContentTemplate" Value="{StaticResource LazyPanel_IsWindowsServices_19}"/>
+         </DataTrigger>
+        </Style.Triggers>
+       </Style>
+      </ContentControl.Style>
+     </ContentControl>
+     <ContentControl Content="{Binding}" Focusable="False">
+      <ContentControl.Style>
+       <Style TargetType="ContentControl">
+        <Setter Property="Visibility" Value="Collapsed"/>
+        <Setter Property="ContentTemplate" Value="{x:Null}"/>
+        <Style.Triggers>
+         <DataTrigger Binding="{Binding IsScheduledTasks}" Value="True">
+          <Setter Property="Visibility" Value="Visible"/>
+          <Setter Property="ContentTemplate" Value="{StaticResource LazyPanel_IsScheduledTasks_20}"/>
+         </DataTrigger>
+        </Style.Triggers>
+       </Style>
+      </ContentControl.Style>
+     </ContentControl>
+     <ContentControl Content="{Binding}" Focusable="False">
+      <ContentControl.Style>
+       <Style TargetType="ContentControl">
+        <Setter Property="Visibility" Value="Collapsed"/>
+        <Setter Property="ContentTemplate" Value="{x:Null}"/>
+        <Style.Triggers>
+         <DataTrigger Binding="{Binding IsHardwareVendorCenter}" Value="True">
+          <Setter Property="Visibility" Value="Visible"/>
+          <Setter Property="ContentTemplate" Value="{StaticResource LazyPanel_IsHardwareVendorCenter_21}"/>
+         </DataTrigger>
+        </Style.Triggers>
+       </Style>
+      </ContentControl.Style>
+     </ContentControl>
+     <ContentControl Content="{Binding}" Focusable="False">
+      <ContentControl.Style>
+       <Style TargetType="ContentControl">
+        <Setter Property="Visibility" Value="Collapsed"/>
+        <Setter Property="ContentTemplate" Value="{x:Null}"/>
+        <Style.Triggers>
+         <DataTrigger Binding="{Binding IsGpuRoute}" Value="True">
+          <Setter Property="Visibility" Value="Visible"/>
+          <Setter Property="ContentTemplate" Value="{StaticResource LazyPanel_IsGpuRoute_22}"/>
+         </DataTrigger>
+        </Style.Triggers>
+       </Style>
+      </ContentControl.Style>
+     </ContentControl>
+     <ContentControl Content="{Binding}" Focusable="False">
+      <ContentControl.Style>
+       <Style TargetType="ContentControl">
+        <Setter Property="Visibility" Value="Collapsed"/>
+        <Setter Property="ContentTemplate" Value="{x:Null}"/>
+        <Style.Triggers>
+         <DataTrigger Binding="{Binding IsWindowsOptimization}" Value="True">
+          <Setter Property="Visibility" Value="Visible"/>
+          <Setter Property="ContentTemplate" Value="{StaticResource LazyPanel_IsWindowsOptimization_23}"/>
+         </DataTrigger>
+        </Style.Triggers>
+       </Style>
+      </ContentControl.Style>
+     </ContentControl>
+     <ContentControl Content="{Binding}" Focusable="False">
+      <ContentControl.Style>
+       <Style TargetType="ContentControl">
+        <Setter Property="Visibility" Value="Collapsed"/>
+        <Setter Property="ContentTemplate" Value="{x:Null}"/>
+        <Style.Triggers>
+         <DataTrigger Binding="{Binding IsWindowsUpdate}" Value="True">
+          <Setter Property="Visibility" Value="Visible"/>
+          <Setter Property="ContentTemplate" Value="{StaticResource LazyPanel_IsWindowsUpdate_24}"/>
+         </DataTrigger>
+        </Style.Triggers>
+       </Style>
+      </ContentControl.Style>
+     </ContentControl>
+     <ContentControl Content="{Binding}" Focusable="False">
+      <ContentControl.Style>
+       <Style TargetType="ContentControl">
+        <Setter Property="Visibility" Value="Collapsed"/>
+        <Setter Property="ContentTemplate" Value="{x:Null}"/>
+        <Style.Triggers>
+         <DataTrigger Binding="{Binding IsCpuTurboDiagnostics}" Value="True">
+          <Setter Property="Visibility" Value="Visible"/>
+          <Setter Property="ContentTemplate" Value="{StaticResource LazyPanel_IsCpuTurboDiagnostics_25}"/>
+         </DataTrigger>
+        </Style.Triggers>
+       </Style>
+      </ContentControl.Style>
+     </ContentControl>
+     <ContentControl Content="{Binding}" Focusable="False">
+      <ContentControl.Style>
+       <Style TargetType="ContentControl">
+        <Setter Property="Visibility" Value="Collapsed"/>
+        <Setter Property="ContentTemplate" Value="{x:Null}"/>
+        <Style.Triggers>
+         <DataTrigger Binding="{Binding IsAudioDjRoute}" Value="True">
+          <Setter Property="Visibility" Value="Visible"/>
+          <Setter Property="ContentTemplate" Value="{StaticResource LazyPanel_IsAudioDjRoute_26}"/>
+         </DataTrigger>
+        </Style.Triggers>
+       </Style>
+      </ContentControl.Style>
+     </ContentControl>
+     <ContentControl Content="{Binding}" Focusable="False">
+      <ContentControl.Style>
+       <Style TargetType="ContentControl">
+        <Setter Property="Visibility" Value="Collapsed"/>
+        <Setter Property="ContentTemplate" Value="{x:Null}"/>
+        <Style.Triggers>
+         <DataTrigger Binding="{Binding IsStreamingCenter}" Value="True">
+          <Setter Property="Visibility" Value="Visible"/>
+          <Setter Property="ContentTemplate" Value="{StaticResource LazyPanel_IsStreamingCenter_27}"/>
+         </DataTrigger>
+        </Style.Triggers>
+       </Style>
+      </ContentControl.Style>
+     </ContentControl>
+     <ContentControl Content="{Binding}" Focusable="False">
+      <ContentControl.Style>
+       <Style TargetType="ContentControl">
+        <Setter Property="Visibility" Value="Collapsed"/>
+        <Setter Property="ContentTemplate" Value="{x:Null}"/>
+        <Style.Triggers>
+         <DataTrigger Binding="{Binding IsStorageCenter}" Value="True">
+          <Setter Property="Visibility" Value="Visible"/>
+          <Setter Property="ContentTemplate" Value="{StaticResource LazyPanel_IsStorageCenter_28}"/>
+         </DataTrigger>
+        </Style.Triggers>
+       </Style>
+      </ContentControl.Style>
+     </ContentControl>
+     <ContentControl Content="{Binding}" Focusable="False">
+      <ContentControl.Style>
+       <Style TargetType="ContentControl">
+        <Setter Property="Visibility" Value="Collapsed"/>
+        <Setter Property="ContentTemplate" Value="{x:Null}"/>
+        <Style.Triggers>
+         <DataTrigger Binding="{Binding IsBeforeAfterReport}" Value="True">
+          <Setter Property="Visibility" Value="Visible"/>
+          <Setter Property="ContentTemplate" Value="{StaticResource LazyPanel_IsBeforeAfterReport_29}"/>
+         </DataTrigger>
+        </Style.Triggers>
+       </Style>
+      </ContentControl.Style>
+     </ContentControl>
+     <ContentControl Content="{Binding}" Focusable="False">
+      <ContentControl.Style>
+       <Style TargetType="ContentControl">
+        <Setter Property="Visibility" Value="Collapsed"/>
+        <Setter Property="ContentTemplate" Value="{x:Null}"/>
+        <Style.Triggers>
+         <DataTrigger Binding="{Binding HasActions}" Value="True">
+          <Setter Property="Visibility" Value="Visible"/>
+          <Setter Property="ContentTemplate" Value="{StaticResource LazyPanel_HasActions_30}"/>
+         </DataTrigger>
+        </Style.Triggers>
+       </Style>
+      </ContentControl.Style>
+     </ContentControl>
+     <ContentControl Content="{Binding}" Focusable="False">
+      <ContentControl.Style>
+       <Style TargetType="ContentControl">
+        <Setter Property="Visibility" Value="Collapsed"/>
+        <Setter Property="ContentTemplate" Value="{x:Null}"/>
+        <Style.Triggers>
+         <DataTrigger Binding="{Binding IsNetwork}" Value="True">
+          <Setter Property="Visibility" Value="Visible"/>
+          <Setter Property="ContentTemplate" Value="{StaticResource LazyPanel_IsNetwork_31}"/>
+         </DataTrigger>
+        </Style.Triggers>
+       </Style>
+      </ContentControl.Style>
+     </ContentControl>
+     <ContentControl Content="{Binding}" Focusable="False">
+      <ContentControl.Style>
+       <Style TargetType="ContentControl">
+        <Setter Property="Visibility" Value="Collapsed"/>
+        <Setter Property="ContentTemplate" Value="{x:Null}"/>
+        <Style.Triggers>
+         <DataTrigger Binding="{Binding IsNetworkProfiles}" Value="True">
+          <Setter Property="Visibility" Value="Visible"/>
+          <Setter Property="ContentTemplate" Value="{StaticResource LazyPanel_IsNetworkProfiles_32}"/>
+         </DataTrigger>
+        </Style.Triggers>
+       </Style>
+      </ContentControl.Style>
+     </ContentControl>
+     <ContentControl Content="{Binding}" Focusable="False">
+      <ContentControl.Style>
+       <Style TargetType="ContentControl">
+        <Setter Property="Visibility" Value="Collapsed"/>
+        <Setter Property="ContentTemplate" Value="{x:Null}"/>
+        <Style.Triggers>
+         <DataTrigger Binding="{Binding HasFindings}" Value="True">
+          <Setter Property="Visibility" Value="Visible"/>
+          <Setter Property="ContentTemplate" Value="{StaticResource LazyPanel_HasFindings_33}"/>
+         </DataTrigger>
+        </Style.Triggers>
+       </Style>
+      </ContentControl.Style>
+     </ContentControl>
+     <ContentControl Content="{Binding}" Focusable="False">
+      <ContentControl.Style>
+       <Style TargetType="ContentControl">
+        <Setter Property="Visibility" Value="Collapsed"/>
+        <Setter Property="ContentTemplate" Value="{x:Null}"/>
+        <Style.Triggers>
+         <DataTrigger Binding="{Binding IsSnapshotCenter}" Value="True">
+          <Setter Property="Visibility" Value="Visible"/>
+          <Setter Property="ContentTemplate" Value="{StaticResource LazyPanel_IsSnapshotCenter_34}"/>
+         </DataTrigger>
+        </Style.Triggers>
+       </Style>
+      </ContentControl.Style>
+     </ContentControl>
+     <ContentControl Content="{Binding}" Focusable="False">
+      <ContentControl.Style>
+       <Style TargetType="ContentControl">
+        <Setter Property="Visibility" Value="Collapsed"/>
+        <Setter Property="ContentTemplate" Value="{x:Null}"/>
+        <Style.Triggers>
+         <DataTrigger Binding="{Binding IsEmergencyRecovery}" Value="True">
+          <Setter Property="Visibility" Value="Visible"/>
+          <Setter Property="ContentTemplate" Value="{StaticResource LazyPanel_IsEmergencyRecovery_35}"/>
+         </DataTrigger>
+        </Style.Triggers>
+       </Style>
+      </ContentControl.Style>
+     </ContentControl>
+     <ContentControl Content="{Binding}" Focusable="False">
+      <ContentControl.Style>
+       <Style TargetType="ContentControl">
+        <Setter Property="Visibility" Value="Collapsed"/>
+        <Setter Property="ContentTemplate" Value="{x:Null}"/>
+        <Style.Triggers>
+         <DataTrigger Binding="{Binding IsAutoGamingMode}" Value="True">
+          <Setter Property="Visibility" Value="Visible"/>
+          <Setter Property="ContentTemplate" Value="{StaticResource LazyPanel_IsAutoGamingMode_36}"/>
+         </DataTrigger>
+        </Style.Triggers>
+       </Style>
+      </ContentControl.Style>
+     </ContentControl>
+     <ContentControl Content="{Binding}" Focusable="False">
+      <ContentControl.Style>
+       <Style TargetType="ContentControl">
+        <Setter Property="Visibility" Value="Collapsed"/>
+        <Setter Property="ContentTemplate" Value="{x:Null}"/>
+        <Style.Triggers>
+         <DataTrigger Binding="{Binding IsCreatorRoute}" Value="True">
+          <Setter Property="Visibility" Value="Visible"/>
+          <Setter Property="ContentTemplate" Value="{StaticResource LazyPanel_IsCreatorRoute_37}"/>
+         </DataTrigger>
+        </Style.Triggers>
+       </Style>
+      </ContentControl.Style>
+     </ContentControl>
+     <ContentControl Content="{Binding}" Focusable="False">
+      <ContentControl.Style>
+       <Style TargetType="ContentControl">
+        <Setter Property="Visibility" Value="Collapsed"/>
+        <Setter Property="ContentTemplate" Value="{x:Null}"/>
+        <Style.Triggers>
+         <DataTrigger Binding="{Binding IsRestore}" Value="True">
+          <Setter Property="Visibility" Value="Visible"/>
+          <Setter Property="ContentTemplate" Value="{StaticResource LazyPanel_IsRestore_38}"/>
+         </DataTrigger>
+        </Style.Triggers>
+       </Style>
+      </ContentControl.Style>
+     </ContentControl>
+     <ContentControl Content="{Binding}" Focusable="False">
+      <ContentControl.Style>
+       <Style TargetType="ContentControl">
+        <Setter Property="Visibility" Value="Collapsed"/>
+        <Setter Property="ContentTemplate" Value="{x:Null}"/>
+        <Style.Triggers>
+         <DataTrigger Binding="{Binding IsSettings}" Value="True">
+          <Setter Property="Visibility" Value="Visible"/>
+          <Setter Property="ContentTemplate" Value="{StaticResource LazyPanel_IsSettings_39}"/>
+         </DataTrigger>
+        </Style.Triggers>
+       </Style>
+      </ContentControl.Style>
+     </ContentControl>
+     <ContentControl Content="{Binding}" Focusable="False">
+      <ContentControl.Style>
+       <Style TargetType="ContentControl">
+        <Setter Property="Visibility" Value="Collapsed"/>
+        <Setter Property="ContentTemplate" Value="{x:Null}"/>
+        <Style.Triggers>
+         <DataTrigger Binding="{Binding IsAutomation}" Value="True">
+          <Setter Property="Visibility" Value="Visible"/>
+          <Setter Property="ContentTemplate" Value="{StaticResource LazyPanel_IsAutomation_40}"/>
+         </DataTrigger>
+        </Style.Triggers>
+       </Style>
+      </ContentControl.Style>
+     </ContentControl>
+     <ContentControl Content="{Binding}" Focusable="False">
+      <ContentControl.Style>
+       <Style TargetType="ContentControl">
+        <Setter Property="Visibility" Value="Collapsed"/>
+        <Setter Property="ContentTemplate" Value="{x:Null}"/>
+        <Style.Triggers>
+         <DataTrigger Binding="{Binding IsUpdateCenter}" Value="True">
+          <Setter Property="Visibility" Value="Visible"/>
+          <Setter Property="ContentTemplate" Value="{StaticResource LazyPanel_IsUpdateCenter_41}"/>
+         </DataTrigger>
+        </Style.Triggers>
+       </Style>
+      </ContentControl.Style>
+     </ContentControl>
+     <ContentControl Content="{Binding}" Focusable="False">
+      <ContentControl.Style>
+       <Style TargetType="ContentControl">
+        <Setter Property="Visibility" Value="Collapsed"/>
+        <Setter Property="ContentTemplate" Value="{x:Null}"/>
+        <Style.Triggers>
+         <DataTrigger Binding="{Binding IsPluginManager}" Value="True">
+          <Setter Property="Visibility" Value="Visible"/>
+          <Setter Property="ContentTemplate" Value="{StaticResource LazyPanel_IsPluginManager_42}"/>
+         </DataTrigger>
+        </Style.Triggers>
+       </Style>
+      </ContentControl.Style>
+     </ContentControl>
+     <ContentControl Content="{Binding}" Focusable="False">
+      <ContentControl.Style>
+       <Style TargetType="ContentControl">
+        <Setter Property="Visibility" Value="Collapsed"/>
+        <Setter Property="ContentTemplate" Value="{x:Null}"/>
+        <Style.Triggers>
+         <DataTrigger Binding="{Binding IsSmartMemoryGuard}" Value="True">
+          <Setter Property="Visibility" Value="Visible"/>
+          <Setter Property="ContentTemplate" Value="{StaticResource LazyPanel_IsSmartMemoryGuard_43}"/>
+         </DataTrigger>
+        </Style.Triggers>
+       </Style>
+      </ContentControl.Style>
+     </ContentControl>
+     <ContentControl Content="{Binding}" Focusable="False">
+      <ContentControl.Style>
+       <Style TargetType="ContentControl">
+        <Setter Property="Visibility" Value="Collapsed"/>
+        <Setter Property="ContentTemplate" Value="{x:Null}"/>
+        <Style.Triggers>
+         <DataTrigger Binding="{Binding IsRepair}" Value="True">
+          <Setter Property="Visibility" Value="Visible"/>
+          <Setter Property="ContentTemplate" Value="{StaticResource LazyPanel_IsRepair_44}"/>
+         </DataTrigger>
+        </Style.Triggers>
+       </Style>
+      </ContentControl.Style>
+     </ContentControl>
+     <ContentControl Content="{Binding}" Focusable="False">
+      <ContentControl.Style>
+       <Style TargetType="ContentControl">
+        <Setter Property="Visibility" Value="Collapsed"/>
+        <Setter Property="ContentTemplate" Value="{x:Null}"/>
+        <Style.Triggers>
+         <DataTrigger Binding="{Binding IsReports}" Value="True">
+          <Setter Property="Visibility" Value="Visible"/>
+          <Setter Property="ContentTemplate" Value="{StaticResource LazyPanel_IsReports_45}"/>
+         </DataTrigger>
+        </Style.Triggers>
+       </Style>
+      </ContentControl.Style>
+     </ContentControl>
+     <ContentControl Content="{Binding}" Focusable="False">
+      <ContentControl.Style>
+       <Style TargetType="ContentControl">
+        <Setter Property="Visibility" Value="Collapsed"/>
+        <Setter Property="ContentTemplate" Value="{x:Null}"/>
+        <Style.Triggers>
+         <DataTrigger Binding="{Binding HasTools}" Value="True">
+          <Setter Property="Visibility" Value="Visible"/>
+          <Setter Property="ContentTemplate" Value="{StaticResource LazyPanel_HasTools_46}"/>
+         </DataTrigger>
+        </Style.Triggers>
+       </Style>
+      </ContentControl.Style>
+     </ContentControl>
+     <ContentControl Content="{Binding}" Focusable="False">
+      <ContentControl.Style>
+       <Style TargetType="ContentControl">
+        <Setter Property="Visibility" Value="Collapsed"/>
+        <Setter Property="ContentTemplate" Value="{x:Null}"/>
+        <Style.Triggers>
+         <DataTrigger Binding="{Binding HasFacts}" Value="True">
+          <Setter Property="Visibility" Value="Visible"/>
+          <Setter Property="ContentTemplate" Value="{StaticResource LazyPanel_HasFacts_47}"/>
+         </DataTrigger>
+        </Style.Triggers>
+       </Style>
+      </ContentControl.Style>
+     </ContentControl>
+     <ContentControl Content="{Binding}" Focusable="False">
+      <ContentControl.Style>
+       <Style TargetType="ContentControl">
+        <Setter Property="Visibility" Value="Collapsed"/>
+        <Setter Property="ContentTemplate" Value="{x:Null}"/>
+        <Style.Triggers>
+         <DataTrigger Binding="{Binding HasDetail}" Value="True">
+          <Setter Property="Visibility" Value="Visible"/>
+          <Setter Property="ContentTemplate" Value="{StaticResource LazyPanel_HasDetail_48}"/>
+         </DataTrigger>
+        </Style.Triggers>
+       </Style>
+      </ContentControl.Style>
+     </ContentControl>
     </StackPanel>
    </ScrollViewer>
    <Border Grid.Row="3" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0" Padding="0,10,0,0" Margin="0,12,0,0">
