@@ -1,5 +1,13 @@
 # Changelog — HyperBoostX V3
 
+## Unreleased — core functionally complete, environment qualification pending (2026-12-30 Jalur A Final Engineering A1–A5)
+
+- **Per-Machine `Program Files` Installer (`4da0c85`)**: Switched `packaging/installer.nsi` to `RequestExecutionLevel admin`, `$PROGRAMFILES64\HyperBoostX-v3`, `SetShellVarContext all`, `HKLM`, and `/DSIGNED_RELEASE`, protecting Worker and 61 scripts while retaining non-admin Portable ZIP (`PROD-PER-MACHINE-INSTALLER`).
+- **Two-Phase VM Qualification Runner (`cfe3f87`)**: Rewrote `scripts/run-vm-qualification.ps1` with `PreReboot` -> OS reboot -> `PostReboot`, real `LastBootUpTime` proof, disposable task disable/enable rollback, SFC/DISM/DNS, tampered-worker check, crash simulation, and zero `MANUAL_VERIFICATION_REQUIRED` (`PROD-VM-RUNNER-TWO-PHASE`).
+- **Full 6-Language Route Localization (`a94ba06`)**: Added 6 embedded `routes-*.json` packs (14 groups, 73 routes, 60 limitation banners, 317 chips, 0 English description/detail fallback) and expanded main packs to `499 × 6` keys while preserving canonical English `Title`/UIA `Name`.
+- **Lazy WPF Startup (`d5873cb`)**: Converted 45 inactive panels in `MainWindow.xaml` to lazy `<DataTemplate>` mounts and deferred WinForms tray & Memory Guard DPAPI reads, cutting startup to **`1,098 ms` warm (`2,734 ms` cold)** and idle Private RAM to **`63.86 MiB`** (`0.0%` CPU, `0` idle timers, `353/353` tests, `73/73` + `42/42` `38/0/4` UI smoke PASS).
+- **Canonical Traceability Disposition Ledger (A5)**: Fixed `menu-62` & stale entries in `scripts/generate_traceability.py`, generated `docs/registry/traceability-disposition-ledger.json` & `docs/TRACEABILITY_DISPOSITION_LEDGER.md` (`1,156` verified, `2,620` formally disposed, `276` `EXTERNAL_QUALIFICATION_REQUIRED`, `0` stale), enforced strict blocker gating in `scripts/validate_stable_gate.py`, and reached **`24/24 PRODUCT_FUNCTIONAL_GATE: PASS`** (`final_stable: false`).
+
 ## Unreleased — core functionally complete, environment qualification pending (2026-12-30 Localization/UI Polish, Startup Optimization & 38/0/4 Smoke)
 
 - **Native Localization (`481 × 6`) & Trust Center UX (`Assets/Localization/*.json`, `ShellViewModel.cs`, `RoutePrimaryWorkflowDispatcher.cs`, `MainWindow.xaml`, `ExternalToolsPanel.xaml`, `StaticRiskRemediationTests.cs`)**: Eliminated 36 English fallbacks in `es-ES`/`pt-BR`/`ja-JP`/`zh-CN` and localized 24 additional badge/meta/sidebar/workflow/`ExternalToolsPanel` column keys (**481 keys × 6**, 100% parity + non-English test assertion); widened `LanguageSelector` (`132 → 168`) to prevent wrapping `Bahasa Indonesia`; moved `Trust Center` controls above `ExternalToolsPanel`; added `.vscode/` to `.gitignore`.

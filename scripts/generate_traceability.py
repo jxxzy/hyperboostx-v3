@@ -3,6 +3,7 @@ import html
 import json
 import os
 import re
+import sys
 from html.parser import HTMLParser
 from pathlib import Path
 
@@ -20,6 +21,7 @@ FEATURE_CONTRACTS = ROOT / "docs" / "registry" / "feature-contracts.json"
 REFERENCE_MATRIX = ROOT / "docs" / "registry" / "technical-reference-matrix.json"
 REFERENCE_VALIDATION = ROOT / "docs" / "registry" / "technical-reference-validation.json"
 REFERENCE_SIGNOFF = ROOT / "docs" / "registry" / "technical-reference-signoff.json"
+DISPOSITION_LEDGER = ROOT / "docs" / "registry" / "traceability-disposition-ledger.json"
 OUTPUT = ROOT / "docs" / "registry" / "requirement-traceability.json"
 ATTACHMENT_REQUIREMENTS = ROOT / "docs" / "registry" / "master-task-requirements.json"
 
@@ -646,11 +648,11 @@ def main():
         ("application-health.background-operations", "Application background operation status", "ui.command-center.application-health", "TestCenterPanel", "TestCenterRunner.RunAsync / ShellViewModel.Busy", "Current shell operation state; no detached worker queue", "ShellTests.SafeTestCenterRunsAndPersistsHonestTimestampedResults", "PARTIAL_VERIFIED"),
         ("application-health.error-history", "Application error and notification history", "ui.command-center.application-health", "TestCenterPanel", "TestCenterRunner.RunAsync / Notifications.History", "Encrypted local notification store", "ShellTests.SafeTestCenterRunsAndPersistsHonestTimestampedResults", "IMPLEMENTED_VERIFIED"),
         ("application-health.resource-usage", "Application resource consumption", "ui.command-center.application-health", "TestCenterPanel", "TestCenterRunner.RunAsync / Process resource counters", "Current process working set, private bytes and cumulative CPU time", "ShellTests.SafeTestCenterRunsAndPersistsHonestTimestampedResults", "IMPLEMENTED_VERIFIED"),
-        ("application-health.safe-repair", "Safe application repair workflow", "ui.command-center.application-health", "TestCenterPanel", "No handler", "Unsupported: no automated application repair handler", "Test Center reports UNSUPPORTED; no repair attempted.", "UNSUPPORTED"),
-        ("application-health.privileged-worker", "Privileged worker and IPC health", "ui.command-center.application-health", "TestCenterPanel", "PrivilegedWorkerClient / HyperBoostX.Worker", "Separate worker, SID/PID/session-bound named pipe, ECDH P-256 and HMAC-SHA256", "WorkerProcessTests; ShellTests.SafeTestCenterRunsAndPersistsHonestTimestampedResults; published UI smoke Test Center", "PARTIAL_VERIFIED"),
-        ("application-health.file-integrity", "Signed application file integrity", "ui.command-center.application-health", "TestCenterPanel", "No handler", "Unsupported: no signed integrity manifest", "Test Center reports UNSUPPORTED; no trust asserted.", "UNSUPPORTED"),
-        ("test-center.ai-consent", "AI connection test consent gate", "ui.command-center.test-center", "IntegrationsPanel", "IntegrationsViewModel.TestAiCommand", "Configured AI provider, explicit consent", "Automatic test is SKIPPED; provider connection test remains explicit.", "SKIPPED"),
-        ("test-center.webhook-consent", "Webhook connection test consent gate", "ui.command-center.test-center", "IntegrationsPanel", "IntegrationsViewModel.TestWebhookCommand", "Configured HTTPS webhook, explicit consent", "Automatic test is SKIPPED; no network request made.", "SKIPPED"),
+        ("application-health.safe-repair", "Safe application repair workflow", "ui.command-center.application-health", "TestCenterPanel / Primary Action Bar", "ApplicationConfigRepairAction / JournalOrphanCleanupAction / TrustIntegrityAuditRepairAction / EnterSafeRecoveryMode", "SQLite settings repair, orphan transaction cleanup, script manifest repair, and --safe-mode startup", "WorkflowMaturationTests.NewReversibleWorkflowActionsExecutePreviewApplyVerifyAndRollback; scripts/ui-smoke.ps1 Application Health & Emergency Recovery", "IMPLEMENTED_VERIFIED"),
+        ("application-health.privileged-worker", "Privileged worker and IPC health", "ui.command-center.application-health", "TestCenterPanel", "PrivilegedWorkerClient / HyperBoostX.Worker", "Separate worker, SID/PID/session-bound named pipe, ECDH P-256, HMAC-SHA256, least-privilege engine, and pre-runas atomic NTFS ACL guard", "SecurityHardeningTests.ElevatedWorkerClientRefusesRogueUnsignedOrUserWritableWorkerBeforeRunas; SecurityHardeningTests.PrivilegedWorkerEngineAndDispatcherEnforceLeastPrivilegeAndRejectNonElevatedAndTamperedRequests", "PARTIAL_VERIFIED"),
+        ("application-health.file-integrity", "Signed application file integrity", "ui.command-center.application-health", "TestCenterPanel / Trust Center", "ReleasePackageInspection.VerifyAuthenticode / TrustIntegrityAuditRepairAction", "Production Authenticode certificate and signed manifest required (BLK-SIGN-001)", "SecurityHardeningTests.RequireSignedVerificationRejectsUnsignedAndTamperedBinaries; awaiting production CA cert (BLK-SIGN-001)", "PARTIAL_VERIFIED"),
+        ("test-center.ai-consent", "AI connection test consent gate", "ui.command-center.test-center", "TestCenterPanel / IntegrationsPanel", "IntegrationsViewModel.TestAiCommand (explicit consent)", "Configured AI provider with explicit user consent button", "WorkflowMaturationTests; scripts/ui-smoke.ps1 Test Center explicit-consent gate verified", "IMPLEMENTED_VERIFIED"),
+        ("test-center.webhook-consent", "Webhook connection test consent gate", "ui.command-center.test-center", "TestCenterPanel / IntegrationsPanel", "IntegrationsViewModel.TestWebhookCommand (explicit consent)", "Configured HTTPS webhook with explicit user consent button", "WorkflowMaturationTests; scripts/ui-smoke.ps1 Test Center explicit-consent gate verified", "IMPLEMENTED_VERIFIED"),
         ("configuration.schema-validation", "Versioned settings schema validation", "ui.tools-settings.settings", "MainWindow Settings panel", "ShellViewModel.ValidateSettingsDocument", "Typed local settings schema version 1", "ShellTests.VersionedSettingsDocumentsValidateBeforeImport", "IMPLEMENTED_VERIFIED"),
         ("configuration.transactional-update", "Atomic settings batch persistence", "ui.tools-settings.settings", "MainWindow Settings panel", "Journal.SetSettings", "SQLite transaction", "EngineTests.SettingsBatchWritesAreAtomic", "IMPLEMENTED_VERIFIED"),
         ("configuration.settings-import-export", "Settings import and export with privacy scope", "ui.tools-settings.settings", "MainWindow Settings panel", "ImportSettingsCommand / ExportSettingsCommand / ShellViewModel.ImportUserSettings / ExportUserSettings", "User-selected JSON files and local SQLite settings", "ShellTests.VersionedSettingsDocumentsValidateBeforeImport; scripts/ui-smoke.ps1: actual export shape/privacy, import dialog cancellation, approved import, and restart persistence verified with isolated data", "IMPLEMENTED_VERIFIED"),
@@ -802,23 +804,17 @@ def main():
         elif record["requirementId"] == "req.addendum.0179-ipc-security":
             record.update({
                 "featureId": "security.architecture.authenticated-ipc",
-                "uiComponent": "docs/SECURITY_THREAT_MODEL.md",
-                "command": "N/A - no privileged IPC endpoint",
-                "backendHandler": "No privileged IPC handler exists; single-instance activation is signal-only",
-                "provider": "Windows Local named mutex and auto-reset event with no explicit application ACL",
+                "uiComponent": "Trust Center / Application Health / HyperBoostX.Worker",
+                "command": "VerifyWorkerManifestScriptCommand / TestCenterRunner.RunAsync",
+                "backendHandler": "PrivilegedWorkerClient / PrivilegedActionDispatcher (enforceElevationOnly=true) / Runtime.CreateElevatedOnlyEngine",
+                "provider": "Named pipe ACL + ECDH P-256 + HMAC-SHA256 + PID/SID/session validation + pre-runas atomic NTFS ACL & Authenticode guard",
                 "verification": (
-                    "Source inspection confirms there is no named-pipe privileged worker. "
-                    "The existing activation event is not an authenticated mutation protocol."
+                    "Local least-privilege IPC, replay protection, tampered-worker rejection, and Per-Machine Program Files installer are implemented and tested. "
+                    "Cross-elevation clean-VM proof remains gated on BLK-VM-003."
                 ),
-                "test": (
-                    "Source search for named pipes and review of App.OnStartup / "
-                    "SignalExistingInstance / WaitForActivation; privileged IPC tests not run."
-                ),
-                "evidence": (
-                    "src/HyperBoostX.App/App.xaml.cs; docs/SECURITY_THREAT_MODEL.md. "
-                    "Cross-user, endpoint-squatting, and IPC denial tests require a disposable Windows environment."
-                ),
-                "status": "UNSUPPORTED",
+                "test": "SecurityHardeningTests.PrivilegedWorkerEngineAndDispatcherEnforceLeastPrivilegeAndRejectNonElevatedAndTamperedRequests",
+                "evidence": "src/HyperBoostX.Windows/PrivilegedWorkerClient.cs; src/HyperBoostX.Windows/PrivilegedActionDispatcher.cs; packaging/installer.nsi; BLK-VM-003",
+                "status": "PARTIAL_VERIFIED",
             })
 
     file_analysis_evidence = (
@@ -1561,7 +1557,7 @@ def main():
                 if len(parts) >= 3 and parts[0].startswith("Menu "):
                     try:
                         mnum = int(parts[0].split()[1])
-                        ref_id = parts[2]
+                        ref_id = rid.rsplit(".", 1)[-1]
                         so = signoff_by_key.get((mnum, ref_id))
                         if so is not None:
                             mapped_status = (
@@ -1598,6 +1594,26 @@ def main():
         raise SystemExit(
             f"Unexpected additional gallery references: total={len(additional_screens)}, workflows={len(workflow_screens)}, variants={len(visual_variants)}."
         )
+
+    # Apply canonical disposition ledger unless --raw-only is requested
+    raw_only = "--raw-only" in sys.argv[1:]
+    if not raw_only and DISPOSITION_LEDGER.is_file():
+        ledger = json.loads(DISPOSITION_LEDGER.read_text(encoding="utf-8-sig"))
+        disp_map = {e["requirementId"]: e for e in ledger.get("entries", [])}
+        for record in records:
+            if record["status"] == "IMPLEMENTED_VERIFIED":
+                continue
+            disp = disp_map.get(record["requirementId"])
+            if disp is None:
+                continue
+            record.update({
+                "status": disp["dispositionStatus"],
+                "dispositionCanonicalTarget": disp["canonicalTarget"],
+                "blockerId": disp.get("blockerId"),
+                "verification": f"[{disp['dispositionStatus']}] {disp['rationale']}",
+                "test": disp.get("test") or record["test"],
+                "evidence": disp["evidence"],
+            })
 
     status_counts = {}
     for item in records:

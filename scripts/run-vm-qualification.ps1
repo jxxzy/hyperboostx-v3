@@ -1,4 +1,4 @@
-﻿<#
+<#
 .SYNOPSIS
   Two-phase (PreReboot -> OS Reboot -> PostReboot) clean Windows 10/11 VM qualification runner
   for HyperBoostX V3 Per-Machine Program Files builds.

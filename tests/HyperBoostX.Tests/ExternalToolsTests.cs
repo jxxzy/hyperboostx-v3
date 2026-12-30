@@ -258,6 +258,7 @@ public sealed class ExternalToolsTests
                 Assert.Contains(reopened.RouteExternalTools, o => o.ToolId == "cpu-z");
             }
             catch (Exception ex) { error = ex; }
+            finally { System.Windows.Threading.Dispatcher.FromThread(Thread.CurrentThread)?.InvokeShutdown(); }
         });
         thread.SetApartmentState(ApartmentState.STA);
         thread.Start();

@@ -1,4 +1,4 @@
-param(
+﻿param(
     [switch]$SkipTests,
     [switch]$SkipPortableSmoke,
     [switch]$RunInstallerSmoke,
@@ -121,7 +121,8 @@ try {
   'docs/LIMITED_SUBFEATURE_CLOSURE.md',
   'docs/FINAL_STABLE_EXECUTION_PLAN.md',
   'docs/FINAL_STABLE_CHECKLIST.md',
-  'docs/FINAL_STABLE_CHANGELOG.md'
+  'docs/FINAL_STABLE_CHANGELOG.md',
+  'docs/TRACEABILITY_DISPOSITION_LEDGER.md'
  )
  Copy-Item -LiteralPath $docFiles -Destination $publishDocs
  $publishRegistry=Join-Path $publishDocs 'registry'

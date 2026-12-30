@@ -564,6 +564,7 @@ public sealed class MasterFeatureAcceptanceTests
                 Assert.True(vm.RefreshAudioEndpointsCommand.CanExecute(null));
             }
             catch (Exception ex) { error = ex; }
+            finally { System.Windows.Threading.Dispatcher.FromThread(Thread.CurrentThread)?.InvokeShutdown(); }
         });
         thread.SetApartmentState(System.Threading.ApartmentState.STA);
         thread.Start();

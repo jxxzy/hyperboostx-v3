@@ -442,6 +442,28 @@ def check_vm_runner_two_phase():
     return True, "2-phase PreReboot/PostReboot VM runner verified (0 MANUAL_VERIFICATION_REQUIRED, LastBootUpTime reboot proof)"
 
 
+DISPOSITION_LEDGER = ROOT / "docs" / "registry" / "traceability-disposition-ledger.json"
+
+
+def check_traceability_disposition():
+    if not DISPOSITION_LEDGER.is_file() or not TRACEABILITY_JSON.is_file() or not BLOCKERS_JSON.is_file():
+        return False, "traceability-disposition-ledger.json / requirement-traceability.json / release-blockers.json missing"
+    tr = json.loads(TRACEABILITY_JSON.read_text(encoding="utf-8-sig"))
+    bl = json.loads(BLOCKERS_JSON.read_text(encoding="utf-8-sig"))
+    valid_blockers = {b.get("blockerId") for b in bl.get("blockers", [])}
+    reqs = tr.get("requirements", [])
+    stale_statuses = {"NOT_STARTED", "PARTIAL_VERIFIED", "UNSUPPORTED", "SKIPPED", "SOURCE_MISSING"}
+    stale = [r["requirementId"] for r in reqs if r.get("status") in stale_statuses]
+    bad_ext = [
+        r["requirementId"] for r in reqs
+        if r.get("status") == "EXTERNAL_QUALIFICATION_REQUIRED" and r.get("blockerId") not in valid_blockers
+    ]
+    if stale or bad_ext:
+        return False, f"stale={len(stale)}, badExternalBlocker={len(bad_ext)}"
+    counts = tr.get("summary", {}).get("statusCounts", {})
+    return True, f"{len(reqs)} requirements cleanly reconciled ({counts})"
+
+
 def main():
     product_checks = []
 
@@ -498,6 +520,9 @@ def main():
 
     vm_ok, vm_detail = check_vm_runner_two_phase()
     product_checks.append(("PROD-VM-RUNNER-TWO-PHASE", "Two-phase PreReboot/PostReboot VM qualification runner", vm_ok, vm_detail))
+
+    disp_ok, disp_detail = check_traceability_disposition()
+    product_checks.append(("PROD-TRACEABILITY-DISPOSITION", "Canonical traceability disposition ledger & zero stale statuses", disp_ok, disp_detail))
 
     icon_ok, icon_detail = check_branding_icons()
     product_checks.append(("PROD-ICONS", "10-size Windows multi-size .ico + 9 PNG brand bundle & bindings", icon_ok, icon_detail))

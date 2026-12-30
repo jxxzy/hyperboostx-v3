@@ -31,6 +31,7 @@ public sealed class LimitedRoutesMaturationTests
         {
             try { action(); }
             catch (Exception ex) { captured = ExceptionDispatchInfo.Capture(ex); }
+            finally { System.Windows.Threading.Dispatcher.FromThread(Thread.CurrentThread)?.InvokeShutdown(); }
         });
         thread.SetApartmentState(ApartmentState.STA);
         thread.Start();

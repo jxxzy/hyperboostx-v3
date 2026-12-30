@@ -81,19 +81,12 @@ public sealed class WpfApplicationFixture : IDisposable
         {
             try
             {
-                var done = new ManualResetEventSlim(false);
-                _dispatcher.BeginInvoke(() =>
-                {
-                    try { _app?.Shutdown(); } catch { }
-                    finally { done.Set(); }
-                });
-                done.Wait(TimeSpan.FromSeconds(5));
-                _dispatcher.InvokeShutdown();
-                done.Dispose();
+                // Flush pending window close/render callbacks without destroying the AppDomain-lifetime
+                // WPF STA thread while testhost.exe is still tearing down (prevents ceemain.cpp:1721).
+                _dispatcher.Invoke(() => { }, DispatcherPriority.ContextIdle, CancellationToken.None, TimeSpan.FromSeconds(3));
             }
             catch { }
         }
-        _staThread.Join(TimeSpan.FromSeconds(5));
         _ready.Dispose();
     }
 }

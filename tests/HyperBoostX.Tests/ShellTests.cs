@@ -112,6 +112,7 @@ public sealed class ShellTests
         {
             try{test(new ShellViewModel(new Runtime(root)));}
             catch(Exception e){error=e;}
+            finally{System.Windows.Threading.Dispatcher.FromThread(Thread.CurrentThread)?.InvokeShutdown();}
         });
         thread.SetApartmentState(ApartmentState.STA);thread.Start();
         Assert.True(thread.Join(TimeSpan.FromSeconds(30)),"WPF component test timed out.");

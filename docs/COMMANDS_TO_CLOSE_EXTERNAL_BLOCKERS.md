@@ -24,22 +24,27 @@ Outputs automatically generated in `evidence/BLK-SIGN-001/`:
 
 ---
 
-## 2. Close `BLK-VM-003` (Clean Disposable Windows 10/11 VM)
+## 2. Close `BLK-VM-003` (Clean Disposable Windows 10/11 VM — Two-Phase Per-Machine Program Files)
 
-Prerequisite: Fresh Windows 10/11 VM snapshot with the signed `dist\HyperBoostX-v3-Setup-x64.exe` copied in. **Never run on owner's production host.**
+Prerequisite: Fresh Windows 10/11 VM snapshot with the signed Per-Machine `dist\HyperBoostX-v3-Setup-x64.exe` copied in. **Run inside an Administrator PowerShell in the disposable VM — never on owner's production host.**
 
 ```powershell
+# Phase 1 (PreReboot): fresh install + repair to C:\Program Files\HyperBoostX-v3,
+# Authenticode/manifest, tampered-worker check, disposable task disable/enable rollback,
+# SFC /verifyonly, DISM /CheckHealth, DNS flush, crash sim & schedules Phase 2 at startup.
 Set-ExecutionPolicy Bypass -Scope Process -Force
 Unblock-File .\scripts\run-vm-qualification.ps1
-.\scripts\run-vm-qualification.ps1 -ConfirmDisposableVm -RequireSigned
+.\scripts\run-vm-qualification.ps1 -ConfirmDisposableVm -Phase PreReboot -RequireSigned -AutoReboot
 ```
 
-Optional upgrade test from a previous release installer:
+After the VM reboots, Phase 2 (`PostReboot`) runs automatically via scheduled task `\HyperBoostX_VM_Qual_Phase2` (or manually via `-Phase PostReboot`), verifies `LastBootUpTime > preRebootBootTimeUtc`, runs SQLite recovery + `C:\Program Files\HyperBoostX-v3\HyperBoostX.exe` UI smoke + silent uninstall data-preservation + Event Log export, and writes `evidence/BLK-VM-003/vm-qualification-summary.json` (`rebootVerified: true`).
+
+Optional upgrade test from a previous release installer (pass to Phase 1):
 ```powershell
-.\scripts\run-vm-qualification.ps1 -ConfirmDisposableVm -RequireSigned -PreviousInstallerPath ".\HyperBoostX-v3-Setup-prev.exe"
+.\scripts\run-vm-qualification.ps1 -ConfirmDisposableVm -Phase PreReboot -RequireSigned -PreviousInstallerPath ".\HyperBoostX-v3-Setup-prev.exe" -AutoReboot
 ```
 
-Outputs in `evidence/BLK-VM-003/`: `transcript.log`, `windows-event-log.json`, `authenticode.json`, `vm-qualification-summary.json`, CLI diagnostic JSONs. Copy `evidence/BLK-VM-003/` back before deleting the VM.
+Outputs in `evidence/BLK-VM-003/`: `transcript.log`, `phase1-state.json`, `windows-event-log.json`, `authenticode.json`, `vm-qualification-summary.json`, CLI & script evidence JSONs, `installed-ui/`. Copy `evidence/BLK-VM-003/` back before deleting the VM.
 
 ---
 

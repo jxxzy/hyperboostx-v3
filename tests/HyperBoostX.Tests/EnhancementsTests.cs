@@ -449,6 +449,7 @@ public sealed class EnhancementsTests
                 Assert.Contains("MyApp", vm.DebloatExclusions);
             }
             catch (Exception e) { error = e; }
+            finally { System.Windows.Threading.Dispatcher.FromThread(Thread.CurrentThread)?.InvokeShutdown(); }
         });
         thread.SetApartmentState(ApartmentState.STA);
         thread.Start();
