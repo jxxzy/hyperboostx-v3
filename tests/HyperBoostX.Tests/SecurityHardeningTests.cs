@@ -146,6 +146,21 @@ public sealed class SecurityHardeningTests : IDisposable
         Assert.False(tamperedTrust.Trusted);
     }
 
+    [Fact]
+    public void InstallerTargetsProtectedProgramFilesPerMachine()
+    {
+        var dir = new DirectoryInfo(AppContext.BaseDirectory);
+        while (dir != null && !File.Exists(Path.Combine(dir.FullName, "HyperBoostX.sln")))
+            dir = dir.Parent;
+        Assert.NotNull(dir);
+        var nsi = File.ReadAllText(Path.Combine(dir!.FullName, "packaging", "installer.nsi"));
+        Assert.Contains("RequestExecutionLevel admin", nsi, StringComparison.Ordinal);
+        Assert.Contains("InstallDir \"$PROGRAMFILES64\\HyperBoostX-v3\"", nsi, StringComparison.Ordinal);
+        Assert.Contains("SetShellVarContext all", nsi, StringComparison.Ordinal);
+        Assert.Contains("HKLM \"Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\HyperBoostX-v3\"", nsi, StringComparison.Ordinal);
+        Assert.DoesNotContain("$LOCALAPPDATA\\Programs\\HyperBoostX-v3", nsi, StringComparison.Ordinal);
+    }
+
     private static PrivilegedRequestEnvelope MakeEnvelope(string actionId, string body, int sessionId = 1, string userSid = "S-1-5-21-1000") =>
         new(PrivilegedRequestValidator.ProtocolVersion, Guid.NewGuid().ToString("D"), actionId, "", body, Convert.ToBase64String(RandomNumberGenerator.GetBytes(32)), DateTimeOffset.UtcNow.ToUnixTimeSeconds(), sessionId, userSid, "");
 }

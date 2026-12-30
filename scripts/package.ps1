@@ -118,7 +118,10 @@ try {
   'docs/WORKFLOW_ACTION_COVERAGE.md',
   'docs/SCRIPT_BACKEND_SECURITY.md',
   'docs/SCRIPT_FEATURE_MATRIX.md',
-  'docs/LIMITED_SUBFEATURE_CLOSURE.md'
+  'docs/LIMITED_SUBFEATURE_CLOSURE.md',
+  'docs/FINAL_STABLE_EXECUTION_PLAN.md',
+  'docs/FINAL_STABLE_CHECKLIST.md',
+  'docs/FINAL_STABLE_CHANGELOG.md'
  )
  Copy-Item -LiteralPath $docFiles -Destination $publishDocs
  $publishRegistry=Join-Path $publishDocs 'registry'
@@ -157,7 +160,10 @@ try {
   $makensis=@('C:\Program Files (x86)\NSIS\makensis.exe','C:\Program Files\NSIS\makensis.exe') | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
  }
  if(-not $makensis){throw 'NSIS makensis.exe was not found in PATH or standard Program Files locations.'}
- & $makensis /WX /V2 packaging/installer.nsi
+ $nsisArgs = @('/WX', '/V2')
+ if($null -ne $signingCert){ $nsisArgs += '/DSIGNED_RELEASE' }
+ $nsisArgs += 'packaging/installer.nsi'
+ & $makensis @nsisArgs
  if($LASTEXITCODE -ne 0){throw 'Installer compile failed.'}
 
  $setupPath=Join-Path $root 'dist/HyperBoostX-v3-Setup-x64.exe'
@@ -252,9 +258,9 @@ try {
  # Optional installer smoke (clean environment only)
  $installerSmokeStatus='NOT_RUN'
  if($RunInstallerSmoke){
-  if(Test-Path 'HKCU:\Software\HyperBoostX-v3'){
+  if((Test-Path 'HKLM:\Software\HyperBoostX-v3') -or (Test-Path 'HKCU:\Software\HyperBoostX-v3')){
    $installerSmokeStatus='SKIPPED_EXISTING_INSTALL'
-   Write-Warning 'Skipping installer smoke because HKCU:\Software\HyperBoostX-v3 already exists on this host.'
+   Write-Warning 'Skipping installer smoke because HyperBoostX-v3 is already registered on this host (HKLM/HKCU).'
   } else {
    & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot 'installer-smoke.ps1')
    if($LASTEXITCODE -ne 0){throw 'Installer smoke failed.'}

@@ -4,19 +4,27 @@ Unicode true
 !include "x64.nsh"
 Name "HyperBoostX v3"
 OutFile "..\dist\HyperBoostX-v3-Setup-x64.exe"
-InstallDir "$LOCALAPPDATA\Programs\HyperBoostX-v3"
-InstallDirRegKey HKCU "Software\HyperBoostX-v3" "InstallLocation"
-RequestExecutionLevel user
+InstallDir "$PROGRAMFILES64\HyperBoostX-v3"
+InstallDirRegKey HKLM "Software\HyperBoostX-v3" "InstallLocation"
+RequestExecutionLevel admin
 SetCompressor /SOLID lzma
 VIProductVersion "3.0.0.0"
 VIAddVersionKey "ProductName" "HyperBoostX"
+!ifdef SIGNED_RELEASE
+VIAddVersionKey "FileDescription" "HyperBoostX v3 Installer"
+!else
 VIAddVersionKey "FileDescription" "HyperBoostX v3 Installer (unsigned development build)"
+!endif
 VIAddVersionKey "FileVersion" "3.0.0"
 VIAddVersionKey "LegalCopyright" "MR.4NONY 2026"
 !define MUI_ABORTWARNING
 !define MUI_ICON "..\packaging\HyperBoostX.ico"
 !define MUI_UNICON "..\packaging\HyperBoostX.ico"
-!define MUI_WELCOMEPAGE_TEXT "Install HyperBoostX v3 for this Windows account.$\r$\n$\r$\nDiagnostics run locally. Windows changes require preview and approval inside the app.$\r$\n$\r$\nSecurity note: Elevated UAC worker actions require a signed installation in a protected Program Files directory; user-writable installs remain strictly non-elevated.$\r$\n$\r$\nThis unsigned build has not passed all Stable release gates. See RELEASE_STATUS.md for verified scope."
+!ifdef SIGNED_RELEASE
+!define MUI_WELCOMEPAGE_TEXT "Install HyperBoostX v3 for all users into Program Files.$\r$\n$\r$\nDiagnostics run locally. Windows changes require preview and approval inside the app.$\r$\n$\r$\nInstalling to Program Files protects the elevated worker and allowlisted backend scripts from non-admin modification. The Portable ZIP remains available for non-admin use."
+!else
+!define MUI_WELCOMEPAGE_TEXT "Install HyperBoostX v3 for all users into Program Files.$\r$\n$\r$\nDiagnostics run locally. Windows changes require preview and approval inside the app.$\r$\n$\r$\nSecurity note: Installing to Program Files protects the elevated worker and allowlisted backend scripts from non-admin modification. The Portable ZIP remains available for non-admin use.$\r$\n$\r$\nThis unsigned build has not passed all Stable release gates. See RELEASE_STATUS.md for verified scope."
+!endif
 !define MUI_FINISHPAGE_RUN "$INSTDIR\HyperBoostX.exe"
 !define MUI_FINISHPAGE_RUN_TEXT "Open HyperBoostX"
 !insertmacro MUI_PAGE_WELCOME
@@ -45,20 +53,20 @@ Function .onInit
 FunctionEnd
 
 Section "HyperBoostX" SEC_MAIN
- SetShellVarContext current
+ SetShellVarContext all
  SetOutPath "$INSTDIR"
  !include "payload-install.nsh"
  WriteUninstaller "$INSTDIR\Uninstall.exe"
- WriteRegStr HKCU "Software\HyperBoostX-v3" "InstallLocation" "$INSTDIR"
- WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\HyperBoostX-v3" "DisplayName" "HyperBoostX v3"
- WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\HyperBoostX-v3" "DisplayVersion" "3.0.0"
- WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\HyperBoostX-v3" "Publisher" "MR.4NONY"
- WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\HyperBoostX-v3" "UninstallString" '"$INSTDIR\Uninstall.exe"'
- WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\HyperBoostX-v3" "QuietUninstallString" '"$INSTDIR\Uninstall.exe" /S'
- WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\HyperBoostX-v3" "InstallLocation" "$INSTDIR"
- WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\HyperBoostX-v3" "DisplayIcon" "$INSTDIR\HyperBoostX.exe,0"
- WriteRegDWORD HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\HyperBoostX-v3" "NoModify" 1
- WriteRegDWORD HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\HyperBoostX-v3" "NoRepair" 1
+ WriteRegStr HKLM "Software\HyperBoostX-v3" "InstallLocation" "$INSTDIR"
+ WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\HyperBoostX-v3" "DisplayName" "HyperBoostX v3"
+ WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\HyperBoostX-v3" "DisplayVersion" "3.0.0"
+ WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\HyperBoostX-v3" "Publisher" "MR.4NONY"
+ WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\HyperBoostX-v3" "UninstallString" '"$INSTDIR\Uninstall.exe"'
+ WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\HyperBoostX-v3" "QuietUninstallString" '"$INSTDIR\Uninstall.exe" /S'
+ WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\HyperBoostX-v3" "InstallLocation" "$INSTDIR"
+ WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\HyperBoostX-v3" "DisplayIcon" "$INSTDIR\HyperBoostX.exe,0"
+ WriteRegDWORD HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\HyperBoostX-v3" "NoModify" 1
+ WriteRegDWORD HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\HyperBoostX-v3" "NoRepair" 1
  CreateDirectory "$SMPROGRAMS\HyperBoostX v3"
  CreateShortcut "$SMPROGRAMS\HyperBoostX v3\HyperBoostX.lnk" "$INSTDIR\HyperBoostX.exe" "" "$INSTDIR\HyperBoostX.exe" 0
  CreateShortcut "$SMPROGRAMS\HyperBoostX v3\Uninstall.lnk" "$INSTDIR\Uninstall.exe" "" "$INSTDIR\Uninstall.exe" 0
@@ -81,14 +89,14 @@ Function un.onInit
 FunctionEnd
 
 Section "Uninstall"
- SetShellVarContext current
+ SetShellVarContext all
  !include "payload-uninstall.nsh"
  Delete "$DESKTOP\HyperBoostX v3.lnk"
  Delete "$SMPROGRAMS\HyperBoostX v3\HyperBoostX.lnk"
  Delete "$SMPROGRAMS\HyperBoostX v3\Uninstall.lnk"
  RMDir "$SMPROGRAMS\HyperBoostX v3"
- DeleteRegKey HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\HyperBoostX-v3"
- DeleteRegKey HKCU "Software\HyperBoostX-v3"
+ DeleteRegKey HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\HyperBoostX-v3"
+ DeleteRegKey HKLM "Software\HyperBoostX-v3"
  Delete "$INSTDIR\Uninstall.exe"
  RMDir "$INSTDIR"
 SectionEnd

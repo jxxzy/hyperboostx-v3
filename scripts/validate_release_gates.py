@@ -384,6 +384,30 @@ def check_rollback_coverage_gate():
     return True, f"{s.get('routesWithRollback')}/{s.get('actionableRoutes')} actionable routes covered with verified rollback (0 zero-rollback)"
 
 
+def check_per_machine_installer():
+    nsi_path = ROOT / "packaging" / "installer.nsi"
+    pkg_path = ROOT / "scripts" / "package.ps1"
+    if not nsi_path.is_file() or not pkg_path.is_file():
+        return False, "packaging/installer.nsi or scripts/package.ps1 missing"
+    nsi = nsi_path.read_text(encoding="utf-8-sig")
+    pkg = pkg_path.read_text(encoding="utf-8-sig")
+    required = [
+        "RequestExecutionLevel admin",
+        'InstallDir "$PROGRAMFILES64\\HyperBoostX-v3"',
+        "SetShellVarContext all",
+        'HKLM "Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\HyperBoostX-v3"',
+        "MUI_ICON",
+    ]
+    missing = [r for r in required if r not in nsi]
+    if "$LOCALAPPDATA\\Programs\\HyperBoostX-v3" in nsi:
+        missing.append("still references user-writable $LOCALAPPDATA")
+    if "HyperBoostX-v3-Portable-x64.zip" not in pkg or "/DSIGNED_RELEASE" not in pkg:
+        missing.append("package.ps1 missing Portable ZIP or /DSIGNED_RELEASE")
+    if missing:
+        return False, "; ".join(missing)
+    return True, "Per-Machine Program Files ($PROGRAMFILES64), admin/HKLM, MUI_ICON, /DSIGNED_RELEASE, and non-admin Portable ZIP verified"
+
+
 def main():
     product_checks = []
 
@@ -434,6 +458,9 @@ def main():
 
     sec_ok, sec_detail = check_security_hardening()
     product_checks.append(("PROD-SECURITY", "Worker least-privilege, pre-runas trust, PresentMon policy & HTTPS signing", sec_ok, sec_detail))
+
+    pm_ok, pm_detail = check_per_machine_installer()
+    product_checks.append(("PROD-PER-MACHINE-INSTALLER", "Per-Machine Program Files NSIS installer & non-admin Portable ZIP", pm_ok, pm_detail))
 
     icon_ok, icon_detail = check_branding_icons()
     product_checks.append(("PROD-ICONS", "10-size Windows multi-size .ico + 9 PNG brand bundle & bindings", icon_ok, icon_detail))
