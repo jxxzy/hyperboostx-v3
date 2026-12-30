@@ -116,19 +116,24 @@ def verify_blk_vm() -> dict:
         }
     summary = json.loads(summary_path.read_text(encoding="utf-8-sig"))
     steps = summary.get("steps", [])
-    all_pass = len(steps) >= 5 and all(s.get("status") == "PASS" for s in steps) and bool(summary.get("allBinariesSigned"))
+    all_pass = (
+        summary.get("rebootVerified") is True
+        and len(steps) >= 8
+        and all(s.get("status") == "PASS" for s in steps)
+        and bool(summary.get("allBinariesSigned"))
+    )
     if all_pass:
         return {
             "status": "CLOSED",
             "evidence": "evidence/BLK-VM-003/",
             "verified": True,
-            "detail": f"Clean VM qualification passed all {len(steps)} steps with signed binaries, transcript, and Windows Event Logs.",
+            "detail": f"Clean VM 2-phase qualification passed all {len(steps)} steps (rebootVerified=True) with signed binaries, transcript, and Windows Event Logs.",
         }
     return {
         "status": "BLOCKED_EXTERNAL_VM",
         "evidence": "evidence/BLK-VM-003/",
         "verified": False,
-        "detail": "VM qualification summary contains non-PASS/manual steps or unsigned binaries.",
+        "detail": f"VM qualification summary incomplete (steps={len(steps)}, rebootVerified={summary.get('rebootVerified')}, allSigned={summary.get('allBinariesSigned')}).",
     }
 
 

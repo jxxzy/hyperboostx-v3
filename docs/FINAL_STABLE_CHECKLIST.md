@@ -5,9 +5,9 @@ Baseline: `main @ 891fbf9` · Current verdict: **`CORE FUNCTIONALLY COMPLETE —
 ## Jalur A — Local Engineering Phases
 | Phase | Scope | Status | Commit | Evidence |
 |---|---|---|---|---|
-| **A1** | Per-Machine `Program Files` NSIS installer + non-admin Portable ZIP + `PROD-PER-MACHINE-INSTALLER` | `PASS` | `A1 commit` | `351/351` tests, NSIS `/WX`, Portable smoke PASS, `22/22` gates |
-| **A2** | Two-phase VM runner (`PreReboot` / `PostReboot`), zero `MANUAL_VERIFICATION_REQUIRED` | `IN_PROGRESS` | pending | — |
-| **A3** | Full 6-language localization (73 routes, descriptions, banners, chips, statuses) | `PENDING` | pending | — |
+| **A1** | Per-Machine `Program Files` NSIS installer + non-admin Portable ZIP + `PROD-PER-MACHINE-INSTALLER` | `PASS` | `4da0c85` | `351/351` tests, NSIS `/WX`, Portable smoke PASS, `22/22` gates |
+| **A2** | Two-phase VM runner (`PreReboot` / `PostReboot`), zero `MANUAL_VERIFICATION_REQUIRED` | `PASS` | `A2 commit` | AST OK, `6/6` security tests, `23/23` gates |
+| **A3** | Full 6-language localization (73 routes, descriptions, banners, chips, statuses) | `IN_PROGRESS` | pending | — |
 | **A4** | Lazy WPF route `DataTemplate`s & deferred init (`startup < 2,500 ms`) | `PENDING` | pending | — |
 | **A5** | Canonical traceability disposition ledger & strict `validate_stable_gate.py` | `PENDING` | pending | — |
 

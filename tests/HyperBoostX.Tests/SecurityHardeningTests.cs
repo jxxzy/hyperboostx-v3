@@ -161,6 +161,23 @@ public sealed class SecurityHardeningTests : IDisposable
         Assert.DoesNotContain("$LOCALAPPDATA\\Programs\\HyperBoostX-v3", nsi, StringComparison.Ordinal);
     }
 
+    [Fact]
+    public void VmQualificationRunnerEnforcesTwoPhaseRebootAndNoManualStatus()
+    {
+        var dir = new DirectoryInfo(AppContext.BaseDirectory);
+        while (dir != null && !File.Exists(Path.Combine(dir.FullName, "HyperBoostX.sln")))
+            dir = dir.Parent;
+        Assert.NotNull(dir);
+        var script = File.ReadAllText(Path.Combine(dir!.FullName, "scripts", "run-vm-qualification.ps1"));
+        Assert.DoesNotContain("MANUAL_VERIFICATION_REQUIRED", script, StringComparison.Ordinal);
+        Assert.Contains("'PreReboot'", script, StringComparison.Ordinal);
+        Assert.Contains("'PostReboot'", script, StringComparison.Ordinal);
+        Assert.Contains("LastBootUpTime", script, StringComparison.Ordinal);
+        Assert.Contains("rebootVerified = $true", script, StringComparison.Ordinal);
+        Assert.Contains("script.task.disable", script, StringComparison.Ordinal);
+        Assert.Contains("script.task.enable", script, StringComparison.Ordinal);
+    }
+
     private static PrivilegedRequestEnvelope MakeEnvelope(string actionId, string body, int sessionId = 1, string userSid = "S-1-5-21-1000") =>
         new(PrivilegedRequestValidator.ProtocolVersion, Guid.NewGuid().ToString("D"), actionId, "", body, Convert.ToBase64String(RandomNumberGenerator.GetBytes(32)), DateTimeOffset.UtcNow.ToUnixTimeSeconds(), sessionId, userSid, "");
 }

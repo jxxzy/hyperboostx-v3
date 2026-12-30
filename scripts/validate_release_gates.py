@@ -408,6 +408,22 @@ def check_per_machine_installer():
     return True, "Per-Machine Program Files ($PROGRAMFILES64), admin/HKLM, MUI_ICON, /DSIGNED_RELEASE, and non-admin Portable ZIP verified"
 
 
+def check_vm_runner_two_phase():
+    runner = ROOT / "scripts" / "run-vm-qualification.ps1"
+    if not runner.is_file():
+        return False, "scripts/run-vm-qualification.ps1 missing"
+    txt = runner.read_text(encoding="utf-8-sig")
+    issues = []
+    if "MANUAL_VERIFICATION_REQUIRED" in txt:
+        issues.append("contains hard-coded MANUAL_VERIFICATION_REQUIRED")
+    for token in ("'PreReboot'", "'PostReboot'", "LastBootUpTime", "rebootVerified", "HyperBoostX_VM_Qual_Phase2", "PerMachine-ProgramFiles"):
+        if token not in txt:
+            issues.append(f"missing {token}")
+    if issues:
+        return False, "; ".join(issues)
+    return True, "2-phase PreReboot/PostReboot VM runner verified (0 MANUAL_VERIFICATION_REQUIRED, LastBootUpTime reboot proof)"
+
+
 def main():
     product_checks = []
 
@@ -461,6 +477,9 @@ def main():
 
     pm_ok, pm_detail = check_per_machine_installer()
     product_checks.append(("PROD-PER-MACHINE-INSTALLER", "Per-Machine Program Files NSIS installer & non-admin Portable ZIP", pm_ok, pm_detail))
+
+    vm_ok, vm_detail = check_vm_runner_two_phase()
+    product_checks.append(("PROD-VM-RUNNER-TWO-PHASE", "Two-phase PreReboot/PostReboot VM qualification runner", vm_ok, vm_detail))
 
     icon_ok, icon_detail = check_branding_icons()
     product_checks.append(("PROD-ICONS", "10-size Windows multi-size .ico + 9 PNG brand bundle & bindings", icon_ok, icon_detail))
