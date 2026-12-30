@@ -60,11 +60,17 @@ public static class FeatureContractRegistry
         ["Benchmark Center"] = "Benchmarks.RemoveLastEntry + DPAPI DocumentStore (RemoveLastBenchmarkCommand)",
         ["Research Mode"] = "ResearchExperiments.RemoveLastTrial + DPAPI DocumentStore (RemoveLastResearchTrialCommand)"
     };
-    private static readonly IReadOnlyList<FeatureContract> Contracts = Build();
-    private static readonly IReadOnlyList<RouteActionMetadata> ActionCoverage = BuildActionCoverage();
-    private static readonly IReadOnlyList<ReadOnlyRouteRemediationEntry> ReadOnlyRemediation = BuildReadOnlyRemediation();
-    private static readonly IReadOnlyList<ActionRollbackCoverageEntry> RollbackCoverage = BuildRollbackCoverage();
-    private static readonly IReadOnlyList<LimitedSubfeatureClosureEntry> LimitedClosure = BuildLimitedSubfeatureClosure();
+    private static readonly Lazy<IReadOnlyList<FeatureContract>> LazyContracts = new(Build);
+    private static readonly Lazy<IReadOnlyList<RouteActionMetadata>> LazyActionCoverage = new(BuildActionCoverage);
+    private static readonly Lazy<IReadOnlyList<ReadOnlyRouteRemediationEntry>> LazyReadOnlyRemediation = new(BuildReadOnlyRemediation);
+    private static readonly Lazy<IReadOnlyList<ActionRollbackCoverageEntry>> LazyRollbackCoverage = new(BuildRollbackCoverage);
+    private static readonly Lazy<IReadOnlyList<LimitedSubfeatureClosureEntry>> LazyLimitedClosure = new(BuildLimitedSubfeatureClosure);
+
+    private static IReadOnlyList<FeatureContract> Contracts => LazyContracts.Value;
+    private static IReadOnlyList<RouteActionMetadata> ActionCoverage => LazyActionCoverage.Value;
+    private static IReadOnlyList<ReadOnlyRouteRemediationEntry> ReadOnlyRemediation => LazyReadOnlyRemediation.Value;
+    private static IReadOnlyList<ActionRollbackCoverageEntry> RollbackCoverage => LazyRollbackCoverage.Value;
+    private static IReadOnlyList<LimitedSubfeatureClosureEntry> LimitedClosure => LazyLimitedClosure.Value;
     private static readonly JsonSerializerOptions ExportOptions = new()
     {
         WriteIndented = true,

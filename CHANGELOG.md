@@ -1,5 +1,11 @@
 # Changelog — HyperBoostX V3
 
+## Unreleased — core functionally complete, environment qualification pending (2026-12-30 Localization/UI Polish, Startup Optimization & 38/0/4 Smoke)
+
+- **Native Localization (`481 × 6`) & Trust Center UX (`Assets/Localization/*.json`, `ShellViewModel.cs`, `RoutePrimaryWorkflowDispatcher.cs`, `MainWindow.xaml`, `ExternalToolsPanel.xaml`, `StaticRiskRemediationTests.cs`)**: Eliminated 36 English fallbacks in `es-ES`/`pt-BR`/`ja-JP`/`zh-CN` and localized 24 additional badge/meta/sidebar/workflow/`ExternalToolsPanel` column keys (**481 keys × 6**, 100% parity + non-English test assertion); widened `LanguageSelector` (`132 → 168`) to prevent wrapping `Bahasa Indonesia`; moved `Trust Center` controls above `ExternalToolsPanel`; added `.vscode/` to `.gitignore`.
+- **Startup Latency Optimization (`FeatureContractRegistry.cs`, `ScriptFeatureCatalog.cs`, `RoutePrimaryWorkflowDispatcher.cs`)**: Converted static contract/script registries to `Lazy<...>`, added O(1) `ScriptBearingRoutes` guard, and removed unconditional `RefreshNotificationRules()` at init, cutting published startup from `4,160 ms` to **`3,450 ms`** (`-710 ms`, `94.62 MiB` idle Private RAM, `0.0%` idle CPU, `511` handles, `0` idle timers).
+- **Zero `AlreadyDesiredState` Smoke (`scripts/ui-smoke.ps1`)**: Exercised real state change + read-back verification + rollback on `Backup Snapshot Center` (with guaranteed CLI rollback cleanup) and `Application Health` (isolated SQLite threshold seed/restore), achieving **73/73 routes + 42/42 actionable workflows (`rollback=38`, `alreadyDesired=0`, `elevBoundary=4`) + 7/7 legacy checks PASS** (`350/350` tests, `0W/0E`, `21/21 PRODUCT_FUNCTIONAL_GATE: PASS`, `final_stable: false`).
+
 ## Unreleased — core functionally complete, environment qualification pending (2026-12-30 Full 42-Route UI Action Smoke & 21/21 Gates)
 
 - **Hardened `SecureScriptRunner` & Atomic NTFS ACL Allowlist (`SecureScriptRunner.cs`, `PrivilegedWorkerClient.cs`, `ScriptBackendTests.cs`)**: Added full-hierarchy reparse-point check (`HBX-SCRIPT-0081`), `ExpectedPublisher` check under `RequireSignedScripts` (`HBX-SCRIPT-0089`), strict trusted-admin write SID allowlist (`SYSTEM`, `Administrators`, `TrustedInstaller`), and fixed composite `FileSystemRights` bitmask false-positive on `C:\Program Files`. Added `hbx script list|verify|run`.

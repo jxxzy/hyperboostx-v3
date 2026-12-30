@@ -17,12 +17,25 @@ public static class ScriptFeatureCatalog
         Converters = { new JsonStringEnumConverter() }
     };
 
-    private static readonly IReadOnlyList<ScriptFeatureBinding> Bindings = Build();
+    private static readonly HashSet<string> ScriptBearingRoutes = new(StringComparer.Ordinal)
+    {
+        "Windows Services", "Scheduled Tasks", "Repair & Troubleshooting",
+        "CPU Turbo Diagnostics", "Hardware Tuner", "Network Profiles",
+        "Network Center", "Hardware Vendor Center", "Debloat Center",
+        "Storage Center", "Duplicate & Large Files", "Cleanup Center",
+        "Trust Center", "Backup Snapshot Center", "Emergency Recovery",
+        "Windows Update"
+    };
+
+    private static readonly Lazy<IReadOnlyList<ScriptFeatureBinding>> LazyBindings = new(Build);
+    private static IReadOnlyList<ScriptFeatureBinding> Bindings => LazyBindings.Value;
 
     public static IReadOnlyList<ScriptFeatureBinding> All => Bindings;
 
     public static IReadOnlyList<ScriptFeatureBinding> ForRoute(string routeName)
     {
+        if (!ScriptBearingRoutes.Contains(routeName))
+            return [];
         var exact = Bindings.Where(b => string.Equals(b.RouteName, routeName, StringComparison.Ordinal)).ToArray();
         if (string.Equals(routeName, "Hardware Tuner", StringComparison.Ordinal))
             return exact.Concat(Bindings.Where(b => string.Equals(b.Domain, "Power", StringComparison.Ordinal))).DistinctBy(b => b.ActionId).ToArray();

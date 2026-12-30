@@ -203,5 +203,19 @@ public sealed class StaticRiskRemediationTests(WpfApplicationFixture wpf)
                 Assert.Equal(expectedPlaceholders, actualPlaceholders);
             }
         }
+
+        string[] localizedSampleKeys =
+        [
+            "PrimaryPreview", "PrimaryApply", "PrimaryVerify", "PrimaryRollback",
+            "BadgeReversibleAction", "BadgeReadOnly", "ColTool",
+            "AddNotificationRule", "HardwareVendorPanelTitle", "DriverHealthAudit"
+        ];
+        foreach (var lang in new[] { "es-ES", "pt-BR", "ja-JP", "zh-CN" })
+        {
+            foreach (var key in localizedSampleKeys)
+            {
+                Assert.NotEqual(packs["en-US"][key], packs[lang][key]);
+            }
+        }
     }
 }

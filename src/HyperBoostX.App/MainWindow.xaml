@@ -37,7 +37,7 @@
      </StackPanel>
     </StackPanel>
     <TextBox x:Name="SearchBox" Grid.Column="2" Text="{Binding Search,UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding Busy,Converter={StaticResource InverseBool}}" VerticalAlignment="Center" Height="38" Margin="10,0,14,0" ToolTip="{Binding Localization[Search]}" AutomationProperties.Name="{Binding Localization[Search]}" AutomationProperties.AutomationId="SearchFeatures"/>
-    <ComboBox x:Name="LanguageSelector" Grid.Column="3" ItemsSource="{Binding LanguageOptions}" SelectedValuePath="Code" DisplayMemberPath="DisplayName" SelectedValue="{Binding Language,UpdateSourceTrigger=PropertyChanged}" Width="132" Margin="0,0,8,0" AutomationProperties.Name="{Binding Localization[Language]}" AutomationProperties.AutomationId="LanguageSelection"/>
+    <ComboBox x:Name="LanguageSelector" Grid.Column="3" ItemsSource="{Binding LanguageOptions}" SelectedValuePath="Code" DisplayMemberPath="DisplayName" SelectedValue="{Binding Language,UpdateSourceTrigger=PropertyChanged}" Width="168" Margin="0,0,8,0" AutomationProperties.Name="{Binding Localization[Language]}" AutomationProperties.AutomationId="LanguageSelection"/>
     <ComboBox Grid.Column="4" ItemsSource="{Binding Modes}" SelectedItem="{Binding Mode}" Width="112" Margin="0,0,8,0" AutomationProperties.Name="{Binding Localization[UserMode]}"/>
     <ComboBox Grid.Column="5" ItemsSource="{Binding Themes}" SelectedItem="{Binding Theme}" Width="92" Margin="0,0,8,0" AutomationProperties.Name="{Binding Localization[Theme]}" AutomationProperties.AutomationId="ThemeSelection"/>
     <Button Grid.Column="6" Content="◉" Command="{Binding NotificationsCommand}" Padding="10,7" MinHeight="36" ToolTip="{Binding Localization[Notifications]}" AutomationProperties.Name="{Binding Localization[Notifications]}"/>
@@ -276,6 +276,21 @@
       </Border>
      </StackPanel>
      <local:IntegrationsPanel Visibility="{Binding IsIntegration,Converter={StaticResource BoolVisibility}}"/>
+     <Border Visibility="{Binding IsTrustCenter,Converter={StaticResource BoolVisibility}}" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1" CornerRadius="10" Padding="16" Margin="0,0,0,16">
+      <StackPanel>
+       <TextBlock Text="{Binding Localization[TrustAuditPanelTitle]}" FontSize="16" FontWeight="SemiBold"/>
+       <TextBlock Text="{Binding Localization[TrustAuditPanelIntro]}" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,5,0,10"/>
+       <WrapPanel>
+        <Button Content="{Binding Localization[RunUnifiedTrustAudit]}" Command="{Binding RunTrustAuditCommand}" Background="{DynamicResource AccentBrush}" Foreground="{DynamicResource AccentForegroundBrush}" BorderBrush="{DynamicResource AccentBrush}" AutomationProperties.AutomationId="RunTrustAuditButton"/>
+        <Button Content="{Binding Localization[RunTrustIntegrityRepairAction]}" Command="{Binding RunTrustIntegrityRepairCommand}" AutomationProperties.AutomationId="RunTrustIntegrityRepairButton"/>
+        <Button Content="{Binding Localization[ScriptBackendSecurityAction]}" Command="{Binding RunScriptVerifyHashesCommand}" AutomationProperties.AutomationId="RunScriptVerifyHashesButton"/>
+        <Button Content="{Binding Localization[VerifySignatureScript]}" Command="{Binding VerifySignatureScriptCommand}" AutomationProperties.AutomationId="VerifySignatureScriptButton"/>
+        <Button Content="{Binding Localization[VerifyWorkerManifestScript]}" Command="{Binding VerifyWorkerManifestScriptCommand}" AutomationProperties.AutomationId="VerifyWorkerManifestScriptButton"/>
+        <Button Content="{Binding Localization[VerifySqliteIntegrityScript]}" Command="{Binding VerifySqliteIntegrityScriptCommand}" AutomationProperties.AutomationId="VerifySqliteIntegrityScriptButton"/>
+        <Button Content="{Binding Localization[RepairFromTrustedPackage]}" Command="{Binding RepairFromTrustedPackageCommand}" AutomationProperties.AutomationId="RepairFromTrustedPackageButton"/>
+       </WrapPanel>
+      </StackPanel>
+     </Border>
      <local:ExternalToolsPanel Visibility="{Binding IsExternalToolsSurface,Converter={StaticResource BoolVisibility}}"/>
      <Border Visibility="{Binding HasRouteExternalTools,Converter={StaticResource BoolVisibility}}" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="14" Margin="0,0,0,14">
       <StackPanel>
@@ -454,21 +469,6 @@
         </DataGrid.Columns>
        </DataGrid>
        <TextBlock Text="{Binding SelectedTaskDetail}" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,8,0,0"/>
-      </StackPanel>
-     </Border>
-     <Border Visibility="{Binding IsTrustCenter,Converter={StaticResource BoolVisibility}}" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1" CornerRadius="10" Padding="16" Margin="0,0,0,16">
-      <StackPanel>
-       <TextBlock Text="{Binding Localization[TrustAuditPanelTitle]}" FontSize="16" FontWeight="SemiBold"/>
-       <TextBlock Text="{Binding Localization[TrustAuditPanelIntro]}" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,5,0,10"/>
-       <WrapPanel>
-        <Button Content="{Binding Localization[RunUnifiedTrustAudit]}" Command="{Binding RunTrustAuditCommand}" Background="{DynamicResource AccentBrush}" Foreground="{DynamicResource AccentForegroundBrush}" BorderBrush="{DynamicResource AccentBrush}" AutomationProperties.AutomationId="RunTrustAuditButton"/>
-        <Button Content="{Binding Localization[RunTrustIntegrityRepairAction]}" Command="{Binding RunTrustIntegrityRepairCommand}" AutomationProperties.AutomationId="RunTrustIntegrityRepairButton"/>
-        <Button Content="{Binding Localization[ScriptBackendSecurityAction]}" Command="{Binding RunScriptVerifyHashesCommand}" AutomationProperties.AutomationId="RunScriptVerifyHashesButton"/>
-        <Button Content="{Binding Localization[VerifySignatureScript]}" Command="{Binding VerifySignatureScriptCommand}" AutomationProperties.AutomationId="VerifySignatureScriptButton"/>
-        <Button Content="{Binding Localization[VerifyWorkerManifestScript]}" Command="{Binding VerifyWorkerManifestScriptCommand}" AutomationProperties.AutomationId="VerifyWorkerManifestScriptButton"/>
-        <Button Content="{Binding Localization[VerifySqliteIntegrityScript]}" Command="{Binding VerifySqliteIntegrityScriptCommand}" AutomationProperties.AutomationId="VerifySqliteIntegrityScriptButton"/>
-        <Button Content="{Binding Localization[RepairFromTrustedPackage]}" Command="{Binding RepairFromTrustedPackageCommand}" AutomationProperties.AutomationId="RepairFromTrustedPackageButton"/>
-       </WrapPanel>
       </StackPanel>
      </Border>
      <Border Visibility="{Binding IsHardwareVendorCenter,Converter={StaticResource BoolVisibility}}" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1" CornerRadius="10" Padding="16" Margin="0,0,0,16">

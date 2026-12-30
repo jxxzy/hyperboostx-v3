@@ -13,13 +13,13 @@
    </WrapPanel>
    <DataGrid ItemsSource="{Binding ExternalTools}" SelectedItem="{Binding SelectedExternalTool,Mode=TwoWay}" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False" Height="270" Margin="0,10,0,0" AutomationProperties.Name="{Binding Localization[ExternalToolsTitle]}" AutomationProperties.AutomationId="ExternalToolsGrid">
     <DataGrid.Columns>
-     <DataGridTextColumn Header="Tool" Binding="{Binding Name}" Width="165"/>
-     <DataGridTextColumn Header="Publisher" Binding="{Binding Publisher}" Width="135"/>
-     <DataGridTextColumn Header="Status" Binding="{Binding Status}" Width="115"/>
-     <DataGridTextColumn Header="Version" Binding="{Binding Version}" Width="90"/>
-     <DataGridTextColumn Header="Capabilities" Binding="{Binding CapabilitiesDisplay}" Width="170"/>
-     <DataGridTextColumn Header="Formats" Binding="{Binding SupportedFormatsDisplay}" Width="105"/>
-     <DataGridTextColumn Header="Path" Binding="{Binding DetectedPath}" Width="*"/>
+     <DataGridTextColumn Binding="{Binding Name}" Width="165"><DataGridTextColumn.HeaderTemplate><DataTemplate><TextBlock Text="{Binding DataContext.Localization[ColTool],RelativeSource={RelativeSource AncestorType=DataGrid}}"/></DataTemplate></DataGridTextColumn.HeaderTemplate></DataGridTextColumn>
+     <DataGridTextColumn Binding="{Binding Publisher}" Width="135"><DataGridTextColumn.HeaderTemplate><DataTemplate><TextBlock Text="{Binding DataContext.Localization[ColPublisher],RelativeSource={RelativeSource AncestorType=DataGrid}}"/></DataTemplate></DataGridTextColumn.HeaderTemplate></DataGridTextColumn>
+     <DataGridTextColumn Binding="{Binding Status}" Width="115"><DataGridTextColumn.HeaderTemplate><DataTemplate><TextBlock Text="{Binding DataContext.Localization[ColStatus],RelativeSource={RelativeSource AncestorType=DataGrid}}"/></DataTemplate></DataGridTextColumn.HeaderTemplate></DataGridTextColumn>
+     <DataGridTextColumn Binding="{Binding Version}" Width="90"><DataGridTextColumn.HeaderTemplate><DataTemplate><TextBlock Text="{Binding DataContext.Localization[ColVersion],RelativeSource={RelativeSource AncestorType=DataGrid}}"/></DataTemplate></DataGridTextColumn.HeaderTemplate></DataGridTextColumn>
+     <DataGridTextColumn Binding="{Binding CapabilitiesDisplay}" Width="170"><DataGridTextColumn.HeaderTemplate><DataTemplate><TextBlock Text="{Binding DataContext.Localization[ColCapabilities],RelativeSource={RelativeSource AncestorType=DataGrid}}"/></DataTemplate></DataGridTextColumn.HeaderTemplate></DataGridTextColumn>
+     <DataGridTextColumn Binding="{Binding SupportedFormatsDisplay}" Width="105"><DataGridTextColumn.HeaderTemplate><DataTemplate><TextBlock Text="{Binding DataContext.Localization[ColFormats],RelativeSource={RelativeSource AncestorType=DataGrid}}"/></DataTemplate></DataGridTextColumn.HeaderTemplate></DataGridTextColumn>
+     <DataGridTextColumn Binding="{Binding DetectedPath}" Width="*"><DataGridTextColumn.HeaderTemplate><DataTemplate><TextBlock Text="{Binding DataContext.Localization[ColPath],RelativeSource={RelativeSource AncestorType=DataGrid}}"/></DataTemplate></DataGridTextColumn.HeaderTemplate></DataGridTextColumn>
     </DataGrid.Columns>
    </DataGrid>
    <Border Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="12" Margin="0,10,0,0">

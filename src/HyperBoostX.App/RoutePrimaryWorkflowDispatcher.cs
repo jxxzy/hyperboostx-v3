@@ -342,8 +342,14 @@ public sealed partial class ShellViewModel
             RefreshHistory();
             Status = $"{res.Status}: Memory Guard policy saved ({target}; tx {res.TransactionId[..8]}).";
         }), () => !Busy && IsSmartMemoryGuard);
+    }
 
-        RefreshNotificationRules();
+    private void RefreshIdleRouteWorkflowStatus()
+    {
+        if (!string.IsNullOrWhiteSpace(_activeRouteTransactionId) || _pendingRoutePlan is not null) return;
+        RouteWorkflowStatus = HasActionablePrimaryWorkflow
+            ? string.Format(Localization["RouteWorkflowReadyAction"], CurrentRouteActionMeta.PrimaryActionId ?? CurrentRouteActionMeta.RollbackClassification)
+            : Localization["RouteWorkflowReadyReadOnly"];
     }
 
     private void LoadRouteWorkflowState()
@@ -356,8 +362,8 @@ public sealed partial class ShellViewModel
         _lastRouteScriptRollbackToken = null;
         PrimaryPreviewSummary = "";
         RouteWorkflowStatus = HasActionablePrimaryWorkflow
-            ? $"Ready ({CurrentRouteActionMeta.PrimaryActionId ?? CurrentRouteActionMeta.RollbackClassification}) — click Preview then Apply."
-            : "Read-only diagnostic route — click Scan or Export Evidence.";
+            ? string.Format(Localization["RouteWorkflowReadyAction"], CurrentRouteActionMeta.PrimaryActionId ?? CurrentRouteActionMeta.RollbackClassification)
+            : Localization["RouteWorkflowReadyReadOnly"];
         RouteScripts.Clear();
         foreach (var binding in ScriptFeatureCatalog.ForRoute(Title))
             RouteScripts.Add(binding);

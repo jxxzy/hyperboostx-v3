@@ -85,7 +85,7 @@ public sealed partial class ShellViewModel:INotifyPropertyChanged
             RebuildSidebarNavigation();
         }
     }
-    public string SidebarModeLabel=>ShowAllFeatures?"All 73 Features (Click for 8 Workspaces)":"8 Workspaces (Click for All 73)";
+    public string SidebarModeLabel=>Localization[ShowAllFeatures?"SidebarModeAll73":"SidebarMode8Workspaces"];
     public string ActiveWorkspace=>FeatureContractRegistry.WorkspaceFor(Title);
     public RouteActionMetadata CurrentRouteActionMeta=>FeatureContractRegistry.ActionMetadataFor(Title);
     public string PrimaryActionLabel=>CurrentRouteActionMeta.PrimaryAction;
@@ -95,12 +95,12 @@ public sealed partial class ShellViewModel:INotifyPropertyChanged
         {
             var m=CurrentRouteActionMeta;
             var caps=new List<string>();
-            if(m.ActionCount>0)caps.Add($"{m.ActionCount} Action{(m.ActionCount==1?"":"s")}");
-            if(m.SupportsPreview)caps.Add("Preview");
-            if(m.SupportsVerification)caps.Add("Verify");
-            if(m.SupportsRollback)caps.Add("Rollback");
-            if(caps.Count==0)caps.Add("Read-only Diagnostic");
-            caps.Add("Export Evidence");
+            if(m.ActionCount>0)caps.Add(string.Format(Localization[m.ActionCount==1?"MetaActionSingular":"MetaActionPlural"],m.ActionCount));
+            if(m.SupportsPreview)caps.Add(Localization["PrimaryPreview"]);
+            if(m.SupportsVerification)caps.Add(Localization["PrimaryVerify"]);
+            if(m.SupportsRollback)caps.Add(Localization["PrimaryRollback"]);
+            if(caps.Count==0)caps.Add(Localization["MetaReadOnlyDiagnostic"]);
+            caps.Add(Localization["ExportEvidence"]);
             return $"{m.Workspace} · " + string.Join(" · ",caps);
         }
     }
@@ -139,7 +139,8 @@ public sealed partial class ShellViewModel:INotifyPropertyChanged
             Runtime.Journal.SetSetting("language",_language);
             Notify();
             if(wasReady)Status=Localization["ReadyStatus"];
-            foreach(var name in new[]{nameof(RouteStatus),nameof(SafetyStatus),nameof(SafetyDetail),nameof(ActionDescription),nameof(ObservationSummary),nameof(FactDetails),nameof(LiveCpu),nameof(LiveMemory),nameof(LiveNetwork),nameof(LiveUptime),nameof(UptimeText),nameof(TelemetryStatus)})Notify(name);
+            RefreshIdleRouteWorkflowStatus();
+            foreach(var name in new[]{nameof(RouteStatus),nameof(SidebarModeLabel),nameof(RouteBehaviorBadge),nameof(RouteSubfeatureBreakdown),nameof(RouteActionMetaSummary),nameof(RouteWorkflowStatus),nameof(SafetyStatus),nameof(SafetyDetail),nameof(ActionDescription),nameof(ObservationSummary),nameof(FactDetails),nameof(LiveCpu),nameof(LiveMemory),nameof(LiveNetwork),nameof(LiveUptime),nameof(UptimeText),nameof(TelemetryStatus)})Notify(name);
         }
     }
     public bool Expert=>Mode=="Expert";
@@ -157,21 +158,21 @@ public sealed partial class ShellViewModel:INotifyPropertyChanged
         get
         {
             var contract=FeatureContractRegistry.For(Title);
-            return contract.HonestStatus switch
+            return Localization[contract.HonestStatus switch
             {
-                HonestFeatureStatus.REVERSIBLE_WORKFLOW=>"Reversible Action",
-                HonestFeatureStatus.COMPLETE_WORKFLOW=>"Complete Workflow",
-                HonestFeatureStatus.REAL_ACTION=>"Real Action",
-                HonestFeatureStatus.REAL_ANALYSIS=>"Real Analysis",
-                HonestFeatureStatus.REAL_READ_ONLY=>"Read-only",
-                HonestFeatureStatus.IMPORTED_EVIDENCE_ONLY=>"External Importer",
-                HonestFeatureStatus.OFFICIAL_HANDOFF_ONLY=>"Official Handoff",
-                HonestFeatureStatus.LICENSE_REQUIRED=>"License Required",
-                HonestFeatureStatus.CONFIGURATION_REQUIRED=>"Configuration Required",
-                HonestFeatureStatus.HARDWARE_UNAVAILABLE=>"Hardware Unavailable",
-                HonestFeatureStatus.EXTERNAL_QUALIFICATION_REQUIRED=>"Limited · Requires Permission / Hardware",
-                _=>"Unavailable"
-            };
+                HonestFeatureStatus.REVERSIBLE_WORKFLOW=>"BadgeReversibleAction",
+                HonestFeatureStatus.COMPLETE_WORKFLOW=>"BadgeCompleteWorkflow",
+                HonestFeatureStatus.REAL_ACTION=>"BadgeRealAction",
+                HonestFeatureStatus.REAL_ANALYSIS=>"BadgeRealAnalysis",
+                HonestFeatureStatus.REAL_READ_ONLY=>"BadgeReadOnly",
+                HonestFeatureStatus.IMPORTED_EVIDENCE_ONLY=>"BadgeExternalImporter",
+                HonestFeatureStatus.OFFICIAL_HANDOFF_ONLY=>"BadgeOfficialHandoff",
+                HonestFeatureStatus.LICENSE_REQUIRED=>"BadgeLicenseRequired",
+                HonestFeatureStatus.CONFIGURATION_REQUIRED=>"BadgeConfigRequired",
+                HonestFeatureStatus.HARDWARE_UNAVAILABLE=>"BadgeHardwareUnavailable",
+                HonestFeatureStatus.EXTERNAL_QUALIFICATION_REQUIRED=>"BadgeLimitedRequiresQual",
+                _=>"BadgeUnavailable"
+            }];
         }
     }
     public string RouteSubfeatureBreakdown
@@ -186,21 +187,21 @@ public sealed partial class ShellViewModel:INotifyPropertyChanged
             return string.Join(" · ",groups);
         }
     }
-    private static string FormatHonestBadge(HonestFeatureStatus status)=>status switch
+    private string FormatHonestBadge(HonestFeatureStatus status)=>Localization[status switch
     {
-        HonestFeatureStatus.REVERSIBLE_WORKFLOW=>"Reversible Action",
-        HonestFeatureStatus.COMPLETE_WORKFLOW=>"Complete Workflow",
-        HonestFeatureStatus.REAL_ACTION=>"Real Action",
-        HonestFeatureStatus.REAL_ANALYSIS=>"Real Analysis",
-        HonestFeatureStatus.REAL_READ_ONLY=>"Read-only",
-        HonestFeatureStatus.IMPORTED_EVIDENCE_ONLY=>"External Importer",
-        HonestFeatureStatus.OFFICIAL_HANDOFF_ONLY=>"Official Handoff",
-        HonestFeatureStatus.LICENSE_REQUIRED=>"License Required",
-        HonestFeatureStatus.CONFIGURATION_REQUIRED=>"Configuration Required",
-        HonestFeatureStatus.HARDWARE_UNAVAILABLE=>"Hardware Unavailable",
-        HonestFeatureStatus.EXTERNAL_QUALIFICATION_REQUIRED=>"Requires Qualification",
-        _=>"Unavailable"
-    };
+        HonestFeatureStatus.REVERSIBLE_WORKFLOW=>"BadgeReversibleAction",
+        HonestFeatureStatus.COMPLETE_WORKFLOW=>"BadgeCompleteWorkflow",
+        HonestFeatureStatus.REAL_ACTION=>"BadgeRealAction",
+        HonestFeatureStatus.REAL_ANALYSIS=>"BadgeRealAnalysis",
+        HonestFeatureStatus.REAL_READ_ONLY=>"BadgeReadOnly",
+        HonestFeatureStatus.IMPORTED_EVIDENCE_ONLY=>"BadgeExternalImporter",
+        HonestFeatureStatus.OFFICIAL_HANDOFF_ONLY=>"BadgeOfficialHandoff",
+        HonestFeatureStatus.LICENSE_REQUIRED=>"BadgeLicenseRequired",
+        HonestFeatureStatus.CONFIGURATION_REQUIRED=>"BadgeConfigRequired",
+        HonestFeatureStatus.HARDWARE_UNAVAILABLE=>"BadgeHardwareUnavailable",
+        HonestFeatureStatus.EXTERNAL_QUALIFICATION_REQUIRED=>"BadgeRequiresQualification",
+        _=>"BadgeUnavailable"
+    }];
     public bool IsSafeRecoveryMode{get=>_isSafeRecoveryMode;private set{if(_isSafeRecoveryMode==value)return;_isSafeRecoveryMode=value;Notify();Notify(nameof(SafeRecoveryModeLabel));}}
     public string SafeRecoveryModeLabel=>IsSafeRecoveryMode?"ACTIVE — Safe Diagnostic & Recovery Mode (--safe-mode): background automation paused.":"Standard desktop mode (use --safe-mode or the button below for minimal diagnostic & recovery startup).";
     public void EnterSafeRecoveryMode()

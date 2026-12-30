@@ -13,3 +13,4 @@ node_modules/
 HyperBoostX-settings-v1.json
 global.json.backup-*
 *.user
+.vscode/

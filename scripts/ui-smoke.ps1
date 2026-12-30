@@ -268,15 +268,14 @@ $fileAnalysisRng=[System.Security.Cryptography.RandomNumberGenerator]::Create()
 try{$fileAnalysisRng.GetBytes($fileAnalysisBytes)}finally{$fileAnalysisRng.Dispose()}
 [IO.File]::WriteAllBytes((Join-Path $fileAnalysisFixture 'duplicate-a.bin'),$fileAnalysisBytes)
 [IO.File]::WriteAllBytes((Join-Path $fileAnalysisFixture 'duplicate-b.bin'),$fileAnalysisBytes)
-foreach($route in $routes){
- $page=$route.name
+function Select-RouteByName([string]$PageName){
  $searchReady=$false;$searchDeadline=[DateTime]::UtcNow.AddSeconds(60)
  while(!$searchReady -and [DateTime]::UtcNow -lt $searchDeadline){
-  try{$search.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).SetValue($page);$searchReady=$true}
+  try{$search.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).SetValue($PageName);$searchReady=$true}
   catch [System.Windows.Automation.ElementNotEnabledException]{Start-Sleep -Milliseconds 100}
  }
- if(!$searchReady){throw "Navigation search remained disabled before route: $page"}
- $condition=New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty,$page)
+ if(!$searchReady){throw "Navigation search remained disabled before route: $PageName"}
+ $condition=New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty,$PageName)
  $selected=$false;$selectionDeadline=[DateTime]::UtcNow.AddSeconds(30)
  while(!$selected -and [DateTime]::UtcNow -lt $selectionDeadline){
   $all=$window.FindAll([System.Windows.Automation.TreeScope]::Descendants,$condition)
@@ -288,60 +287,133 @@ foreach($route in $routes){
   }
   if(!$selected){Start-Sleep -Milliseconds 100}
  }
- $results += [pscustomobject]@{Page=$page;Selected=$selected}
- if(!$selected){throw "Navigation failed: $page"}
+ if(!$selected){return $false}
  $titleCondition=New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::AutomationIdProperty,'CurrentPageTitle')
  $pageTitle=$null
  $titleDeadline=[DateTime]::UtcNow.AddSeconds(5)
  while([DateTime]::UtcNow -lt $titleDeadline){
   $pageTitle=$window.FindFirst([System.Windows.Automation.TreeScope]::Descendants,$titleCondition)
-  if($pageTitle -and $pageTitle.Current.Name -eq $page){break}
+  if($pageTitle -and $pageTitle.Current.Name -eq $PageName){break}
   Start-Sleep -Milliseconds 80
  }
- if(!$pageTitle -or $pageTitle.Current.Name -ne $page){throw "Route selection did not load the expected page: $page"}
+ if(!$pageTitle -or $pageTitle.Current.Name -ne $PageName){throw "Route selection did not load the expected page: $PageName"}
+ return $true
+}
+foreach($route in $routes){
+ $page=$route.name
+ $selected=Select-RouteByName $page
+ $results += [pscustomobject]@{Page=$page;Selected=$selected}
+ if(!$selected){throw "Navigation failed: $page"}
  if($actionableMap.ContainsKey($page)){
-  Invoke-ControlById 'PrimaryPreviewButton'
-  $wfPrev=Wait-RouteWorkflowStatus '^(?:PreviewReady:|PreviewVerified=True)' 35
-  Invoke-ControlById 'PrimaryActionButton'
-  $wfApply=Wait-RouteWorkflowStatus '^(?:Verified:|AlreadyDesiredState:|ElevationBoundaryOnly:)' 35
-  $txMatch=[regex]::Match($wfApply,'TxId=([^\s|;]+)')
-  $evMatch=[regex]::Match($wfApply,'Evidence=(.+)$')
-  $txId=if($txMatch.Success){$txMatch.Groups[1].Value.Trim()}else{''}
-  $evPath=if($evMatch.Success){$evMatch.Groups[1].Value.Trim()}else{''}
-  $evExists=($evPath.Length -gt 0) -and (Test-Path -LiteralPath $evPath)
-  if(!$txId -or !$evExists){throw "Route '$page' Apply did not produce valid TxId/Evidence. TxId='$txId' Evidence='$evPath' Status='$wfApply'"}
-  $evObj=Get-Content -LiteralPath $evPath -Raw | ConvertFrom-Json
-  $isElev=($wfApply -cmatch '^ElevationBoundaryOnly:')
-  $isAlreadyDesired=($wfApply -cmatch '^AlreadyDesiredState:')
-  Invoke-ControlById 'VerifyPrimaryActionButton'
-  $wfVerify=Wait-RouteWorkflowStatus '^Verify=PASS' 30
-  $rbExecuted=$false
-  $restoredVerified=$false
-  if(-not $isElev -and -not $isAlreadyDesired){
-   Invoke-ControlById 'RollbackPrimaryActionButton'
-   $null=Wait-RouteWorkflowStatus '^Rollback=Restored.*RestoredVerified=True' 35
-   $rbExecuted=$true
-   $restoredVerified=$true
+  $preSnapTxId=''
+  $preBoostTxId=''
+  $appHealthOrigThresh=$null
+  $appHealthSeeded=$false
+  try{
+   if($page -eq 'Backup Snapshot Center'){
+    if(-not (Select-RouteByName 'Dashboard')){throw 'Failed to navigate to Dashboard to capture pre-restore snapshot.'}
+    Invoke-ControlById 'PrimaryPreviewButton'
+    $null=Wait-RouteWorkflowStatus '^(?:PreviewReady:|PreviewVerified=True)' 35
+    Invoke-ControlById 'PrimaryActionButton'
+    $snapApply=Wait-RouteWorkflowStatus '^Verified:' 35
+    $snapTxMatch=[regex]::Match($snapApply,'TxId=([^\s|;]+)')
+    if(!$snapTxMatch.Success){throw "Pre-restore Dashboard snapshot did not emit TxId: $snapApply"}
+    $preSnapTxId=$snapTxMatch.Groups[1].Value.Trim()
+    if(-not (Select-RouteByName 'One Click Boost')){throw 'Failed to navigate to One Click Boost to perturb state before snapshot restore.'}
+    Invoke-ControlById 'PrimaryPreviewButton'
+    $null=Wait-RouteWorkflowStatus '^(?:PreviewReady:|PreviewVerified=True)' 35
+    Invoke-ControlById 'PrimaryActionButton'
+    $boostApply=Wait-RouteWorkflowStatus '^Verified:' 35
+    $boostTxMatch=[regex]::Match($boostApply,'TxId=([^\s|;]+)')
+    if(!$boostTxMatch.Success){throw "Pre-restore One Click Boost did not emit TxId: $boostApply"}
+    $preBoostTxId=$boostTxMatch.Groups[1].Value.Trim()
+    if(-not (Select-RouteByName 'Backup Snapshot Center')){throw 'Failed to return to Backup Snapshot Center.'}
+   }
+   if($page -eq 'Application Health'){
+    $smokeDb=Join-Path $DataDirectory 'hyperboostx.db'
+    $appHealthOrigThresh=(@'
+import sqlite3, sys
+conn = sqlite3.connect(sys.argv[1], timeout=10)
+try:
+    row = conn.execute("SELECT value FROM settings WHERE key='memory-guard-threshold'").fetchone()
+    print("__ABSENT__" if row is None else row[0])
+    conn.execute("INSERT OR REPLACE INTO settings(key, value) VALUES ('memory-guard-threshold', '999')")
+    conn.commit()
+finally:
+    conn.close()
+'@ | python - $smokeDb).Trim()
+    if($LASTEXITCODE -ne 0){throw 'Failed to seed out-of-range memory-guard-threshold for Application Health workflow test.'}
+    $appHealthSeeded=$true
+   }
+   Invoke-ControlById 'PrimaryPreviewButton'
+   $wfPrev=Wait-RouteWorkflowStatus '^(?:PreviewReady:|PreviewVerified=True)' 35
+   Invoke-ControlById 'PrimaryActionButton'
+   $wfApply=Wait-RouteWorkflowStatus '^(?:Verified:|AlreadyDesiredState:|ElevationBoundaryOnly:)' 35
+   $txMatch=[regex]::Match($wfApply,'TxId=([^\s|;]+)')
+   $evMatch=[regex]::Match($wfApply,'Evidence=(.+)$')
+   $txId=if($txMatch.Success){$txMatch.Groups[1].Value.Trim()}else{''}
+   $evPath=if($evMatch.Success){$evMatch.Groups[1].Value.Trim()}else{''}
+   $evExists=($evPath.Length -gt 0) -and (Test-Path -LiteralPath $evPath)
+   if(!$txId -or !$evExists){throw "Route '$page' Apply did not produce valid TxId/Evidence. TxId='$txId' Evidence='$evPath' Status='$wfApply'"}
+   $evObj=Get-Content -LiteralPath $evPath -Raw | ConvertFrom-Json
+   $isElev=($wfApply -cmatch '^ElevationBoundaryOnly:')
+   $isAlreadyDesired=($wfApply -cmatch '^AlreadyDesiredState:')
+   Invoke-ControlById 'VerifyPrimaryActionButton'
+   $wfVerify=Wait-RouteWorkflowStatus '^Verify=PASS' 30
+   $rbExecuted=$false
+   $restoredVerified=$false
+   if(-not $isElev -and -not $isAlreadyDesired){
+    Invoke-ControlById 'RollbackPrimaryActionButton'
+    $null=Wait-RouteWorkflowStatus '^Rollback=Restored.*RestoredVerified=True' 35
+    $rbExecuted=$true
+    $restoredVerified=$true
+   }
+   $rowPassed=($txId.Length -gt 0) -and $evExists -and ($wfVerify -cmatch '^Verify=PASS') -and ($restoredVerified -or $isElev -or $isAlreadyDesired)
+   if($isElev -and (-not $evObj.ProtectedTargetBlocked -or -not $evObj.ElevationBoundaryOnly)){$rowPassed=$false}
+   $routeActionChecks += [pscustomobject]@{
+    route=$page
+    actionId=$evObj.ActionId
+    txId=$txId
+    evidencePath=$evPath
+    evidenceExists=$evExists
+    statusObserved=$wfApply
+    previewVerified=($wfPrev -cmatch '^(?:PreviewReady:|PreviewVerified=True)')
+    verifyPassed=($wfVerify -cmatch '^Verify=PASS')
+    rollbackExecuted=$rbExecuted
+    restoredVerified=$restoredVerified
+    elevationBoundaryOnly=$isElev
+    protectedTargetBlocked=[bool]$evObj.ProtectedTargetBlocked
+    alreadyDesiredState=$isAlreadyDesired
+    passed=$rowPassed
+   }
+   if(-not $rowPassed){throw "Route '$page' 4-step workflow check failed: $wfApply | $wfVerify"}
+  }finally{
+   if($preBoostTxId){
+    & $hbxCliSrc rollback $preBoostTxId --yes --data-dir $DataDirectory | Out-Null
+    if($LASTEXITCODE -ne 0){throw "Failed to rollback pre-snapshot boost tx $preBoostTxId"}
+   }
+   if($preSnapTxId){
+    & $hbxCliSrc rollback $preSnapTxId --yes --data-dir $DataDirectory | Out-Null
+    if($LASTEXITCODE -ne 0){throw "Failed to rollback pre-restore snapshot tx $preSnapTxId"}
+   }
+   if($appHealthSeeded){
+    $smokeDb=Join-Path $DataDirectory 'hyperboostx.db'
+    @'
+import sqlite3, sys
+conn = sqlite3.connect(sys.argv[1], timeout=10)
+try:
+    orig = sys.argv[2]
+    if orig == "__ABSENT__":
+        conn.execute("DELETE FROM settings WHERE key='memory-guard-threshold'")
+    else:
+        conn.execute("INSERT OR REPLACE INTO settings(key, value) VALUES ('memory-guard-threshold', ?)", (orig,))
+    conn.commit()
+finally:
+    conn.close()
+'@ | python - $smokeDb $appHealthOrigThresh | Out-Null
+    if($LASTEXITCODE -ne 0){throw 'Failed to restore memory-guard-threshold after Application Health workflow test.'}
+   }
   }
-  $rowPassed=($txId.Length -gt 0) -and $evExists -and ($wfVerify -cmatch '^Verify=PASS') -and ($restoredVerified -or $isElev -or $isAlreadyDesired)
-  if($isElev -and (-not $evObj.ProtectedTargetBlocked -or -not $evObj.ElevationBoundaryOnly)){$rowPassed=$false}
-  $routeActionChecks += [pscustomobject]@{
-   route=$page
-   actionId=$evObj.ActionId
-   txId=$txId
-   evidencePath=$evPath
-   evidenceExists=$evExists
-   statusObserved=$wfApply
-   previewVerified=($wfPrev -cmatch '^(?:PreviewReady:|PreviewVerified=True)')
-   verifyPassed=($wfVerify -cmatch '^Verify=PASS')
-   rollbackExecuted=$rbExecuted
-   restoredVerified=$restoredVerified
-   elevationBoundaryOnly=$isElev
-   protectedTargetBlocked=[bool]$evObj.ProtectedTargetBlocked
-   alreadyDesiredState=$isAlreadyDesired
-   passed=$rowPassed
-  }
-  if(-not $rowPassed){throw "Route '$page' 4-step workflow check failed: $wfApply | $wfVerify"}
  }
  if($page -eq 'Activity & Notifications'){
   $gridCondition=New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::AutomationIdProperty,'ActivityHistoryGrid')
@@ -762,6 +834,7 @@ if(![string]::IsNullOrWhiteSpace($ActionCoverageOutput)){
 }
 if(@($actionResults | Where-Object { -not $_.verified }).Count -gt 0){throw 'One or more UI action invocations failed verification.'}
 if($actionableMap.Count -lt 42 -or $routePassedCount -ne $actionableMap.Count){throw "Actionable route smoke incomplete: $routePassedCount/$($actionableMap.Count) passed."}
+if($alreadyDesiredCount -ne 0 -or $fullRbCount -ne 38 -or $elevBoundaryCount -ne 4){throw "Unexpected actionable route breakdown: rollback=$fullRbCount alreadyDesired=$alreadyDesiredCount elevBoundary=$elevBoundaryCount (expected 38/0/4)."}
 Write-Output 'Settings workflows passed: export/privacy, import cancel/approval, reset decline/approval, persistence after restart.'
 Write-Output 'Single-instance workflows passed: duplicate launch activated existing window; distinct data directory launched separately and was stopped by test cleanup.'
 Write-Output ('UI smoke passed: '+$results.Count+' reference routes; '+$routePassedCount+'/'+$actionableMap.Count+' actionable route workflows (rollback='+$fullRbCount+', alreadyDesired='+$alreadyDesiredCount+', elevBoundary='+$elevBoundaryCount+'); exit code '+$p.ExitCode)
