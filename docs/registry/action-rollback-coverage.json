@@ -3,10 +3,10 @@
   "generatedBy": "HyperBoostX.App.FeatureContractRegistry",
   "summary": {
     "totalRoutes": 73,
-    "actionableRoutes": 40,
-    "routesWithRollback": 40,
+    "actionableRoutes": 42,
+    "routesWithRollback": 42,
     "zeroRollbackRoutes": 0,
-    "actionEngineRoutes": 35,
+    "actionEngineRoutes": 37,
     "localStateUndoRoutes": 5
   },
   "routes": [
@@ -34,11 +34,11 @@
       "Route": "activity-notifications",
       "RouteName": "Activity \u0026 Notifications",
       "ActionCount": 1,
-      "PrimaryCommand": "MarkNotificationReadCommand",
-      "PrimaryActionId": "notifications.state.mark_read",
+      "PrimaryCommand": "AddNotificationRuleCommand",
+      "PrimaryActionId": "notifications.rule.apply",
       "SupportsRollback": true,
       "RollbackClassification": "ActionEngine",
-      "RollbackMechanism": "ActionEngine DPAPI backup \u002B read-back verification \u002B rollback (notifications.state.mark_read)"
+      "RollbackMechanism": "ActionEngine DPAPI backup \u002B read-back verification \u002B rollback (notifications.rule.apply)"
     },
     {
       "Route": "performance-profiles",
@@ -63,7 +63,7 @@
     {
       "Route": "advanced-tweaks",
       "RouteName": "Advanced Tweaks",
-      "ActionCount": 1,
+      "ActionCount": 2,
       "PrimaryCommand": "ScanCommand",
       "PrimaryActionId": "windows.visual.selection_shadow.disable",
       "SupportsRollback": true,
@@ -81,10 +81,20 @@
       "RollbackMechanism": "ActionEngine DPAPI backup \u002B read-back verification \u002B rollback (process.priority.set)"
     },
     {
+      "Route": "cpu-turbo-diagnostics",
+      "RouteName": "CPU Turbo Diagnostics",
+      "ActionCount": 1,
+      "PrimaryCommand": "ApplyCpuBoostModeCommand",
+      "PrimaryActionId": "cpu.processor.boost_mode.set",
+      "SupportsRollback": true,
+      "RollbackClassification": "ActionEngine",
+      "RollbackMechanism": "ActionEngine DPAPI backup \u002B read-back verification \u002B rollback (cpu.processor.boost_mode.set)"
+    },
+    {
       "Route": "smart-memory-guard",
       "RouteName": "Smart Memory Guard",
       "ActionCount": 4,
-      "PrimaryCommand": "MemoryGuardEnabled",
+      "PrimaryCommand": "ApplyMemoryGuardPolicyCommand",
       "PrimaryActionId": "memory.guard.policy.apply",
       "SupportsRollback": true,
       "RollbackClassification": "ActionEngine",
@@ -99,6 +109,16 @@
       "SupportsRollback": true,
       "RollbackClassification": "ActionEngine",
       "RollbackMechanism": "ActionEngine DPAPI backup \u002B read-back verification \u002B rollback (windows.power.set_plan)"
+    },
+    {
+      "Route": "hardware-tuner",
+      "RouteName": "Hardware Tuner",
+      "ActionCount": 2,
+      "PrimaryCommand": "ApplyCpuMinMaxStateCommand",
+      "PrimaryActionId": "cpu.processor.min_state.set",
+      "SupportsRollback": true,
+      "RollbackClassification": "ActionEngine",
+      "RollbackMechanism": "ActionEngine DPAPI backup \u002B read-back verification \u002B rollback (cpu.processor.min_state.set)"
     },
     {
       "Route": "game-boost-engine",
@@ -404,7 +424,7 @@
       "Route": "settings",
       "RouteName": "Settings",
       "ActionCount": 5,
-      "PrimaryCommand": "Theme",
+      "PrimaryCommand": "ApplyPrimaryActionCommand",
       "PrimaryActionId": "settings.preferences.apply",
       "SupportsRollback": true,
       "RollbackClassification": "ActionEngine",

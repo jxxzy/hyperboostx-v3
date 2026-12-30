@@ -176,7 +176,10 @@
        <StackPanel>
         <DockPanel>
          <WrapPanel DockPanel.Dock="Right" VerticalAlignment="Center">
-          <Button Content="{Binding PrimaryActionLabel}" Command="{Binding InvokePrimaryActionCommand}" Background="{DynamicResource AccentBrush}" Foreground="{DynamicResource AccentForegroundBrush}" BorderBrush="{DynamicResource AccentBrush}" FontWeight="SemiBold" Padding="12,6" MinHeight="32" AutomationProperties.AutomationId="PrimaryActionButton"/>
+          <Button Content="{Binding Localization[PrimaryPreview]}" Command="{Binding PreviewPrimaryActionCommand}" Padding="10,6" MinHeight="32" Margin="0,0,4,0" AutomationProperties.AutomationId="PrimaryPreviewButton"/>
+          <Button Content="{Binding Localization[PrimaryApply]}" Command="{Binding ApplyPrimaryActionCommand}" Background="{DynamicResource AccentBrush}" Foreground="{DynamicResource AccentForegroundBrush}" BorderBrush="{DynamicResource AccentBrush}" FontWeight="SemiBold" Padding="12,6" MinHeight="32" AutomationProperties.AutomationId="PrimaryActionButton"/>
+          <Button Content="{Binding Localization[PrimaryVerify]}" Command="{Binding VerifyPrimaryActionCommand}" Padding="10,6" MinHeight="32" Margin="4,0,0,0" AutomationProperties.AutomationId="VerifyPrimaryActionButton"/>
+          <Button Content="{Binding Localization[PrimaryRollback]}" Command="{Binding RollbackPrimaryActionCommand}" Padding="10,6" MinHeight="32" Margin="4,0,0,0" AutomationProperties.AutomationId="RollbackPrimaryActionButton"/>
           <Button Content="{Binding Localization[RestoreHistory]}" Command="{Binding RestoreCommand}" Padding="10,6" MinHeight="32" Margin="4,0,0,0"/>
          </WrapPanel>
          <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
@@ -184,6 +187,15 @@
           <ComboBox ItemsSource="{Binding WorkspaceSubRoutes}" SelectedItem="{Binding Selected}" DisplayMemberPath="Name" Width="280" MinHeight="30" Padding="8,4" Margin="0,6,0,0" HorizontalAlignment="Left" AutomationProperties.Name="{Binding Localization[WorkspaceModulesLabel]}" AutomationProperties.AutomationId="WorkspaceModuleSwitcher"/>
          </StackPanel>
         </DockPanel>
+        <TextBlock Text="{Binding PrimaryPreviewSummary}" Foreground="{DynamicResource WarningBrush}" FontSize="11" TextWrapping="Wrap" Margin="0,6,0,0" Visibility="{Binding HasPrimaryPreview,Converter={StaticResource BoolVisibility}}" AutomationProperties.AutomationId="PrimaryPreviewSummary"/>
+        <TextBlock Text="{Binding RouteWorkflowStatus}" Foreground="{DynamicResource MutedBrush}" FontSize="11" TextWrapping="Wrap" Margin="0,4,0,0" AutomationProperties.AutomationId="RouteWorkflowStatus"/>
+        <WrapPanel Margin="0,8,0,0" Visibility="{Binding HasRouteScripts,Converter={StaticResource BoolVisibility}}">
+         <TextBlock Text="{Binding Localization[ScriptAdapterLabel]}" Foreground="{DynamicResource MutedBrush}" FontSize="11" VerticalAlignment="Center" Margin="0,0,8,0"/>
+         <ComboBox ItemsSource="{Binding RouteScripts}" SelectedItem="{Binding SelectedRouteScript}" DisplayMemberPath="ActionId" Width="260" MinHeight="28" AutomationProperties.Name="{Binding Localization[ScriptAdapterLabel]}" AutomationProperties.AutomationId="RouteScriptSelector"/>
+         <Button Content="{Binding Localization[ScriptPreview]}" Command="{Binding PreviewRouteScriptCommand}" Padding="8,4" MinHeight="28" Margin="6,0,0,0" AutomationProperties.AutomationId="PreviewRouteScriptButton"/>
+         <Button Content="{Binding Localization[ScriptRun]}" Command="{Binding RunRouteScriptCommand}" Padding="8,4" MinHeight="28" Margin="4,0,0,0" AutomationProperties.AutomationId="RunRouteScriptButton"/>
+         <Button Content="{Binding Localization[ScriptRollback]}" Command="{Binding RollbackRouteScriptCommand}" Padding="8,4" MinHeight="28" Margin="4,0,0,0" AutomationProperties.AutomationId="RollbackRouteScriptButton"/>
+        </WrapPanel>
        </StackPanel>
       </Border>
       <Border Visibility="{Binding IsRouteLimited,Converter={StaticResource BoolVisibility}}" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource WarningBrush}" BorderThickness="1" CornerRadius="9" Padding="14" Margin="0,0,0,14">
@@ -367,7 +379,12 @@
        <TextBlock Text="{Binding Localization[DebloatExclusionsIntro]}" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,5,0,10"/>
        <WrapPanel Margin="0,0,0,8">
         <Button Content="{Binding Localization[ScanClassifyApps]}" Command="{Binding LoadClassifiedAppsCommand}" Background="{DynamicResource AccentBrush}" Foreground="{DynamicResource AccentForegroundBrush}" BorderBrush="{DynamicResource AccentBrush}" AutomationProperties.AutomationId="LoadClassifiedAppsButton"/>
+        <Button Content="{Binding Localization[ScanAppxScript]}" Command="{Binding ScanAppxPackagesScriptCommand}" AutomationProperties.AutomationId="ScanAppxPackagesScriptButton"/>
+        <Button Content="{Binding Localization[ScanWin32Script]}" Command="{Binding ScanWin32AppsScriptCommand}" AutomationProperties.AutomationId="ScanWin32AppsScriptButton"/>
         <Button Content="{Binding Localization[PreviewUninstallInfo]}" Command="{Binding PreviewSelectedAppUninstallCommand}" AutomationProperties.AutomationId="PreviewAppUninstallButton"/>
+        <Button Content="{Binding Localization[PreviewAppScript]}" Command="{Binding PreviewAppScriptCommand}" AutomationProperties.AutomationId="PreviewAppScriptButton"/>
+        <Button Content="{Binding Localization[UninstallAllowlistedApp]}" Command="{Binding UninstallAllowlistedAppCommand}" AutomationProperties.AutomationId="UninstallAllowlistedAppButton"/>
+        <Button Content="{Binding Localization[CreateRestorePoint]}" Command="{Binding CreateSystemRestorePointCommand}" AutomationProperties.AutomationId="CreateSystemRestorePointButton"/>
         <Button Content="{Binding Localization[ExcludeSelectedApp]}" Command="{Binding ExcludeSelectedAppCommand}" AutomationProperties.AutomationId="ExcludeSelectedAppButton"/>
         <Button Content="{Binding Localization[ScanDebloatLeftoversAction]}" Command="{Binding ScanDebloatLeftoversCommand}" AutomationProperties.AutomationId="ScanDebloatLeftoversButton"/>
         <Button Content="{Binding Localization[OpenWindowsAppsSettings]}" Command="{Binding OpenWindowsAppsSettingsCommand}" AutomationProperties.AutomationId="OpenWindowsAppsSettingsButton"/>
@@ -447,6 +464,21 @@
         <Button Content="{Binding Localization[RunUnifiedTrustAudit]}" Command="{Binding RunTrustAuditCommand}" Background="{DynamicResource AccentBrush}" Foreground="{DynamicResource AccentForegroundBrush}" BorderBrush="{DynamicResource AccentBrush}" AutomationProperties.AutomationId="RunTrustAuditButton"/>
         <Button Content="{Binding Localization[RunTrustIntegrityRepairAction]}" Command="{Binding RunTrustIntegrityRepairCommand}" AutomationProperties.AutomationId="RunTrustIntegrityRepairButton"/>
         <Button Content="{Binding Localization[ScriptBackendSecurityAction]}" Command="{Binding RunScriptVerifyHashesCommand}" AutomationProperties.AutomationId="RunScriptVerifyHashesButton"/>
+        <Button Content="{Binding Localization[VerifySignatureScript]}" Command="{Binding VerifySignatureScriptCommand}" AutomationProperties.AutomationId="VerifySignatureScriptButton"/>
+        <Button Content="{Binding Localization[VerifyWorkerManifestScript]}" Command="{Binding VerifyWorkerManifestScriptCommand}" AutomationProperties.AutomationId="VerifyWorkerManifestScriptButton"/>
+        <Button Content="{Binding Localization[VerifySqliteIntegrityScript]}" Command="{Binding VerifySqliteIntegrityScriptCommand}" AutomationProperties.AutomationId="VerifySqliteIntegrityScriptButton"/>
+        <Button Content="{Binding Localization[RepairFromTrustedPackage]}" Command="{Binding RepairFromTrustedPackageCommand}" AutomationProperties.AutomationId="RepairFromTrustedPackageButton"/>
+       </WrapPanel>
+      </StackPanel>
+     </Border>
+     <Border Visibility="{Binding IsHardwareVendorCenter,Converter={StaticResource BoolVisibility}}" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1" CornerRadius="10" Padding="16" Margin="0,0,0,16">
+      <StackPanel>
+       <TextBlock Text="{Binding Localization[HardwareVendorPanelTitle]}" FontSize="16" FontWeight="SemiBold"/>
+       <TextBlock Text="{Binding Localization[HardwareVendorPanelIntro]}" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,5,0,10"/>
+       <WrapPanel>
+        <Button Content="{Binding Localization[DriverHealthAudit]}" Command="{Binding DriverHealthScriptCommand}" Background="{DynamicResource AccentBrush}" Foreground="{DynamicResource AccentForegroundBrush}" BorderBrush="{DynamicResource AccentBrush}" AutomationProperties.AutomationId="DriverHealthScriptButton"/>
+        <Button Content="{Binding Localization[RescanDevicesAdmin]}" Command="{Binding RescanDevicesScriptCommand}" AutomationProperties.AutomationId="RescanDevicesScriptButton"/>
+        <Button Content="{Binding Localization[OfficialDriverPortals]}" Command="{Binding OfficialDriverPortalScriptCommand}" AutomationProperties.AutomationId="OfficialDriverPortalScriptButton"/>
        </WrapPanel>
       </StackPanel>
      </Border>
@@ -475,6 +507,10 @@
        <WrapPanel>
         <Button Content="{Binding Localization[LoadUpdateHistory]}" Command="{Binding LoadUpdateHistoryCommand}" Background="{DynamicResource AccentBrush}" Foreground="{DynamicResource AccentForegroundBrush}" BorderBrush="{DynamicResource AccentBrush}" AutomationProperties.AutomationId="LoadUpdateHistoryButton"/>
         <Button Content="{Binding Localization[CheckPendingUpdates]}" Command="{Binding ScanPendingUpdatesCommand}" AutomationProperties.AutomationId="CheckPendingUpdatesButton"/>
+        <Button Content="{Binding Localization[ScanUpdatesScript]}" Command="{Binding ScanUpdatesScriptCommand}" AutomationProperties.AutomationId="ScanUpdatesScriptButton"/>
+        <Button Content="{Binding Localization[UpdateHistoryScript]}" Command="{Binding LoadUpdateHistoryScriptCommand}" AutomationProperties.AutomationId="LoadUpdateHistoryScriptButton"/>
+        <Button Content="{Binding Localization[UpdateRecoveryReport]}" Command="{Binding RunUpdateRecoveryReportCommand}" AutomationProperties.AutomationId="RunUpdateRecoveryReportButton"/>
+        <Button Content="{Binding Localization[OpenWindowsUpdateSettings]}" Command="{Binding OpenWindowsUpdateSettingsCommand}" AutomationProperties.AutomationId="OpenWindowsUpdateSettingsButton"/>
        </WrapPanel>
       </StackPanel>
      </Border>
@@ -482,7 +518,13 @@
       <StackPanel>
        <TextBlock Text="{Binding Localization[CpuTurboPanelTitle]}" FontSize="16" FontWeight="SemiBold"/>
        <TextBlock Text="{Binding Localization[CpuTurboPanelIntro]}" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,5,0,10"/>
-       <Button Content="{Binding Localization[ExportCpuTimelineCsv]}" Command="{Binding ExportCpuTimelineCsvCommand}" HorizontalAlignment="Left" AutomationProperties.AutomationId="ExportCpuTimelineCsvButton"/>
+       <WrapPanel>
+        <Button Content="{Binding Localization[ExportCpuTimelineCsv]}" Command="{Binding ExportCpuTimelineCsvCommand}" AutomationProperties.AutomationId="ExportCpuTimelineCsvButton"/>
+        <ComboBox ItemsSource="{Binding CpuBoostModes}" SelectedItem="{Binding SelectedCpuBoostMode}" Width="90" AutomationProperties.Name="{Binding Localization[ApplyCpuBoostMode]}" AutomationProperties.AutomationId="CpuBoostModeSelector"/>
+        <Button Content="{Binding Localization[ApplyCpuBoostMode]}" Command="{Binding ApplyCpuBoostModeCommand}" AutomationProperties.AutomationId="ApplyCpuBoostModeButton"/>
+        <Button Content="{Binding Localization[ApplyCpuMinMaxState]}" Command="{Binding ApplyCpuMinMaxStateCommand}" AutomationProperties.AutomationId="ApplyCpuMinMaxStateButton"/>
+        <Button Content="{Binding Localization[RestoreCpuPolicyScript]}" Command="{Binding RestoreCpuPolicyScriptCommand}" AutomationProperties.AutomationId="RestoreCpuPolicyScriptButton"/>
+       </WrapPanel>
       </StackPanel>
      </Border>
      <Border Visibility="{Binding IsAudioDjRoute,Converter={StaticResource BoolVisibility}}" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1" CornerRadius="10" Padding="16" Margin="0,0,0,16">
@@ -611,7 +653,7 @@
         <Button Content="{Binding Localization[RunReconcileIntegrity]}" Command="{Binding RunEmergencyReconcileCommand}" Background="{DynamicResource AccentBrush}" Foreground="{DynamicResource AccentForegroundBrush}" BorderBrush="{DynamicResource AccentBrush}" AutomationProperties.AutomationId="RunEmergencyReconcileButton"/>
         <Button Content="{Binding Localization[BackupCleanupOrphans]}" Command="{Binding CleanupOrphanTransactionsCommand}" AutomationProperties.AutomationId="CleanupOrphanTransactionsButton"/>
         <Button Content="{Binding Localization[EnterSafeRecoveryMode]}" Command="{Binding RelaunchSafeRecoveryCommand}" AutomationProperties.AutomationId="EnterSafeRecoveryModeButton"/>
-        <Button Content="{Binding Localization[BackupDatabase]}" Command="{Binding BackupCommand}"/>
+        <Button Content="{Binding Localization[BackupDatabase]}" Command="{Binding BackupCommand}" AutomationProperties.AutomationId="BackupDatabaseButton"/>
        </WrapPanel>
       </StackPanel>
      </Border>
@@ -689,6 +731,7 @@
         <TextBlock Text="{Binding Localization[CooldownMin]}" VerticalAlignment="Center" Margin="0,0,6,0"/>
         <TextBox Text="{Binding MemoryGuardCooldownMinutes,UpdateSourceTrigger=PropertyChanged}" Width="60" Margin="0,0,14,0" AutomationProperties.AutomationId="SmartMemoryGuardCooldown"/>
         <Button Content="{Binding Localization[InspectHighMemoryProcesses]}" Command="{Binding ScanHighMemoryProcessesCommand}" Background="{DynamicResource AccentBrush}" Foreground="{DynamicResource AccentForegroundBrush}" BorderBrush="{DynamicResource AccentBrush}" AutomationProperties.AutomationId="ScanHighMemoryProcessesButton"/>
+        <Button Content="{Binding Localization[ApplyMemoryGuardPolicy]}" Command="{Binding ApplyMemoryGuardPolicyCommand}" AutomationProperties.AutomationId="ApplyMemoryGuardPolicyButton"/>
         <Button Content="{Binding Localization[ResetMemoryGuardAction]}" Command="{Binding ResetMemoryGuardPolicyCommand}" AutomationProperties.AutomationId="ResetMemoryGuardPolicyButton"/>
         <Button Content="{Binding Localization[ClearAlertHistory]}" Command="{Binding ClearMemoryAlertsCommand}"/>
        </WrapPanel>
@@ -716,6 +759,8 @@
         <Button Content="{Binding Localization[DismCheckHealth]}" Command="{Binding RunDismCheckHealthCommand}" AutomationProperties.AutomationId="DismCheckHealthButton"/>
         <Button Content="{Binding Localization[DismScanHealth]}" Command="{Binding RunDismScanHealthCommand}" AutomationProperties.AutomationId="DismScanHealthButton"/>
         <Button Content="{Binding Localization[DismRestoreHealth]}" Command="{Binding RunDismRestoreHealthCommand}" AutomationProperties.AutomationId="DismRestoreHealthButton"/>
+        <Button Content="{Binding Localization[CbsReportScript]}" Command="{Binding RunCbsReportScriptCommand}" AutomationProperties.AutomationId="RunCbsReportScriptButton"/>
+        <Button Content="{Binding Localization[EventReportScript]}" Command="{Binding RunEventReportScriptCommand}" AutomationProperties.AutomationId="RunEventReportScriptButton"/>
        </WrapPanel>
       </StackPanel>
      </Border>

@@ -32,8 +32,8 @@ Legacy source is reference/provenance material and is not loaded by the V3 runti
 ## Audit counts
 
 - Legacy action registry: 606 entries (`540 IMPLEMENTED_VERIFIED`, `66 PARTIAL_VERIFIED` in the current registry evidence).
-- V3 navigation: 73 unique routes (`61 Implemented`, `12 Limited`, `0 Unsupported`; 8 action-only primary workspaces, 40 actionable routes with rollback, 33 diagnostic/handoff/qualification submodules).
-- Current typed ActionIds: **69** (`60` current-user + `9` elevated-only Worker actions; plus `61` allowlisted PS1 backend scripts).
+- V3 navigation: 73 unique routes (`61 Implemented`, `12 Limited`, `0 Unsupported`; 8 action-only primary workspaces, 42 actionable routes with rollback, 31 diagnostic/handoff/qualification submodules).
+- Current typed ActionIds: **70** (`61` current-user + `9` elevated-only Worker actions; plus `61/61` mapped allowlisted PS1 backend scripts).
 - Legacy snapshot tree: 2,451 tracked files under `legacy/original-main/`.
 
 These counts are inventory/evidence references; they do not imply every legacy behavior is safe or fully reimplemented.

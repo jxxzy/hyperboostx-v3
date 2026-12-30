@@ -24,11 +24,11 @@ public sealed class WorkflowMaturationTests : IDisposable
     }
 
     [Fact]
-    public void RuntimeRegistersAll69TypedActionsWhileKeepingWorkerElevatedOnly()
+    public void RuntimeRegistersAll70TypedActionsWhileKeepingWorkerElevatedOnly()
     {
         var rt = new Runtime(_tempDir);
-        Assert.Equal(69, rt.Engine.Actions.Count);
-        Assert.Equal(69, rt.Engine.Actions.Select(a => a.Id).Distinct(StringComparer.Ordinal).Count());
+        Assert.Equal(70, rt.Engine.Actions.Count);
+        Assert.Equal(70, rt.Engine.Actions.Select(a => a.Id).Distinct(StringComparer.Ordinal).Count());
         Assert.Contains(rt.Engine.Actions, a => a.Id == "graphics.gpu_preference.set");
         Assert.Contains(rt.Engine.Actions, a => a.Id == "audio.communications_ducking.disable");
         Assert.Contains(rt.Engine.Actions, a => a.Id == "cpu.processor.boost_mode.set");
@@ -43,6 +43,7 @@ public sealed class WorkflowMaturationTests : IDisposable
         Assert.Contains(rt.Engine.Actions, a => a.Id == "memory.guard.policy.apply");
         Assert.Contains(rt.Engine.Actions, a => a.Id == "settings.preferences.apply");
         Assert.Contains(rt.Engine.Actions, a => a.Id == "notifications.state.mark_read");
+        Assert.Contains(rt.Engine.Actions, a => a.Id == "notifications.rule.apply");
         Assert.Contains(rt.Engine.Actions, a => a.Id == "trust.integrity.audit_repair");
         Assert.Contains(rt.Engine.Actions, a => a.Id == "windows.task.restore_xml");
 
@@ -350,6 +351,54 @@ public sealed class WorkflowMaturationTests : IDisposable
         // 8. trust.integrity.audit_repair
         await RoundTripAsync("trust.integrity.audit_repair", "");
         Assert.True(File.Exists(SafePaths.Under(_tempDir, "hyperboostx.backup.db")));
+
+        // 9. notifications.rule.apply (creates rule, verifies, rollback removes absent rule cleanly)
+        await RoundTripAsync("notifications.rule.apply", "CPU|88|10|True");
+        Assert.DoesNotContain(rt.Notifications.Rules, r => r.Metric == "CPU");
+
+        // 10. SnoozeNotification marks notification read and records SnoozedUntilUtc
+        Assert.True(rt.Notifications.SnoozeNotification(alert.Id, 30));
+        var snoozed = rt.Notifications.History.First(n => n.Id == alert.Id);
+        Assert.True(snoozed.IsRead);
+        Assert.NotNull(snoozed.SnoozedUntilUtc);
+        Assert.True(snoozed.SnoozedUntilUtc > DateTimeOffset.UtcNow);
+    }
+
+    [Fact]
+    public async Task NotificationRuleValidationAndInline4StepWorkflowRoundTrip()
+    {
+        var rt = new Runtime(_tempDir);
+        Assert.Throws<HbxException>(() => rt.Notifications.UpsertRule("Unknown", 85, 5, true));
+        Assert.Throws<HbxException>(() => rt.Notifications.UpsertRule("CPU", 40, 5, true));
+        Assert.Throws<HbxException>(() => rt.Notifications.UpsertRule("RAM", 85, 0, true));
+
+        // Verify isolated temp & startup folders are picked up when present under dataRoot
+        var isoTemp = Path.Combine(_tempDir, "IsolatedTemp");
+        var isoStartup = Path.Combine(_tempDir, "IsolatedStartup");
+        Directory.CreateDirectory(isoTemp);
+        Directory.CreateDirectory(isoStartup);
+        var oldTmp = Path.Combine(isoTemp, "hbx-old.tmp");
+        File.WriteAllText(oldTmp, "isolated tmp");
+        File.SetLastWriteTimeUtc(oldTmp, DateTime.UtcNow.AddDays(-10));
+        var rtIso = new Runtime(_tempDir);
+        Assert.Contains(rtIso.Cleanup.Scan(CancellationToken.None).Items, i => string.Equals(i.Path, oldTmp, StringComparison.OrdinalIgnoreCase));
+
+        // Inline 4-step workflow via ActionEngineFeatureWorkflow on Dashboard snapshot
+        var vm = new ShellViewModel(rtIso);
+        vm.Navigate("Dashboard");
+        Assert.True(vm.HasActionablePrimaryWorkflow);
+        Assert.True(vm.PreviewPrimaryActionCommand.CanExecute(null));
+        var beforeSnaps = rtIso.Snapshots.List().Count;
+        await vm.RunAsync(_ => Task.CompletedTask);
+        // Exercise notification rule action through Workflow directly + check inline metadata
+        var ruleApply = await rtIso.Workflow.ApplyAsync(new FeatureRequest("notifications.rule.apply", "RAM|85|5|True", UserConsented: true), CancellationToken.None);
+        Assert.Equal("Verified", ruleApply.Status);
+        var ruleVerify = await rtIso.Workflow.VerifyAsync(ruleApply.TransactionId, CancellationToken.None);
+        Assert.True(ruleVerify.Verified);
+        var ruleRb = await rtIso.Workflow.RollbackAsync(ruleApply.TransactionId, CancellationToken.None);
+        Assert.True(ruleRb.RolledBack);
+        Assert.Equal(beforeSnaps, rtIso.Snapshots.List().Count);
+        Assert.Equal(42, FeatureContractRegistry.RollbackCoverageAll.Count);
     }
 
     [Fact]

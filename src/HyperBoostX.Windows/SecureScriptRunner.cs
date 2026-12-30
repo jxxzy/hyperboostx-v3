@@ -1,6 +1,8 @@
 using System.Collections.Concurrent;
 using System.Diagnostics;
+using System.Security.AccessControl;
 using System.Security.Cryptography;
+using System.Security.Cryptography.X509Certificates;
 using System.Security.Principal;
 using System.Text;
 using System.Text.Json;
@@ -165,8 +167,9 @@ public sealed class SecureScriptRunner
         if (!SafeResolveUnderRoot(definition.RelativePath, out var fullScriptPath) || !File.Exists(fullScriptPath))
             return Fail(ScriptExitCode.ScriptIntegrityFailed, $"HBX-SCRIPT-0081: Script path '{definition.RelativePath}' failed canonical root/symlink resolution.");
 
-        if (definition.RequiresElevation && _policy.EnforceProtectedLocationForElevated && IsUserWritableLocation(fullScriptPath))
-            return Fail(ScriptExitCode.ScriptIntegrityFailed, $"HBX-SCRIPT-0082: Elevated script '{definition.RelativePath}' resides in an untrusted user-writable location.");
+        if (definition.RequiresElevation && _policy.EnforceProtectedLocationForElevated &&
+            (IsUserWritableLocation(fullScriptPath) || HasNonAdminWriteAcl(fullScriptPath) || HasNonAdminWriteAcl(Path.GetDirectoryName(fullScriptPath) ?? _scriptsRoot)))
+            return Fail(ScriptExitCode.ScriptIntegrityFailed, $"HBX-SCRIPT-0082: Elevated script '{definition.RelativePath}' resides in an untrusted user-writable or non-admin-writable location.");
 
         var actualSha = ComputeSha256(fullScriptPath);
         if (_policy.RequireManifestHash)
@@ -198,6 +201,18 @@ public sealed class SecureScriptRunner
             return Fail(ScriptExitCode.ScriptIntegrityFailed, $"HBX-SCRIPT-0088: Script failed Authenticode integrity check ({sig.Detail}).", sha: actualSha);
         if (_policy.RequireSignedScripts && !sig.Trusted)
             return Fail(ScriptExitCode.ScriptIntegrityFailed, $"HBX-SCRIPT-0089: Production script policy requires valid Authenticode signature ({sig.Detail}).", sha: actualSha);
+        if (_policy.RequireSignedScripts && !string.IsNullOrWhiteSpace(_policy.ExpectedPublisher))
+        {
+            string? signer = null;
+            try
+            {
+                using var cert = X509CertificateLoader.LoadCertificateFromFile(fullScriptPath);
+                signer = cert.Subject;
+            }
+            catch (CryptographicException) { }
+            if (string.IsNullOrWhiteSpace(signer) || !signer.Contains(_policy.ExpectedPublisher, StringComparison.OrdinalIgnoreCase))
+                return Fail(ScriptExitCode.ScriptIntegrityFailed, $"HBX-SCRIPT-0089: Script signer '{signer ?? "Unknown"}' does not match expected publisher '{_policy.ExpectedPublisher}'.", sha: actualSha);
+        }
 
         var isElevated = _elevationOverrideForTests ?? IsCurrentProcessElevated();
         if (definition.RequiresElevation && !isElevated)
@@ -351,10 +366,80 @@ public sealed class SecureScriptRunner
         var candidate = Path.GetFullPath(Path.Combine(_scriptsRoot, relativePath));
         if (!candidate.StartsWith(rootWithSep, StringComparison.OrdinalIgnoreCase))
             return false;
-        if (File.Exists(candidate) && HasReparsePoint(candidate))
+        if (HasReparsePointInHierarchy(_scriptsRoot, candidate))
             return false;
         fullPath = candidate;
         return true;
+    }
+
+    public static bool HasReparsePointInHierarchy(string root, string candidate)
+    {
+        if (HasReparsePoint(root)) return true;
+        var normRoot = Path.GetFullPath(root).TrimEnd(Path.DirectorySeparatorChar);
+        var cur = Path.GetFullPath(candidate);
+        while (cur.Length >= normRoot.Length && cur.StartsWith(normRoot, StringComparison.OrdinalIgnoreCase))
+        {
+            if ((File.Exists(cur) || Directory.Exists(cur)) && HasReparsePoint(cur))
+                return true;
+            if (string.Equals(cur, normRoot, StringComparison.OrdinalIgnoreCase))
+                break;
+            var parent = Path.GetDirectoryName(cur);
+            if (string.IsNullOrEmpty(parent) || string.Equals(parent, cur, StringComparison.OrdinalIgnoreCase))
+                break;
+            cur = parent;
+        }
+        return false;
+    }
+
+    public static bool HasNonAdminWriteAcl(string path)
+    {
+        if (!OperatingSystem.IsWindows() || string.IsNullOrWhiteSpace(path) || (!File.Exists(path) && !Directory.Exists(path)))
+            return true;
+        try
+        {
+            var acl = Directory.Exists(path)
+                ? (FileSystemSecurity)new DirectoryInfo(path).GetAccessControl(AccessControlSections.Access)
+                : new FileInfo(path).GetAccessControl(AccessControlSections.Access);
+            var trustedWriteSids = new[]
+            {
+                new SecurityIdentifier(WellKnownSidType.LocalSystemSid, null),
+                new SecurityIdentifier(WellKnownSidType.BuiltinAdministratorsSid, null),
+                new SecurityIdentifier("S-1-5-80-956008885-3418522649-1831038044-1853292631-2271478464")
+            };
+            var creatorOwnerSid = new SecurityIdentifier(WellKnownSidType.CreatorOwnerSid, null);
+            const FileSystemRights writeMask =
+                FileSystemRights.WriteData |
+                FileSystemRights.AppendData |
+                FileSystemRights.WriteExtendedAttributes |
+                FileSystemRights.DeleteSubdirectoriesAndFiles |
+                FileSystemRights.WriteAttributes |
+                FileSystemRights.Delete |
+                FileSystemRights.ChangePermissions |
+                FileSystemRights.TakeOwnership;
+            const uint genericWriteOrAll = 0x10000000u | 0x40000000u;
+            foreach (FileSystemAccessRule rule in acl.GetAccessRules(true, true, typeof(SecurityIdentifier)))
+            {
+                if (rule.AccessControlType != AccessControlType.Allow) continue;
+                var grantsWrite = (rule.FileSystemRights & writeMask) != 0 || (((uint)rule.FileSystemRights) & genericWriteOrAll) != 0;
+                if (!grantsWrite) continue;
+                if (rule.IdentityReference is SecurityIdentifier sid)
+                {
+                    if (sid.Equals(creatorOwnerSid) && (rule.PropagationFlags & PropagationFlags.InheritOnly) != 0)
+                        continue;
+                    if (!trustedWriteSids.Any(tw => tw.Equals(sid)))
+                        return true;
+                }
+                else
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or PrivilegeNotHeldException)
+        {
+            return true;
+        }
     }
 
     private static bool HasReparsePoint(string path)

@@ -1,4 +1,4 @@
-﻿param(
+param(
     [switch]$SkipTests,
     [switch]$SkipPortableSmoke,
     [switch]$RunInstallerSmoke,
@@ -116,7 +116,9 @@ try {
   'docs/ROUTE_BEHAVIOR_MATRIX.md',
   'docs/READ_ONLY_ROUTE_REMEDIATION_MATRIX.md',
   'docs/WORKFLOW_ACTION_COVERAGE.md',
-  'docs/SCRIPT_BACKEND_SECURITY.md'
+  'docs/SCRIPT_BACKEND_SECURITY.md',
+  'docs/SCRIPT_FEATURE_MATRIX.md',
+  'docs/LIMITED_SUBFEATURE_CLOSURE.md'
  )
  Copy-Item -LiteralPath $docFiles -Destination $publishDocs
  $publishRegistry=Join-Path $publishDocs 'registry'
@@ -232,7 +234,9 @@ try {
     'scripts\backend\_common.ps1','docs\registry\script-backend-manifest.json',
     'docs\SBOM.cdx.json','docs\EXTERNAL_TOOLS.md','docs\LICENSE_MATRIX.md',
     'docs\SOURCE_PROVENANCE.md','docs\THIRD_PARTY_MODIFICATIONS.md','docs\FINAL_ACCEPTANCE.md',
-    'docs\SCRIPT_BACKEND_SECURITY.md','docs\READ_ONLY_ROUTE_REMEDIATION_MATRIX.md','docs\WORKFLOW_ACTION_COVERAGE.md'
+    'docs\SCRIPT_BACKEND_SECURITY.md','docs\READ_ONLY_ROUTE_REMEDIATION_MATRIX.md','docs\WORKFLOW_ACTION_COVERAGE.md',
+    'docs\SCRIPT_FEATURE_MATRIX.md','docs\LIMITED_SUBFEATURE_CLOSURE.md',
+    'docs\registry\script-feature-matrix.json','docs\registry\limited-subfeature-closure.json'
    )
    foreach($rel in $requiredInZip){
     if(!(Test-Path -LiteralPath (Join-Path $smokeExtract $rel))){throw "Portable archive missing required file: $rel"}

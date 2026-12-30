@@ -13,6 +13,8 @@ ROUTE_ACTION_COVERAGE = ROOT / "docs" / "registry" / "route-action-coverage.json
 READ_ONLY_REMEDIATION = ROOT / "docs" / "registry" / "read-only-route-remediation.json"
 ACTION_ROLLBACK_COVERAGE = ROOT / "docs" / "registry" / "action-rollback-coverage.json"
 SCRIPT_MANIFEST = ROOT / "docs" / "registry" / "script-backend-manifest.json"
+SCRIPT_FEATURE_MATRIX = ROOT / "docs" / "registry" / "script-feature-matrix.json"
+LIMITED_CLOSURE = ROOT / "docs" / "registry" / "limited-subfeature-closure.json"
 UI_ACTION_COVERAGE = ROOT / "docs" / "registry" / "ui-action-coverage.json"
 LIGHTWEIGHT_PERF = ROOT / "docs" / "evidence" / "lightweight-performance.json"
 RUNTIME_JSON = ROOT / "docs" / "registry" / "runtime.json"
@@ -77,7 +79,7 @@ def check_count_sync():
     rt_actions = len(rt.get("actions", rt.get("Actions", [])))
     tr_actions = tr.get("inventory", {}).get("runtimeActionIds", 0)
     tr_tools = tr.get("inventory", {}).get("externalToolDefinitions", 0)
-    ok = (rt_actions == 69 and tr_actions == 69 and tr_tools == 21)
+    ok = (rt_actions == 70 and tr_actions == 70 and tr_tools == 21)
     return ok, f"runtime.json actions={rt_actions}, traceability actions={tr_actions}, external tools={tr_tools}"
 
 
@@ -290,6 +292,98 @@ def check_no_placeholder_commands():
     return True, "0 empty placeholder Command stubs across all ViewModels"
 
 
+def check_40_route_action_smoke():
+    if not UI_ACTION_COVERAGE.is_file():
+        return False, "docs/registry/ui-action-coverage.json missing (run scripts/ui-smoke.ps1)"
+    d = json.loads(UI_ACTION_COVERAGE.read_text(encoding="utf-8-sig"))
+    routes_sel = d.get("routesSelected", 0)
+    total = d.get("actionableRoutesTotal", 0)
+    passed = d.get("actionableRoutesPassed", 0)
+    checks = d.get("routeChecks", [])
+    issues = []
+    if routes_sel != 73:
+        issues.append(f"routesSelected={routes_sel} != 73")
+    if total < 40 or passed != total or len(checks) != total:
+        issues.append(f"actionable route smoke {passed}/{total} (rows={len(checks)})")
+    for c in checks:
+        rn = c.get("route", "?")
+        if not c.get("txId") or not c.get("evidenceExists") or not c.get("verifyPassed"):
+            issues.append(f"{rn}: missing txId/evidence/verify")
+        if not (c.get("restoredVerified") or c.get("elevationBoundaryOnly") or c.get("alreadyDesiredState")):
+            issues.append(f"{rn}: missing rollback or honest boundary")
+    if issues:
+        return False, "; ".join(issues[:5])
+    return True, f"{passed}/{total} actionable routes verified from UI (rollback={d.get('fullRollbackRoutesPassed',0)}, alreadyDesired={d.get('alreadyDesiredRoutesPassed',0)}, elevBoundary={d.get('elevationBoundaryRoutesPassed',0)})"
+
+
+def check_script_ui_mapping():
+    if not SCRIPT_FEATURE_MATRIX.is_file():
+        return False, "docs/registry/script-feature-matrix.json missing"
+    d = json.loads(SCRIPT_FEATURE_MATRIX.read_text(encoding="utf-8-sig"))
+    s = d.get("summary", {})
+    scripts = d.get("scripts", [])
+    issues = []
+    if s.get("totalScripts") != 61 or s.get("mappedScripts") != 61 or s.get("unmappedScripts") != 0 or len(scripts) != 61:
+        issues.append(f"expected 61/61 mapped scripts, got {s}")
+    req_fields = ("ActionId", "RouteName", "CommandName", "UiButtonId", "ProviderName", "TestId", "EvidencePattern")
+    for e in scripts:
+        for k in req_fields:
+            if not str(e.get(k) or "").strip():
+                issues.append(f"{e.get('ActionId','?')}: missing {k}")
+    if issues:
+        return False, "; ".join(issues[:5])
+    return True, f"61/61 scripts mapped to Route/Command/UiButtonId/Provider/TestId/Evidence (0 unmapped)"
+
+
+def check_no_unused_scripts():
+    backend_dir = ROOT / "scripts" / "backend"
+    if not backend_dir.is_dir() or not SCRIPT_FEATURE_MATRIX.is_file() or not SCRIPT_MANIFEST.is_file():
+        return False, "scripts/backend or manifest/matrix missing"
+    disk = sorted(p.name for p in backend_dir.glob("*.ps1") if p.name.lower() != "_common.ps1")
+    mat = sorted(e.get("RelativePath", "") for e in json.loads(SCRIPT_FEATURE_MATRIX.read_text(encoding="utf-8-sig")).get("scripts", []))
+    man = sorted(e.get("relativePath", "") for e in json.loads(SCRIPT_MANIFEST.read_text(encoding="utf-8-sig")).get("scripts", []))
+    if disk != mat or disk != man:
+        return False, f"drift disk={len(disk)} vs matrix={len(mat)} vs manifest={len(man)}"
+    return True, f"{len(disk)}/{len(disk)} PS1 scripts on disk match matrix & manifest 1-to-1 (0 orphan/unused)"
+
+
+def check_limited_subfeature_closure():
+    if not LIMITED_CLOSURE.is_file() or not FEATURE_CONTRACTS.is_file() or not BLOCKERS_JSON.is_file():
+        return False, "limited-subfeature-closure.json / feature-contracts.json / release-blockers.json missing"
+    cl = json.loads(LIMITED_CLOSURE.read_text(encoding="utf-8-sig"))
+    fc = json.loads(FEATURE_CONTRACTS.read_text(encoding="utf-8-sig"))
+    bl = json.loads(BLOCKERS_JSON.read_text(encoding="utf-8-sig"))
+    blocker_ids = {b.get("blockerId") for b in bl.get("blockers", [])}
+    fc_limited = fc.get("summary", {}).get("limitedSubfeatures", 0)
+    cl_sum = cl.get("summary", {})
+    subs = cl.get("subfeatures", [])
+    issues = []
+    if cl_sum.get("totalLimitedSubfeatures") != 62 or len(subs) != 62 or fc_limited != 62:
+        issues.append(f"count mismatch closure={len(subs)} fc={fc_limited}")
+    if cl_sum.get("diagnosticSubmodulesLabeledComplete", 1) != 0:
+        issues.append("diagnostic submodule mislabeled Complete")
+    for e in subs:
+        if e.get("ClosureCategory") == "External Qualification" and e.get("BlockerId") not in blocker_ids:
+            issues.append(f"{e.get('Id')}: invalid BlockerId {e.get('BlockerId')}")
+    if issues:
+        return False, "; ".join(issues[:5])
+    return True, f"62/62 Limited subfeatures classified ({cl_sum.get('byCategory')}), 0 diagnostic mislabeled Complete"
+
+
+def check_rollback_coverage_gate():
+    if not ACTION_ROLLBACK_COVERAGE.is_file():
+        return False, "action-rollback-coverage.json missing"
+    rb = json.loads(ACTION_ROLLBACK_COVERAGE.read_text(encoding="utf-8-sig"))
+    s = rb.get("summary", {})
+    routes = rb.get("routes", [])
+    if s.get("actionableRoutes", 0) < 42 or s.get("routesWithRollback", 0) != s.get("actionableRoutes", -1) or s.get("zeroRollbackRoutes", 1) != 0:
+        return False, f"rollback coverage incomplete: {s}"
+    missing_mech = [r.get("RouteName") for r in routes if not str(r.get("RollbackMechanism") or "").strip()]
+    if missing_mech:
+        return False, f"missing RollbackMechanism on {missing_mech[:5]}"
+    return True, f"{s.get('routesWithRollback')}/{s.get('actionableRoutes')} actionable routes covered with verified rollback (0 zero-rollback)"
+
+
 def main():
     product_checks = []
 
@@ -300,7 +394,7 @@ def main():
     product_checks.append(("PROD-ACTION-COVERAGE", "8-workspace & 73-route actionability metadata coverage", cov_ok, cov_detail))
 
     sync_ok, sync_detail = check_count_sync()
-    product_checks.append(("PROD-SYNC", "Canonical ActionId (69) & ExternalTool (21) count synchronization", sync_ok, sync_detail))
+    product_checks.append(("PROD-SYNC", "Canonical ActionId (70) & ExternalTool (21) count synchronization", sync_ok, sync_detail))
 
     sb_ok, sb_detail = check_script_backend()
     product_checks.append(("PROD-SCRIPT-BACKEND", "61 allowlisted PowerShell 5.1 scripts + _common.ps1 SHA-256 manifest", sb_ok, sb_detail))
@@ -310,6 +404,21 @@ def main():
 
     sr_ok, sr_detail = check_script_rollback()
     product_checks.append(("PROD-SCRIPT-ROLLBACK", "Zero-rollback route elimination & 73-route remediation ledger", sr_ok, sr_detail))
+
+    smk40_ok, smk40_detail = check_40_route_action_smoke()
+    product_checks.append(("PROD-40-ROUTE-ACTION-SMOKE", "42/42 actionable routes inline UI Preview/Apply/Verify/Rollback smoke", smk40_ok, smk40_detail))
+
+    map_ok, map_detail = check_script_ui_mapping()
+    product_checks.append(("PROD-SCRIPT-UI-MAPPING", "61/61 PS1 scripts mapped to Route/Command/Button/Test/Evidence", map_ok, map_detail))
+
+    unused_ok, unused_detail = check_no_unused_scripts()
+    product_checks.append(("PROD-NO-UNUSED-SCRIPTS", "0 orphan or unmapped PS1 scripts on disk vs manifest & matrix", unused_ok, unused_detail))
+
+    lim_ok, lim_detail = check_limited_subfeature_closure()
+    product_checks.append(("PROD-LIMITED-SUBFEATURE-CLOSURE", "62/62 Limited subfeatures honestly closed with BlockerIds", lim_ok, lim_detail))
+
+    rbcov_ok, rbcov_detail = check_rollback_coverage_gate()
+    product_checks.append(("PROD-ROLLBACK-COVERAGE", "42/42 actionable routes rollback mechanism coverage", rbcov_ok, rbcov_detail))
 
     ui_ok, ui_detail = check_ui_action_flow()
     product_checks.append(("PROD-UI-ACTION-FLOW", "Live UI Automation action workflows across desktop routes", ui_ok, ui_detail))

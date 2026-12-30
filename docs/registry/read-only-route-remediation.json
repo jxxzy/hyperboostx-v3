@@ -3,10 +3,10 @@
   "generatedBy": "HyperBoostX.App.FeatureContractRegistry",
   "summary": {
     "totalRoutes": 73,
-    "actionable": 40,
+    "actionable": 42,
     "diagnosticSubmodule": 27,
     "officialHandoff": 1,
-    "externalQualification": 5
+    "externalQualification": 3
   },
   "routes": [
     {
@@ -59,9 +59,9 @@
       "Workspace": "Dashboard",
       "RemediationCategory": "ACTIONABLE",
       "TargetSubmodule": "Dashboard workspace",
-      "PrimaryCommand": "MarkNotificationReadCommand",
-      "ActionId": "notifications.state.mark_read",
-      "Provider": "Notifications \u002B NotificationMarkReadAction",
+      "PrimaryCommand": "AddNotificationRuleCommand",
+      "ActionId": "notifications.rule.apply",
+      "Provider": "Notifications \u002B NotificationRuleApplyAction \u002B NotificationMarkReadAction",
       "Justification": "Exposes concrete UI command(s) backed by a verified ActionEngine or LocalStateUndo lifecycle."
     },
     {
@@ -145,12 +145,12 @@
       "Route": "cpu-turbo-diagnostics",
       "RouteName": "CPU Turbo Diagnostics",
       "Workspace": "Optimize",
-      "RemediationCategory": "EXTERNAL_QUALIFICATION",
-      "TargetSubmodule": "Inspect / Evidence tab (Optimize)",
-      "PrimaryCommand": "ScanCommand",
-      "ActionId": null,
-      "Provider": "AdvancedDiagnostics.ScanCpuTurboTimelineAsync",
-      "Justification": "Requires elevated host/VM, real DirectX hardware, production code-signing certificate, or third-party license."
+      "RemediationCategory": "ACTIONABLE",
+      "TargetSubmodule": "Optimize workspace",
+      "PrimaryCommand": "ApplyCpuBoostModeCommand",
+      "ActionId": "cpu.processor.boost_mode.set",
+      "Provider": "PowerPolicyDiagnostics \u002B CpuPowerPolicyAction (PowrProf \u002B PERFEPP)",
+      "Justification": "Exposes concrete UI command(s) backed by a verified ActionEngine or LocalStateUndo lifecycle."
     },
     {
       "Route": "smart-memory-guard",
@@ -158,7 +158,7 @@
       "Workspace": "Optimize",
       "RemediationCategory": "ACTIONABLE",
       "TargetSubmodule": "Optimize workspace",
-      "PrimaryCommand": "MemoryGuardEnabled",
+      "PrimaryCommand": "ApplyMemoryGuardPolicyCommand",
       "ActionId": "memory.guard.policy.apply",
       "Provider": "LiveTelemetryViewModel \u002B MemoryGuardPolicyAction",
       "Justification": "Exposes concrete UI command(s) backed by a verified ActionEngine or LocalStateUndo lifecycle."
@@ -178,12 +178,12 @@
       "Route": "hardware-tuner",
       "RouteName": "Hardware Tuner",
       "Workspace": "Optimize",
-      "RemediationCategory": "EXTERNAL_QUALIFICATION",
-      "TargetSubmodule": "Inspect / Evidence tab (Optimize)",
-      "PrimaryCommand": "ScanCommand",
-      "ActionId": null,
-      "Provider": "SystemManagementProviders.ScanHardwareTunerAsync",
-      "Justification": "Requires elevated host/VM, real DirectX hardware, production code-signing certificate, or third-party license."
+      "RemediationCategory": "ACTIONABLE",
+      "TargetSubmodule": "Optimize workspace",
+      "PrimaryCommand": "ApplyCpuMinMaxStateCommand",
+      "ActionId": "cpu.processor.min_state.set",
+      "Provider": "SystemManagementProviders.ScanHardwareTunerAsync \u002B CpuPowerPolicyAction",
+      "Justification": "Exposes concrete UI command(s) backed by a verified ActionEngine or LocalStateUndo lifecycle."
     },
     {
       "Route": "game-boost-engine",
@@ -796,7 +796,7 @@
       "Workspace": "Creator, Recovery \u0026 Settings",
       "RemediationCategory": "ACTIONABLE",
       "TargetSubmodule": "Creator, Recovery \u0026 Settings workspace",
-      "PrimaryCommand": "Theme",
+      "PrimaryCommand": "ApplyPrimaryActionCommand",
       "ActionId": "settings.preferences.apply",
       "Provider": "ShellViewModel \u002B App.SetTheme \u002B SettingsPreferencesAction",
       "Justification": "Exposes concrete UI command(s) backed by a verified ActionEngine or LocalStateUndo lifecycle."

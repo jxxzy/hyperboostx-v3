@@ -431,6 +431,7 @@ public sealed partial class ShellViewModel:INotifyPropertyChanged
         InitializeEnhancements();
         InitializeMemoryGuard();
         InitializeStandaloneStudio();
+        InitializeRouteWorkflows();
         _selected=AllNavigation.FirstOrDefault(page=>page.FeatureId==runtime.Journal.GetSetting("last-feature"))??
                   AllNavigation.FirstOrDefault(page=>page.Name==runtime.Journal.GetSetting("last-page"))??AllNavigation[0];LoadPage();
         if(runtime.Journal.RecoveryNotice!="")Status=runtime.Journal.RecoveryNotice;
@@ -504,6 +505,7 @@ public sealed partial class ShellViewModel:INotifyPropertyChanged
         LoadUpdateCenterPage();
         LoadEnhancementsPage();
         LoadExternalToolsPage();
+        LoadRouteWorkflowState();
         WorkspaceSubRoutes.Clear();
         foreach(var subRoute in FeatureContractRegistry.RoutesInWorkspace(ActiveWorkspace))WorkspaceSubRoutes.Add(subRoute);
         if(_routeReportCache.TryGetValue(Title,out var cached)&&surface is not ("Knowledge Base" or "Repair" or "Reports"))
@@ -872,7 +874,7 @@ public sealed partial class ShellViewModel:INotifyPropertyChanged
     private async Task Execute(Func<CancellationToken,Task> task)
     {
         if(Busy)return;Busy=true;using var cts=new CancellationTokenSource(TimeSpan.FromMinutes(3));_cts=cts;
-        try{await task(cts.Token);}catch(OperationCanceledException){Status="Operasi dibatalkan pada batas aman. Periksa Restore jika perubahan sempat dimulai.";}catch(Exception e){Status=ReportExport.Redact(e.Message);Detail=Expert?ReportExport.Redact(e.ToString()):"Periksa target dan izin Windows, lalu ulangi scan. Tidak ada keberhasilan yang diasumsikan.";await RecordOperationFailure(e);}
+        try{await task(cts.Token);}catch(OperationCanceledException){Status="Operasi dibatalkan pada batas aman. Periksa Restore jika perubahan sempat dimulai.";RouteWorkflowStatus=$"Error: {Status}";}catch(Exception e){Status=ReportExport.Redact(e.Message);RouteWorkflowStatus=$"Error: {Status}";Detail=Expert?ReportExport.Redact(e.ToString()):"Periksa target dan izin Windows, lalu ulangi scan. Tidak ada keberhasilan yang diasumsikan.";await RecordOperationFailure(e);}
         finally{_cts=null;Busy=false;}
     }
     public void Stop(){_cts?.Cancel();_gameWatchCts?.Cancel();_automationEvalCts?.Cancel();}

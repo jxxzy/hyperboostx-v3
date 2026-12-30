@@ -9,12 +9,16 @@ TR = ROOT / "docs" / "registry" / "requirement-traceability.json"
 RAC = ROOT / "docs" / "registry" / "route-action-coverage.json"
 ROR = ROOT / "docs" / "registry" / "read-only-route-remediation.json"
 ARC = ROOT / "docs" / "registry" / "action-rollback-coverage.json"
+SFM = ROOT / "docs" / "registry" / "script-feature-matrix.json"
+LSC = ROOT / "docs" / "registry" / "limited-subfeature-closure.json"
 
 OUT_MATURITY = ROOT / "docs" / "FEATURE_MATURITY_MATRIX.md"
 OUT_BEHAVIOR = ROOT / "docs" / "ROUTE_BEHAVIOR_MATRIX.md"
 OUT_REMEDIATION = ROOT / "docs" / "READ_ONLY_ROUTE_REMEDIATION_MATRIX.md"
 OUT_WORKFLOW_COV = ROOT / "docs" / "WORKFLOW_ACTION_COVERAGE.md"
 OUT_AUDIT = ROOT / "docs" / "EMBEDDED_FEATURE_AUDIT.md"
+OUT_SCRIPT_MAP = ROOT / "docs" / "SCRIPT_FEATURE_MATRIX.md"
+OUT_LIMITED_CLOSURE = ROOT / "docs" / "LIMITED_SUBFEATURE_CLOSURE.md"
 
 
 def main():
@@ -159,6 +163,54 @@ def main():
                 f"| {idx} | {r['RouteName']} | {r['ActionCount']} | `{r['PrimaryCommand']}` | {aid} | `{r['RollbackClassification']}` | {r['RollbackMechanism']} |"
             )
         OUT_WORKFLOW_COV.write_text("\n".join(lines_w) + "\n", encoding="utf-8")
+
+    if SFM.is_file():
+        sfm = json.loads(SFM.read_text(encoding="utf-8-sig"))
+        ss = sfm.get("summary", {})
+        lines_s = [
+            "# HyperBoostX V3 — Script-to-Feature UI Mapping Matrix (61/61 Scripts)",
+            "",
+            "Generated directly from [`docs/registry/script-feature-matrix.json`](registry/script-feature-matrix.json) (`ScriptFeatureCatalog`).",
+            "",
+            "## Summary",
+            f"- **Total Allowlisted Scripts:** {ss.get('totalScripts', 0)}",
+            f"- **Mapped Scripts:** {ss.get('mappedScripts', 0)} (`0` unmapped)",
+            f"- **Mutating / Read-Only:** {ss.get('mutatingScripts', 0)} mutating / {ss.get('readOnlyScripts', 0)} read-only",
+            f"- **Elevated / Rollback-Supported:** {ss.get('elevatedScripts', 0)} elevated / {ss.get('rollbackSupportedScripts', 0)} rollback-supported",
+            "",
+            "| # | ActionId | Domain | File | Route | Command | UI Button | Elev | Rollback | TestId |",
+            "|---|---|---|---|---|---|---|---:|---:|---|",
+        ]
+        for idx, b in enumerate(sfm.get("scripts", []), 1):
+            lines_s.append(
+                f"| {idx} | `{b['ActionId']}` | {b['Domain']} | `{b['RelativePath']}` | {b['RouteName']} | `{b['CommandName']}` | `{b['UiButtonId']}` | {'Yes' if b['RequiresElevation'] else 'No'} | `{b.get('RollbackActionId') or '—'}` | `{b['TestId']}` |"
+            )
+        OUT_SCRIPT_MAP.write_text("\n".join(lines_s) + "\n", encoding="utf-8")
+
+    if LSC.is_file():
+        lsc = json.loads(LSC.read_text(encoding="utf-8-sig"))
+        ls = lsc.get("summary", {})
+        lines_l = [
+            "# HyperBoostX V3 — Limited Subfeature Closure Ledger (62/62 Subfeatures)",
+            "",
+            "Generated directly from [`docs/registry/limited-subfeature-closure.json`](registry/limited-subfeature-closure.json) (`FeatureContractRegistry`). Diagnostic submodules are **never** labeled Complete Features.",
+            "",
+            "## Summary",
+            f"- **Total Limited Subfeatures:** {ls.get('totalLimitedSubfeatures', 0)}",
+            f"- **With External BlockerId:** {ls.get('withBlockerId', 0)}",
+            f"- **Diagnostic Submodules Labeled Complete:** {ls.get('diagnosticSubmodulesLabeledComplete', 0)}",
+            "- **Category Breakdown:** " + ", ".join(f"`{k}`={v}" for k, v in sorted(ls.get("byCategory", {}).items())),
+            "",
+            "| # | Route | Subfeature | Category | ActionId | BlockerId | Command | Limitation |",
+            "|---|---|---|---|---|---|---|---|",
+        ]
+        for idx, e in enumerate(lsc.get("subfeatures", []), 1):
+            aid = f"`{e['ActionId']}`" if e.get("ActionId") else "`—`"
+            bid = f"`{e['BlockerId']}`" if e.get("BlockerId") else "`—`"
+            lines_l.append(
+                f"| {idx} | {e['RouteName']} | {e['SubfeatureName']} | `{e['ClosureCategory']}` | {aid} | {bid} | `{e['Command']}` | {e['Limitation']} |"
+            )
+        OUT_LIMITED_CLOSURE.write_text("\n".join(lines_l) + "\n", encoding="utf-8")
 
     print(f"Generated matrices for {len(contracts)} routes and {action_count} ActionIds.")
 

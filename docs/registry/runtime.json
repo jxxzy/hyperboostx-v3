@@ -819,6 +819,18 @@
       "RequiresElevation": false
     },
     {
+      "Id": "notifications.rule.apply",
+      "Name": "Configure persisted notification alert rule (DPAPI)",
+      "Center": "Notifications",
+      "Description": "Create or update a local threshold alert rule (CPU|RAM|GPU|Temp|Disk, 50\u201399%, 1\u201360 min cooldown) in DPAPI storage with full prior-rule rollback.",
+      "Scope": "Current user \u00B7 DPAPI Notifications",
+      "Risk": "Low \u00B7 reversible rule",
+      "Restart": "Immediate",
+      "Source": "Notifications (DPAPI DocumentStore)",
+      "Reversible": true,
+      "RequiresElevation": false
+    },
+    {
       "Id": "trust.integrity.audit_repair",
       "Name": "Verify manifests \u0026 refresh trusted SQLite backup",
       "Center": "License Center",

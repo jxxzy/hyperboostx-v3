@@ -5,10 +5,10 @@ Generated directly from [`docs/registry/feature-contracts.json`](registry/featur
 ## Summary Counts
 - **Total Routes:** 73 (61 Implemented, 12 Limited, 0 Unsupported)
 - **Total Subfeatures:** 371 (309 Implemented, 62 Limited, 0 Unsupported)
-- **Registered Reversible ActionIds:** 69 (`docs/registry/runtime.json`)
-- **Subfeature Maturity Breakdown:** `M0_RouteShell`=1, `M1_RealRead`=52, `M2_RealAnalysis`=222, `M5_ReversibleAction`=9, `M6_CompleteWorkflow`=87
-- **Subfeature Honest Status Breakdown:** `COMPLETE_WORKFLOW`=32, `EXTERNAL_QUALIFICATION_REQUIRED`=17, `IMPORTED_EVIDENCE_ONLY`=4, `NOT_IMPLEMENTED`=1, `OFFICIAL_HANDOFF_ONLY`=6, `REAL_ANALYSIS`=222, `REAL_READ_ONLY`=34, `REVERSIBLE_WORKFLOW`=55
-- **Route Maturity Breakdown:** `M1_RealRead`=5, `M2_RealAnalysis`=28, `M5_ReversibleAction`=7, `M6_CompleteWorkflow`=33
+- **Registered Reversible ActionIds:** 70 (`docs/registry/runtime.json`)
+- **Subfeature Maturity Breakdown:** `M0_RouteShell`=1, `M1_RealRead`=48, `M2_RealAnalysis`=222, `M5_ReversibleAction`=13, `M6_CompleteWorkflow`=87
+- **Subfeature Honest Status Breakdown:** `COMPLETE_WORKFLOW`=32, `EXTERNAL_QUALIFICATION_REQUIRED`=21, `IMPORTED_EVIDENCE_ONLY`=4, `NOT_IMPLEMENTED`=1, `OFFICIAL_HANDOFF_ONLY`=5, `REAL_ANALYSIS`=222, `REAL_READ_ONLY`=31, `REVERSIBLE_WORKFLOW`=55
+- **Route Maturity Breakdown:** `M1_RealRead`=3, `M2_RealAnalysis`=28, `M5_ReversibleAction`=9, `M6_CompleteWorkflow`=33
 
 ## Per-Route Maturity Table (All 73 Routes)
 
@@ -24,12 +24,12 @@ Generated directly from [`docs/registry/feature-contracts.json`](registry/featur
 | 8 | `ui.ai-intelligence.gpu-ai-assistant` | GPU AI Assistant | `Implemented` | `M2_RealAnalysis` | 4 | 3 test(s) |
 | 9 | `ui.optimization.performance-profiles` | Performance Profiles | `Implemented` | `M6_CompleteWorkflow` | 10 | 2 test(s) |
 | 10 | `ui.optimization.safe-tweak-library` | Safe Tweak Library | `Implemented` | `M6_CompleteWorkflow` | 9 | 8 test(s) |
-| 11 | `ui.optimization.advanced-tweaks` | Advanced Tweaks | `Limited` | `M5_ReversibleAction` | 4 | 2 test(s) |
+| 11 | `ui.optimization.advanced-tweaks` | Advanced Tweaks | `Limited` | `M5_ReversibleAction` | 4 | 3 test(s) |
 | 12 | `ui.optimization.cpu-optimization` | CPU Optimization | `Implemented` | `M6_CompleteWorkflow` | 5 | 5 test(s) |
-| 13 | `ui.optimization.cpu-turbo-diagnostics` | CPU Turbo Diagnostics | `Limited` | `M1_RealRead` | 4 | 2 test(s) |
+| 13 | `ui.optimization.cpu-turbo-diagnostics` | CPU Turbo Diagnostics | `Limited` | `M5_ReversibleAction` | 4 | 3 test(s) |
 | 14 | `ui.optimization.smart-memory-guard` | Smart Memory Guard | `Implemented` | `M6_CompleteWorkflow` | 5 | 5 test(s) |
 | 15 | `ui.optimization.power-optimization` | Power Optimization | `Implemented` | `M6_CompleteWorkflow` | 5 | 3 test(s) |
-| 16 | `ui.optimization.hardware-tuner` | Hardware Tuner | `Limited` | `M1_RealRead` | 4 | 1 test(s) |
+| 16 | `ui.optimization.hardware-tuner` | Hardware Tuner | `Limited` | `M5_ReversibleAction` | 4 | 3 test(s) |
 | 17 | `ui.gaming.game-boost-engine` | Game Boost Engine | `Implemented` | `M6_CompleteWorkflow` | 6 | 4 test(s) |
 | 18 | `ui.gaming.game-library` | Game Library | `Implemented` | `M6_CompleteWorkflow` | 7 | 3 test(s) |
 | 19 | `ui.gaming.per-game-profiles` | Per-Game Profiles | `Implemented` | `M6_CompleteWorkflow` | 6 | 3 test(s) |

@@ -13,19 +13,19 @@
     "unsupportedSubfeatures": 0,
     "maturityCounts": {
       "M0_RouteShell": 1,
-      "M1_RealRead": 52,
+      "M1_RealRead": 48,
       "M2_RealAnalysis": 222,
-      "M5_ReversibleAction": 9,
+      "M5_ReversibleAction": 13,
       "M6_CompleteWorkflow": 87
     },
     "honestStatusCounts": {
       "COMPLETE_WORKFLOW": 32,
-      "EXTERNAL_QUALIFICATION_REQUIRED": 17,
+      "EXTERNAL_QUALIFICATION_REQUIRED": 21,
       "IMPORTED_EVIDENCE_ONLY": 4,
       "NOT_IMPLEMENTED": 1,
-      "OFFICIAL_HANDOFF_ONLY": 6,
+      "OFFICIAL_HANDOFF_ONLY": 5,
       "REAL_ANALYSIS": 222,
-      "REAL_READ_ONLY": 34,
+      "REAL_READ_ONLY": 31,
       "REVERSIBLE_WORKFLOW": 55
     },
     "routesWithHiddenLimitedSubfeatures": [
@@ -704,16 +704,16 @@
         {
           "Id": "ui.command-center.activity-notifications.alerts-002",
           "Name": "Alerts",
-          "Provider": "Notifications \u002B NotificationMarkReadAction",
-          "Command": "MarkNotificationReadCommand / MarkNotificationUnreadCommand / MarkAllNotificationsReadCommand / ClearNotificationFiltersCommand",
+          "Provider": "Notifications \u002B NotificationRuleApplyAction \u002B NotificationMarkReadAction",
+          "Command": "AddNotificationRuleCommand / SnoozeSelectedNotificationCommand / MarkNotificationReadCommand / MarkNotificationUnreadCommand / MarkAllNotificationsReadCommand / ClearNotificationFiltersCommand",
           "ReadOnly": false,
-          "ActionId": "notifications.state.mark_read",
+          "ActionId": "notifications.rule.apply",
           "RequiredPermission": "Current user (explicit preview \u0026 approval)",
           "SupportedWindows": "Windows 10/11 x64; provider availability observed at runtime",
-          "Verification": "Persisted severity, unread filter, search, detail view, deduplication, and reversible ActionEngine mark-read/unread workflow.",
+          "Verification": "Persisted severity, unread filter, snooze, search, detail view, threshold alert rules (DPAPI), deduplication, and reversible ActionEngine mark-read/unread workflow.",
           "Recovery": "Encrypted local DPAPI DocumentStore / SQLite state; reversible without mutating Windows.",
           "Evidence": {
-            "VerificationMethod": "Persisted severity, unread filter, search, detail view, deduplication, and reversible ActionEngine mark-read/unread workflow.",
+            "VerificationMethod": "Persisted severity, unread filter, snooze, search, detail view, threshold alert rules (DPAPI), deduplication, and reversible ActionEngine mark-read/unread workflow.",
             "TestIds": [
               "LimitedRoutesMaturationTests.ActivityNotificationsSupportsFilterMarkReadDetailClearAndRedactedExport",
               "WorkflowMaturationTests.NewReversibleWorkflowActionsExecutePreviewApplyVerifyAndRollback"
@@ -722,7 +722,7 @@
             "VerifiedAt": null
           },
           "Status": "Limited",
-          "Handler": "NotificationMarkReadAction / Notifications.RecordDedupedLocal",
+          "Handler": "NotificationRuleApplyAction / NotificationMarkReadAction / Notifications.RecordDedupedLocal",
           "Limitation": "Route remains Limited pending broader notice sources and full UI qualification.",
           "Capability": "EmbeddedWithRollback",
           "Maturity": "M5_ReversibleAction",
@@ -1796,28 +1796,29 @@
         {
           "Id": "ui.optimization.advanced-tweaks.backups-004",
           "Name": "Backups",
-          "Provider": "Journal \u002B ConfigurationSnapshots",
-          "Command": "CreateSnapshotCommand / BackupCommand",
-          "ReadOnly": true,
-          "ActionId": null,
-          "RequiredPermission": "Standard user (read-only)",
+          "Provider": "Journal \u002B ConfigurationSnapshots \u002B ApplicationSnapshotCreateAction",
+          "Command": "CreateDashboardSnapshotCommand / CreateSnapshotCommand / BackupCommand",
+          "ReadOnly": false,
+          "ActionId": "application.snapshot.create",
+          "RequiredPermission": "Current user (explicit preview \u0026 approval)",
           "SupportedWindows": "Windows 10/11 x64; provider availability observed at runtime",
-          "Verification": "DPAPI backup before every apply plus SQLite database backup.",
+          "Verification": "DPAPI backup before every apply plus reversible baseline snapshot and SQLite database backup.",
           "Recovery": "Encrypted local DPAPI DocumentStore / SQLite state; reversible without mutating Windows.",
           "Evidence": {
-            "VerificationMethod": "DPAPI backup before every apply plus SQLite database backup.",
+            "VerificationMethod": "DPAPI backup before every apply plus reversible baseline snapshot and SQLite database backup.",
             "TestIds": [
-              "MasterFeatureAcceptanceTests.AdvancedTweaksAndHardwareTunerUseDedicatedCapabilityReports"
+              "MasterFeatureAcceptanceTests.AdvancedTweaksAndHardwareTunerUseDedicatedCapabilityReports",
+              "WorkflowMaturationTests.NewReversibleWorkflowActionsExecutePreviewApplyVerifyAndRollback"
             ],
             "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
             "VerifiedAt": null
           },
           "Status": "Limited",
-          "Handler": "Journal.Backup / ConfigurationSnapshots",
+          "Handler": "ApplicationSnapshotCreateAction / Journal.Backup / ConfigurationSnapshots",
           "Limitation": "Elevated system-wide backup/restore requires isolated VM verification.",
-          "Capability": "EmbeddedNativeReady",
-          "Maturity": "M1_RealRead",
-          "HonestStatus": "REAL_READ_ONLY"
+          "Capability": "EmbeddedWithRollback",
+          "Maturity": "M5_ReversibleAction",
+          "HonestStatus": "EXTERNAL_QUALIFICATION_REQUIRED"
         }
       ],
       "Limitation": "Exposes only registered user-scope reversible preferences. Elevated kernel, driver, and service tweaks remain intentionally excluded without isolated VM verification.",
@@ -2020,28 +2021,29 @@
         {
           "Id": "ui.optimization.cpu-turbo-diagnostics.power-policy-002",
           "Name": "Power policy",
-          "Provider": "PowerPolicyDiagnostics (PowrProf \u002B PERFEPP)",
-          "Command": "ScanCommand",
-          "ReadOnly": true,
-          "ActionId": null,
-          "RequiredPermission": "Standard user (read-only)",
+          "Provider": "PowerPolicyDiagnostics \u002B CpuPowerPolicyAction (PowrProf \u002B PERFEPP)",
+          "Command": "ApplyCpuBoostModeCommand / ApplyCpuMinMaxStateCommand / RestoreCpuPolicyScriptCommand / ScanCommand",
+          "ReadOnly": false,
+          "ActionId": "cpu.processor.boost_mode.set",
+          "RequiredPermission": "Current user (explicit preview \u0026 approval)",
           "SupportedWindows": "Windows 10/11 x64; provider availability observed at runtime",
-          "Verification": "Reads AC/DC processor min/max state, boost mode, and PERFEPP values.",
-          "Recovery": "Read-only; no Windows mutation performed; unavailable providers reported explicitly.",
+          "Verification": "Reads AC/DC processor min/max state, boost mode, and PERFEPP values and executes reversible PowrProf boost-mode \u0026 min/max state policy tuning.",
+          "Recovery": "ActionEngine DPAPI backup, read-back verification, and conflict-aware rollback.",
           "Evidence": {
-            "VerificationMethod": "Reads AC/DC processor min/max state, boost mode, and PERFEPP values.",
+            "VerificationMethod": "Reads AC/DC processor min/max state, boost mode, and PERFEPP values and executes reversible PowrProf boost-mode \u0026 min/max state policy tuning.",
             "TestIds": [
-              "MaturationWaveTests.PowerPolicyDiagnosticsReadsEppAndPowerSourceFacts"
+              "MaturationWaveTests.PowerPolicyDiagnosticsReadsEppAndPowerSourceFacts",
+              "WorkflowMaturationTests.CpuPowerPolicyActionValidatesSafeBoundsAndReadsActiveWindowsScheme"
             ],
             "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
             "VerifiedAt": null
           },
           "Status": "Limited",
-          "Handler": "PowerPolicyDiagnostics.ReadPowerPolicyAndSource",
-          "Limitation": "Read-only policy inspection; no unsafe MSR or BIOS power-limit override.",
-          "Capability": "EmbeddedReadOnly",
-          "Maturity": "M1_RealRead",
-          "HonestStatus": "REAL_READ_ONLY"
+          "Handler": "CpuPowerPolicyAction / PowerPolicyDiagnostics.ReadPowerPolicyAndSource",
+          "Limitation": "Safe PowrProf policy only; no unsafe MSR or BIOS power-limit override.",
+          "Capability": "EmbeddedWithRollback",
+          "Maturity": "M5_ReversibleAction",
+          "HonestStatus": "EXTERNAL_QUALIFICATION_REQUIRED"
         },
         {
           "Id": "ui.optimization.cpu-turbo-diagnostics.thermal-limits-003",
@@ -2103,7 +2105,7 @@
         "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
         "VerifiedAt": null
       },
-      "Maturity": "M1_RealRead",
+      "Maturity": "M5_ReversibleAction",
       "HonestStatus": "EXTERNAL_QUALIFICATION_REQUIRED",
       "HasLimitedSubfeatures": true
     },
@@ -2117,7 +2119,7 @@
           "Id": "ui.optimization.smart-memory-guard.thresholds-001",
           "Name": "Thresholds",
           "Provider": "LiveTelemetryViewModel \u002B MemoryGuardPolicyAction",
-          "Command": "MemoryGuardEnabled / MemoryGuardThreshold / MemoryGuardCooldownMinutes / ResetMemoryGuardPolicyCommand",
+          "Command": "ApplyMemoryGuardPolicyCommand / MemoryGuardEnabled / MemoryGuardThreshold / MemoryGuardCooldownMinutes / ResetMemoryGuardPolicyCommand",
           "ReadOnly": false,
           "ActionId": "memory.guard.policy.apply",
           "RequiredPermission": "Current user (explicit preview \u0026 approval)",
@@ -2423,54 +2425,56 @@
         {
           "Id": "ui.optimization.hardware-tuner.cpu-policy-001",
           "Name": "CPU policy",
-          "Provider": "SystemManagementProviders.ScanHardwareTunerAsync",
-          "Command": "ScanCommand",
-          "ReadOnly": true,
-          "ActionId": null,
-          "RequiredPermission": "Standard user (read-only)",
+          "Provider": "SystemManagementProviders.ScanHardwareTunerAsync \u002B CpuPowerPolicyAction",
+          "Command": "ApplyCpuMinMaxStateCommand / ApplyCpuBoostModeCommand / ScanCommand",
+          "ReadOnly": false,
+          "ActionId": "cpu.processor.min_state.set",
+          "RequiredPermission": "Current user (explicit preview \u0026 approval)",
           "SupportedWindows": "Windows 10/11 x64; provider availability observed at runtime",
-          "Verification": "Read-only CPU topology, power scheme, and EPP capability map.",
-          "Recovery": "Read-only; no Windows mutation performed; unavailable providers reported explicitly.",
+          "Verification": "Read-only CPU topology, power scheme, and EPP capability map plus reversible PowrProf minimum/maximum processor state tuning.",
+          "Recovery": "ActionEngine DPAPI backup, read-back verification, and conflict-aware rollback.",
           "Evidence": {
-            "VerificationMethod": "Read-only CPU topology, power scheme, and EPP capability map.",
+            "VerificationMethod": "Read-only CPU topology, power scheme, and EPP capability map plus reversible PowrProf minimum/maximum processor state tuning.",
             "TestIds": [
-              "MasterFeatureAcceptanceTests.AdvancedTweaksAndHardwareTunerUseDedicatedCapabilityReports"
+              "MasterFeatureAcceptanceTests.AdvancedTweaksAndHardwareTunerUseDedicatedCapabilityReports",
+              "WorkflowMaturationTests.CpuPowerPolicyActionValidatesSafeBoundsAndReadsActiveWindowsScheme"
             ],
             "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
             "VerifiedAt": null
           },
           "Status": "Limited",
-          "Handler": "SystemManagementProviders.ScanHardwareTunerAsync",
+          "Handler": "CpuPowerPolicyAction / SystemManagementProviders.ScanHardwareTunerAsync",
           "Limitation": "No BIOS, voltage, multiplier, or automated overclocking controls are exposed.",
-          "Capability": "EmbeddedReadOnly",
-          "Maturity": "M1_RealRead",
-          "HonestStatus": "REAL_READ_ONLY"
+          "Capability": "EmbeddedWithRollback",
+          "Maturity": "M5_ReversibleAction",
+          "HonestStatus": "EXTERNAL_QUALIFICATION_REQUIRED"
         },
         {
           "Id": "ui.optimization.hardware-tuner.gpu-preference-002",
           "Name": "GPU preference",
-          "Provider": "SystemManagementProviders.ScanHardwareTunerAsync \u002B Handoffs",
-          "Command": "ScanCommand / OpenToolCommand",
-          "ReadOnly": true,
-          "ActionId": null,
-          "RequiredPermission": "Standard user (read-only)",
+          "Provider": "SystemManagementProviders.ScanHardwareTunerAsync \u002B UserGpuPreferenceAction \u002B Handoffs",
+          "Command": "ApplyPrimaryActionCommand / ScanCommand / OpenToolCommand",
+          "ReadOnly": false,
+          "ActionId": "graphics.gpu_preference.set",
+          "RequiredPermission": "Current user (explicit preview \u0026 approval)",
           "SupportedWindows": "Windows 10/11 x64; provider availability observed at runtime",
-          "Verification": "Explicitly reports Unavailable for generic GPU preference mutation and points to Windows Graphics settings.",
-          "Recovery": "Read-only; no Windows mutation performed; unavailable providers reported explicitly.",
+          "Verification": "Applies reversible Windows DirectX per-app GPU preference (HighPerformance/PowerSaving/SystemDefault) alongside Windows Graphics settings handoff.",
+          "Recovery": "ActionEngine DPAPI backup, read-back verification, and conflict-aware rollback.",
           "Evidence": {
-            "VerificationMethod": "Explicitly reports Unavailable for generic GPU preference mutation and points to Windows Graphics settings.",
+            "VerificationMethod": "Applies reversible Windows DirectX per-app GPU preference (HighPerformance/PowerSaving/SystemDefault) alongside Windows Graphics settings handoff.",
             "TestIds": [
-              "MasterFeatureAcceptanceTests.AdvancedTweaksAndHardwareTunerUseDedicatedCapabilityReports"
+              "MasterFeatureAcceptanceTests.AdvancedTweaksAndHardwareTunerUseDedicatedCapabilityReports",
+              "WorkflowMaturationTests.UserGpuPreferenceActionValidatesAppliesVerifiesAndRollsBack"
             ],
             "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
             "VerifiedAt": null
           },
           "Status": "Limited",
-          "Handler": "SystemManagementProviders.ScanHardwareTunerAsync",
-          "Limitation": "Per-app GPU preference mutation has no validated generic API in this build.",
-          "Capability": "HandoffOnly",
-          "Maturity": "M1_RealRead",
-          "HonestStatus": "OFFICIAL_HANDOFF_ONLY"
+          "Handler": "UserGpuPreferenceAction / SystemManagementProviders.ScanHardwareTunerAsync",
+          "Limitation": "Per-app HKCU preference only; generic hardware OC/voltage APIs are intentionally excluded.",
+          "Capability": "EmbeddedWithRollback",
+          "Maturity": "M5_ReversibleAction",
+          "HonestStatus": "EXTERNAL_QUALIFICATION_REQUIRED"
         },
         {
           "Id": "ui.optimization.hardware-tuner.device-power-003",
@@ -2532,7 +2536,7 @@
         "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
         "VerifiedAt": null
       },
-      "Maturity": "M1_RealRead",
+      "Maturity": "M5_ReversibleAction",
       "HonestStatus": "EXTERNAL_QUALIFICATION_REQUIRED",
       "HasLimitedSubfeatures": true
     },
@@ -5980,7 +5984,7 @@
           "Command": "RestoreSelectedTaskXmlCommand / RollbackCommand / PreviewEnableTaskCommand",
           "ReadOnly": false,
           "ActionId": "windows.task.restore_xml",
-          "RequiredPermission": "Current user (explicit preview \u0026 approval)",
+          "RequiredPermission": "Administrator (UAC via PrivilegedWorkerClient)",
           "SupportedWindows": "Windows 10/11 x64; provider availability observed at runtime",
           "Verification": "Reversible Task Scheduler 2.0 XML restore with SHA-256 backup and prior enabled-state rollback.",
           "Recovery": "Elevated worker preview, DPAPI backup, read-back verification, and rollback (VM qualification pending).",
@@ -6584,7 +6588,7 @@
             "VerificationMethod": "Queries NTFS/ReFS TRIM status and provides reversible Windows Storage Sense temporary-file policy toggle with backup \u0026 rollback.",
             "TestIds": [
               "IntegrationProviderTests.DriveDiagnosticsReturnsMediaVolumeScheduleAndTrimEvidenceWithoutMutation",
-              "WorkflowMaturationTests.RuntimeRegistersAll69TypedActionsWhileKeepingWorkerElevatedOnly"
+              "WorkflowMaturationTests.RuntimeRegistersAll70TypedActionsWhileKeepingWorkerElevatedOnly"
             ],
             "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
             "VerifiedAt": null
@@ -6603,7 +6607,7 @@
         "TestIds": [
           "IntegrationProviderTests.DriveDiagnosticsReturnsMediaVolumeScheduleAndTrimEvidenceWithoutMutation",
           "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations",
-          "WorkflowMaturationTests.RuntimeRegistersAll69TypedActionsWhileKeepingWorkerElevatedOnly"
+          "WorkflowMaturationTests.RuntimeRegistersAll70TypedActionsWhileKeepingWorkerElevatedOnly"
         ],
         "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
         "VerifiedAt": null
@@ -8375,10 +8379,10 @@
           "ActionId": "trust.integrity.audit_repair",
           "RequiredPermission": "Current user (explicit preview \u0026 approval)",
           "SupportedWindows": "Windows 10/11 x64; provider availability observed at runtime",
-          "Verification": "Audits 69 registered ActionIds, 0 arbitrary shell/registry endpoints, script backend SHA-256 manifest, and runs reversible SQLite backup/integrity repair.",
+          "Verification": "Audits 70 registered ActionIds, 0 arbitrary shell/registry endpoints, script backend SHA-256 manifest, and runs reversible SQLite backup/integrity repair.",
           "Recovery": "Encrypted local DPAPI DocumentStore / SQLite state; reversible without mutating Windows.",
           "Evidence": {
-            "VerificationMethod": "Audits 69 registered ActionIds, 0 arbitrary shell/registry endpoints, script backend SHA-256 manifest, and runs reversible SQLite backup/integrity repair.",
+            "VerificationMethod": "Audits 70 registered ActionIds, 0 arbitrary shell/registry endpoints, script backend SHA-256 manifest, and runs reversible SQLite backup/integrity repair.",
             "TestIds": [
               "MaturationWaveTests.TrustAuditReports37ActionIdsAnd21ExternalToolsAndSqliteIntegrity",
               "WorkflowMaturationTests.NewReversibleWorkflowActionsExecutePreviewApplyVerifyAndRollback"
@@ -10300,7 +10304,7 @@
           "HonestStatus": "REVERSIBLE_WORKFLOW"
         }
       ],
-      "Limitation": "Reports actual runtime, 73-route bindings, 69-action registry, database, configuration, recovery, telemetry, and packaged worker health checks.",
+      "Limitation": "Reports actual runtime, 73-route bindings, 70-action registry, database, configuration, recovery, telemetry, and packaged worker health checks.",
       "Evidence": {
         "VerificationMethod": "Verified via concrete provider/behavioral tests and route subfeature contracts.",
         "TestIds": [
@@ -10977,7 +10981,7 @@
           "Id": "ui.tools-settings.settings.theme-001",
           "Name": "Theme",
           "Provider": "ShellViewModel \u002B App.SetTheme \u002B SettingsPreferencesAction",
-          "Command": "Theme / UndoLastSettingsChangeCommand / ExportSettingsCommand / ImportSettingsCommand",
+          "Command": "ApplyPrimaryActionCommand / Theme / UndoLastSettingsChangeCommand / ExportSettingsCommand / ImportSettingsCommand",
           "ReadOnly": false,
           "ActionId": "settings.preferences.apply",
           "RequiredPermission": "Current user (explicit preview \u0026 approval)",

@@ -55,13 +55,16 @@ try
             hbx updates                        Native WUA + QFE + WSUS + pending-restart diagnostics
             hbx repair                         Native CBS.log correlation + 48h System Event Log diagnostics
             hbx vendors                        Native 8-vendor hardware suite inventory (cooling protected)
-            hbx trust-audit                    Native Authenticode, SBOM, SQLite integrity, 69 actions & 21 tools audit
+            hbx trust-audit                    Native Authenticode, SBOM, SQLite integrity, 70 actions & 21 tools audit
             hbx verify-signed [dir] [--require-signed] Verify Authenticode signatures on HyperBoostX binaries (exit 2 if unsigned with --require-signed)
+            hbx script list                    List all 61 allowlisted PowerShell 5.1 backend scripts
+            hbx script verify                  Verify script backend SHA-256 manifest & reparse-point integrity
+            hbx script run <id> [--target <t>] [--consent] [--param k=v] Run allowlisted script with typed parameters
             hbx benchmark cpu                  Three-second SHA-256 throughput test
             hbx benchmark memory               Two-second 32 MiB sequential memory copy test
             hbx benchmark stability            Bounded 16 MiB RAM pattern + SHA-256 compute consistency check
             hbx benchmark storage --yes        64 MiB scratch-file write/read test
-            hbx actions                        Registered 69 typed ActionIds
+            hbx actions                        Registered 70 typed ActionIds
             hbx registry                       Runtime feature and handoff inventory
             hbx reports                        Saved local reports (may contain private data)
             hbx games                          Local registered games
@@ -216,6 +219,33 @@ try
             Console.WriteLine(Json.Write(new{Target=targetDir,RequireSigned=requireSigned,AllSigned=allTrusted,CheckedCount=rows.Count,Binaries=rows}));
             if(requireSigned&&!allTrusted)return 2;
             break;
+        case "script" when arguments.Count>=2&&arguments[1]=="list":
+            Console.WriteLine(Json.Write(ScriptAllowlistCatalog.All));break;
+        case "script" when arguments.Count>=2&&arguments[1]=="verify":
+            var scriptValid=runtime.Scripts.ValidateManifestIntegrity(out var scriptIssues);
+            Console.WriteLine(Json.Write(new{Valid=scriptValid,ScriptsRoot=runtime.Scripts.ScriptsRoot,ManifestPath=runtime.Scripts.ManifestPath,Count=ScriptAllowlistCatalog.All.Count,Issues=scriptIssues}));
+            return scriptValid?0:2;
+        case "script" when arguments.Count>=3&&arguments[1]=="run":
+            var sAction=arguments[2];
+            string sTarget="";
+            var sConsent=false;
+            var sParams=new Dictionary<string,string>(StringComparer.Ordinal);
+            for(var i=3;i<arguments.Count;i++)
+            {
+                if(arguments[i]=="--consent")sConsent=true;
+                else if(arguments[i]=="--target"&&i+1<arguments.Count)sTarget=arguments[++i];
+                else if(arguments[i]=="--param"&&i+1<arguments.Count)
+                {
+                    var kv=arguments[++i];
+                    var eq=kv.IndexOf('=');
+                    if(eq<=0)throw new ArgumentException($"Invalid --param '{kv}'. Expected key=value.");
+                    sParams[kv[..eq]]=kv[(eq+1)..];
+                }
+                else throw new ArgumentException($"Unsupported script run argument: {arguments[i]}");
+            }
+            var sRes=await runtime.Scripts.ExecuteAsync(new ScriptExecutionRequest(sAction,sTarget,sParams,sConsent),cts.Token);
+            Console.WriteLine(Json.Write(sRes));
+            return sRes.Success?0:Math.Max(1,(int)sRes.ExitCode);
         case "actions":Console.WriteLine(Json.Write(runtime.Engine.Actions));break;
         case "registry":Console.WriteLine(Json.Write(new{SchemaVersion=1,ActionRegistryVersion=1,Actions=runtime.Engine.Actions,DiagnosticCenters=Diagnostics.Centers,Handoffs=Diagnostics.Centers.Append("Repair").Select(c=>new{Center=c,Tools=Handoffs.For(c)}),ExternalTools=ExternalToolRegistry.IntegrationContracts()}));break;
         case "history":Console.WriteLine(Json.Write(runtime.Journal.History()));break;

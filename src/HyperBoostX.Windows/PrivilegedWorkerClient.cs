@@ -176,13 +176,22 @@ public sealed class PrivilegedWorkerClient : IAsyncDisposable
                 new SecurityIdentifier(WellKnownSidType.AuthenticatedUserSid, null),
                 new SecurityIdentifier(WellKnownSidType.WorldSid, null)
             };
-            const FileSystemRights writeMask = FileSystemRights.Write | FileSystemRights.WriteData | FileSystemRights.AppendData | FileSystemRights.Modify | FileSystemRights.FullControl | FileSystemRights.ChangePermissions | FileSystemRights.TakeOwnership;
+            const FileSystemRights writeMask =
+                FileSystemRights.WriteData |
+                FileSystemRights.AppendData |
+                FileSystemRights.WriteExtendedAttributes |
+                FileSystemRights.DeleteSubdirectoriesAndFiles |
+                FileSystemRights.WriteAttributes |
+                FileSystemRights.Delete |
+                FileSystemRights.ChangePermissions |
+                FileSystemRights.TakeOwnership;
+            const uint genericWriteOrAll = 0x10000000u | 0x40000000u;
             foreach (FileSystemAccessRule rule in acl.GetAccessRules(true, true, typeof(SecurityIdentifier)))
             {
                 if (rule.AccessControlType != AccessControlType.Allow) continue;
                 if (rule.IdentityReference is SecurityIdentifier sid && lowPrivSids.Any(lp => lp.Equals(sid)))
                 {
-                    if ((rule.FileSystemRights & writeMask) != 0)
+                    if ((rule.FileSystemRights & writeMask) != 0 || (((uint)rule.FileSystemRights) & genericWriteOrAll) != 0)
                         return false;
                 }
             }

@@ -6,14 +6,58 @@ namespace HyperBoostX.Core;
 
 public sealed record IntegrationSecrets(string NvidiaApiKey="",string DiscordWebhook="");
 public sealed record NotificationRateLimit(DateTimeOffset LastAttempt);
-public sealed record NotificationEvent(DateTimeOffset CreatedAt,string Category,string Code,string Delivery,string Id="",bool IsRead=false,string EventKey="",string Severity="Info",string Detail="");
+public sealed record NotificationEvent(DateTimeOffset CreatedAt,string Category,string Code,string Delivery,string Id="",bool IsRead=false,string EventKey="",string Severity="Info",string Detail="",DateTimeOffset? SnoozedUntilUtc=null);
+public sealed record NotificationRule(string Metric,int ThresholdPercent,int CooldownMinutes,bool Enabled,DateTimeOffset UpdatedUtc);
 public sealed class Notifications(DocumentStore store,HttpClient http)
 {
     private static readonly TimeSpan MinimumAttemptInterval=TimeSpan.FromMinutes(1);
     public static readonly IReadOnlyList<string> Severities=["All","Info","Warning","Error","Critical"];
+    public static readonly IReadOnlyList<string> ValidRuleMetrics=["CPU","RAM","GPU","Temp","Disk"];
     private readonly SemaphoreSlim _gate=new(1,1);
     public bool Enabled=>store.Read("notification-settings",false);
     public void SetEnabled(bool value)=>store.Update("notification-settings",false,_=>value);
+    public IReadOnlyList<NotificationRule> Rules=>store.Read("notification-rules",new List<NotificationRule>()).OrderBy(r=>r.Metric,StringComparer.OrdinalIgnoreCase).ToArray();
+    public NotificationRule UpsertRule(string metric,int thresholdPercent,int cooldownMinutes,bool enabled)
+    {
+        var canon=ValidRuleMetrics.FirstOrDefault(m=>string.Equals(m,metric?.Trim(),StringComparison.OrdinalIgnoreCase))
+            ??throw new HbxException($"HBX-NOTIFY-RULE-0001: Metric must be one of: {string.Join(", ",ValidRuleMetrics)}.");
+        if(thresholdPercent is <50 or >99)throw new HbxException("HBX-NOTIFY-RULE-0002: Threshold must be between 50 and 99.");
+        if(cooldownMinutes is <1 or >60)throw new HbxException("HBX-NOTIFY-RULE-0003: Cooldown must be between 1 and 60 minutes.");
+        var rule=new NotificationRule(canon,thresholdPercent,cooldownMinutes,enabled,DateTimeOffset.UtcNow);
+        store.Update("notification-rules",new List<NotificationRule>(),items=>
+        {
+            var idx=items.FindIndex(r=>string.Equals(r.Metric,canon,StringComparison.OrdinalIgnoreCase));
+            if(idx>=0)items[idx]=rule;else items.Add(rule);
+            return items;
+        });
+        return rule;
+    }
+    public bool RemoveRule(string metric)
+    {
+        var removed=false;
+        store.Update("notification-rules",new List<NotificationRule>(),items=>
+        {
+            var idx=items.FindIndex(r=>string.Equals(r.Metric,metric?.Trim(),StringComparison.OrdinalIgnoreCase));
+            if(idx<0)return items;
+            items.RemoveAt(idx);removed=true;return items;
+        });
+        return removed;
+    }
+    public bool SnoozeNotification(string id,int minutes)
+    {
+        if(!Guid.TryParseExact(id,"N",out _))throw new HbxException("HBX-NOTIFY-0002: Invalid notification ID.");
+        var bounded=Math.Clamp(minutes,1,1440);
+        var changed=false;
+        var until=DateTimeOffset.UtcNow.AddMinutes(bounded);
+        store.Update("notifications",new List<NotificationEvent>(),items=>
+        {
+            var idx=items.FindIndex(item=>item.Id==id);
+            if(idx<0)return items;
+            items[idx]=items[idx] with{IsRead=true,SnoozedUntilUtc=until};
+            changed=true;return items;
+        });
+        return changed;
+    }
     public IReadOnlyList<NotificationEvent> History
     {
         get

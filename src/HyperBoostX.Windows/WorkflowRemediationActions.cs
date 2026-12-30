@@ -571,3 +571,69 @@ public sealed class TrustIntegrityAuditRepairAction(Journal journal, SecureScrip
         return Task.CompletedTask;
     }
 }
+
+/// <summary>
+/// 9. Reversible Notification Alert Rule persistence action in DPAPI Notifications store.
+/// </summary>
+public sealed class NotificationRuleApplyAction(Notifications notifications) : ISystemAction
+{
+    public ActionInfo Info { get; } = new(
+        "notifications.rule.apply",
+        "Configure persisted notification alert rule (DPAPI)",
+        "Notifications",
+        "Create or update a local threshold alert rule (CPU|RAM|GPU|Temp|Disk, 50–99%, 1–60 min cooldown) in DPAPI storage with full prior-rule rollback.",
+        "Current user · DPAPI Notifications",
+        "Low · reversible rule",
+        "Immediate",
+        "Notifications (DPAPI DocumentStore)",
+        Reversible: true,
+        RequiresElevation: false);
+
+    private static (string Metric, int Threshold, int Cooldown, bool Enabled) Parse(string target)
+    {
+        var p = (target ?? "").Split('|', StringSplitOptions.TrimEntries);
+        if (p.Length != 4)
+            throw new HbxException("HBX-NRULE-0001: Target must be '<CPU|RAM|GPU|Temp|Disk>|<50..99>|<1..60>|<True|False>'.");
+        var metric = Notifications.ValidRuleMetrics.FirstOrDefault(m => string.Equals(m, p[0], StringComparison.OrdinalIgnoreCase))
+            ?? throw new HbxException("HBX-NRULE-0002: Metric must be CPU, RAM, GPU, Temp, or Disk.");
+        if (!int.TryParse(p[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out var th) || th is < 50 or > 99)
+            throw new HbxException("HBX-NRULE-0003: Threshold must be between 50 and 99.");
+        if (!int.TryParse(p[2], NumberStyles.Integer, CultureInfo.InvariantCulture, out var cd) || cd is < 1 or > 60)
+            throw new HbxException("HBX-NRULE-0004: Cooldown must be between 1 and 60 minutes.");
+        if (!bool.TryParse(p[3], out var en))
+            throw new HbxException("HBX-NRULE-0005: Enabled must be True or False.");
+        return (metric, th, cd, en);
+    }
+
+    public void Validate(string target) => _ = Parse(target);
+
+    public Task<State> ReadAsync(string target, CancellationToken token)
+    {
+        var (metric, _, _, _) = Parse(target);
+        token.ThrowIfCancellationRequested();
+        var existing = notifications.Rules.FirstOrDefault(r => string.Equals(r.Metric, metric, StringComparison.OrdinalIgnoreCase));
+        return Task.FromResult(existing is null
+            ? new State(false, "NotificationRule", "")
+            : new State(true, "NotificationRule", $"{existing.Metric}|{existing.ThresholdPercent}|{existing.CooldownMinutes}|{existing.Enabled}"));
+    }
+
+    public State Desired(string target, State before)
+    {
+        var (metric, th, cd, en) = Parse(target);
+        return new State(true, "NotificationRule", $"{metric}|{th}|{cd}|{en}");
+    }
+
+    public Task WriteAsync(string target, State state, CancellationToken token)
+    {
+        var (metric, _, _, _) = Parse(target);
+        token.ThrowIfCancellationRequested();
+        if (!state.Exists || string.IsNullOrWhiteSpace(state.Value))
+        {
+            notifications.RemoveRule(metric);
+            return Task.CompletedTask;
+        }
+        var (m, th, cd, en) = Parse(state.Value);
+        notifications.UpsertRule(m, th, cd, en);
+        return Task.CompletedTask;
+    }
+}

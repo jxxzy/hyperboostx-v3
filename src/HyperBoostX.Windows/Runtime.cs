@@ -41,8 +41,10 @@ public sealed class Runtime
         using var identity=WindowsIdentity.GetCurrent();
         using var machine=Registry.LocalMachine.OpenSubKey(@"SOFTWARE\Microsoft\Cryptography");
         var owner=Json.Hash($"{identity.User?.Value}|{machine?.GetValue("MachineGuid")}");
-        Cleanup=new TempCleanupAction(Path.GetTempPath(),Journal.Root);
-        StartupFolder=new StartupFolderDisableAction(Environment.GetFolderPath(Environment.SpecialFolder.Startup),Journal.Root);
+        var isolatedTemp=dataRoot is not null?Path.Combine(Journal.Root,"IsolatedTemp"):null;
+        var isolatedStartup=dataRoot is not null?Path.Combine(Journal.Root,"IsolatedStartup"):null;
+        Cleanup=new TempCleanupAction(isolatedTemp is not null&&Directory.Exists(isolatedTemp)?isolatedTemp:Path.GetTempPath(),Journal.Root);
+        StartupFolder=new StartupFolderDisableAction(isolatedStartup is not null&&Directory.Exists(isolatedStartup)?isolatedStartup:Environment.GetFolderPath(Environment.SpecialFolder.Startup),Journal.Root);
         Documents=new DocumentStore(Journal,new WindowsProtector());Research=new ResearchExperiments(Documents);Automation=new AutomationRules(Documents);Profiles=new PerformanceProfiles(Documents);Snapshots=new ConfigurationSnapshots(Documents);Debloat=new DebloatPolicy(Documents);Games=new GameLibrary(Documents);
         Benchmarks=new Benchmarks(Documents);
         ExternalTools=new ExternalToolConfigStore(Documents);
@@ -68,6 +70,7 @@ public sealed class Runtime
             new MemoryGuardPolicyAction(Journal),
             new SettingsPreferencesAction(Journal),
             new NotificationMarkReadAction(Notifications),
+            new NotificationRuleApplyAction(Notifications),
             new TrustIntegrityAuditRepairAction(Journal,Scripts)
         ]).ToArray();
         _owner=owner;

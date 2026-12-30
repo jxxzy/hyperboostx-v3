@@ -4,10 +4,10 @@ Generated directly from [`docs/registry/read-only-route-remediation.json`](regis
 
 ## Summary
 - **Total Routes:** 73
-- **`ACTIONABLE` (real executable actions + rollback):** 40
+- **`ACTIONABLE` (real executable actions + rollback):** 42
 - **`DIAGNOSTIC_SUBMODULE` (moved out of primary sidebar into workspace Inspect/Evidence views):** 27
 - **`OFFICIAL_HANDOFF`:** 1
-- **`EXTERNAL_QUALIFICATION`:** 5
+- **`EXTERNAL_QUALIFICATION`:** 3
 
 | # | Route | Workspace | Category | Target Submodule / Placement | Primary Command | ActionId | Justification |
 |---|---|---|---|---|---|---|---|
@@ -15,7 +15,7 @@ Generated directly from [`docs/registry/read-only-route-remediation.json`](regis
 | 2 | Smart Scan | Dashboard | `DIAGNOSTIC_SUBMODULE` | Inspect & Evidence submodule (Dashboard) | `SmartScanScope` | `—` | Read-only Windows telemetry, analysis, or local credential verification; excluded from action-only primary sidebar. |
 | 3 | One Click Boost | Dashboard | `ACTIONABLE` | Dashboard workspace | `PreviewAndApplyProfileCommand` | `windows.visual.transparency.disable` | Exposes concrete UI command(s) backed by a verified ActionEngine or LocalStateUndo lifecycle. |
 | 4 | HyperBoost Score | Dashboard | `DIAGNOSTIC_SUBMODULE` | Inspect & Evidence submodule (Dashboard) | `ScanCommand` | `—` | Read-only Windows telemetry, analysis, or local credential verification; excluded from action-only primary sidebar. |
-| 5 | Activity & Notifications | Dashboard | `ACTIONABLE` | Dashboard workspace | `MarkNotificationReadCommand` | `notifications.state.mark_read` | Exposes concrete UI command(s) backed by a verified ActionEngine or LocalStateUndo lifecycle. |
+| 5 | Activity & Notifications | Dashboard | `ACTIONABLE` | Dashboard workspace | `AddNotificationRuleCommand` | `notifications.rule.apply` | Exposes concrete UI command(s) backed by a verified ActionEngine or LocalStateUndo lifecycle. |
 | 6 | AI Assistant | Optimize | `DIAGNOSTIC_SUBMODULE` | Inspect & Evidence submodule (Optimize) | `OfflineAdviceCommand` | `—` | Read-only Windows telemetry, analysis, or local credential verification; excluded from action-only primary sidebar. |
 | 7 | AI Provider Center | Optimize | `DIAGNOSTIC_SUBMODULE` | Inspect & Evidence submodule (Optimize) | `OfflineAdviceCommand` | `—` | Read-only Windows telemetry, analysis, or local credential verification; excluded from action-only primary sidebar. |
 | 8 | GPU AI Assistant | Optimize | `DIAGNOSTIC_SUBMODULE` | Inspect & Evidence submodule (Optimize) | `ScanCommand` | `—` | Read-only Windows telemetry, analysis, or local credential verification; excluded from action-only primary sidebar. |
@@ -23,10 +23,10 @@ Generated directly from [`docs/registry/read-only-route-remediation.json`](regis
 | 10 | Safe Tweak Library | Optimize | `ACTIONABLE` | Optimize workspace | `ApplyCommand` | `process.priority.set` | Exposes concrete UI command(s) backed by a verified ActionEngine or LocalStateUndo lifecycle. |
 | 11 | Advanced Tweaks | Optimize | `ACTIONABLE` | Optimize workspace | `ScanCommand` | `windows.visual.selection_shadow.disable` | Exposes concrete UI command(s) backed by a verified ActionEngine or LocalStateUndo lifecycle. |
 | 12 | CPU Optimization | Optimize | `ACTIONABLE` | Optimize workspace | `RefreshSafeProcessesCommand` | `process.priority.set` | Exposes concrete UI command(s) backed by a verified ActionEngine or LocalStateUndo lifecycle. |
-| 13 | CPU Turbo Diagnostics | Optimize | `EXTERNAL_QUALIFICATION` | Inspect / Evidence tab (Optimize) | `ScanCommand` | `—` | Requires elevated host/VM, real DirectX hardware, production code-signing certificate, or third-party license. |
-| 14 | Smart Memory Guard | Optimize | `ACTIONABLE` | Optimize workspace | `MemoryGuardEnabled` | `memory.guard.policy.apply` | Exposes concrete UI command(s) backed by a verified ActionEngine or LocalStateUndo lifecycle. |
+| 13 | CPU Turbo Diagnostics | Optimize | `ACTIONABLE` | Optimize workspace | `ApplyCpuBoostModeCommand` | `cpu.processor.boost_mode.set` | Exposes concrete UI command(s) backed by a verified ActionEngine or LocalStateUndo lifecycle. |
+| 14 | Smart Memory Guard | Optimize | `ACTIONABLE` | Optimize workspace | `ApplyMemoryGuardPolicyCommand` | `memory.guard.policy.apply` | Exposes concrete UI command(s) backed by a verified ActionEngine or LocalStateUndo lifecycle. |
 | 15 | Power Optimization | Optimize | `ACTIONABLE` | Optimize workspace | `ApplyCommand` | `windows.power.set_plan` | Exposes concrete UI command(s) backed by a verified ActionEngine or LocalStateUndo lifecycle. |
-| 16 | Hardware Tuner | Optimize | `EXTERNAL_QUALIFICATION` | Inspect / Evidence tab (Optimize) | `ScanCommand` | `—` | Requires elevated host/VM, real DirectX hardware, production code-signing certificate, or third-party license. |
+| 16 | Hardware Tuner | Optimize | `ACTIONABLE` | Optimize workspace | `ApplyCpuMinMaxStateCommand` | `cpu.processor.min_state.set` | Exposes concrete UI command(s) backed by a verified ActionEngine or LocalStateUndo lifecycle. |
 | 17 | Game Boost Engine | Gaming & Frame Time | `ACTIONABLE` | Gaming & Frame Time workspace | `StartGameCommand` | `windows.gamemode.enable` | Exposes concrete UI command(s) backed by a verified ActionEngine or LocalStateUndo lifecycle. |
 | 18 | Game Library | Gaming & Frame Time | `ACTIONABLE` | Gaming & Frame Time workspace | `AddGameCommand` | `—` | Exposes concrete UI command(s) backed by a verified ActionEngine or LocalStateUndo lifecycle. |
 | 19 | Per-Game Profiles | Gaming & Frame Time | `ACTIONABLE` | Gaming & Frame Time workspace | `StartGameCommand` | `windows.power.set_plan` | Exposes concrete UI command(s) backed by a verified ActionEngine or LocalStateUndo lifecycle. |
@@ -82,5 +82,5 @@ Generated directly from [`docs/registry/read-only-route-remediation.json`](regis
 | 69 | License Center | Creator, Recovery & Settings | `DIAGNOSTIC_SUBMODULE` | Inspect & Evidence submodule (Creator, Recovery & Settings) | `AboutCommand` | `—` | Read-only Windows telemetry, analysis, or local credential verification; excluded from action-only primary sidebar. |
 | 70 | Update Center | Creator, Recovery & Settings | `DIAGNOSTIC_SUBMODULE` | Inspect & Evidence submodule (Creator, Recovery & Settings) | `InspectCurrentPackageCommand` | `—` | Read-only Windows telemetry, analysis, or local credential verification; excluded from action-only primary sidebar. |
 | 71 | Knowledge Base | Creator, Recovery & Settings | `DIAGNOSTIC_SUBMODULE` | Inspect & Evidence submodule (Creator, Recovery & Settings) | `HelpCommand` | `—` | Read-only Windows telemetry, analysis, or local credential verification; excluded from action-only primary sidebar. |
-| 72 | Settings | Creator, Recovery & Settings | `ACTIONABLE` | Creator, Recovery & Settings workspace | `Theme` | `settings.preferences.apply` | Exposes concrete UI command(s) backed by a verified ActionEngine or LocalStateUndo lifecycle. |
+| 72 | Settings | Creator, Recovery & Settings | `ACTIONABLE` | Creator, Recovery & Settings workspace | `ApplyPrimaryActionCommand` | `settings.preferences.apply` | Exposes concrete UI command(s) backed by a verified ActionEngine or LocalStateUndo lifecycle. |
 | 73 | About HyperBoostX | Creator, Recovery & Settings | `DIAGNOSTIC_SUBMODULE` | Inspect & Evidence submodule (Creator, Recovery & Settings) | `AboutCommand` | `—` | Read-only Windows telemetry, analysis, or local credential verification; excluded from action-only primary sidebar. |

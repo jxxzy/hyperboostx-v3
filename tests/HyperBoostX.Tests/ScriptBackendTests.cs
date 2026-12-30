@@ -1,5 +1,9 @@
 using System.IO;
+using System.Reflection;
 using System.Text.Json;
+using System.Text.RegularExpressions;
+using System.Windows.Input;
+using HyperBoostX.App;
 using HyperBoostX.Core;
 using HyperBoostX.Windows;
 using Xunit;
@@ -384,5 +388,131 @@ public sealed class ScriptBackendTests
             Assert.Contains("user-writable", unsafeLoc.Message, StringComparison.OrdinalIgnoreCase);
         }
         finally { CleanupDir(dir); }
+    }
+
+    [Fact]
+    public async Task HardenedScriptRunnerRejectsTamperedHelperDeletedScriptDirectoryJunctionAclAndWrongPublisher()
+    {
+        var dir = TempDir();
+        try
+        {
+            // 1. Tampered _common.ps1 rejected (HBX-SCRIPT-0086)
+            var (tamperedRoot, tamperedManifest) = CloneScriptsForIsolatedMutation(Path.Combine(dir, "tampered"));
+            File.AppendAllText(Path.Combine(tamperedRoot, "_common.ps1"), "\n# tampered\n");
+            var tamperedRunner = new SecureScriptRunner(tamperedRoot, tamperedManifest, dir,
+                ScriptTrustPolicy.ForIsolatedTests(requireSigned: false, requireHash: true, enforceProtected: false));
+            var badHelper = await tamperedRunner.ExecuteAsync(new ScriptExecutionRequest("script.service.list", ""), CancellationToken.None);
+            Assert.False(badHelper.Success);
+            Assert.Equal(ScriptExitCode.ScriptIntegrityFailed, badHelper.ExitCode);
+            Assert.Contains("HBX-SCRIPT-0086", badHelper.Message);
+
+            // 2. Deleted / moved script rejected (HBX-SCRIPT-0081)
+            var (deletedRoot, deletedManifest) = CloneScriptsForIsolatedMutation(Path.Combine(dir, "deleted"));
+            File.Delete(Path.Combine(deletedRoot, "service.list.ps1"));
+            var deletedRunner = new SecureScriptRunner(deletedRoot, deletedManifest, dir,
+                ScriptTrustPolicy.ForIsolatedTests(requireSigned: false, requireHash: true, enforceProtected: false));
+            var missingRes = await deletedRunner.ExecuteAsync(new ScriptExecutionRequest("script.service.list", ""), CancellationToken.None);
+            Assert.False(missingRes.Success);
+            Assert.Equal(ScriptExitCode.ScriptIntegrityFailed, missingRes.ExitCode);
+            Assert.Contains("HBX-SCRIPT-0081", missingRes.Message);
+
+            // 3. Directory junction/reparse point in hierarchy rejected
+            var realTarget = Path.Combine(dir, "real-sub");
+            Directory.CreateDirectory(realTarget);
+            var junctionParent = Path.Combine(dir, "junc-root");
+            Directory.CreateDirectory(junctionParent);
+            var junctionPath = Path.Combine(junctionParent, "linked");
+            var psi = new System.Diagnostics.ProcessStartInfo("cmd.exe", $"/c mklink /J \"{junctionPath}\" \"{realTarget}\"")
+            {
+                UseShellExecute = false,
+                CreateNoWindow = true,
+                RedirectStandardOutput = true,
+                RedirectStandardError = true
+            };
+            using (var p = System.Diagnostics.Process.Start(psi)!)
+            {
+                p.WaitForExit(5000);
+                if (p.ExitCode == 0 && Directory.Exists(junctionPath))
+                {
+                    try
+                    {
+                        var probeChild = Path.Combine(junctionPath, "test.ps1");
+                        File.WriteAllText(probeChild, "# stub");
+                        Assert.True(SecureScriptRunner.HasReparsePointInHierarchy(junctionParent, probeChild));
+                    }
+                    finally
+                    {
+                        Directory.Delete(junctionPath, false);
+                    }
+                }
+            }
+
+            // 4. Non-admin-writable ACL detected on temp directory; Program Files remains trusted
+            Assert.True(SecureScriptRunner.HasNonAdminWriteAcl(dir));
+            Assert.False(SecureScriptRunner.HasNonAdminWriteAcl(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles)));
+
+            // 5. RequireSignedScripts + ExpectedPublisher rejects unsigned scripts (HBX-SCRIPT-0089)
+            var pubRunner = CreateRepoRunner(dir,
+                ScriptTrustPolicy.ForIsolatedTests(requireSigned: true, requireHash: true, enforceProtected: false, expectedPublisher: "CN=HyperBoostX Release Signer"));
+            var unsignedRes = await pubRunner.ExecuteAsync(new ScriptExecutionRequest("script.service.list", ""), CancellationToken.None);
+            Assert.False(unsignedRes.Success);
+            Assert.Equal(ScriptExitCode.ScriptIntegrityFailed, unsignedRes.ExitCode);
+            Assert.Contains("HBX-SCRIPT-0089", unsignedRes.Message);
+        }
+        finally { CleanupDir(dir); }
+    }
+
+    [Fact]
+    public void All61ScriptsHaveCompleteUiCommandButtonTestAndRollbackMappings()
+    {
+        var scriptsDir = Path.Combine(RepoRoot, "scripts", "backend");
+        var ps1Files = Directory.GetFiles(scriptsDir, "*.ps1")
+            .Select(Path.GetFileName)
+            .Where(name => !string.Equals(name, ScriptAllowlistCatalog.HelperRelativePath, StringComparison.OrdinalIgnoreCase))
+            .OrderBy(n => n, StringComparer.OrdinalIgnoreCase)
+            .ToArray();
+        Assert.Equal(61, ps1Files.Length);
+
+        var catalog = ScriptFeatureCatalog.All;
+        Assert.Equal(61, catalog.Count);
+        Assert.Equal(61, catalog.Select(b => b.ActionId).Distinct(StringComparer.Ordinal).Count());
+        Assert.Equal(ps1Files, catalog.Select(b => b.RelativePath).OrderBy(n => n, StringComparer.OrdinalIgnoreCase).ToArray());
+
+        var vmProps = typeof(ShellViewModel)
+            .GetProperties(BindingFlags.Public | BindingFlags.Instance)
+            .Where(p => typeof(ICommand).IsAssignableFrom(p.PropertyType))
+            .Select(p => p.Name)
+            .ToHashSet(StringComparer.Ordinal);
+
+        var appDir = Path.Combine(RepoRoot, "src", "HyperBoostX.App");
+        var xamlIds = Directory.GetFiles(appDir, "*.xaml", SearchOption.TopDirectoryOnly)
+            .SelectMany(f => Regex.Matches(File.ReadAllText(f), "AutomationProperties\\.AutomationId=\"([^\"]+)\"")
+                .Select(m => m.Groups[1].Value))
+            .ToHashSet(StringComparer.Ordinal);
+
+        var routeNames = FeatureRouteCatalog.All.Select(r => r.Name).ToHashSet(StringComparer.Ordinal);
+        var realTests = typeof(ScriptBackendTests).Assembly.GetTypes()
+            .Where(t => t.IsClass && t.Namespace == "HyperBoostX.Tests")
+            .SelectMany(t => t.GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.Static)
+                .Where(m => m.GetCustomAttributes(typeof(FactAttribute), inherit: true).Length > 0)
+                .Select(m => $"{t.Name}.{m.Name}"))
+            .ToHashSet(StringComparer.Ordinal);
+
+        foreach (var b in catalog)
+        {
+            Assert.Contains(b.RouteName, routeNames);
+            Assert.True(vmProps.Contains(b.CommandName), $"Script '{b.ActionId}' references missing ICommand '{b.CommandName}' on ShellViewModel.");
+            Assert.True(xamlIds.Contains(b.UiButtonId), $"Script '{b.ActionId}' references missing XAML AutomationId '{b.UiButtonId}'.");
+            Assert.True(realTests.Contains(b.TestId), $"Script '{b.ActionId}' references missing [Fact] '{b.TestId}'.");
+            if (b.SupportsRollback && b.RollbackActionId is not null)
+                Assert.NotNull(ScriptAllowlistCatalog.FindByActionId(b.RollbackActionId));
+        }
+
+        var matrixPath = Path.Combine(RepoRoot, "docs", "registry", "script-feature-matrix.json");
+        var expected = ScriptFeatureCatalog.ExportJson().Replace("\r\n", "\n");
+        if (string.Equals(Environment.GetEnvironmentVariable("HBX_SYNC_CONTRACTS"), "1", StringComparison.Ordinal))
+            File.WriteAllText(matrixPath, expected, new System.Text.UTF8Encoding(false));
+        Assert.True(File.Exists(matrixPath), $"Expected canonical script feature matrix at {matrixPath}");
+        Assert.Equal(expected, File.ReadAllText(matrixPath).Replace("\r\n", "\n"));
     }
 }

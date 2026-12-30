@@ -70,13 +70,31 @@ public sealed record ScriptBackendManifest(
 public sealed record ScriptTrustPolicy(
     bool RequireManifestHash,
     bool RequireSignedScripts,
-    bool EnforceProtectedLocationForElevated)
+    bool EnforceProtectedLocationForElevated,
+    string? ExpectedPublisher = null)
 {
-    public static ScriptTrustPolicy Production() => new(true, true, true);
-    public static ScriptTrustPolicy SameElevationDevelopment() => new(true, false, true);
-    public static ScriptTrustPolicy ForIsolatedTests(bool requireSigned = false, bool requireHash = true, bool enforceProtected = false) =>
-        new(requireHash, requireSigned, enforceProtected);
+    public static ScriptTrustPolicy Production(string? expectedPublisher = null) => new(true, true, true, expectedPublisher);
+    public static ScriptTrustPolicy SameElevationDevelopment() => new(true, false, true, null);
+    public static ScriptTrustPolicy ForIsolatedTests(bool requireSigned = false, bool requireHash = true, bool enforceProtected = false, string? expectedPublisher = null) =>
+        new(requireHash, requireSigned, enforceProtected, expectedPublisher);
 }
+
+public sealed record ScriptFeatureBinding(
+    string ActionId,
+    string Domain,
+    string RelativePath,
+    string RouteName,
+    string CommandName,
+    string UiButtonId,
+    string ProviderName,
+    string TestId,
+    string EvidencePattern,
+    bool MutatesSystem,
+    bool RequiresElevation,
+    bool SupportsRollback,
+    string? RollbackActionId,
+    string Classification,
+    string Limitation);
 
 /// <summary>
 /// Canonical closed allowlist for all HyperBoostX PowerShell 5.1 backend adapter scripts under scripts/backend/.

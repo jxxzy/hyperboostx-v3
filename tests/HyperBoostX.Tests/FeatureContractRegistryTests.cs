@@ -32,7 +32,7 @@ public sealed class FeatureContractRegistryTests
         {
             var rt = new Runtime(dir);
             var validActionIds = rt.Engine.Actions.Select(a => a.Id).ToHashSet(StringComparer.Ordinal);
-            Assert.Equal(69, validActionIds.Count);
+            Assert.Equal(70, validActionIds.Count);
 
             var contracts = FeatureContractRegistry.All;
             Assert.Equal(73, contracts.Count);
@@ -83,7 +83,7 @@ public sealed class FeatureContractRegistryTests
                     foreach (var cmd in cmdParts)
                         Assert.True(vmProperties.Contains(cmd), $"ShellViewModel property '{cmd}' referenced by {sub.Id} does not exist.");
 
-                    // Every non-null ActionId must be one of the 69 registered actions
+                    // Every non-null ActionId must be one of the 70 registered actions
                     if (sub.ActionId is not null)
                         Assert.True(validActionIds.Contains(sub.ActionId), $"ActionId '{sub.ActionId}' on {sub.Id} is not registered in Runtime.Engine.");
 
@@ -143,10 +143,28 @@ public sealed class FeatureContractRegistryTests
         Assert.True(File.Exists(rbPath), $"Expected canonical action rollback coverage at {rbPath}");
         Assert.Equal(expectedRb, File.ReadAllText(rbPath).Replace("\r\n", "\n"));
 
+        var closurePath = Path.Combine(repoRoot, "docs", "registry", "limited-subfeature-closure.json");
+        var expectedClosure = FeatureContractRegistry.ExportLimitedSubfeatureClosureJson().Replace("\r\n", "\n");
+        if (string.Equals(Environment.GetEnvironmentVariable("HBX_SYNC_CONTRACTS"), "1", StringComparison.Ordinal))
+            File.WriteAllText(closurePath, expectedClosure, new System.Text.UTF8Encoding(false));
+        Assert.True(File.Exists(closurePath), $"Expected canonical limited subfeature closure at {closurePath}");
+        Assert.Equal(expectedClosure, File.ReadAllText(closurePath).Replace("\r\n", "\n"));
+
+        var vmType = typeof(ShellViewModel);
         Assert.All(FeatureContractRegistry.RouteActionCoverageAll.Where(r => r.IsPrimaryNavigation),
             r => { Assert.True(r.ActionCount > 0, $"Primary route {r.RouteName} must have ActionCount > 0"); Assert.True(r.SupportsRollback, $"Primary route {r.RouteName} must support rollback"); });
         Assert.All(FeatureContractRegistry.RouteActionCoverageAll.Where(r => r.ActionCount > 0),
-            r => Assert.True(r.SupportsRollback, $"Actionable route {r.RouteName} must support rollback"));
+            r =>
+            {
+                Assert.True(r.SupportsRollback, $"Actionable route {r.RouteName} must support rollback");
+                var prop = vmType.GetProperty(r.PrimaryCommand, BindingFlags.Public | BindingFlags.Instance);
+                Assert.NotNull(prop);
+                Assert.True(typeof(System.Windows.Input.ICommand).IsAssignableFrom(prop!.PropertyType),
+                    $"Actionable route '{r.RouteName}' PrimaryCommand '{r.PrimaryCommand}' must be an ICommand (was {prop.PropertyType.Name}).");
+            });
+        Assert.All(FeatureContractRegistry.LimitedClosureAll,
+            e => Assert.False(e.ClosureCategory.Contains("Complete", StringComparison.OrdinalIgnoreCase) && e.Limitation.Contains("read-only", StringComparison.OrdinalIgnoreCase),
+                $"Read-only Limited subfeature {e.Id} must not be labeled Complete."));
     }
 
     [Fact]

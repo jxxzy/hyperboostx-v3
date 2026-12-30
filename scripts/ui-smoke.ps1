@@ -1,7 +1,8 @@
-param([string]$Executable,[string]$DataDirectory,[string]$OutputDirectory,[string]$NavigationCatalog=(Join-Path $PSScriptRoot '..\src\HyperBoostX.App\Assets\navigation.json'),[string]$ActionCoverageOutput=(Join-Path $PSScriptRoot '..\docs\registry\ui-action-coverage.json'))
+param([string]$Executable,[string]$DataDirectory,[string]$OutputDirectory,[string]$NavigationCatalog=(Join-Path $PSScriptRoot '..\src\HyperBoostX.App\Assets\navigation.json'),[string]$ActionCoverageOutput=(Join-Path $PSScriptRoot '..\docs\registry\ui-action-coverage.json'),[string]$RollbackCoveragePath=(Join-Path $PSScriptRoot '..\docs\registry\action-rollback-coverage.json'))
 $ErrorActionPreference='Stop'
 trap {
  $failure=$_
+ if($smokeChild -and !$smokeChild.HasExited){Stop-Process -Id $smokeChild.Id -Force -ErrorAction SilentlyContinue}
  if($other -and !$other.HasExited){Stop-Process -Id $other.Id -Force}
  if($second -and !$second.HasExited){Stop-Process -Id $second.Id -Force}
  if($p -and !$p.HasExited){Stop-Process -Id $p.Id -Force}
@@ -14,6 +15,42 @@ Add-Type -AssemblyName System.Windows.Forms
 Add-Type -AssemblyName System.Drawing
 Add-Type -TypeDefinition 'using System; using System.Runtime.InteropServices; public static class HbxDialogNative { [DllImport("user32.dll")] public static extern IntPtr SendMessage(IntPtr h, uint m, IntPtr w, IntPtr l); [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h); [DllImport("user32.dll")] public static extern IntPtr GetWindow(IntPtr h, uint command); }'
 New-Item -ItemType Directory -Force -Path $OutputDirectory | Out-Null
+New-Item -ItemType Directory -Force -Path $DataDirectory | Out-Null
+# Seed isolated smoke fixtures inside $DataDirectory (zero host %TEMP% or Startup folder mutation)
+$isoTempDir=Join-Path $DataDirectory 'IsolatedTemp'
+$isoStartupDir=Join-Path $DataDirectory 'IsolatedStartup'
+New-Item -ItemType Directory -Force -Path $isoTempDir,$isoStartupDir | Out-Null
+$isoOldTmp=Join-Path $isoTempDir 'hbx-smoke-old.tmp'
+[IO.File]::WriteAllText($isoOldTmp,'hbx isolated old temp fixture')
+[IO.File]::SetLastWriteTimeUtc($isoOldTmp,[DateTime]::UtcNow.AddDays(-10))
+[IO.File]::WriteAllText((Join-Path $isoStartupDir 'hbx-smoke-startup.txt'),'hbx isolated startup fixture')
+$dupPayload=New-Object byte[] 2048
+for($di=0;$di -lt $dupPayload.Length;$di++){$dupPayload[$di]=[byte](($di*37+13) -band 255)}
+[IO.File]::WriteAllBytes((Join-Path $DataDirectory 'smoke-duplicate-a.txt'),$dupPayload)
+[IO.File]::WriteAllBytes((Join-Path $DataDirectory 'smoke-duplicate-b.txt'),$dupPayload)
+$hbxCliSrc=Join-Path (Split-Path -Parent $Executable) 'hbx.exe'
+if(Test-Path -LiteralPath $hbxCliSrc){Copy-Item -LiteralPath $hbxCliSrc -Destination (Join-Path $DataDirectory 'smoke-gpu-target.exe') -Force}
+$pwshExe=(Get-Command pwsh.exe -ErrorAction Stop).Source
+$smokeChild=Start-Process -FilePath $pwshExe -ArgumentList @('-NoProfile','-Command','Start-Sleep -Seconds 600') -WindowStyle Hidden -PassThru
+$rbLedger=Get-Content -LiteralPath $RollbackCoveragePath -Raw | ConvertFrom-Json
+$actionableMap=@{}
+foreach($ar in $rbLedger.routes){$actionableMap[$ar.RouteName]=$ar}
+$routeActionChecks=@()
+function Wait-RouteWorkflowStatus([string]$Regex,[int]$TimeoutSec=35){
+ $wfCond=New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::AutomationIdProperty,'RouteWorkflowStatus')
+ $prevCond=New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::AutomationIdProperty,'PrimaryPreviewButton')
+ $deadline=[DateTime]::UtcNow.AddSeconds($TimeoutSec)
+ $last=''
+ while([DateTime]::UtcNow -lt $deadline){
+  $wfEl=$window.FindFirst([System.Windows.Automation.TreeScope]::Descendants,$wfCond)
+  $prevEl=$window.FindFirst([System.Windows.Automation.TreeScope]::Descendants,$prevCond)
+  if($wfEl){$last=$wfEl.Current.Name}
+  if($prevEl -and $prevEl.Current.IsEnabled -and $last -cmatch '^Error:'){throw "RouteWorkflowStatus reported error while waiting for '$Regex': $last"}
+  if($prevEl -and $prevEl.Current.IsEnabled -and $last -cmatch $Regex){return $last}
+  Start-Sleep -Milliseconds 120
+ }
+ throw "RouteWorkflowStatus did not match '$Regex' within ${TimeoutSec}s. Last='$last'"
+}
 function Save-WindowScreenshot([string]$Path){
  [HbxDialogNative]::SetForegroundWindow([IntPtr]$window.Current.NativeWindowHandle) | Out-Null
  Start-Sleep -Milliseconds 150
@@ -262,6 +299,50 @@ foreach($route in $routes){
   Start-Sleep -Milliseconds 80
  }
  if(!$pageTitle -or $pageTitle.Current.Name -ne $page){throw "Route selection did not load the expected page: $page"}
+ if($actionableMap.ContainsKey($page)){
+  Invoke-ControlById 'PrimaryPreviewButton'
+  $wfPrev=Wait-RouteWorkflowStatus '^(?:PreviewReady:|PreviewVerified=True)' 35
+  Invoke-ControlById 'PrimaryActionButton'
+  $wfApply=Wait-RouteWorkflowStatus '^(?:Verified:|AlreadyDesiredState:|ElevationBoundaryOnly:)' 35
+  $txMatch=[regex]::Match($wfApply,'TxId=([^\s|;]+)')
+  $evMatch=[regex]::Match($wfApply,'Evidence=(.+)$')
+  $txId=if($txMatch.Success){$txMatch.Groups[1].Value.Trim()}else{''}
+  $evPath=if($evMatch.Success){$evMatch.Groups[1].Value.Trim()}else{''}
+  $evExists=($evPath.Length -gt 0) -and (Test-Path -LiteralPath $evPath)
+  if(!$txId -or !$evExists){throw "Route '$page' Apply did not produce valid TxId/Evidence. TxId='$txId' Evidence='$evPath' Status='$wfApply'"}
+  $evObj=Get-Content -LiteralPath $evPath -Raw | ConvertFrom-Json
+  $isElev=($wfApply -cmatch '^ElevationBoundaryOnly:')
+  $isAlreadyDesired=($wfApply -cmatch '^AlreadyDesiredState:')
+  Invoke-ControlById 'VerifyPrimaryActionButton'
+  $wfVerify=Wait-RouteWorkflowStatus '^Verify=PASS' 30
+  $rbExecuted=$false
+  $restoredVerified=$false
+  if(-not $isElev -and -not $isAlreadyDesired){
+   Invoke-ControlById 'RollbackPrimaryActionButton'
+   $null=Wait-RouteWorkflowStatus '^Rollback=Restored.*RestoredVerified=True' 35
+   $rbExecuted=$true
+   $restoredVerified=$true
+  }
+  $rowPassed=($txId.Length -gt 0) -and $evExists -and ($wfVerify -cmatch '^Verify=PASS') -and ($restoredVerified -or $isElev -or $isAlreadyDesired)
+  if($isElev -and (-not $evObj.ProtectedTargetBlocked -or -not $evObj.ElevationBoundaryOnly)){$rowPassed=$false}
+  $routeActionChecks += [pscustomobject]@{
+   route=$page
+   actionId=$evObj.ActionId
+   txId=$txId
+   evidencePath=$evPath
+   evidenceExists=$evExists
+   statusObserved=$wfApply
+   previewVerified=($wfPrev -cmatch '^(?:PreviewReady:|PreviewVerified=True)')
+   verifyPassed=($wfVerify -cmatch '^Verify=PASS')
+   rollbackExecuted=$rbExecuted
+   restoredVerified=$restoredVerified
+   elevationBoundaryOnly=$isElev
+   protectedTargetBlocked=[bool]$evObj.ProtectedTargetBlocked
+   alreadyDesiredState=$isAlreadyDesired
+   passed=$rowPassed
+  }
+  if(-not $rowPassed){throw "Route '$page' 4-step workflow check failed: $wfApply | $wfVerify"}
+ }
  if($page -eq 'Activity & Notifications'){
   $gridCondition=New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::AutomationIdProperty,'ActivityHistoryGrid')
   if(!$window.FindFirst([System.Windows.Automation.TreeScope]::Descendants,$gridCondition)){throw 'Action activity grid is unavailable.'}
@@ -653,22 +734,34 @@ while([DateTime]::UtcNow -lt $idleDeadline){
 }
 $window.GetCurrentPattern([System.Windows.Automation.WindowPattern]::Pattern).Close()
 if(!$p.WaitForExit(15000)){throw 'Restarted application did not exit cleanly.'}
+if($smokeChild -and !$smokeChild.HasExited){Stop-Process -Id $smokeChild.Id -Force -ErrorAction SilentlyContinue}
+$routePassedCount=@($routeActionChecks | Where-Object { $_.passed }).Count
+$fullRbCount=@($routeActionChecks | Where-Object { $_.restoredVerified -and -not $_.elevationBoundaryOnly -and -not $_.alreadyDesiredState }).Count
+$alreadyDesiredCount=@($routeActionChecks | Where-Object { $_.alreadyDesiredState }).Count
+$elevBoundaryCount=@($routeActionChecks | Where-Object { $_.elevationBoundaryOnly }).Count
 $uiCovPayload=[ordered]@{
- schemaVersion=1
+ schemaVersion=2
  generatedBy='scripts/ui-smoke.ps1'
  measuredUtc=[DateTimeOffset]::UtcNow.ToString('o')
  routesSelected=$results.Count
+ actionableRoutesTotal=$actionableMap.Count
+ actionableRoutesPassed=$routePassedCount
+ fullRollbackRoutesPassed=$fullRbCount
+ alreadyDesiredRoutesPassed=$alreadyDesiredCount
+ elevationBoundaryRoutesPassed=$elevBoundaryCount
  actionChecksTotal=$actionResults.Count
  actionChecksPassed=@($actionResults | Where-Object { $_.verified }).Count
  checks=$actionResults
+ routeChecks=$routeActionChecks
 }
-$uiCovJson=$uiCovPayload | ConvertTo-Json -Depth 4
+$uiCovJson=$uiCovPayload | ConvertTo-Json -Depth 5
 [System.IO.File]::WriteAllText((Join-Path $OutputDirectory 'ui-action-coverage.json'),$uiCovJson,[System.Text.UTF8Encoding]::new($false))
 if(![string]::IsNullOrWhiteSpace($ActionCoverageOutput)){
  New-Item -ItemType Directory -Force -Path (Split-Path -Parent $ActionCoverageOutput) | Out-Null
  [System.IO.File]::WriteAllText($ActionCoverageOutput,$uiCovJson,[System.Text.UTF8Encoding]::new($false))
 }
 if(@($actionResults | Where-Object { -not $_.verified }).Count -gt 0){throw 'One or more UI action invocations failed verification.'}
+if($actionableMap.Count -lt 42 -or $routePassedCount -ne $actionableMap.Count){throw "Actionable route smoke incomplete: $routePassedCount/$($actionableMap.Count) passed."}
 Write-Output 'Settings workflows passed: export/privacy, import cancel/approval, reset decline/approval, persistence after restart.'
 Write-Output 'Single-instance workflows passed: duplicate launch activated existing window; distinct data directory launched separately and was stopped by test cleanup.'
-Write-Output ('UI smoke passed: '+$results.Count+' reference routes; exit code '+$p.ExitCode)
+Write-Output ('UI smoke passed: '+$results.Count+' reference routes; '+$routePassedCount+'/'+$actionableMap.Count+' actionable route workflows (rollback='+$fullRbCount+', alreadyDesired='+$alreadyDesiredCount+', elevBoundary='+$elevBoundaryCount+'); exit code '+$p.ExitCode)

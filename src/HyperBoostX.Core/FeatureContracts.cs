@@ -167,3 +167,15 @@ public sealed record ActionRollbackCoverageEntry(
     bool SupportsRollback,
     string RollbackClassification,
     string RollbackMechanism);
+
+public sealed record LimitedSubfeatureClosureEntry(
+    string Id,
+    string RouteName,
+    string SubfeatureName,
+    string ClosureCategory,
+    string? ActionId,
+    string Command,
+    string Provider,
+    string? BlockerId,
+    string Limitation,
+    string Recovery);
