@@ -1,0 +1,704 @@
+{
+  "groups": {
+    "AI INTELLIGENCE": "INTELIGENCIA IA",
+    "AUTOMATION": "AUTOMATIZACIÓN",
+    "BACKUP & RECOVERY": "COPIA Y RECUPERACIÓN",
+    "COMMAND CENTER": "CENTRO DE MANDO",
+    "CREATOR": "CREADOR",
+    "GAMING": "JUEGOS",
+    "HARDWARE": "HARDWARE",
+    "NETWORK": "RED",
+    "OPTIMIZATION": "OPTIMIZACIÓN",
+    "PRIVACY & SECURITY": "PRIVACIDAD Y SEGURIDAD",
+    "REPORTS & TESTS": "INFORMES Y PRUEBAS",
+    "STORAGE": "ALMACENAMIENTO",
+    "TOOLS & SETTINGS": "HERRAMIENTAS Y AJUSTES",
+    "WINDOWS": "WINDOWS"
+  },
+  "routes": {
+    "Dashboard": {
+      "title": "Panel principal",
+      "description": "Rendimiento del sistema, preparación y actividad reciente",
+      "detail": "Lecturas en vivo de CPU, memoria física y red disponibles. Los sensores de GPU y la puntuación no provienen aún de una fuente validada."
+    },
+    "Smart Scan": {
+      "title": "Escaneo inteligente",
+      "description": "Inspecciona hallazgos de hardware, configuración y rendimiento",
+      "detail": "Ejecuta los centros de diagnóstico locales implementados en esta versión; un escaneo no cambia ninguna opción de Windows."
+    },
+    "One Click Boost": {
+      "title": "Impulso en un clic",
+      "description": "Combina optimizaciones compatibles con vista previa segura",
+      "detail": "Combina perfiles reversibles registrados (Safe Boost, Gaming, Competitive, Streaming, Low-End, Default Restore) con control de conflictos, vista previa, copia DPAPI, verificación y reversión completa."
+    },
+    "HyperBoost Score": {
+      "title": "Puntuación HyperBoost",
+      "description": "Explica la preparación, fuentes medidas y confianza",
+      "detail": "Calcula una puntuación transparente de seis componentes con marca de tiempo usando margen medido de CPU y memoria, red, GPU/controladores de Windows, espacio libre del volumen del sistema y eventos de fiabilidad de 24 horas. Los proveedores ausentes se excluyen y se informa la cobertura."
+    },
+    "Activity & Notifications": {
+      "title": "Actividad y notificaciones",
+      "description": "Revisa notificaciones, evidencia de acciones y reinicios pendientes",
+      "detail": "Muestra alertas locales con estado leído persistente y filtro, historial de acciones e indicadores de reinicio CBS/Windows Update. Los avisos más amplios y la calificación por subfunción siguen incompletos; el webhook requiere consentimiento."
+    },
+    "AI Assistant": {
+      "title": "Asistente IA",
+      "description": "Asistencia según tu hardware y planes de acción seguros",
+      "detail": "Pasarela HTTPS BYOK compatible con NVIDIA opcional con almacenamiento DPAPI, descubrimiento de modelos, consentimiento explícito, asesor sin conexión y sugerencias solo con ActionId registrados."
+    },
+    "AI Provider Center": {
+      "title": "Centro de proveedores IA",
+      "description": "Configura NVIDIA IA, reglas locales o una pasarela autorizada",
+      "detail": "Pasarela HTTPS BYOK compatible con NVIDIA opcional con almacenamiento DPAPI, descubrimiento de modelos, consentimiento explícito, asesor sin conexión y sugerencias solo con ActionId registrados."
+    },
+    "GPU AI Assistant": {
+      "title": "Asistente IA de GPU",
+      "description": "Analiza cargas gráficas y opciones de configuración",
+      "detail": "Detección NVIDIA/AMD/Intel, telemetría NVIDIA en vivo (uso, VRAM, reloj, temperatura) cuando está disponible con respaldo explícito, revisión de caché de shaders y enlaces oficiales de controladores."
+    },
+    "Performance Profiles": {
+      "title": "Perfiles de rendimiento",
+      "description": "Combina ajustes seguros y restaura los valores previos",
+      "detail": "Perfiles de rendimiento integrados, personalizados y por juego con detección de conflictos, vista previa por lotes, verificación y reversión."
+    },
+    "Safe Tweak Library": {
+      "title": "Biblioteca de ajustes seguros",
+      "description": "Busca acciones verificadas únicas y revisa sus riesgos",
+      "detail": "Muestra preferencias seguras y reversibles de apariencia, notificaciones y Explorador de Windows con filtro, vista previa, copia DPAPI, verificación y reversión."
+    },
+    "Advanced Tweaks": {
+      "title": "Ajustes avanzados",
+      "description": "Inspecciona opciones según la plataforma con aprobación explícita",
+      "detail": "Muestra solo preferencias reversibles de ámbito de usuario. Los ajustes elevados de kernel, controladores y servicios siguen excluidos sin verificación en VM aislada."
+    },
+    "CPU Optimization": {
+      "title": "Optimización de CPU",
+      "description": "Inspecciona la actividad del procesador y políticas compatibles",
+      "detail": "Inventario de procesos, muestreo de CPU/memoria por intervalo y control reversible de prioridad (BelowNormal/Normal/AboveNormal) y afinidad CPU con validación de PID/inicio/sesión y Safety Guard."
+    },
+    "CPU Turbo Diagnostics": {
+      "title": "Diagnóstico Turbo CPU",
+      "description": "Inspecciona frecuencia, límites térmicos y política de energía",
+      "detail": "Lee topología CPU, caché L2/L3, reloj nominal WMI, plan de energía activo y zonas térmicas ACPI OEM cuando existen. Sensores validados de temperatura del die, voltaje y overclock no están disponibles."
+    },
+    "Smart Memory Guard": {
+      "title": "Guardián de memoria",
+      "description": "Supervisa la presión de memoria y gestiona cargas aprobadas",
+      "detail": "Smart Memory Guard ofrece umbral de presión de RAM configurable (60–98%), enfriamiento (1–60 min), historial cifrado e inspección solo lectura de procesos de alto consumo sin purga automática ni cierre de procesos."
+    },
+    "Power Optimization": {
+      "title": "Optimización de energía",
+      "description": "Gestiona planes de energía de Windows y opciones CA/CC",
+      "detail": "Permite revisar y cambiar planes de energía de Windows con copia DPAPI, verificación y reversión, junto con diagnóstico de desgaste de batería WMI."
+    },
+    "Hardware Tuner": {
+      "title": "Ajustador de hardware",
+      "description": "Muestra solo controles de ajuste del SO compatibles",
+      "detail": "Lee topología CPU, caché L2/L3, reloj nominal WMI, plan de energía activo y zonas térmicas ACPI OEM cuando existen. Sensores validados de temperatura del die, voltaje y overclock no están disponibles."
+    },
+    "Game Boost Engine": {
+      "title": "Motor Game Boost",
+      "description": "Combina preparación para juegos, perfiles seguros y restauración",
+      "detail": "La biblioteca detecta títulos de Steam/Epic/GOG/Rockstar/Xbox, ejecuta rutas registradas con perfiles reversibles aprobados, valida procesos y ofrece Modo Juego Automático opcional e informes de sesión."
+    },
+    "Game Library": {
+      "title": "Biblioteca de juegos",
+      "description": "Descubre juegos instalados y registra ejecutables",
+      "detail": "Registro de ejecutables, CRUD de perfiles, importación/exportación validada, cambios aprobados por sesión y restauración disponibles."
+    },
+    "Per-Game Profiles": {
+      "title": "Perfiles por juego",
+      "description": "Crea y gestiona configuraciones reversibles por juego",
+      "detail": "CRUD de perfiles por juego, búsqueda, renombrado, detección de lanzadores, importación/exportación JSON y aplicación/restauración verificada."
+    },
+    "Auto Gaming Mode": {
+      "title": "Modo juego automático",
+      "description": "Detecta sesiones de juego y activa reglas aprobadas",
+      "detail": "La biblioteca detecta títulos de Steam/Epic/GOG/Rockstar/Xbox, ejecuta rutas registradas con perfiles reversibles aprobados, valida procesos y ofrece Modo Juego Automático opcional e informes de sesión."
+    },
+    "FPS & Frame Time": {
+      "title": "FPS y tiempo de cuadro",
+      "description": "Captura tiempos de cuadro reales y métricas compatibles",
+      "detail": "Admite análisis de frametime CSV importado y registro manual de FPS. La captura PresentMon/ETW en vivo requiere verificación elevada con un juego real."
+    },
+    "Stutter Analyzer": {
+      "title": "Analizador de tirones",
+      "description": "Correlaciona picos de cuadro con CPU, GPU, memoria y disco",
+      "detail": "Importa capturas CSV de frametime limitadas, calcula FPS promedio, mínimos 1% y 0,1%, percentiles y picos, y correlaciona CPU, GPU, disco y temperatura opcionales. Nunca se presenta como captura en vivo."
+    },
+    "Overlay Conflict Detector": {
+      "title": "Detector de conflictos de overlay",
+      "description": "Detecta overlays y analiza su consumo de recursos",
+      "detail": "Inventaría programas con overlay compatibles y mide CPU por intervalo y memoria activa de procesos en ejecución. Su presencia no demuestra que el overlay esté activo; no detiene ni cambia aplicaciones."
+    },
+    "Hardware Inventory": {
+      "title": "Inventario de hardware",
+      "description": "Identifica componentes, topología y capacidades del sistema",
+      "detail": "Lee placa base, BIOS solo lectura, módulos RAM, topología del procesador y estado de la batería."
+    },
+    "GPU Center": {
+      "title": "Centro GPU",
+      "description": "Diagnóstico gráfico por fabricante y ajustes compatibles",
+      "detail": "Detección NVIDIA/AMD/Intel, telemetría NVIDIA en vivo (uso, VRAM, reloj, temperatura) cuando está disponible con respaldo explícito, revisión de caché de shaders y enlaces oficiales de controladores."
+    },
+    "Hardware Vendor Center": {
+      "title": "Centro de fabricantes",
+      "description": "Inspecciona integraciones y utilidades de fabricantes",
+      "detail": "Inventaría suites de fabricantes (MSI, ASUS, Corsair, NZXT, Lian Li, Logitech, Razer, Gigabyte) y observaciones de dispositivos Windows. Los controles SDK propietarios de RGB/ventiladores no están disponibles."
+    },
+    "Driver Health": {
+      "title": "Estado de controladores",
+      "description": "Identifica errores de dispositivos e información verificada",
+      "detail": "Inventario Win32_PnPSignedDriver, resumen de firmas, códigos de error de dispositivo, metadatos INF y enlaces oficiales de fabricantes sin instaladores automáticos inseguros."
+    },
+    "Device Manager": {
+      "title": "Administrador de dispositivos",
+      "description": "Revisa el estado de dispositivos y controles compatibles",
+      "detail": "Inventario Win32_PnPSignedDriver, resumen de firmas, códigos de error de dispositivo, metadatos INF y enlaces oficiales de fabricantes sin instaladores automáticos inseguros."
+    },
+    "RGB Software Detector": {
+      "title": "Detector de software RGB",
+      "description": "Mide el consumo de aplicaciones de iluminación RGB",
+      "detail": "Enumera controladores RGB compatibles en procesos activos, servicios de Windows y aplicaciones instaladas. Informa posibles conflictos sin detener ni modificar software de terceros."
+    },
+    "MSI Safe Optimizer": {
+      "title": "Optimizador seguro MSI",
+      "description": "Inspecciona utilidades MSI sin afectar la refrigeración",
+      "detail": "Inventaría MSI Center, Mystic Light y Dragon Center en procesos, servicios y apps instaladas, mide su carga, muestra dependencias y protege refrigeración/ventiladores/bombas. Nunca detiene servicios ni altera hardware."
+    },
+    "Laptop & Battery": {
+      "title": "Portátil y batería",
+      "description": "Revisa la salud de la batería y la política CA/CC",
+      "detail": "Permite revisar y cambiar planes de energía de Windows con copia DPAPI, verificación y reversión, junto con diagnóstico de desgaste de batería WMI."
+    },
+    "Windows Optimization": {
+      "title": "Optimización de Windows",
+      "description": "Inspecciona preferencias del sistema y ajustes compatibles",
+      "detail": "Muestra preferencias seguras y reversibles de apariencia, notificaciones y Explorador de Windows con filtro, vista previa, copia DPAPI, verificación y reversión."
+    },
+    "Startup Manager": {
+      "title": "Gestor de inicio",
+      "description": "Inspecciona entradas de inicio y controles reversibles",
+      "detail": "Entradas de inicio de registro/carpeta, servicios automáticos, tareas programadas, tiempos de arranque y desactivación/restauración reversible para HKCU Run y la carpeta Inicio del usuario."
+    },
+    "Boot Optimizer": {
+      "title": "Optimizador de arranque",
+      "description": "Analiza el tiempo de arranque registrado y su impacto",
+      "detail": "Lee hasta diez registros Event 100 de arranque, evidencias Event 101–110 de degradación y dependencias de servicios automáticos. Esta ruta de análisis no modifica el arranque, servicios ni tareas."
+    },
+    "App Load Optimizer": {
+      "title": "Optimizador de carga de apps",
+      "description": "Mide tiempos de inicio de apps en condiciones comparables",
+      "detail": "Inventaría aplicaciones desde el registro de Windows. Lanza un ejecutable local elegido tras confirmación explícita y registra creación del proceso, tiempo hasta inactividad GUI, recursos iniciales e historial sin cerrar ni alterar la app."
+    },
+    "Process & Task Manager": {
+      "title": "Gestor de procesos y tareas",
+      "description": "Revisa consumo de recursos y procesos protegidos",
+      "detail": "Inventario de procesos, muestreo de CPU/memoria por intervalo y control reversible de prioridad (BelowNormal/Normal/AboveNormal) y afinidad CPU con validación de PID/inicio/sesión y Safety Guard."
+    },
+    "Windows Services": {
+      "title": "Servicios de Windows",
+      "description": "Revisa servicios, dependencias y controles aprobados",
+      "detail": "Inventario Win32_Service de solo lectura con estado y tipo de inicio; las mutaciones elevadas y cambios por dependencia requieren verificación en VM."
+    },
+    "Scheduled Tasks": {
+      "title": "Tareas programadas",
+      "description": "Inspecciona desencadenadores y controles reversibles",
+      "detail": "Inventario MSFT_ScheduledTask de solo lectura con búsqueda; la atribución de disparadores y mutaciones elevadas requieren verificación en VM."
+    },
+    "Debloat Center": {
+      "title": "Centro de limpieza de apps",
+      "description": "Revisa paquetes opcionales y posibilidades de restauración",
+      "detail": "Incluye inventario de apps de escritorio y MSIX/AppX, protección de apps esenciales y exclusiones cifradas. La desinstalación masiva automática está bloqueada; usa Configuración de Windows."
+    },
+    "Windows Update": {
+      "title": "Actualización de Windows",
+      "description": "Revisa el estado de actualizaciones y reinicios pendientes",
+      "detail": "Lee revisiones del SO Windows (Win32_QuickFixEngineering, no el historial completo de Store/controladores/Defender) e indicadores de reinicio pendiente. La reparación elevada no está disponible."
+    },
+    "Repair & Troubleshooting": {
+      "title": "Reparación y diagnóstico",
+      "description": "Ejecuta comprobaciones y flujos de reparación verificados",
+      "detail": "Analizador sin conexión de códigos de error de Windows e HyperBoostX (0x80070005, 0x800F081F, HBX-*) y accesos oficiales de recuperación. La ejecución elevada de SFC/DISM no está automatizada."
+    },
+    "Storage Center": {
+      "title": "Centro de almacenamiento",
+      "description": "Inspecciona unidades, capacidad y estado de salud",
+      "detail": "Volúmenes, tamaño de la Papelera, contadores SMART/NVMe cuando existen, control reversible de Sensor de almacenamiento e inspección de capacidad. Duplicados y optimización tienen rutas dedicadas."
+    },
+    "Cleanup Center": {
+      "title": "Centro de limpieza",
+      "description": "Previsualiza archivos seguros y espacio recuperable real",
+      "detail": "Escanea archivos temporales antiguos con cuarentena/restauración SHA-256 reversible más vistas previas de volcados, informes WER y caché DirectX sin borrado silencioso."
+    },
+    "Duplicate & Large Files": {
+      "title": "Archivos duplicados y grandes",
+      "description": "Revisa duplicados candidatos y archivos muy grandes",
+      "detail": "Analiza una carpeta local elegida, agrupa duplicados por tamaño y SHA-256, lista archivos grandes, informa cobertura incompleta, omite reparse points y nunca borra archivos."
+    },
+    "Drive Optimization": {
+      "title": "Optimización de unidades",
+      "description": "Revisa operaciones de mantenimiento compatibles",
+      "detail": "Inventaría medios físicos, volúmenes, salud, política TRIM y la tarea ScheduledDefrag en modo solo lectura. Optimizar unidades de Windows está disponible como acceso oficial; no se ejecuta automáticamente."
+    },
+    "Network Center": {
+      "title": "Centro de red",
+      "description": "Inspecciona interfaces y diagnósticos de conexión",
+      "detail": "Configuración de interfaz/IP/DNS, prueba ICMP de 6 sondas (ping/jitter/pérdida), resolución DNS del sistema, benchmark UDP/53 RFC-1035 y perfiles DNS reversibles por adaptador."
+    },
+    "DNS & Latency": {
+      "title": "DNS y latencia",
+      "description": "Mide el tiempo de resolución DNS y accesibilidad",
+      "detail": "Mide ping/jitter/pérdida ICMP de 6 sondas, tiempo de resolución DNS de Windows y comparativa DNS UDP/53 solo lectura (Cloudflare, Google, Quad9) sin alterar DNS."
+    },
+    "Network Profiles": {
+      "title": "Perfiles de red",
+      "description": "Previsualiza cambios de configuración de red compatibles",
+      "detail": "Previsualiza perfiles Equilibrado o Gaming usando adaptadores reales, perfil de Windows, DHCP/DNS y latencia de puerta de enlace opcional. El perfil DNS opcional usa preajustes verificados, revisión, consentimiento de administrador, copia, verificación y reversión; no altera QoS, MTU ni offload."
+    },
+    "Streaming Center": {
+      "title": "Centro de streaming",
+      "description": "Inspecciona codificadores y recursos de transmisión",
+      "detail": "Detección de OBS/Streamlabs, disponibilidad de NVENC/AMF/Quick Sync, software Audio/DJ, inventario de audio/cámara e inspección de privacidad de micrófono/cámara sin abrir dispositivos de captura."
+    },
+    "Audio & DJ Performance": {
+      "title": "Audio y rendimiento DJ",
+      "description": "Inspecciona dispositivos de audio y cargas de producción",
+      "detail": "Detección de OBS/Streamlabs, disponibilidad de NVENC/AMF/Quick Sync, software Audio/DJ, inventario de audio/cámara e inspección de privacidad de micrófono/cámara sin abrir dispositivos de captura."
+    },
+    "Webcam Diagnostics": {
+      "title": "Diagnóstico de cámara",
+      "description": "Revisa el estado de cámara y micrófono",
+      "detail": "Detección de OBS/Streamlabs, disponibilidad de NVENC/AMF/Quick Sync, software Audio/DJ, inventario de audio/cámara e inspección de privacidad de micrófono/cámara sin abrir dispositivos de captura."
+    },
+    "Privacy Center": {
+      "title": "Centro de privacidad",
+      "description": "Revisa preferencias de privacidad y consentimiento",
+      "detail": "Preferencias locales de privacidad, consentimiento y controles reversibles de Windows (ID de publicidad, experiencias personalizadas, seguimiento de inicio, voz en línea) sin debilitar la seguridad."
+    },
+    "Security Health": {
+      "title": "Estado de seguridad",
+      "description": "Lee el estado de seguridad sin debilitar protecciones",
+      "detail": "Lee el estado real de Windows Defender, firewall (Dominio/Privado/Público), UAC, Secure Boot y reinicios pendientes mediante WMI, políticas y registro. Es estrictamente diagnóstico y nunca debilita la protección."
+    },
+    "LCD Performance Guard": {
+      "title": "Guardián de rendimiento LCD",
+      "description": "Mide el consumo de utilidades LCD sin cortar refrigeración",
+      "detail": "Mide CPU y memoria de utilidades LCD/sensores frente a umbrales del usuario. Permite alertas solo en juegos y protege procesos de refrigeración/ventiladores/bombas; no detiene procesos."
+    },
+    "Trust Center": {
+      "title": "Centro de confianza",
+      "description": "Inspecciona permisos, integraciones y componentes confiables",
+      "detail": "Verificación local de versiones, inspección Authenticode/WinVerifyTrust y revisión fail-closed de manifiestos de plugins disponibles. Las listas de revocación en línea y el aislamiento de ejecución siguen no disponibles."
+    },
+    "Scheduled Automation": {
+      "title": "Automatización programada",
+      "description": "Crea horarios de mantenimiento opcionales y revisa su historial",
+      "detail": "Ofrece horarios opcionales dentro de la app para escaneos inteligentes solo lectura, detección de limpieza y recordatorios. Admite intervalos, condiciones, pausas, parada de emergencia e historial cifrado; no acepta comandos ni cambios desatendidos."
+    },
+    "Task & Rule System": {
+      "title": "Sistema de tareas y reglas",
+      "description": "Define disparadores, condiciones y políticas de conflicto",
+      "detail": "Ofrece horarios opcionales dentro de la app para escaneos inteligentes solo lectura, detección de limpieza y recordatorios. Admite intervalos, condiciones, pausas, parada de emergencia e historial cifrado; no acepta comandos ni cambios desatendidos."
+    },
+    "Backup Snapshot Center": {
+      "title": "Centro de instantáneas",
+      "description": "Revisa instantáneas, integridad y ajustes recuperables",
+      "detail": "Instantáneas cifradas con comparación en vivo, diario de acciones gestionadas, reversión de sesiones por lotes, conciliación, integridad SQLite y copia local."
+    },
+    "Restore & Rollback": {
+      "title": "Restaurar y revertir",
+      "description": "Restaura ajustes previos verificados y resuelve conflictos",
+      "detail": "Historial de acciones gestionadas, verificación de estado y reversión consciente de conflictos disponibles."
+    },
+    "Emergency Recovery": {
+      "title": "Recuperación de emergencia",
+      "description": "Inspecciona transacciones interrumpidas y recuperación",
+      "detail": "Instantáneas cifradas con comparación en vivo, diario de acciones gestionadas, reversión de sesiones por lotes, conciliación, integridad SQLite y copia local."
+    },
+    "Benchmark Center": {
+      "title": "Centro de pruebas",
+      "description": "Registra mediciones repetidas reales y sus condiciones",
+      "detail": "Pruebas medidas de CPU SHA-256, copia de memoria de 32 MiB y almacenamiento de 64 MiB, importación/exportación CSV/XLSX de investigación y comparación de reportes."
+    },
+    "Before / After Report": {
+      "title": "Informe Antes / Después",
+      "description": "Compara mediciones equivalentes y regresiones observadas",
+      "detail": "Compara lado a lado dos informes guardados de diagnóstico o rendimiento, destacando observaciones cambiadas y sin cambios sin afirmar causalidad."
+    },
+    "Research Mode": {
+      "title": "Modo investigación",
+      "description": "Registra configuraciones experimentales A/B/C/D y repeticiones",
+      "detail": "Registra ensayos repetidos A/B/C/D con carga, métrica, unidad y notas en almacenamiento cifrado local, y calcula medias y deltas frente a A sin afirmar causalidad ni simular hardware."
+    },
+    "Reports Center": {
+      "title": "Centro de informes",
+      "description": "Exporta informes de diagnóstico con privacidad y evidencia",
+      "detail": "Informes locales guardados, exportación y paquete de soporte redactado disponibles."
+    },
+    "Test Center": {
+      "title": "Centro de pruebas internas",
+      "description": "Comprueba la salud real de la app e integraciones",
+      "detail": "Ejecuta comprobaciones seguras de solo lectura de la app, SQLite, DPAPI, telemetría e IPC del worker con resultados persistentes y marca de tiempo."
+    },
+    "Application Health": {
+      "title": "Salud de la aplicación",
+      "description": "Revisa el ciclo del worker, dependencias e integridad",
+      "detail": "Informa el estado real del entorno, enlaces de 73 rutas, registro de 70 acciones, base de datos, configuración, recuperación, telemetría y estado del worker empaquetado."
+    },
+    "Plugin Manager": {
+      "title": "Gestor de complementos",
+      "description": "Revisa manifiestos confiables y permisos de plugins",
+      "detail": "Revisa paquetes locales de plugins con manifiestos estrictos, compatibilidad, SHA-256, lista de permisos y Authenticode. La ejecución permanece desactivada por defecto; nunca se carga código no confiable."
+    },
+    "Discord Webhook": {
+      "title": "Webhook de Discord",
+      "description": "Configura el envío opcional de errores redactados",
+      "detail": "Webhook de Discord opcional para metadatos de error redactados con validación HTTPS, DPAPI, consentimiento explícito, límite de 1/min e historial local."
+    },
+    "License Center": {
+      "title": "Centro de licencias",
+      "description": "Revisa la edición completa e información de licencia local",
+      "detail": "Se muestran la versión, el estado local y las limitaciones de la versión. Esta compilación no tiene planes de pago ni requiere activación."
+    },
+    "Update Center": {
+      "title": "Centro de actualizaciones",
+      "description": "Inspecciona paquetes firmados e historial",
+      "detail": "Inspecciona el ejecutable actual o un paquete local elegido con SHA-256, Authenticode de Windows, firmante y versión, guardando historial. Nunca descarga, ejecuta ni instala paquetes automáticamente."
+    },
+    "Knowledge Base": {
+      "title": "Base de conocimientos",
+      "description": "Lee explicaciones sin conexión e instrucciones de recuperación",
+      "detail": "Guía sin conexión disponible; los artículos no realizan cambios en Windows."
+    },
+    "Settings": {
+      "title": "Ajustes",
+      "description": "Gestiona apariencia, idioma, privacidad y comportamiento",
+      "detail": "Preferencias locales de apariencia, objetivo, nivel de experiencia, barra lateral y ventana disponibles."
+    },
+    "About HyperBoostX": {
+      "title": "Acerca de HyperBoostX",
+      "description": "Identidad del producto y atribución del desarrollador",
+      "detail": "Se muestran la versión, el estado local y las limitaciones de la versión. Esta compilación no tiene planes de pago ni requiere activación."
+    }
+  },
+  "features": {
+    "0.1% low": "Mínimo 0,1%",
+    "1% low": "Mínimo 1%",
+    "A Windows default": "A Predeterminado de Windows",
+    "AI": "AI",
+    "AMD": "AMD",
+    "AMF": "AMF",
+    "ASUS": "ASUS",
+    "Ableton": "Ableton",
+    "Action history": "Historial de acciones",
+    "Activity": "Actividad",
+    "Adapters": "Adaptadores",
+    "Affinity": "Afinidad",
+    "Alerts": "Alertas",
+    "App inventory": "Inventario de apps",
+    "App permissions": "Permisos de apps",
+    "App startup": "Inicio de apps",
+    "Approved actions": "Acciones aprobadas",
+    "Armoury Crate": "Armoury Crate",
+    "Audio": "Audio",
+    "Audio endpoints": "Salidas de audio",
+    "Auto apply": "Aplicar automáticamente",
+    "Auto restore": "Restaurar automáticamente",
+    "Average FPS": "FPS promedio",
+    "B HyperBoostX": "B HyperBoostX",
+    "BIOS read-only": "BIOS solo lectura",
+    "Backend": "Backend",
+    "Background apps": "Apps en segundo plano",
+    "Background load": "Carga en segundo plano",
+    "Background usage": "Uso en segundo plano",
+    "Backup": "Copia de seguridad",
+    "Backups": "Copias de seguridad",
+    "Balanced": "Equilibrado",
+    "Balanced Safe": "Equilibrado Seguro",
+    "Battery capacity": "Capacidad de batería",
+    "Benchmark": "Prueba de rendimiento",
+    "Bluetooth": "Bluetooth",
+    "Boot": "Arranque",
+    "Boot events": "Eventos de arranque",
+    "Boot history": "Historial de arranque",
+    "C SSD upgrade": "C Mejora SSD",
+    "CPU": "CPU",
+    "CPU encoder": "Codificador CPU",
+    "CPU idle": "CPU inactiva",
+    "CPU load": "Carga de CPU",
+    "CPU policy": "Política de CPU",
+    "CPU pressure": "Presión de CPU",
+    "CPU readiness": "Preparación de CPU",
+    "CPU topology": "Topología de CPU",
+    "CPU tweaks": "Ajustes de CPU",
+    "CPU usage": "Uso de CPU",
+    "Caches": "Cachés",
+    "Categories": "Categorías",
+    "Charge": "Carga",
+    "Chipset": "Chipset",
+    "Cleanup": "Limpieza",
+    "Clock telemetry": "Telemetría de reloj",
+    "Commit charge": "Carga asignada",
+    "Compatibility": "Compatibilidad",
+    "Conditions": "Condiciones",
+    "Conflict": "Conflicto",
+    "Conflicts": "Conflictos",
+    "Connection": "Conexión",
+    "Cooldown": "Enfriamiento",
+    "Crash dumps": "Volcados de fallo",
+    "Creator": "Creador",
+    "Creator Boost": "Impulso Creador",
+    "Current plan": "Plan actual",
+    "Current values": "Valores actuales",
+    "Current version": "Versión actual",
+    "Custom Boost": "Impulso personalizado",
+    "D RAM upgrade": "D Mejora RAM",
+    "DISM": "DISM",
+    "DNS policy": "Política DNS",
+    "DNS response": "Respuesta DNS",
+    "Data deletion": "Eliminación de datos",
+    "Data export": "Exportación de datos",
+    "Data sharing": "Compartir datos",
+    "Database": "Base de datos",
+    "Deep scan": "Escaneo profundo",
+    "Defender": "Defender",
+    "Dependencies": "Dependencias",
+    "Device errors": "Errores de dispositivo",
+    "Device inventory": "Inventario de dispositivos",
+    "Device power": "Energía del dispositivo",
+    "Disable automation": "Desactivar automatización",
+    "Discord": "Discord",
+    "Disk I/O": "E/S de disco",
+    "Disk diagnostics": "Diagnóstico de disco",
+    "Display": "Pantalla",
+    "Driver": "Controlador",
+    "Driver health": "Salud de controladores",
+    "Driver scan": "Escaneo de controladores",
+    "Driver status": "Estado de controladores",
+    "Duplicate groups": "Grupos duplicados",
+    "Edition": "Edición",
+    "Emergency stop": "Parada de emergencia",
+    "Energy profile": "Perfil energético",
+    "Epic games": "Juegos Epic",
+    "Event logs": "Registros de eventos",
+    "Exclusions": "Exclusiones",
+    "Expert Custom": "Personalizado experto",
+    "Explain results": "Explicar resultados",
+    "Explorer": "Explorador",
+    "Export": "Exportar",
+    "Export diagnostics": "Exportar diagnóstico",
+    "FL Studio": "FL Studio",
+    "FPS": "FPS",
+    "Fan and pump exclusions": "Exclusión de ventiladores/bombas",
+    "File integrity": "Integridad de archivos",
+    "Firewall": "Cortafuegos",
+    "FiveM": "FiveM",
+    "Folder selection": "Selección de carpeta",
+    "Frame time": "Tiempo de cuadro",
+    "Frame-time spikes": "Picos de tiempo de cuadro",
+    "GPU": "GPU",
+    "GPU correlation": "Correlación GPU",
+    "GPU load": "Carga GPU",
+    "GPU preference": "Preferencia GPU",
+    "GPU readiness": "Preparación GPU",
+    "GTA V Enhanced": "GTA V Enhanced",
+    "GTA V Legacy": "GTA V Legacy",
+    "Game detection": "Detección de juegos",
+    "Game recommendations": "Recomendaciones de juego",
+    "Gaming": "Juegos",
+    "Gaming Boost": "Impulso Gaming",
+    "Gaming diagnostics": "Diagnóstico de juegos",
+    "Gaming guard": "Guardia de juegos",
+    "Gaming scan": "Escaneo de juegos",
+    "Getting started": "Primeros pasos",
+    "Graphics": "Gráficos",
+    "Graphics recommendations": "Recomendaciones gráficas",
+    "Graphics tweaks": "Ajustes gráficos",
+    "HDD": "HDD",
+    "Hardware": "Hardware",
+    "Hardware scan": "Escaneo de hardware",
+    "Hardware upgrades": "Mejoras de hardware",
+    "Health": "Salud",
+    "High-End PC": "PC de gama alta",
+    "History": "Historial",
+    "Hybrid graphics": "Gráficos híbridos",
+    "HyperBoostX V3": "HyperBoostX V3",
+    "IP configuration": "Configuración IP",
+    "Import": "Importar",
+    "Installed updates": "Actualizaciones instaladas",
+    "Integrations": "Integraciones",
+    "Integrity": "Integridad",
+    "Intel": "Intel",
+    "Jitter": "Variación (jitter)",
+    "LAN": "LAN",
+    "Language": "Idioma",
+    "Laptop Battery": "Batería de portátil",
+    "Large files": "Archivos grandes",
+    "Last action": "Última acción",
+    "Last result": "Último resultado",
+    "Launch timing": "Tiempo de inicio",
+    "Link speed": "Velocidad de enlace",
+    "Local fallback": "Respaldo local",
+    "Local state": "Estado local",
+    "Loss": "Pérdida de paquetes",
+    "Low-End Boost": "Impulso gama baja",
+    "Low-End PC": "PC de gama baja",
+    "MR.4NONY": "MR.4NONY",
+    "MSI": "MSI",
+    "MSI Center": "MSI Center",
+    "Managed gateway": "Pasarela gestionada",
+    "Manual game": "Juego manual",
+    "Maximum Safe": "Máximo seguro",
+    "Media type": "Tipo de medio",
+    "Memory": "Memoria",
+    "Memory pressure": "Presión de memoria",
+    "Memory tweaks": "Ajustes de memoria",
+    "Memory usage": "Uso de memoria",
+    "Microphones": "Micrófonos",
+    "Model discovery": "Descubrimiento de modelos",
+    "Monitor only": "Solo monitorear",
+    "Monitoring": "Supervisión",
+    "Motherboard": "Placa base",
+    "Mystic Light": "Mystic Light",
+    "NEXORAID": "NEXORAID",
+    "NVENC": "NVENC",
+    "NVIDIA": "NVIDIA",
+    "NVIDIA BYOK": "NVIDIA BYOK",
+    "NVMe": "NVMe",
+    "Network": "Red",
+    "Network readiness": "Preparación de red",
+    "Notifications": "Notificaciones",
+    "OBS": "OBS",
+    "Office": "Oficina",
+    "Offline rules": "Reglas sin conexión",
+    "OpenRGB": "OpenRGB",
+    "Optimize drives": "Optimizar unidades",
+    "Optimizing safely": "Optimizar con seguridad",
+    "Other vendors": "Otros fabricantes",
+    "Overlay": "Superposición",
+    "Pause": "Pausa",
+    "Payload preview": "Vista previa de carga",
+    "Pending restart": "Reinicio pendiente",
+    "Pending transaction": "Transacción pendiente",
+    "Pending updates": "Actualizaciones pendientes",
+    "Permissions": "Permisos",
+    "Ping": "Ping",
+    "Plan inventory": "Inventario de planes",
+    "Plugin inventory": "Inventario de plugins",
+    "Power": "Energía",
+    "Power plan": "Plan de energía",
+    "Power policies": "Políticas de energía",
+    "Power policy": "Política de energía",
+    "Power source": "Fuente de energía",
+    "Priority": "Prioridad",
+    "Privacy": "Privacidad",
+    "Privacy scan": "Escaneo de privacidad",
+    "Process exclusions": "Exclusiones de procesos",
+    "Process tree": "Árbol de procesos",
+    "Processor": "Procesador",
+    "Processor policy": "Política del procesador",
+    "Profile conflict": "Conflicto de perfil",
+    "Profile editor": "Editor de perfiles",
+    "Profile rollback": "Reversión de perfil",
+    "Protected processes": "Procesos protegidos",
+    "Protection": "Protección",
+    "Quick Sync": "Quick Sync",
+    "Quick scan": "Escaneo rápido",
+    "RAM": "RAM",
+    "RAM idle": "RAM inactiva",
+    "RAM readiness": "Preparación RAM",
+    "RTSS": "RTSS",
+    "Rate limit": "Límite de tasa",
+    "Reclaimed space": "Espacio recuperado",
+    "Recovery": "Recuperación",
+    "Recycle Bin": "Papelera de reciclaje",
+    "Registry": "Registro",
+    "Registry entries": "Entradas de registro",
+    "Rekordbox": "Rekordbox",
+    "Reliability": "Fiabilidad",
+    "Reminders": "Recordatorios",
+    "Repair": "Reparación",
+    "Resolver selection": "Selección de resolutor",
+    "Restart status": "Estado de reinicio",
+    "Restore": "Restaurar",
+    "Restore point": "Punto de restauración",
+    "Roblox": "Roblox",
+    "Run history": "Historial de ejecución",
+    "Runtime": "Entorno de ejecución",
+    "SATA SSD": "SATA SSD",
+    "SFC": "SFC",
+    "SMART": "SMART",
+    "Safe Boost": "Impulso seguro",
+    "Safe startup": "Inicio seguro",
+    "Schedule": "Programación",
+    "Scheduled scans": "Escaneos programados",
+    "Search indexing": "Indexación de búsqueda",
+    "Secure Boot": "Arranque seguro",
+    "Serato": "Serato",
+    "Service dependencies": "Dependencias de servicios",
+    "Service inventory": "Inventario de servicios",
+    "Services": "Servicios",
+    "Session exclusions": "Exclusiones de sesión",
+    "Session history": "Historial de sesiones",
+    "Session restore": "Restauración de sesión",
+    "Shader cache": "Caché de sombreadores",
+    "SignalRGB": "SignalRGB",
+    "Signed components": "Componentes firmados",
+    "Sleep": "Suspensión",
+    "Snapshot": "Instantánea",
+    "Startup": "Inicio",
+    "Startup folder": "Carpeta de inicio",
+    "Startup impact": "Impacto de inicio",
+    "Startup types": "Tipos de inicio",
+    "Steam": "Steam",
+    "Storage": "Almacenamiento",
+    "Storage Sense": "Sensor de almacenamiento",
+    "Storage health": "Salud del almacenamiento",
+    "Storage readiness": "Preparación de almacenamiento",
+    "Store packages": "Paquetes de la Tienda",
+    "Streaming": "Transmisión",
+    "Streamlabs": "Streamlabs",
+    "System diagnosis": "Diagnóstico del sistema",
+    "System notices": "Avisos del sistema",
+    "System scan": "Escaneo del sistema",
+    "TRIM": "TRIM",
+    "Task inventory": "Inventario de tareas",
+    "Telemetry preferences": "Preferencias de telemetría",
+    "Temp files": "Archivos temporales",
+    "Theme": "Tema",
+    "Thermal awareness": "Control térmico",
+    "Thermal data": "Datos térmicos",
+    "Thermal limits": "Límites térmicos",
+    "Third-party acknowledgements": "Reconocimientos de terceros",
+    "Third-party licenses": "Licencias de terceros",
+    "Thresholds": "Umbrales",
+    "Traffic": "Tráfico",
+    "Triggers": "Desencadenadores",
+    "Troubleshooting": "Solución de problemas",
+    "Trusted source": "Fuente confiable",
+    "Turbo indicators": "Indicadores turbo",
+    "UAC": "UAC",
+    "UI binding": "Enlace de interfaz",
+    "USB": "USB",
+    "USB audio": "Audio USB",
+    "Uninstall preview": "Vista previa de desinstalación",
+    "Update diagnostics": "Diagnóstico de actualizaciones",
+    "Update health": "Salud de actualizaciones",
+    "Update history": "Historial de actualizaciones",
+    "User mode": "Modo de usuario",
+    "VRAM": "VRAM",
+    "VRAM pressure": "Presión de VRAM",
+    "Vendor detection": "Detección de fabricante",
+    "Visual effects": "Efectos visuales",
+    "Volumes": "Volúmenes",
+    "Webcam inventory": "Inventario de cámara",
+    "Webhook": "Webhook",
+    "Wi-Fi": "Wi-Fi",
+    "Win32 apps": "Apps Win32",
+    "Windows": "Windows",
+    "Worker status": "Estado del worker",
+    "Xbox Game Bar": "Xbox Game Bar",
+    "iCUE": "iCUE"
+  }
+}

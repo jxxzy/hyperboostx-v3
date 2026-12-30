@@ -1,0 +1,704 @@
+{
+  "groups": {
+    "AI INTELLIGENCE": "AI インテリジェンス",
+    "AUTOMATION": "自動化",
+    "BACKUP & RECOVERY": "バックアップと回復",
+    "COMMAND CENTER": "コマンドセンター",
+    "CREATOR": "クリエイター",
+    "GAMING": "ゲーム",
+    "HARDWARE": "ハードウェア",
+    "NETWORK": "ネットワーク",
+    "OPTIMIZATION": "最適化",
+    "PRIVACY & SECURITY": "プライバシーとセキュリティ",
+    "REPORTS & TESTS": "レポートとテスト",
+    "STORAGE": "ストレージ",
+    "TOOLS & SETTINGS": "ツールと設定",
+    "WINDOWS": "WINDOWS"
+  },
+  "routes": {
+    "Dashboard": {
+      "title": "ダッシュボード",
+      "description": "システム性能、準備状況、最近のアクティビティ",
+      "detail": "CPU、物理メモリ、ネットワークのライブ値を取得できます。GPU センサーと準備スコアは検証済みプロバイダー未接続です。"
+    },
+    "Smart Scan": {
+      "title": "スマートスキャン",
+      "description": "ハードウェア、構成、性能の診断結果を確認",
+      "detail": "本ビルドに実装済みのローカル診断センターを実行します。スキャンで Windows 設定が変更されることはありません。"
+    },
+    "One Click Boost": {
+      "title": "ワンクリックブースト",
+      "description": "安全性プレビュー付きで互換最適化を適用",
+      "detail": "登録済みの復元可能プロファイル（Safe Boost、Gaming、Competitive、Streaming、Low-End、Default Restore）を競合確認・一括プレビュー・DPAPI バックアップ・読み戻し検証・完全復元付きで適用します。"
+    },
+    "HyperBoost Score": {
+      "title": "HyperBoost スコア",
+      "description": "準備スコア、計測ソース、信頼度を説明",
+      "detail": "CPU/メモリ余力、ネットワーク計測準備状況、Windows GPU/ドライバー準備状況、システムドライブ空き容量、過去24時間のシステム信頼性イベントから6要素の透明なスコアを算出します。未対応プロバイダーは除外し網羅率を表示します。"
+    },
+    "Activity & Notifications": {
+      "title": "アクティビティと通知",
+      "description": "通知、操作証跡、保留中の再起動を確認",
+      "detail": "既読状態保持・フィルター対応のローカル通知、アクション履歴、CBS/Windows Update 再起動待ちを表示します。広範なシステム通知とサブ機能個別検証は進行中で、Webhook 送信には明示同意が必要です。"
+    },
+    "AI Assistant": {
+      "title": "AI アシスタント",
+      "description": "ハードウェア対応の支援と安全な操作計画",
+      "detail": "DPAPI キー保管、モデル一覧取得、明示データ共有同意、オフライン補助、登録済み ActionId のみ提案するオプトイン NVIDIA 互換 BYOK HTTPS ゲートウェイです。"
+    },
+    "AI Provider Center": {
+      "title": "AI プロバイダーセンター",
+      "description": "NVIDIA AI、ローカル規則、認定ゲートウェイを設定",
+      "detail": "DPAPI キー保管、モデル一覧取得、明示データ共有同意、オフライン補助、登録済み ActionId のみ提案するオプトイン NVIDIA 互換 BYOK HTTPS ゲートウェイです。"
+    },
+    "GPU AI Assistant": {
+      "title": "GPU AI アシスタント",
+      "description": "グラフィック負荷と構成オプションを分析",
+      "detail": "NVIDIA/AMD/Intel 検出、対応時の NVIDIA ライブテレメトリ（使用率、VRAM、クロック、温度）、シェーダーキャッシュ確認、公式ドライバーリンクを提供します。"
+    },
+    "Performance Profiles": {
+      "title": "パフォーマンスプロファイル",
+      "description": "安全なプリセット作成と以前の設定の復元",
+      "detail": "組み込みおよびカスタムの性能プロファイルとゲーム別プロファイルを、競合検出・一括プレビュー・検証・セッション復元付きで提供します。"
+    },
+    "Safe Tweak Library": {
+      "title": "安全調整ライブラリ",
+      "description": "検証済みアクションを検索しリスクを確認",
+      "detail": "登録済みの安全な Windows 視覚効果・通知・エクスプローラー設定を検索・プレビュー・DPAPI バックアップ・検証・復元付きで提供します。"
+    },
+    "Advanced Tweaks": {
+      "title": "詳細調整",
+      "description": "明示承認付きで環境依存設定を確認",
+      "detail": "登録済みのユーザー範囲・復元可能設定のみを表示します。管理者権限が必要なカーネル・ドライバー・サービス調整は隔離 VM 検証なしでは除外されます。"
+    },
+    "CPU Optimization": {
+      "title": "CPU 最適化",
+      "description": "プロセッサー稼働状況と対応プロセス方針を確認",
+      "detail": "プロセス一覧、区間 CPU/メモリ計測、PID/開始時刻/セッション検証と Safety Guard 付きの復元可能な優先度（BelowNormal/Normal/AboveNormal）と CPU アフィニティ制御を提供します。"
+    },
+    "CPU Turbo Diagnostics": {
+      "title": "CPU ターボ診断",
+      "description": "周波数、熱制約、電源ポリシーを検査",
+      "detail": "CPU トポロジー、L2/L3 キャッシュ、WMI 定格クロック、電源プラン、取得可能な OEM ACPI 温度ゾーンを読み取ります。検証済み CPU ダイ温度・電圧・オーバークロック制御は利用できません。"
+    },
+    "Smart Memory Guard": {
+      "title": "スマートメモリガード",
+      "description": "メモリ圧迫を監視し承認済み負荷を管理",
+      "detail": "Smart Memory Guard は設定可能な RAM 圧迫閾値（60–98%）、クールダウン（1–60分）、暗号化履歴、高メモリプロセスの読み取り専用表示を提供し、自動メモリ解放や強制終了は行いません。"
+    },
+    "Power Optimization": {
+      "title": "電源最適化",
+      "description": "Windows 電源プランと AC/DC 設定を管理",
+      "detail": "既存の Windows 電源プランを DPAPI バックアップ・読み戻し検証・復元付きで確認・切替でき、WMI バッテリー劣化診断も併せて行えます。"
+    },
+    "Hardware Tuner": {
+      "title": "ハードウェアチューナー",
+      "description": "対応する OS レベル調整のみを表示",
+      "detail": "CPU トポロジー、L2/L3 キャッシュ、WMI 定格クロック、電源プラン、取得可能な OEM ACPI 温度ゾーンを読み取ります。検証済み CPU ダイ温度・電圧・オーバークロック制御は利用できません。"
+    },
+    "Game Boost Engine": {
+      "title": "ゲームブーストエンジン",
+      "description": "準備確認・安全プロファイル・セッション復元を統合",
+      "detail": "Steam/Epic/GOG/Rockstar/Xbox のインストール済みゲームを検出し、承認済み復元可能プロファイル、プロセスID検証、オプトイン自動ゲームモード、セッションレポート付きで起動します。"
+    },
+    "Game Library": {
+      "title": "ゲームライブラリ",
+      "description": "インストール済みゲームを検出し実行パスを登録",
+      "detail": "実行ファイル登録、プロファイル作成・編集・削除、検証付きインポート/エクスポート、承認済みセッション変更および復元に対応しています。"
+    },
+    "Per-Game Profiles": {
+      "title": "ゲーム別プロファイル",
+      "description": "復元可能なゲーム個別構成を作成・管理",
+      "detail": "ゲーム別プロファイルの作成・編集・検索・名称変更、ランチャー検出、JSON 入出力、検証付きセッション適用/復元に対応しています。"
+    },
+    "Auto Gaming Mode": {
+      "title": "自動ゲームモード",
+      "description": "ゲーム起動を検知し承認済みルールを有効化",
+      "detail": "Steam/Epic/GOG/Rockstar/Xbox のインストール済みゲームを検出し、承認済み復元可能プロファイル、プロセスID検証、オプトイン自動ゲームモード、セッションレポート付きで起動します。"
+    },
+    "FPS & Frame Time": {
+      "title": "FPS とフレーム時間",
+      "description": "対応する実フレーム時間とセッション指標を記録",
+      "detail": "フレーム時間 CSV インポート分析と手動 FPS 記録に対応しています。ライブ PresentMon/ETW キャプチャは昇格ゲーム環境での検証待ちです。"
+    },
+    "Stutter Analyzer": {
+      "title": "スタッター分析",
+      "description": "フレームスパイクと CPU/GPU/メモリ/ディスクを相関分析",
+      "detail": "容量制限付きのフレーム時間 CSV を読み込み、平均 FPS、1%/0.1% low、パーセンタイル、スパイク数を算出し、CPU/GPU/ディスク/温度列と相関分析します。ライブ計測として表示することはありません。"
+    },
+    "Overlay Conflict Detector": {
+      "title": "オーバーレイ競合検出",
+      "description": "オーバーレイソフトを検出し負荷相関を確認",
+      "detail": "対応するオーバーレイ可能ソフトを検出し、実行中プロセスの区間 CPU 使用率とワーキングセットを計測します。存在だけではオーバーレイ有効を証明しません。停止や設定変更は行いません。"
+    },
+    "Hardware Inventory": {
+      "title": "ハードウェア一覧",
+      "description": "構成部品、トポロジー、機能を特定",
+      "detail": "マザーボード、読み取り専用 BIOS、RAM モジュール、プロセッサートポロジー、バッテリー劣化状態を読み取ります。"
+    },
+    "GPU Center": {
+      "title": "GPU センター",
+      "description": "ベンダー対応グラフィック診断と対応設定",
+      "detail": "NVIDIA/AMD/Intel 検出、対応時の NVIDIA ライブテレメトリ（使用率、VRAM、クロック、温度）、シェーダーキャッシュ確認、公式ドライバーリンクを提供します。"
+    },
+    "Hardware Vendor Center": {
+      "title": "ハードウェアベンダーセンター",
+      "description": "対応ベンダー連携とユーティリティを検査",
+      "detail": "主要ベンダーソフト（MSI、ASUS、Corsair、NZXT、Lian Li、Logitech、Razer、Gigabyte）および Windows デバイス情報を一覧化します。ベンダー固有 RGB/ファン/冷却 SDK 制御は利用できません。"
+    },
+    "Driver Health": {
+      "title": "ドライバー健全性",
+      "description": "デバイスエラーと検証済みドライバー情報を特定",
+      "detail": "Win32_PnPSignedDriver 一覧、署名有無集計、デバイスエラーコード、INF メタデータ、公式ベンダーリンクを提供し、危険なサードパーティ自動インストーラーは使いません。"
+    },
+    "Device Manager": {
+      "title": "デバイスマネージャー",
+      "description": "デバイス状態を確認し対応コントロールを開く",
+      "detail": "Win32_PnPSignedDriver 一覧、署名有無集計、デバイスエラーコード、INF メタデータ、公式ベンダーリンクを提供し、危険なサードパーティ自動インストーラーは使いません。"
+    },
+    "RGB Software Detector": {
+      "title": "RGB ソフト検出",
+      "description": "ベンダー照明アプリの負荷を計測",
+      "detail": "実行中プロセス、Windows サービス、インストール済みアプリから対応 RGB コントローラー署名を列挙します。競合可能性を報告し、ベンダーソフトの停止や変更は行いません。"
+    },
+    "MSI Safe Optimizer": {
+      "title": "MSI 安全最適化",
+      "description": "冷却サービスを止めずに MSI ツールを検査",
+      "detail": "プロセス・サービス・インストール済みアプリから MSI Center/Mystic Light/Dragon Center を検出し、稼働負荷とサービス依存関係を表示しつつ冷却/ファン/ポンプを保護します。停止や変更は行いません。"
+    },
+    "Laptop & Battery": {
+      "title": "ノート PC とバッテリー",
+      "description": "バッテリー劣化度と AC/DC ポリシーを検査",
+      "detail": "既存の Windows 電源プランを DPAPI バックアップ・読み戻し検証・復元付きで確認・切替でき、WMI バッテリー劣化診断も併せて行えます。"
+    },
+    "Windows Optimization": {
+      "title": "Windows 最適化",
+      "description": "対応するシステム設定と環境設定を検査",
+      "detail": "登録済みの安全な Windows 視覚効果・通知・エクスプローラー設定を検索・プレビュー・DPAPI バックアップ・検証・復元付きで提供します。"
+    },
+    "Startup Manager": {
+      "title": "スタートアップ管理",
+      "description": "起動項目と復元可能な制御を検査",
+      "detail": "レジストリ/フォルダー起動項目、自動サービス、予定タスク、起動所要時間に加え、HKCU Run およびユーザースタートアップ項目の復元可能な無効化/復元を提供します。"
+    },
+    "Boot Optimizer": {
+      "title": "ブート最適化",
+      "description": "記録された起動時間とスタートアップ影響を分析",
+      "detail": "取得可能な場合、Windows Diagnostics-Performance Event 100 起動記録を最大10件、Event 101–110 の起動遅延根拠、自動サービスの依存関係を読み取ります。起動・サービス・タスク設定は変更しません。"
+    },
+    "App Load Optimizer": {
+      "title": "アプリ起動最適化",
+      "description": "同等条件でアプリ起動時間を計測",
+      "detail": "制限付き Windows レジストリからインストール済みアプリを列挙します。明示確認後に選択した実行ファイルを起動し、プロセス生成時刻、GUI 応答待機時間、初期負荷sampleと履歴を記録します。アプリの終了や設定変更は行いません。"
+    },
+    "Process & Task Manager": {
+      "title": "プロセスとタスク管理",
+      "description": "リソース消費と保護対象プロセスを確認",
+      "detail": "プロセス一覧、区間 CPU/メモリ計測、PID/開始時刻/セッション検証と Safety Guard 付きの復元可能な優先度（BelowNormal/Normal/AboveNormal）と CPU アフィニティ制御を提供します。"
+    },
+    "Windows Services": {
+      "title": "Windows サービス",
+      "description": "サービス状態、依存関係、承認済み制御を確認",
+      "detail": "状態と起動モード付きの検索可能な読み取り専用 Win32_Service 一覧です。昇格サービス変更や依存関係変更は VM 検証が必要です。"
+    },
+    "Scheduled Tasks": {
+      "title": "タスクスケジューラ",
+      "description": "タスクトリガーと許可された復元可能制御を検査",
+      "detail": "検索可能な読み取り専用 MSFT_ScheduledTask 一覧です。トリガー帰属や昇格タスク変更は VM での追加検証が必要です。"
+    },
+    "Debloat Center": {
+      "title": "不要アプリ確認センター",
+      "description": "任意パッケージと復元可能性を確認",
+      "detail": "デスクトップおよび MSIX/AppX アプリの一覧、必須アプリ保護分類、暗号化除外リストを提供します。自動一括アンインストールは意図的にブロックされています。Windows 設定をご利用ください。"
+    },
+    "Windows Update": {
+      "title": "Windows Update",
+      "description": "更新健全性と保留中の再起動を確認",
+      "detail": "Windows OS 修正プログラム（Win32_QuickFixEngineering、Store/ドライバー/Defender 全履歴ではない）および保留中の再起動状態を読み取ります。昇格更新修復は利用できません。"
+    },
+    "Repair & Troubleshooting": {
+      "title": "修復とトラブルシューティング",
+      "description": "対応チェックと検証済み修復ワークフローを実行",
+      "detail": "オフラインの Windows/HyperBoostX エラーコード解析（0x80070005、0x800F081F、HBX-*）および公式回復ツールへの安全なハンドオフを提供します。管理者 SFC/DISM 修復は自動実行しません。"
+    },
+    "Storage Center": {
+      "title": "ストレージセンター",
+      "description": "記録メディア、容量、健全性を検査",
+      "detail": "ボリューム、ごみ箱容量、取得可能な SMART/NVMe 指標、復元可能なストレージセンサー切替、容量検査を提供します。重複検索とドライブ最適化は専用ルートで利用できます。"
+    },
+    "Cleanup Center": {
+      "title": "クリーンアップセンター",
+      "description": "安全な対象と実回収可能容量をプレビュー",
+      "detail": "古い一時ファイルを SHA-256 復元可能な隔離へ移動できるほか、クラッシュダンプ、WER アーカイブ、DirectX シェーダーキャッシュの読み取り専用プレビューをサイレント削除なしで提供します。"
+    },
+    "Duplicate & Large Files": {
+      "title": "重複・大容量ファイル",
+      "description": "重複候補と大容量ファイルを確認",
+      "detail": "選択フォルダーを走査し、サイズと SHA-256 で重複を分類、閾値超過の大容量ファイルを列挙、未完走範囲の明示とリパースポイント除外を行い、ファイルは一切削除しません。"
+    },
+    "Drive Optimization": {
+      "title": "ドライブ最適化",
+      "description": "対応するドライブ保守操作を確認",
+      "detail": "物理メディア、ボリューム、健全性、TRIM ポリシー、ScheduledDefrag タスクを読み取り専用で確認します。Windows ドライブ最適化は公式ハンドオフとして開けますが、自動実行はしません。"
+    },
+    "Network Center": {
+      "title": "ネットワークセンター",
+      "description": "インターフェースと接続診断を検査",
+      "detail": "インターフェース/IP/DNS 構成、6回 ICMP ping/ジッター/損失計測、システム DNS 名前解決、RFC-1035 UDP/53 DNS ベンチマーク、復元可能なアダプター別 DNS プロファイルを提供します。"
+    },
+    "DNS & Latency": {
+      "title": "DNS とレイテンシ",
+      "description": "名前解決時間と到達性を計測",
+      "detail": "6回 ICMP ping/ジッター/損失、Windows システム DNS 解決時間、および DNS 設定を変えない読み取り専用 UDP/53 ベンチマーク（Cloudflare、Google、Quad9）を計測します。"
+    },
+    "Network Profiles": {
+      "title": "ネットワークプロファイル",
+      "description": "対応ネットワーク設定変更をプレビュー",
+      "detail": "実アダプター、Windows プロファイル、DHCP/DNS ポリシー、ゲートウェイ遅延を基にバランス/ゲーム診断をプレビューします。任意のアダプター別 DNS プロファイルは明示確認・管理者同意・バックアップ・検証・復元付きで、QoS/MTU/オフロードは変更しません。"
+    },
+    "Streaming Center": {
+      "title": "配信センター",
+      "description": "エンコーダーと配信リソース状況を確認",
+      "detail": "OBS/Streamlabs 検出、NVENC/AMF/Quick Sync ランタイム確認、オーディオ/DJ ソフト検出、オーディオ/カメラ一覧、キャプチャ機器を開かないマイク/カメラプライバシー確認を行います。"
+    },
+    "Audio & DJ Performance": {
+      "title": "オーディオ・DJ 性能",
+      "description": "オーディオ機器と制作負荷を確認",
+      "detail": "OBS/Streamlabs 検出、NVENC/AMF/Quick Sync ランタイム確認、オーディオ/DJ ソフト検出、オーディオ/カメラ一覧、キャプチャ機器を開かないマイク/カメラプライバシー確認を行います。"
+    },
+    "Webcam Diagnostics": {
+      "title": "Web カメラ診断",
+      "description": "カメラとマイクの準備状況を確認",
+      "detail": "OBS/Streamlabs 検出、NVENC/AMF/Quick Sync ランタイム確認、オーディオ/DJ ソフト検出、オーディオ/カメラ一覧、キャプチャ機器を開かないマイク/カメラプライバシー確認を行います。"
+    },
+    "Privacy Center": {
+      "title": "プライバシーセンター",
+      "description": "対応するプライバシー設定と同意を確認",
+      "detail": "ローカルのプライバシー設定、同意管理、および Windows のセキュリティを弱めない復元可能なプライバシー切替（広告 ID、カスタマイズ体験、起動追跡、オンライン音声認識）を提供します。"
+    },
+    "Security Health": {
+      "title": "セキュリティ健全性",
+      "description": "保護を弱めずにセキュリティ状態を読み取り",
+      "detail": "WMI、ファイアウォールポリシー、レジストリから Windows Defender、ドメイン/プライベート/パブリックファイアウォール、UAC、セキュアブート、再起動待ちを読み取ります。保護を弱めることはありません。"
+    },
+    "LCD Performance Guard": {
+      "title": "LCD 性能ガード",
+      "description": "冷却を止めずに LCD ユーティリティ負荷を計測",
+      "detail": "LCD/センサーユーティリティの CPU とメモリを設定閾値と比較します。ゲーム中のみ通知に対応し、冷却/ファン/ポンプ関連プロセスは保護され停止しません。"
+    },
+    "Trust Center": {
+      "title": "トラストセンター",
+      "description": "権限、統合、信頼済みコンポーネントを確認",
+      "detail": "ローカルリリース検証、Authenticode/WinVerifyTrust パッケージ検査、フェイルクローズのプラグインマニフェスト確認に対応しています。オンライン失効リストおよびプラグイン実行隔離は未対応です。"
+    },
+    "Scheduled Automation": {
+      "title": "定期自動化",
+      "description": "オプトイン保守スケジュールを作成し履歴を確認",
+      "detail": "許可済みの読み取り専用スマートスキャン、クリーンアップ検出、リマインダー用のオプトイン予定タスクを提供します。間隔・条件・クールダウン・一時停止・緊急停止・暗号化履歴に対応し、任意コマンドや無人変更は受け付けません。"
+    },
+    "Task & Rule System": {
+      "title": "タスク・ルールシステム",
+      "description": "許可トリガー、条件、競合方針を定義",
+      "detail": "許可済みの読み取り専用スマートスキャン、クリーンアップ検出、リマインダー用のオプトイン予定タスクを提供します。間隔・条件・クールダウン・一時停止・緊急停止・暗号化履歴に対応し、任意コマンドや無人変更は受け付けません。"
+    },
+    "Backup Snapshot Center": {
+      "title": "バックアップスナップショット",
+      "description": "スナップショット、整合性、復元可能設定を確認",
+      "detail": "暗号化構成スナップショット、ライブ状態比較、管理アクション履歴、一括セッション復元、ジャーナル整合、SQLite 整合性検証、ローカルバックアップを提供します。"
+    },
+    "Restore & Rollback": {
+      "title": "復元とロールバック",
+      "description": "検証済みの以前の設定を復元し競合を解消",
+      "detail": "管理アクション履歴、状態検証、競合対応ロールバックを提供します。"
+    },
+    "Emergency Recovery": {
+      "title": "緊急回復",
+      "description": "中断されたトランザクションと回復手段を確認",
+      "detail": "暗号化構成スナップショット、ライブ状態比較、管理アクション履歴、一括セッション復元、ジャーナル整合、SQLite 整合性検証、ローカルバックアップを提供します。"
+    },
+    "Benchmark Center": {
+      "title": "ベンチマークセンター",
+      "description": "実際の反復計測と条件を記録",
+      "detail": "CPU SHA-256、32 MiB メモリコピー、64 MiB ストレージの実測ベンチマーク、リサーチモード CSV/XLSX 入出力、ユーザー記録比較に対応しています。"
+    },
+    "Before / After Report": {
+      "title": "前後比較レポート",
+      "description": "同条件の計測値と観測された劣化を比較",
+      "detail": "保存済みの診断・ベンチマークレポート2件を並列比較し、因果関係を主張せずに変化あり・変化なしの項目を強調表示します。"
+    },
+    "Research Mode": {
+      "title": "リサーチモード",
+      "description": "A/B/C/D 実験構成と反復試行を記録",
+      "detail": "負荷・指標・単位・メモ付きの A/B/C/D 反復試行を暗号化ローカル領域に保存し、因果主張や未実測シミュレーションなしで A 比の平均値と差分を算出します。"
+    },
+    "Reports Center": {
+      "title": "レポートセンター",
+      "description": "プライバシー配慮の診断レポートと証跡を出力",
+      "detail": "保存済みローカルレポート、エクスポート、伏字済みサポートバンドルを利用できます。"
+    },
+    "Test Center": {
+      "title": "テストセンター",
+      "description": "実際のアプリ健全性と対応統合を確認",
+      "detail": "アプリ健全性、SQLite、DPAPI、テレメトリ、同梱ワーカー IPC の安全な読み取り専用チェックを実行し、時刻付きで結果を保存します。"
+    },
+    "Application Health": {
+      "title": "アプリケーション健全性",
+      "description": "ワーカー寿命、依存関係、整合性を確認",
+      "detail": "実ランタイム、73ルート結線、70アクションレジストリ、データベース、設定、回復、テレメトリ、同梱ワーカーの健全性チェック結果を表示します。"
+    },
+    "Plugin Manager": {
+      "title": "プラグイン管理",
+      "description": "信頼済みマニフェストと権限を確認",
+      "detail": "厳格なマニフェスト、バージョン互換性、SHA-256、明示権限リスト、Windows Authenticode でローカルプラグインを審査します。実行はフェイルクローズで無効化されており、未信頼コードは読み込みません。"
+    },
+    "Discord Webhook": {
+      "title": "Discord Webhook",
+      "description": "オプトインの伏字エラー通知を設定",
+      "detail": "HTTPS 検証、DPAPI 保存、明示プライバシー同意、1分1回レート制限、ローカル履歴フォールバックを備えたオプトイン伏字 Discord エラー Webhook です。"
+    },
+    "License Center": {
+      "title": "ライセンスセンター",
+      "description": "完全スタンドアロン版とローカル情報を確認",
+      "detail": "バージョン、ローカル利用状態、リリース制限を表示します。本ビルドに有料プランやライセンス認証要件はありません。"
+    },
+    "Update Center": {
+      "title": "更新センター",
+      "description": "署名済みリリースパッケージと履歴を検査",
+      "detail": "現在の実行ファイルまたは選択したローカルリリースパッケージを SHA-256、Windows Authenticode 署名、署名者、バージョンで検査し履歴を保存します。自動ダウンロード・実行・インストールは行いません。"
+    },
+    "Knowledge Base": {
+      "title": "ナレッジベース",
+      "description": "オフライン解説と回復手順を閲覧",
+      "detail": "オフライン解説を利用できます。記事の閲覧によって Windows 設定が変更されることはありません。"
+    },
+    "Settings": {
+      "title": "設定",
+      "description": "外観、言語、プライバシー、動作を管理",
+      "detail": "外観、目的、熟練度、サイドバー、ウィンドウのローカル設定を変更できます。"
+    },
+    "About HyperBoostX": {
+      "title": "HyperBoostX について",
+      "description": "製品情報と開発者クレジット",
+      "detail": "バージョン、ローカル利用状態、リリース制限を表示します。本ビルドに有料プランやライセンス認証要件はありません。"
+    }
+  },
+  "features": {
+    "0.1% low": "0.1% ロー",
+    "1% low": "1% ロー",
+    "A Windows default": "A Windows 既定値",
+    "AI": "AI",
+    "AMD": "AMD",
+    "AMF": "AMF",
+    "ASUS": "ASUS",
+    "Ableton": "Ableton",
+    "Action history": "操作履歴",
+    "Activity": "アクティビティ",
+    "Adapters": "アダプター",
+    "Affinity": "アフィニティ",
+    "Alerts": "アラート",
+    "App inventory": "アプリ一覧",
+    "App permissions": "アプリ権限",
+    "App startup": "アプリ起動",
+    "Approved actions": "承認済み操作",
+    "Armoury Crate": "Armoury Crate",
+    "Audio": "オーディオ",
+    "Audio endpoints": "オーディオ出力",
+    "Auto apply": "自動適用",
+    "Auto restore": "自動復元",
+    "Average FPS": "平均 FPS",
+    "B HyperBoostX": "B HyperBoostX",
+    "BIOS read-only": "BIOS 読み取り専用",
+    "Backend": "バックエンド",
+    "Background apps": "バックグラウンドアプリ",
+    "Background load": "バックグラウンド負荷",
+    "Background usage": "バックグラウンド使用",
+    "Backup": "バックアップ",
+    "Backups": "バックアップ一覧",
+    "Balanced": "バランス",
+    "Balanced Safe": "バランス安全",
+    "Battery capacity": "バッテリー容量",
+    "Benchmark": "ベンチマーク",
+    "Bluetooth": "Bluetooth",
+    "Boot": "起動",
+    "Boot events": "起動イベント",
+    "Boot history": "起動履歴",
+    "C SSD upgrade": "C SSD アップグレード",
+    "CPU": "CPU",
+    "CPU encoder": "CPU エンコーダー",
+    "CPU idle": "CPU アイドル",
+    "CPU load": "CPU 負荷",
+    "CPU policy": "CPU ポリシー",
+    "CPU pressure": "CPU 圧迫",
+    "CPU readiness": "CPU 準備状況",
+    "CPU topology": "CPU トポロジー",
+    "CPU tweaks": "CPU 調整",
+    "CPU usage": "CPU 使用率",
+    "Caches": "キャッシュ",
+    "Categories": "カテゴリ",
+    "Charge": "充電",
+    "Chipset": "チップセット",
+    "Cleanup": "クリーンアップ",
+    "Clock telemetry": "クロック計測",
+    "Commit charge": "コミットチャージ",
+    "Compatibility": "互換性",
+    "Conditions": "条件",
+    "Conflict": "競合",
+    "Conflicts": "競合一覧",
+    "Connection": "接続",
+    "Cooldown": "クールダウン",
+    "Crash dumps": "クラッシュダンプ",
+    "Creator": "クリエイター",
+    "Creator Boost": "クリエイターブースト",
+    "Current plan": "現在のプラン",
+    "Current values": "現在値",
+    "Current version": "現在のバージョン",
+    "Custom Boost": "カスタムブースト",
+    "D RAM upgrade": "D RAM アップグレード",
+    "DISM": "DISM",
+    "DNS policy": "DNS ポリシー",
+    "DNS response": "DNS 応答",
+    "Data deletion": "データ削除",
+    "Data export": "データ出力",
+    "Data sharing": "データ共有",
+    "Database": "データベース",
+    "Deep scan": "詳細スキャン",
+    "Defender": "Defender",
+    "Dependencies": "依存関係",
+    "Device errors": "デバイスエラー",
+    "Device inventory": "デバイス一覧",
+    "Device power": "デバイス電源",
+    "Disable automation": "自動化を無効化",
+    "Discord": "Discord",
+    "Disk I/O": "ディスク I/O",
+    "Disk diagnostics": "ディスク診断",
+    "Display": "ディスプレイ",
+    "Driver": "ドライバー",
+    "Driver health": "ドライバー健全性",
+    "Driver scan": "ドライバースキャン",
+    "Driver status": "ドライバー状態",
+    "Duplicate groups": "重複グループ",
+    "Edition": "エディション",
+    "Emergency stop": "緊急停止",
+    "Energy profile": "省電力プロファイル",
+    "Epic games": "Epic ゲーム",
+    "Event logs": "イベントログ",
+    "Exclusions": "除外項目",
+    "Expert Custom": "エキスパートカスタム",
+    "Explain results": "結果の説明",
+    "Explorer": "エクスプローラー",
+    "Export": "エクスポート",
+    "Export diagnostics": "診断出力",
+    "FL Studio": "FL Studio",
+    "FPS": "FPS",
+    "Fan and pump exclusions": "ファン・ポンプ除外",
+    "File integrity": "ファイル整合性",
+    "Firewall": "ファイアウォール",
+    "FiveM": "FiveM",
+    "Folder selection": "フォルダー選択",
+    "Frame time": "フレーム時間",
+    "Frame-time spikes": "フレームスパイク",
+    "GPU": "GPU",
+    "GPU correlation": "GPU 相関",
+    "GPU load": "GPU 負荷",
+    "GPU preference": "GPU 優先設定",
+    "GPU readiness": "GPU 準備状況",
+    "GTA V Enhanced": "GTA V Enhanced",
+    "GTA V Legacy": "GTA V Legacy",
+    "Game detection": "ゲーム検出",
+    "Game recommendations": "ゲーム推奨",
+    "Gaming": "ゲーム",
+    "Gaming Boost": "ゲームブースト",
+    "Gaming diagnostics": "ゲーム診断",
+    "Gaming guard": "ゲームガード",
+    "Gaming scan": "ゲームスキャン",
+    "Getting started": "はじめに",
+    "Graphics": "グラフィック",
+    "Graphics recommendations": "グラフィック推奨",
+    "Graphics tweaks": "グラフィック調整",
+    "HDD": "HDD",
+    "Hardware": "ハードウェア",
+    "Hardware scan": "ハードウェアスキャン",
+    "Hardware upgrades": "ハードウェア増設",
+    "Health": "健全性",
+    "High-End PC": "ハイエンド PC",
+    "History": "履歴",
+    "Hybrid graphics": "ハイブリッドグラフィックス",
+    "HyperBoostX V3": "HyperBoostX V3",
+    "IP configuration": "IP 構成",
+    "Import": "インポート",
+    "Installed updates": "適用済み更新",
+    "Integrations": "統合",
+    "Integrity": "整合性",
+    "Intel": "Intel",
+    "Jitter": "ジッター",
+    "LAN": "LAN",
+    "Language": "言語",
+    "Laptop Battery": "ノート PC バッテリー",
+    "Large files": "大容量ファイル",
+    "Last action": "直前の操作",
+    "Last result": "直前の結果",
+    "Launch timing": "起動時間計測",
+    "Link speed": "リンク速度",
+    "Local fallback": "ローカルフォールバック",
+    "Local state": "ローカル状態",
+    "Loss": "パケット損失",
+    "Low-End Boost": "低スペックブースト",
+    "Low-End PC": "低スペック PC",
+    "MR.4NONY": "MR.4NONY",
+    "MSI": "MSI",
+    "MSI Center": "MSI Center",
+    "Managed gateway": "管理ゲートウェイ",
+    "Manual game": "手動ゲーム",
+    "Maximum Safe": "最大安全",
+    "Media type": "メディア種別",
+    "Memory": "メモリ",
+    "Memory pressure": "メモリ圧迫",
+    "Memory tweaks": "メモリ調整",
+    "Memory usage": "メモリ使用量",
+    "Microphones": "マイク",
+    "Model discovery": "モデル検出",
+    "Monitor only": "監視のみ",
+    "Monitoring": "監視",
+    "Motherboard": "マザーボード",
+    "Mystic Light": "Mystic Light",
+    "NEXORAID": "NEXORAID",
+    "NVENC": "NVENC",
+    "NVIDIA": "NVIDIA",
+    "NVIDIA BYOK": "NVIDIA BYOK",
+    "NVMe": "NVMe",
+    "Network": "ネットワーク",
+    "Network readiness": "ネットワーク準備",
+    "Notifications": "通知",
+    "OBS": "OBS",
+    "Office": "オフィス",
+    "Offline rules": "オフライン規則",
+    "OpenRGB": "OpenRGB",
+    "Optimize drives": "ドライブ最適化",
+    "Optimizing safely": "安全な最適化",
+    "Other vendors": "その他ベンダー",
+    "Overlay": "オーバーレイ",
+    "Pause": "一時停止",
+    "Payload preview": "ペイロードプレビュー",
+    "Pending restart": "再起動待ち",
+    "Pending transaction": "未完了トランザクション",
+    "Pending updates": "保留中の更新",
+    "Permissions": "権限",
+    "Ping": "Ping 応答",
+    "Plan inventory": "プラン一覧",
+    "Plugin inventory": "プラグイン一覧",
+    "Power": "電源",
+    "Power plan": "電源プラン",
+    "Power policies": "電源ポリシー一覧",
+    "Power policy": "電源ポリシー",
+    "Power source": "電源ソース",
+    "Priority": "優先度",
+    "Privacy": "プライバシー",
+    "Privacy scan": "プライバシースキャン",
+    "Process exclusions": "プロセス除外",
+    "Process tree": "プロセスツリー",
+    "Processor": "プロセッサー",
+    "Processor policy": "プロセッサー方針",
+    "Profile conflict": "プロファイル競合",
+    "Profile editor": "プロファイル編集",
+    "Profile rollback": "プロファイル復元",
+    "Protected processes": "保護プロセス",
+    "Protection": "保護",
+    "Quick Sync": "Quick Sync",
+    "Quick scan": "クイックスキャン",
+    "RAM": "RAM",
+    "RAM idle": "RAM アイドル",
+    "RAM readiness": "RAM 準備状況",
+    "RTSS": "RTSS",
+    "Rate limit": "レート制限",
+    "Reclaimed space": "回収容量",
+    "Recovery": "回復",
+    "Recycle Bin": "ごみ箱",
+    "Registry": "レジストリ",
+    "Registry entries": "レジストリ項目",
+    "Rekordbox": "Rekordbox",
+    "Reliability": "信頼性",
+    "Reminders": "リマインダー",
+    "Repair": "修復",
+    "Resolver selection": "リゾルバー選択",
+    "Restart status": "再起動状態",
+    "Restore": "復元",
+    "Restore point": "復元ポイント",
+    "Roblox": "Roblox",
+    "Run history": "実行履歴",
+    "Runtime": "ランタイム",
+    "SATA SSD": "SATA SSD",
+    "SFC": "SFC",
+    "SMART": "SMART",
+    "Safe Boost": "安全ブースト",
+    "Safe startup": "安全スタートアップ",
+    "Schedule": "スケジュール",
+    "Scheduled scans": "定期スキャン",
+    "Search indexing": "検索インデックス",
+    "Secure Boot": "セキュアブート",
+    "Serato": "Serato",
+    "Service dependencies": "サービス依存",
+    "Service inventory": "サービス一覧",
+    "Services": "サービス",
+    "Session exclusions": "セッション除外",
+    "Session history": "セッション履歴",
+    "Session restore": "セッション復元",
+    "Shader cache": "シェーダーキャッシュ",
+    "SignalRGB": "SignalRGB",
+    "Signed components": "署名済み部品",
+    "Sleep": "スリープ",
+    "Snapshot": "スナップショット",
+    "Startup": "スタートアップ",
+    "Startup folder": "スタートアップフォルダー",
+    "Startup impact": "起動への影響",
+    "Startup types": "起動タイプ",
+    "Steam": "Steam",
+    "Storage": "ストレージ",
+    "Storage Sense": "ストレージセンサー",
+    "Storage health": "ストレージ健全性",
+    "Storage readiness": "ストレージ準備",
+    "Store packages": "Store パッケージ",
+    "Streaming": "配信",
+    "Streamlabs": "Streamlabs",
+    "System diagnosis": "システム診断",
+    "System notices": "システム通知",
+    "System scan": "システムスキャン",
+    "TRIM": "TRIM",
+    "Task inventory": "タスク一覧",
+    "Telemetry preferences": "テレメトリ設定",
+    "Temp files": "一時ファイル",
+    "Theme": "テーマ",
+    "Thermal awareness": "熱状況認識",
+    "Thermal data": "温度データ",
+    "Thermal limits": "熱制限",
+    "Third-party acknowledgements": "サードパーティ謝辞",
+    "Third-party licenses": "サードパーティライセンス",
+    "Thresholds": "閾値",
+    "Traffic": "通信量",
+    "Triggers": "トリガー",
+    "Troubleshooting": "トラブルシューティング",
+    "Trusted source": "信頼済みソース",
+    "Turbo indicators": "ターボ指標",
+    "UAC": "UAC",
+    "UI binding": "UI バインド",
+    "USB": "USB",
+    "USB audio": "USB オーディオ",
+    "Uninstall preview": "アンインストール確認",
+    "Update diagnostics": "更新診断",
+    "Update health": "更新健全性",
+    "Update history": "更新履歴",
+    "User mode": "ユーザーモード",
+    "VRAM": "VRAM",
+    "VRAM pressure": "VRAM 圧迫",
+    "Vendor detection": "ベンダー検出",
+    "Visual effects": "視覚効果",
+    "Volumes": "ボリューム",
+    "Webcam inventory": "カメラ一覧",
+    "Webhook": "Webhook",
+    "Wi-Fi": "Wi-Fi",
+    "Win32 apps": "Win32 アプリ",
+    "Windows": "Windows",
+    "Worker status": "ワーカー状態",
+    "Xbox Game Bar": "Xbox Game Bar",
+    "iCUE": "iCUE"
+  }
+}

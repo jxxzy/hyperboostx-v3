@@ -1,0 +1,704 @@
+{
+  "groups": {
+    "AI INTELLIGENCE": "AI 智能",
+    "AUTOMATION": "自动化",
+    "BACKUP & RECOVERY": "备份与恢复",
+    "COMMAND CENTER": "控制中心",
+    "CREATOR": "创作者",
+    "GAMING": "游戏",
+    "HARDWARE": "硬件",
+    "NETWORK": "网络",
+    "OPTIMIZATION": "优化",
+    "PRIVACY & SECURITY": "隐私与安全",
+    "REPORTS & TESTS": "报告与测试",
+    "STORAGE": "存储",
+    "TOOLS & SETTINGS": "工具与设置",
+    "WINDOWS": "WINDOWS"
+  },
+  "routes": {
+    "Dashboard": {
+      "title": "仪表盘",
+      "description": "系统性能、就绪状态与近期活动",
+      "detail": "可实时读取 CPU、物理内存与网络数据。GPU 传感器与就绪评分尚无经验证的数据源。"
+    },
+    "Smart Scan": {
+      "title": "智能扫描",
+      "description": "检查硬件、配置与性能诊断结果",
+      "detail": "运行此版本已实现的本地诊断中心；扫描不会更改任何 Windows 设置。"
+    },
+    "One Click Boost": {
+      "title": "一键加速",
+      "description": "组合兼容优化并提供安全预览",
+      "detail": "组合已注册的可回滚性能配置（Safe Boost、Gaming、Competitive、Streaming、Low-End、Default Restore），支持冲突检查、批量预览、DPAPI 备份、回读验证与完整回滚。"
+    },
+    "HyperBoost Score": {
+      "title": "HyperBoost 评分",
+      "description": "说明就绪评分、测量来源与可信度",
+      "detail": "基于实测 CPU/内存余量、网络采样就绪度、Windows GPU/驱动就绪度、系统盘可用空间及 24 小时系统可靠性事件计算透明的六要素评分，排除缺失提供方并报告覆盖率。"
+    },
+    "Activity & Notifications": {
+      "title": "活动与通知",
+      "description": "查看通知、操作证据与待重启项",
+      "detail": "显示带持久已读状态与筛选的本地提醒、操作日志历史以及 CBS/Windows Update 待重启指示。更广泛的系统通知与子功能资格认证尚待完善，Webhook 推送需明确同意。"
+    },
+    "AI Assistant": {
+      "title": "AI 助手",
+      "description": "结合硬件的协助与安全操作计划",
+      "detail": "可选的 NVIDIA 兼容 BYOK HTTPS 网关，内置 DPAPI 密钥存储、模型发现、明确数据共享同意、离线回退顾问与仅限已注册 ActionId 的建议。"
+    },
+    "AI Provider Center": {
+      "title": "AI 提供商中心",
+      "description": "配置 NVIDIA AI、本地规则或授权网关",
+      "detail": "可选的 NVIDIA 兼容 BYOK HTTPS 网关，内置 DPAPI 密钥存储、模型发现、明确数据共享同意、离线回退顾问与仅限已注册 ActionId 的建议。"
+    },
+    "GPU AI Assistant": {
+      "title": "GPU AI 助手",
+      "description": "分析图形负载与配置选项",
+      "detail": "支持 NVIDIA/AMD/Intel 检测、受支持环境下的 NVIDIA 实时遥测（占用、VRAM、频率、温度，不可用时如实回退）、着色器缓存检查与官方驱动链接。"
+    },
+    "Performance Profiles": {
+      "title": "性能配置方案",
+      "description": "组合安全预设并恢复先前设置",
+      "detail": "提供内置与自定义性能配置及单游戏配置，包含冲突检测、批量预览、验证与会话回滚。"
+    },
+    "Safe Tweak Library": {
+      "title": "安全调优库",
+      "description": "检索已验证的唯一操作并查看风险",
+      "detail": "展示所有已注册的安全可回滚 Windows 视觉、通知与资源管理器偏好，支持筛选、预览、DPAPI 备份、验证与回滚。"
+    },
+    "Advanced Tweaks": {
+      "title": "高级调优",
+      "description": "在明确批准下检查平台相关设置",
+      "detail": "仅公开已注册的用户级可回滚偏好。内核、驱动与服务等提权调优在未完成隔离虚拟机验证前仍保持禁用。"
+    },
+    "CPU Optimization": {
+      "title": "CPU 优化",
+      "description": "检查处理器活动与支持的进程策略",
+      "detail": "提供进程清单、区间 CPU/内存采样，以及受 PID/启动时间/会话校验和 Safety Guard 保护的可回滚进程优先级（BelowNormal/Normal/AboveNormal）与 CPU 亲和性控制。"
+    },
+    "CPU Turbo Diagnostics": {
+      "title": "CPU 睿频诊断",
+      "description": "检查频率、热限制与电源策略",
+      "detail": "读取 CPU 拓扑、L2/L3 缓存、WMI 标称频率、当前电源计划与可用的 OEM ACPI 主板热区。暂不提供经验证的 CPU 核心温度传感器、电压或超频控制。"
+    },
+    "Smart Memory Guard": {
+      "title": "智能内存卫士",
+      "description": "监控内存压力并管理已批准的后台负载",
+      "detail": "智能内存卫士提供可配置内存压力阈值（60–98%）、冷却时间（1–60 分钟）、加密提醒历史与高占用进程只读查看，绝不自动清理内存或终止进程。"
+    },
+    "Power Optimization": {
+      "title": "电源优化",
+      "description": "管理 Windows 电源计划与交流/电池设置",
+      "detail": "支持通过 DPAPI 备份、回读验证与回滚查看和切换现有 Windows 电源计划，并提供 WMI 电池损耗诊断。"
+    },
+    "Hardware Tuner": {
+      "title": "硬件调校",
+      "description": "仅显示受支持的系统级调校控件",
+      "detail": "读取 CPU 拓扑、L2/L3 缓存、WMI 标称频率、当前电源计划与可用的 OEM ACPI 主板热区。暂不提供经验证的 CPU 核心温度传感器、电压或超频控制。"
+    },
+    "Game Boost Engine": {
+      "title": "游戏加速引擎",
+      "description": "整合游戏就绪检查、安全配置与会话恢复",
+      "detail": "发现已安装的 Steam/Epic/GOG/Rockstar/Xbox 游戏，在批准的可回滚配置、进程身份验证、可选自动游戏模式与会话报告下启动游戏。"
+    },
+    "Game Library": {
+      "title": "游戏库",
+      "description": "发现已安装游戏并注册可执行文件路径",
+      "detail": "支持可执行文件注册、配置增删改查、经验证的导入导出、已批准会话更改与恢复。"
+    },
+    "Per-Game Profiles": {
+      "title": "单游戏配置",
+      "description": "创建并管理可回滚的独立游戏配置",
+      "detail": "支持单游戏配置增删改查、搜索、重命名、启动器发现、JSON 导入导出以及经验证的会话应用/恢复。"
+    },
+    "Auto Gaming Mode": {
+      "title": "自动游戏模式",
+      "description": "检测游戏生命周期并启用已批准规则",
+      "detail": "发现已安装的 Steam/Epic/GOG/Rockstar/Xbox 游戏，在批准的可回滚配置、进程身份验证、可选自动游戏模式与会话报告下启动游戏。"
+    },
+    "FPS & Frame Time": {
+      "title": "FPS 与帧时间",
+      "description": "捕获受支持的真实帧时间与会话指标",
+      "detail": "支持导入帧时间 CSV 分析与用户记录 FPS。实时 PresentMon/ETW 帧捕获仍待提权真实游戏环境验证。"
+    },
+    "Stutter Analyzer": {
+      "title": "卡顿分析器",
+      "description": "将帧尖峰与 CPU/GPU/内存和磁盘关联",
+      "detail": "导入受限帧时间 CSV，计算平均 FPS、1%/0.1% low、百分位与尖峰数量，并与可选 CPU/GPU/磁盘/温度列做关联分析。绝不会将导入数据冒充为实时捕获。"
+    },
+    "Overlay Conflict Detector": {
+      "title": "叠加层冲突检测",
+      "description": "检测叠加软件并检查资源关联",
+      "detail": "盘点支持叠加层的软件并测量运行进程的区间 CPU 与工作集内存。进程存在并不证明叠加层已启用；不会停止或修改任何应用。"
+    },
+    "Hardware Inventory": {
+      "title": "硬件清单",
+      "description": "识别系统组件、拓扑与能力",
+      "detail": "读取主板、只读 BIOS、内存条、处理器拓扑与电池损耗健康状态。"
+    },
+    "GPU Center": {
+      "title": "GPU 中心",
+      "description": "面向厂商的图形诊断与支持设置",
+      "detail": "支持 NVIDIA/AMD/Intel 检测、受支持环境下的 NVIDIA 实时遥测（占用、VRAM、频率、温度，不可用时如实回退）、着色器缓存检查与官方驱动链接。"
+    },
+    "Hardware Vendor Center": {
+      "title": "硬件厂商中心",
+      "description": "检查受支持的厂商集成与工具",
+      "detail": "盘点主流厂商软件套件（MSI、ASUS、Corsair、NZXT、Lian Li、Logitech、Razer、Gigabyte）及 Windows 设备观测信息。厂商专属 RGB/风扇/散热 SDK 控制不可用。"
+    },
+    "Driver Health": {
+      "title": "驱动健康",
+      "description": "识别设备错误与已验证驱动信息",
+      "detail": "提供 Win32_PnPSignedDriver 清单、签名汇总、设备错误码、INF 元数据与官方厂商驱动链接，拒绝不安全的第三方自动安装器。"
+    },
+    "Device Manager": {
+      "title": "设备管理器",
+      "description": "检查设备状态并打开支持的控制项",
+      "detail": "提供 Win32_PnPSignedDriver 清单、签名汇总、设备错误码、INF 元数据与官方厂商驱动链接，拒绝不安全的第三方自动安装器。"
+    },
+    "RGB Software Detector": {
+      "title": "RGB 软件检测",
+      "description": "测量厂商灯控应用开销",
+      "detail": "从运行进程、Windows 服务与已安装应用中枚举受支持的 RGB 控制软件特征，报告潜在冲突，绝不停止或修改厂商软件。"
+    },
+    "MSI Safe Optimizer": {
+      "title": "MSI 安全优化器",
+      "description": "在不中断散热服务下检查 MSI 工具",
+      "detail": "在进程、服务与已安装应用中盘点 MSI Center、Mystic Light 与 Dragon Center，测量开销、报告服务依赖并保护散热/风扇/水泵组件，绝不停止服务或改动硬件。"
+    },
+    "Laptop & Battery": {
+      "title": "笔记本与电池",
+      "description": "检查电池健康度与 AC/DC 策略",
+      "detail": "支持通过 DPAPI 备份、回读验证与回滚查看和切换现有 Windows 电源计划，并提供 WMI 电池损耗诊断。"
+    },
+    "Windows Optimization": {
+      "title": "Windows 优化",
+      "description": "检查受支持的系统偏好与设置",
+      "detail": "展示所有已注册的安全可回滚 Windows 视觉、通知与资源管理器偏好，支持筛选、预览、DPAPI 备份、验证与回滚。"
+    },
+    "Startup Manager": {
+      "title": "启动项管理",
+      "description": "检查启动项与可回滚控制",
+      "detail": "提供注册表/文件夹启动项、自动服务、计划任务、Diagnostics-Performance 启动耗时，以及 HKCU Run 与用户启动文件夹的可回滚禁用/恢复。"
+    },
+    "Boot Optimizer": {
+      "title": "启动优化",
+      "description": "分析已记录启动耗时与启动项影响",
+      "detail": "在可用时读取最多 10 条 Windows Diagnostics-Performance Event 100 启动记录、Event 101–110 启动降级证据与自动服务依赖关系。此分析路由不修改启动、服务或任务配置。"
+    },
+    "App Load Optimizer": {
+      "title": "应用加载优化",
+      "description": "在可比条件下测量应用启动耗时",
+      "detail": "从受限 Windows 注册表盘点已安装应用。经明确确认后启动用户选择的本地可执行文件，并记录进程创建时间、GUI 空闲响应时间、初始资源采样与历史，绝不关闭或改动目标应用。"
+    },
+    "Process & Task Manager": {
+      "title": "进程与任务管理",
+      "description": "检查资源占用与受保护进程",
+      "detail": "提供进程清单、区间 CPU/内存采样，以及受 PID/启动时间/会话校验和 Safety Guard 保护的可回滚进程优先级（BelowNormal/Normal/AboveNormal）与 CPU 亲和性控制。"
+    },
+    "Windows Services": {
+      "title": "Windows 服务",
+      "description": "查看服务状态、依赖项与批准控制",
+      "detail": "带状态与启动类型的可搜索只读 Win32_Service 清单；提权服务更改与依赖相关修改需在虚拟机中验证。"
+    },
+    "Scheduled Tasks": {
+      "title": "计划任务",
+      "description": "检查任务触发器与允许的可回滚控制",
+      "detail": "可搜索的只读 MSFT_ScheduledTask 清单；触发器归属与提权任务更改仍需在隔离虚拟机中验证。"
+    },
+    "Debloat Center": {
+      "title": "精简中心",
+      "description": "审核可选应用包与恢复可能性",
+      "detail": "提供桌面与 MSIX/AppX 应用清单、关键应用保护分类与加密排除列表。自动批量卸载已被安全拦截，请使用 Windows 设置。"
+    },
+    "Windows Update": {
+      "title": "Windows 更新",
+      "description": "检查更新健康状态与待重启项",
+      "detail": "读取 Windows 系统补丁（Win32_QuickFixEngineering，不含全部商店/驱动/Defender 历史）与待重启状态。暂不提供提权更新修复。"
+    },
+    "Repair & Troubleshooting": {
+      "title": "修复与故障排除",
+      "description": "运行支持检查与已验证修复流程",
+      "detail": "提供离线 Windows 与 HyperBoostX 错误码分析（0x80070005、0x800F081F、HBX-*）及安全官方恢复跳转。不会自动执行提权 SFC/DISM 修复。"
+    },
+    "Storage Center": {
+      "title": "存储中心",
+      "description": "检查存储介质、容量与健康状态",
+      "detail": "提供卷信息、回收站容量、可用的 SMART/NVMe 可靠性计数器、可回滚存储感知开关与容量检查。重复大文件分析与驱动器优化位于各自专用页面。"
+    },
+    "Cleanup Center": {
+      "title": "清理中心",
+      "description": "预览安全文件与实际可回收空间",
+      "detail": "扫描旧临时文件并支持 SHA-256 可回滚隔离/恢复，同时提供崩溃转储、WER 归档与 DirectX 着色器缓存的只读预览，绝不静默删除。"
+    },
+    "Duplicate & Large Files": {
+      "title": "重复与大文件",
+      "description": "审查重复候选与异常大文件",
+      "detail": "扫描用户选择的本地文件夹，按大小与 SHA-256 分组重复文件，列出超过阈值的大文件，明确报告未完整覆盖项并跳过重解析点，绝不删除文件。"
+    },
+    "Drive Optimization": {
+      "title": "驱动器优化",
+      "description": "审查受支持的驱动器维护操作",
+      "detail": "以只读方式盘点物理介质、卷、健康状态、TRIM 策略与 ScheduledDefrag 任务。提供 Windows 优化驱动器官方跳转，HyperBoostX 不会自动执行维护。"
+    },
+    "Network Center": {
+      "title": "网络中心",
+      "description": "检查网络接口与连接诊断",
+      "detail": "提供接口/IP/DNS 配置、6 次 ICMP ping/抖动/丢包测试、系统 DNS 解析、RFC-1035 UDP/53 DNS 基准测试与可回滚网卡 DNS 配置。"
+    },
+    "DNS & Latency": {
+      "title": "DNS 与延迟",
+      "description": "测量解析耗时与端点可达性",
+      "detail": "测量 6 次 ICMP ping/抖动/丢包、Windows 系统 DNS 解析耗时以及不改动设置的只读 UDP/53 DNS 基准测试（Cloudflare、Google、Quad9）。"
+    },
+    "Network Profiles": {
+      "title": "网络配置方案",
+      "description": "预览受支持的网络配置更改",
+      "detail": "基于真实网卡、Windows 配置文件、DHCP/DNS 策略与可选网关延迟预览平衡或游戏诊断方案。可选网卡 DNS 配置采用编译预设、审核与管理员同意、备份、回读验证与回滚，不修改 QoS、MTU 或卸载设置。"
+    },
+    "Streaming Center": {
+      "title": "直播中心",
+      "description": "检查编码器与直播资源可用性",
+      "detail": "检测 OBS/Streamlabs、NVENC/AMF/Quick Sync 运行环境、音频/DJ 软件、音视频设备清单，并在不打开采集设备的情况下只读检查麦克风/摄像头隐私策略。"
+    },
+    "Audio & DJ Performance": {
+      "title": "音频与 DJ 性能",
+      "description": "检查音频设备与制作负载",
+      "detail": "检测 OBS/Streamlabs、NVENC/AMF/Quick Sync 运行环境、音频/DJ 软件、音视频设备清单，并在不打开采集设备的情况下只读检查麦克风/摄像头隐私策略。"
+    },
+    "Webcam Diagnostics": {
+      "title": "摄像头诊断",
+      "description": "检查摄像头与麦克风就绪状态",
+      "detail": "检测 OBS/Streamlabs、NVENC/AMF/Quick Sync 运行环境、音频/DJ 软件、音视频设备清单，并在不打开采集设备的情况下只读检查麦克风/摄像头隐私策略。"
+    },
+    "Privacy Center": {
+      "title": "隐私中心",
+      "description": "查看受支持的隐私偏好与同意项",
+      "detail": "提供本地隐私偏好、同意管理以及不削弱安全性的可回滚 Windows 隐私开关（广告 ID、个性化体验、启动追踪、在线语音识别）。"
+    },
+    "Security Health": {
+      "title": "安全健康",
+      "description": "在不削弱防护下读取安全状态",
+      "detail": "通过 WMI、防火墙策略与注册表读取真实 Windows Defender、域/专用/公用防火墙、UAC、安全启动与待更新/待重启状态，严格只读且绝不削弱防护。"
+    },
+    "LCD Performance Guard": {
+      "title": "LCD 性能卫士",
+      "description": "在不中断散热下测量 LCD 工具开销",
+      "detail": "将 LCD/传感器工具的 CPU 与内存占用与用户阈值对比，支持仅在游戏时提醒，并明确保护散热/风扇/水泵进程，绝不强制终止。"
+    },
+    "Trust Center": {
+      "title": "信任中心",
+      "description": "检查权限、集成与受信任组件",
+      "detail": "支持本地发行校验、Authenticode/WinVerifyTrust 更新包检查与默认拒绝的插件清单审查。在线吊销源与插件运行时隔离暂不可用。"
+    },
+    "Scheduled Automation": {
+      "title": "计划自动化",
+      "description": "创建可选维护计划并查看历史",
+      "detail": "提供应用内可选计划，仅用于白名单只读智能扫描、清理发现与提醒。支持受限间隔、条件、冷却、暂停/移除、紧急停止与加密本地历史，拒绝任何任意命令或无人值守修改。"
+    },
+    "Task & Rule System": {
+      "title": "任务与规则系统",
+      "description": "定义允许的触发器、条件与冲突策略",
+      "detail": "提供应用内可选计划，仅用于白名单只读智能扫描、清理发现与提醒。支持受限间隔、条件、冷却、暂停/移除、紧急停止与加密本地历史，拒绝任何任意命令或无人值守修改。"
+    },
+    "Backup Snapshot Center": {
+      "title": "备份快照中心",
+      "description": "检查快照、完整性与可恢复设置",
+      "detail": "提供加密配置快照、实时状态对比、受管操作日志、批量会话回滚、日志对账、SQLite 完整性验证与本地数据库备份。"
+    },
+    "Restore & Rollback": {
+      "title": "还原与回滚",
+      "description": "恢复已验证的先前设置并解决冲突",
+      "detail": "提供受管操作历史、状态验证与冲突感知回滚。"
+    },
+    "Emergency Recovery": {
+      "title": "紧急恢复",
+      "description": "检查中断事务与恢复选项",
+      "detail": "提供加密配置快照、实时状态对比、受管操作日志、批量会话回滚、日志对账、SQLite 完整性验证与本地数据库备份。"
+    },
+    "Benchmark Center": {
+      "title": "基准测试中心",
+      "description": "记录真实重复测量与条件",
+      "detail": "提供实测 CPU SHA-256、32 MiB 内存拷贝与 64 MiB 存储基准测试、研究模式 CSV/XLSX 数据集导入导出及用户报告对比。"
+    },
+    "Before / After Report": {
+      "title": "前后对比报告",
+      "description": "对比可比测量结果与观察到的退化",
+      "detail": "并排对比任意两份已保存的诊断或基准报告，以非因果方式突出显示已变化与未变化的观测项。"
+    },
+    "Research Mode": {
+      "title": "研究模式",
+      "description": "记录 A/B/C/D 实验配置与重复试验",
+      "detail": "在加密本地存储中记录带负载、指标、单位与备注的 A/B/C/D 重复试验，并计算各方案均值及相对 A 的差值，不宣称因果关系也不模拟未测硬件。"
+    },
+    "Reports Center": {
+      "title": "报告中心",
+      "description": "导出注重隐私的诊断报告与证据",
+      "detail": "提供已保存的本地报告、导出以及脱敏支持包。"
+    },
+    "Test Center": {
+      "title": "测试中心",
+      "description": "检查实际应用健康状态与支持集成",
+      "detail": "运行安全只读的应用健康、SQLite、DPAPI、遥测与随附工作进程 IPC 检查，并保存带时间戳的结果。"
+    },
+    "Application Health": {
+      "title": "应用健康",
+      "description": "检查工作进程生命周期、依赖与完整性",
+      "detail": "报告实际运行时、73 路由绑定、70 操作注册表、数据库、配置、恢复、遥测与随附工作进程的健康检查状态。"
+    },
+    "Plugin Manager": {
+      "title": "插件管理器",
+      "description": "审查受信任清单与插件权限",
+      "detail": "基于严格清单、版本兼容性、SHA-256、显式权限白名单与 Windows Authenticode 审查本地插件包。执行默认拒绝且禁用，绝不加载未受信任代码。"
+    },
+    "Discord Webhook": {
+      "title": "Discord Webhook",
+      "description": "配置可选的脱敏错误报告",
+      "detail": "可选的脱敏 Discord 错误元数据 Webhook，支持 HTTPS 校验、DPAPI 加密存储、明确隐私同意、每分钟 1 次限流与本地历史回退。"
+    },
+    "License Center": {
+      "title": "许可中心",
+      "description": "查看完整独立版与本地许可信息",
+      "detail": "显示版本、本地授权状态与发行限制。此版本不包含任何付费层级或激活要求。"
+    },
+    "Update Center": {
+      "title": "更新中心",
+      "description": "检查签名发行包与更新历史",
+      "detail": "使用 SHA-256、Windows Authenticode 签名、发布者与版本元数据检查当前可执行文件或本地安装包并保留历史记录，绝不自动下载、运行或安装。"
+    },
+    "Knowledge Base": {
+      "title": "知识库",
+      "description": "阅读离线说明与恢复指南",
+      "detail": "提供离线知识说明；阅读文章不会修改任何 Windows 设置。"
+    },
+    "Settings": {
+      "title": "设置",
+      "description": "管理外观、语言、隐私与应用行为",
+      "detail": "提供外观、目标、经验等级、侧边栏与窗口的本地偏好设置。"
+    },
+    "About HyperBoostX": {
+      "title": "关于 HyperBoostX",
+      "description": "产品标识与开发者归属",
+      "detail": "显示版本、本地授权状态与发行限制。此版本不包含任何付费层级或激活要求。"
+    }
+  },
+  "features": {
+    "0.1% low": "0.1% 最低帧",
+    "1% low": "1% 最低帧",
+    "A Windows default": "A Windows 默认",
+    "AI": "AI",
+    "AMD": "AMD",
+    "AMF": "AMF",
+    "ASUS": "ASUS",
+    "Ableton": "Ableton",
+    "Action history": "操作历史",
+    "Activity": "活动",
+    "Adapters": "适配器",
+    "Affinity": "亲和性",
+    "Alerts": "警报",
+    "App inventory": "应用清单",
+    "App permissions": "应用权限",
+    "App startup": "应用启动",
+    "Approved actions": "已批准操作",
+    "Armoury Crate": "Armoury Crate",
+    "Audio": "音频",
+    "Audio endpoints": "音频端点",
+    "Auto apply": "自动应用",
+    "Auto restore": "自动恢复",
+    "Average FPS": "平均 FPS",
+    "B HyperBoostX": "B HyperBoostX",
+    "BIOS read-only": "BIOS 只读",
+    "Backend": "后端",
+    "Background apps": "后台应用",
+    "Background load": "后台负载",
+    "Background usage": "后台占用",
+    "Backup": "备份",
+    "Backups": "备份集",
+    "Balanced": "平衡",
+    "Balanced Safe": "安全平衡",
+    "Battery capacity": "电池容量",
+    "Benchmark": "基准测试",
+    "Bluetooth": "Bluetooth",
+    "Boot": "启动",
+    "Boot events": "启动事件",
+    "Boot history": "启动历史",
+    "C SSD upgrade": "C SSD 升级",
+    "CPU": "CPU",
+    "CPU encoder": "CPU 编码器",
+    "CPU idle": "CPU 空闲",
+    "CPU load": "CPU 负载",
+    "CPU policy": "CPU 策略",
+    "CPU pressure": "CPU 压力",
+    "CPU readiness": "CPU 就绪度",
+    "CPU topology": "CPU 拓扑",
+    "CPU tweaks": "CPU 调优",
+    "CPU usage": "CPU 使用率",
+    "Caches": "缓存",
+    "Categories": "分类",
+    "Charge": "充电",
+    "Chipset": "芯片组",
+    "Cleanup": "清理",
+    "Clock telemetry": "频率遥测",
+    "Commit charge": "提交量",
+    "Compatibility": "兼容性",
+    "Conditions": "条件",
+    "Conflict": "冲突",
+    "Conflicts": "冲突项",
+    "Connection": "连接",
+    "Cooldown": "冷却时间",
+    "Crash dumps": "崩溃转储",
+    "Creator": "创作者",
+    "Creator Boost": "创作者加速",
+    "Current plan": "当前计划",
+    "Current values": "当前值",
+    "Current version": "当前版本",
+    "Custom Boost": "自定义加速",
+    "D RAM upgrade": "D RAM 升级",
+    "DISM": "DISM",
+    "DNS policy": "DNS 策略",
+    "DNS response": "DNS 响应",
+    "Data deletion": "数据删除",
+    "Data export": "数据导出",
+    "Data sharing": "数据共享",
+    "Database": "数据库",
+    "Deep scan": "深度扫描",
+    "Defender": "Defender",
+    "Dependencies": "依赖项",
+    "Device errors": "设备错误",
+    "Device inventory": "设备清单",
+    "Device power": "设备电源",
+    "Disable automation": "禁用自动化",
+    "Discord": "Discord",
+    "Disk I/O": "磁盘 I/O",
+    "Disk diagnostics": "磁盘诊断",
+    "Display": "显示",
+    "Driver": "驱动",
+    "Driver health": "驱动健康",
+    "Driver scan": "驱动扫描",
+    "Driver status": "驱动状态",
+    "Duplicate groups": "重复分组",
+    "Edition": "版本",
+    "Emergency stop": "紧急停止",
+    "Energy profile": "能耗配置",
+    "Epic games": "Epic 游戏",
+    "Event logs": "事件日志",
+    "Exclusions": "排除项",
+    "Expert Custom": "专家自定义",
+    "Explain results": "结果说明",
+    "Explorer": "资源管理器",
+    "Export": "导出",
+    "Export diagnostics": "导出诊断",
+    "FL Studio": "FL Studio",
+    "FPS": "FPS",
+    "Fan and pump exclusions": "风扇与水泵排除",
+    "File integrity": "文件完整性",
+    "Firewall": "防火墙",
+    "FiveM": "FiveM",
+    "Folder selection": "文件夹选择",
+    "Frame time": "帧时间",
+    "Frame-time spikes": "帧时间尖峰",
+    "GPU": "GPU",
+    "GPU correlation": "GPU 关联",
+    "GPU load": "GPU 负载",
+    "GPU preference": "GPU 偏好",
+    "GPU readiness": "GPU 就绪度",
+    "GTA V Enhanced": "GTA V Enhanced",
+    "GTA V Legacy": "GTA V Legacy",
+    "Game detection": "游戏检测",
+    "Game recommendations": "游戏建议",
+    "Gaming": "游戏",
+    "Gaming Boost": "游戏加速",
+    "Gaming diagnostics": "游戏诊断",
+    "Gaming guard": "游戏守护",
+    "Gaming scan": "游戏扫描",
+    "Getting started": "入门指南",
+    "Graphics": "图形",
+    "Graphics recommendations": "图形建议",
+    "Graphics tweaks": "图形调优",
+    "HDD": "HDD",
+    "Hardware": "硬件",
+    "Hardware scan": "硬件扫描",
+    "Hardware upgrades": "硬件升级",
+    "Health": "健康",
+    "High-End PC": "高端电脑",
+    "History": "历史",
+    "Hybrid graphics": "混合显卡",
+    "HyperBoostX V3": "HyperBoostX V3",
+    "IP configuration": "IP 配置",
+    "Import": "导入",
+    "Installed updates": "已安装更新",
+    "Integrations": "集成",
+    "Integrity": "完整性",
+    "Intel": "Intel",
+    "Jitter": "抖动",
+    "LAN": "LAN",
+    "Language": "语言",
+    "Laptop Battery": "笔记本电池",
+    "Large files": "大文件",
+    "Last action": "上次操作",
+    "Last result": "上次结果",
+    "Launch timing": "启动计时",
+    "Link speed": "链路速率",
+    "Local fallback": "本地回退",
+    "Local state": "本地状态",
+    "Loss": "丢包",
+    "Low-End Boost": "低配加速",
+    "Low-End PC": "低配电脑",
+    "MR.4NONY": "MR.4NONY",
+    "MSI": "MSI",
+    "MSI Center": "MSI Center",
+    "Managed gateway": "托管网关",
+    "Manual game": "手动游戏",
+    "Maximum Safe": "安全最高",
+    "Media type": "介质类型",
+    "Memory": "内存",
+    "Memory pressure": "内存压力",
+    "Memory tweaks": "内存调优",
+    "Memory usage": "内存占用",
+    "Microphones": "麦克风",
+    "Model discovery": "模型发现",
+    "Monitor only": "仅监控",
+    "Monitoring": "监控",
+    "Motherboard": "主板",
+    "Mystic Light": "Mystic Light",
+    "NEXORAID": "NEXORAID",
+    "NVENC": "NVENC",
+    "NVIDIA": "NVIDIA",
+    "NVIDIA BYOK": "NVIDIA BYOK",
+    "NVMe": "NVMe",
+    "Network": "网络",
+    "Network readiness": "网络就绪度",
+    "Notifications": "通知",
+    "OBS": "OBS",
+    "Office": "办公",
+    "Offline rules": "离线规则",
+    "OpenRGB": "OpenRGB",
+    "Optimize drives": "优化驱动器",
+    "Optimizing safely": "安全优化",
+    "Other vendors": "其他厂商",
+    "Overlay": "叠加层",
+    "Pause": "暂停",
+    "Payload preview": "负载预览",
+    "Pending restart": "待重启",
+    "Pending transaction": "待处理事务",
+    "Pending updates": "待安装更新",
+    "Permissions": "权限",
+    "Ping": "Ping 延迟",
+    "Plan inventory": "计划清单",
+    "Plugin inventory": "插件清单",
+    "Power": "电源",
+    "Power plan": "电源计划",
+    "Power policies": "电源策略集",
+    "Power policy": "电源策略",
+    "Power source": "电源来源",
+    "Priority": "优先级",
+    "Privacy": "隐私",
+    "Privacy scan": "隐私扫描",
+    "Process exclusions": "进程排除",
+    "Process tree": "进程树",
+    "Processor": "处理器",
+    "Processor policy": "处理器策略",
+    "Profile conflict": "配置冲突",
+    "Profile editor": "配置编辑器",
+    "Profile rollback": "配置回滚",
+    "Protected processes": "受保护进程",
+    "Protection": "防护",
+    "Quick Sync": "Quick Sync",
+    "Quick scan": "快速扫描",
+    "RAM": "RAM",
+    "RAM idle": "RAM 空闲",
+    "RAM readiness": "RAM 就绪度",
+    "RTSS": "RTSS",
+    "Rate limit": "频率限制",
+    "Reclaimed space": "已回收空间",
+    "Recovery": "恢复",
+    "Recycle Bin": "回收站",
+    "Registry": "注册表",
+    "Registry entries": "注册表项",
+    "Rekordbox": "Rekordbox",
+    "Reliability": "可靠性",
+    "Reminders": "提醒",
+    "Repair": "修复",
+    "Resolver selection": "解析器选择",
+    "Restart status": "重启状态",
+    "Restore": "恢复",
+    "Restore point": "还原点",
+    "Roblox": "Roblox",
+    "Run history": "运行历史",
+    "Runtime": "运行时",
+    "SATA SSD": "SATA SSD",
+    "SFC": "SFC",
+    "SMART": "SMART",
+    "Safe Boost": "安全加速",
+    "Safe startup": "安全启动",
+    "Schedule": "计划",
+    "Scheduled scans": "计划扫描",
+    "Search indexing": "搜索索引",
+    "Secure Boot": "安全启动",
+    "Serato": "Serato",
+    "Service dependencies": "服务依赖",
+    "Service inventory": "服务清单",
+    "Services": "服务",
+    "Session exclusions": "会话排除",
+    "Session history": "会话历史",
+    "Session restore": "会话恢复",
+    "Shader cache": "着色器缓存",
+    "SignalRGB": "SignalRGB",
+    "Signed components": "已签名组件",
+    "Sleep": "睡眠",
+    "Snapshot": "快照",
+    "Startup": "启动项",
+    "Startup folder": "启动文件夹",
+    "Startup impact": "启动影响",
+    "Startup types": "启动类型",
+    "Steam": "Steam",
+    "Storage": "存储",
+    "Storage Sense": "存储感知",
+    "Storage health": "存储健康",
+    "Storage readiness": "存储就绪度",
+    "Store packages": "商店应用包",
+    "Streaming": "直播",
+    "Streamlabs": "Streamlabs",
+    "System diagnosis": "系统诊断",
+    "System notices": "系统公告",
+    "System scan": "系统扫描",
+    "TRIM": "TRIM",
+    "Task inventory": "任务清单",
+    "Telemetry preferences": "遥测偏好",
+    "Temp files": "临时文件",
+    "Theme": "主题",
+    "Thermal awareness": "温度感知",
+    "Thermal data": "温度数据",
+    "Thermal limits": "热限制",
+    "Third-party acknowledgements": "第三方致谢",
+    "Third-party licenses": "第三方许可",
+    "Thresholds": "阈值",
+    "Traffic": "流量",
+    "Triggers": "触发器",
+    "Troubleshooting": "故障排除",
+    "Trusted source": "受信任来源",
+    "Turbo indicators": "睿频指标",
+    "UAC": "UAC",
+    "UI binding": "界面绑定",
+    "USB": "USB",
+    "USB audio": "USB 音频",
+    "Uninstall preview": "卸载预览",
+    "Update diagnostics": "更新诊断",
+    "Update health": "更新健康",
+    "Update history": "更新历史",
+    "User mode": "用户模式",
+    "VRAM": "VRAM",
+    "VRAM pressure": "VRAM 压力",
+    "Vendor detection": "厂商检测",
+    "Visual effects": "视觉效果",
+    "Volumes": "卷",
+    "Webcam inventory": "摄像头清单",
+    "Webhook": "Webhook",
+    "Wi-Fi": "Wi-Fi",
+    "Win32 apps": "Win32 应用",
+    "Windows": "Windows",
+    "Worker status": "工作进程状态",
+    "Xbox Game Bar": "Xbox Game Bar",
+    "iCUE": "iCUE"
+  }
+}

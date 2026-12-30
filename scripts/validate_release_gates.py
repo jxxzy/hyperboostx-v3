@@ -268,9 +268,27 @@ def check_localization_parity():
                 issues.append(f"{name}:{k} empty")
             if sorted(ph.findall(str(loaded["en-US.json"][k]))) != sorted(ph.findall(str(v))):
                 issues.append(f"{name}:{k} placeholder mismatch")
+    routes_dir = loc_dir / "Routes"
+    r_packs = sorted(routes_dir.glob("routes-*.json")) if routes_dir.is_dir() else []
+    if len(r_packs) != 6:
+        issues.append(f"expected 6 route localization packs, found {len(r_packs)}")
+    else:
+        r_loaded = {p.stem.replace("routes-", ""): json.loads(p.read_text(encoding="utf-8-sig")) for p in r_packs}
+        r_en = r_loaded["en-US"]
+        if len(r_en["groups"]) != 14 or len(r_en["routes"]) != 73:
+            issues.append(f"route base mismatch groups={len(r_en['groups'])} routes={len(r_en['routes'])}")
+        for lang, rd in r_loaded.items():
+            if set(rd["groups"]) != set(r_en["groups"]) or set(rd["routes"]) != set(r_en["routes"]) or set(rd["features"]) != set(r_en["features"]):
+                issues.append(f"routes-{lang} key mismatch")
+                continue
+            if lang != "en-US":
+                same_desc = sum(1 for rn, rv in rd["routes"].items() if rv["description"] == r_en["routes"][rn]["description"])
+                same_det = sum(1 for rn, rv in rd["routes"].items() if rv["detail"] == r_en["routes"][rn]["detail"])
+                if same_desc > 0 or same_det > 0:
+                    issues.append(f"routes-{lang} English fallback (desc={same_desc}, det={same_det})")
     if issues:
         return False, "; ".join(issues[:5])
-    return True, f"6 packs x {len(base_keys)} keys, 100% key and placeholder parity"
+    return True, f"6 packs x {len(base_keys)} UI keys + 6 route packs (14 groups, 73 routes, {len(r_en['features'])} chips, 0 description/detail fallback)"
 
 
 def check_lightweight_perf():

@@ -54,6 +54,7 @@ public sealed partial class ShellViewModel
             if (_selectedRouteExternalTool == value) return;
             _selectedRouteExternalTool = value;
             Notify();
+            Notify(nameof(SelectedRouteExternalToolFormatsSummary));
             CommandManager.InvalidateRequerySuggested();
         }
     }

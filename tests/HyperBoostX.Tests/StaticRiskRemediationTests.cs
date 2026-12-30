@@ -218,4 +218,41 @@ public sealed class StaticRiskRemediationTests(WpfApplicationFixture wpf)
             }
         }
     }
+
+    [Fact]
+    public void AllSixRouteLocalizationPacksCover73Routes14GroupsAndAllSubfeaturesNatively()
+    {
+        var routesDir = Path.Combine(RepoRoot, "src", "HyperBoostX.App", "Assets", "Localization", "Routes");
+        var files = Directory.GetFiles(routesDir, "routes-*.json").OrderBy(f => f).ToArray();
+        Assert.Equal(6, files.Length);
+
+        var packs = files.ToDictionary(
+            f => Path.GetFileNameWithoutExtension(f)["routes-".Length..],
+            f => JsonSerializer.Deserialize<RouteLocalizationPack>(File.ReadAllText(f))!);
+        var en = packs["en-US"];
+        Assert.Equal(14, en.Groups.Count);
+        Assert.Equal(73, en.Routes.Count);
+        Assert.True(en.Features.Count >= 300);
+
+        foreach (var (lang, pack) in packs)
+        {
+            Assert.Equal(en.Groups.Count, pack.Groups.Count);
+            Assert.Equal(en.Routes.Count, pack.Routes.Count);
+            Assert.Equal(en.Features.Count, pack.Features.Count);
+            Assert.All(pack.Groups, kv => Assert.False(string.IsNullOrWhiteSpace(kv.Value), $"Empty group {kv.Key} in {lang}"));
+            Assert.All(pack.Features, kv => Assert.False(string.IsNullOrWhiteSpace(kv.Value), $"Empty feature {kv.Key} in {lang}"));
+            foreach (var (rName, enEntry) in en.Routes)
+            {
+                Assert.True(pack.Routes.TryGetValue(rName, out var entry), $"Missing route {rName} in {lang}");
+                Assert.False(string.IsNullOrWhiteSpace(entry!.Title), $"Empty title {rName} in {lang}");
+                Assert.False(string.IsNullOrWhiteSpace(entry.Description), $"Empty description {rName} in {lang}");
+                Assert.False(string.IsNullOrWhiteSpace(entry.Detail), $"Empty detail {rName} in {lang}");
+                if (lang != "en-US")
+                {
+                    Assert.NotEqual(enEntry.Description, entry.Description);
+                    Assert.NotEqual(enEntry.Detail, entry.Detail);
+                }
+            }
+        }
+    }
 }

@@ -7,8 +7,8 @@ Baseline: `main @ 891fbf9` · Current verdict: **`CORE FUNCTIONALLY COMPLETE —
 |---|---|---|---|---|
 | **A1** | Per-Machine `Program Files` NSIS installer + non-admin Portable ZIP + `PROD-PER-MACHINE-INSTALLER` | `PASS` | `4da0c85` | `351/351` tests, NSIS `/WX`, Portable smoke PASS, `22/22` gates |
 | **A2** | Two-phase VM runner (`PreReboot` / `PostReboot`), zero `MANUAL_VERIFICATION_REQUIRED` | `PASS` | `A2 commit` | AST OK, `6/6` security tests, `23/23` gates |
-| **A3** | Full 6-language localization (73 routes, descriptions, banners, chips, statuses) | `IN_PROGRESS` | pending | — |
-| **A4** | Lazy WPF route `DataTemplate`s & deferred init (`startup < 2,500 ms`) | `PENDING` | pending | — |
+| **A3** | Full 6-language localization (73 routes, descriptions, banners, chips, statuses) | `PASS` | `A3 commit` | `499×6` UI keys + `6` route packs (`14g/73r/317c`, `0` fallback), `43/43` tests |
+| **A4** | Lazy WPF route `DataTemplate`s & deferred init (`startup < 2,500 ms`) | `IN_PROGRESS` | pending | — |
 | **A5** | Canonical traceability disposition ledger & strict `validate_stable_gate.py` | `PENDING` | pending | — |
 
 ## Jalur B — External Qualification Blockers

@@ -1,0 +1,704 @@
+{
+  "groups": {
+    "AI INTELLIGENCE": "KECERDASAN AI",
+    "AUTOMATION": "OTOMASI",
+    "BACKUP & RECOVERY": "CADANGAN & PEMULIHAN",
+    "COMMAND CENTER": "PUSAT KOMANDO",
+    "CREATOR": "KREATOR",
+    "GAMING": "GAMING",
+    "HARDWARE": "PERANGKAT KERAS",
+    "NETWORK": "JARINGAN",
+    "OPTIMIZATION": "OPTIMASI",
+    "PRIVACY & SECURITY": "PRIVASI & KEAMANAN",
+    "REPORTS & TESTS": "LAPORAN & UJI",
+    "STORAGE": "PENYIMPANAN",
+    "TOOLS & SETTINGS": "ALAT & PENGATURAN",
+    "WINDOWS": "WINDOWS"
+  },
+  "routes": {
+    "Dashboard": {
+      "title": "Dasbor",
+      "description": "Performa sistem, kesiapan, dan aktivitas terbaru",
+      "detail": "Pembacaan langsung CPU, memori fisik, dan jaringan tersedia. Sensor GPU dan skor kesiapan tidak disediakan oleh sumber tervalidasi."
+    },
+    "Smart Scan": {
+      "title": "Pindai Cerdas",
+      "description": "Periksa temuan perangkat keras, konfigurasi, dan performa",
+      "detail": "Menjalankan pusat diagnostik lokal yang telah diimplementasikan pada build ini; tidak ada pengaturan Windows yang diubah oleh pemindaian."
+    },
+    "One Click Boost": {
+      "title": "Boost Sekali Klik",
+      "description": "Susun optimasi yang kompatibel dengan pratinjau keamanan",
+      "detail": "Menyusun profil performa reversibel terdaftar (Safe Boost, Gaming, Competitive, Streaming, Low-End, Default Restore) dengan pemeriksaan konflik, pratinjau batch, cadangan DPAPI, verifikasi baca-ulang, dan rollback sesi penuh."
+    },
+    "HyperBoost Score": {
+      "title": "Skor HyperBoost",
+      "description": "Jelaskan skor kesiapan, sumber pengukuran, dan keyakinan",
+      "detail": "Menghitung skor enam komponen transparan berstempel waktu dari ruang bebas CPU dan memori terukur, kesiapan sampling jaringan, kesiapan GPU/driver Windows, ruang kosong volume sistem, serta peristiwa keandalan Sistem 24 jam terbatas. Penyedia yang tidak tersedia dikecualikan dan cakupannya dilaporkan."
+    },
+    "Activity & Notifications": {
+      "title": "Aktivitas & Notifikasi",
+      "description": "Tinjau notifikasi, bukti aksi, dan restart tertunda",
+      "detail": "Menampilkan peringatan lokal terbatas dengan status baca persisten dan filter, riwayat aksi jurnal, serta indikator restart CBS/Windows Update. Pemberitahuan sistem yang lebih luas dan kualifikasi per subfitur masih dalam proses; pengiriman webhook opsional memerlukan persetujuan eksplisit."
+    },
+    "AI Assistant": {
+      "title": "Asisten AI",
+      "description": "Bantuan sadar perangkat keras dan rencana aksi aman",
+      "detail": "Gateway HTTPS BYOK kompatibel NVIDIA berbasis opt-in dengan penyimpanan kunci DPAPI, penemuan model, persetujuan berbagi data eksplisit, penasihat fallback luring, dan saran khusus ActionId terdaftar."
+    },
+    "AI Provider Center": {
+      "title": "Pusat Penyedia AI",
+      "description": "Konfigurasi NVIDIA AI, aturan lokal, atau gateway resmi",
+      "detail": "Gateway HTTPS BYOK kompatibel NVIDIA berbasis opt-in dengan penyimpanan kunci DPAPI, penemuan model, persetujuan berbagi data eksplisit, penasihat fallback luring, dan saran khusus ActionId terdaftar."
+    },
+    "GPU AI Assistant": {
+      "title": "Asisten AI GPU",
+      "description": "Analisis beban kerja grafis dan opsi konfigurasi",
+      "detail": "Deteksi NVIDIA/AMD/Intel, telemetri NVIDIA langsung (utilisasi, VRAM, clock, suhu) bila tersedia dengan fallback Tidak Tersedia eksplisit, inspeksi shader cache, dan tautan driver resmi vendor."
+    },
+    "Performance Profiles": {
+      "title": "Profil Performa",
+      "description": "Susun preset aman dan pulihkan pengaturan sebelumnya",
+      "detail": "Profil performa bawaan dan kustom serta profil per game dengan deteksi konflik, pratinjau batch, verifikasi, dan rollback sesi."
+    },
+    "Safe Tweak Library": {
+      "title": "Pustaka Tweak Aman",
+      "description": "Cari aksi unik terverifikasi dan periksa risikonya",
+      "detail": "Menampilkan seluruh preferensi visual, notifikasi, dan Explorer Windows yang aman dan reversibel dengan filter pencarian, pratinjau, cadangan DPAPI, verifikasi, dan rollback."
+    },
+    "Advanced Tweaks": {
+      "title": "Tweak Lanjutan",
+      "description": "Periksa pengaturan bergantung platform dengan persetujuan eksplisit",
+      "detail": "Hanya menampilkan preferensi lingkup pengguna terdaftar yang dapat dipulihkan. Tweak kernel, driver, dan layanan elevated sengaja dikecualikan tanpa verifikasi VM terisolasi."
+    },
+    "CPU Optimization": {
+      "title": "Optimasi CPU",
+      "description": "Periksa aktivitas prosesor dan kebijakan proses yang didukung",
+      "detail": "Inventaris proses, sampling CPU/memori interval, serta kontrol prioritas proses sesi saat ini (BelowNormal/Normal/AboveNormal) dan afinitas CPU reversibel dengan validasi PID/waktu-mulai/sesi dan perlindungan Safety Guard."
+    },
+    "CPU Turbo Diagnostics": {
+      "title": "Diagnostik Turbo CPU",
+      "description": "Periksa frekuensi, batas termal, dan kebijakan daya",
+      "detail": "Membaca topologi CPU, cache L2/L3, clock nominal WMI, rencana daya aktif, dan zona termal papan ACPI OEM bila diekspos. Sensor suhu die CPU tervalidasi, voltase, dan kontrol overclocking tidak tersedia."
+    },
+    "Smart Memory Guard": {
+      "title": "Penjaga Memori Cerdas",
+      "description": "Pantau tekanan memori dan kelola proses latar yang disetujui",
+      "detail": "Smart Memory Guard menyediakan ambang batas tekanan RAM yang dapat dikonfigurasi (60–98%), cooldown (1–60 menit), riwayat peringatan terenkripsi, dan inspeksi proses memori tinggi baca-saja tanpa pembersihan RAM otomatis atau penghentian proses."
+    },
+    "Power Optimization": {
+      "title": "Optimasi Daya",
+      "description": "Kelola rencana daya Windows dan pengaturan AC/DC",
+      "detail": "Rencana daya Windows yang ada dapat diperiksa dan diganti dengan cadangan DPAPI, verifikasi baca-ulang, dan rollback, disertai diagnostik keausan baterai WMI."
+    },
+    "Hardware Tuner": {
+      "title": "Penyetel Perangkat Keras",
+      "description": "Tampilkan hanya kontrol penyetelan level OS yang didukung",
+      "detail": "Membaca topologi CPU, cache L2/L3, clock nominal WMI, rencana daya aktif, dan zona termal papan ACPI OEM bila diekspos. Sensor suhu die CPU tervalidasi, voltase, dan kontrol overclocking tidak tersedia."
+    },
+    "Game Boost Engine": {
+      "title": "Mesin Game Boost",
+      "description": "Gabungkan kesiapan game, profil aman, dan pemulihan sesi",
+      "detail": "Pustaka Game menemukan judul Steam/Epic/GOG/Rockstar/Xbox terinstal, meluncurkan executable terdaftar dengan profil reversibel yang disetujui, validasi identitas proses, Mode Gaming Otomatis opt-in, dan laporan sesi."
+    },
+    "Game Library": {
+      "title": "Pustaka Game",
+      "description": "Temukan game terinstal dan daftarkan jalur executable",
+      "detail": "Pendaftaran executable, CRUD profil, impor/ekspor tervalidasi, perubahan sesi yang disetujui, dan pemulihan tersedia."
+    },
+    "Per-Game Profiles": {
+      "title": "Profil Per Game",
+      "description": "Buat dan kelola konfigurasi per game yang dapat dipulihkan",
+      "detail": "CRUD profil per game, pencarian, ganti nama, penemuan launcher, impor/ekspor JSON, serta penerapan/pemulihan sesi terverifikasi."
+    },
+    "Auto Gaming Mode": {
+      "title": "Mode Gaming Otomatis",
+      "description": "Deteksi siklus game dan aktifkan aturan yang disetujui",
+      "detail": "Pustaka Game menemukan judul Steam/Epic/GOG/Rockstar/Xbox terinstal, meluncurkan executable terdaftar dengan profil reversibel yang disetujui, validasi identitas proses, Mode Gaming Otomatis opt-in, dan laporan sesi."
+    },
+    "FPS & Frame Time": {
+      "title": "FPS & Waktu Frame",
+      "description": "Tangkap waktu frame nyata dan metrik sesi yang didukung",
+      "detail": "Mendukung analisis CSV frametime impor (Penganalisis Stutter) dan pencatatan FPS laporan pengguna. Tangkapan frame PresentMon/ETW langsung belum terverifikasi di sesi game elevated."
+    },
+    "Stutter Analyzer": {
+      "title": "Penganalisis Stutter",
+      "description": "Korelasikan lonjakan frame dengan CPU, GPU, memori, dan disk",
+      "detail": "Mengimpor rekaman CSV frametime terbatas, menghitung rata-rata FPS, 1% dan 0.1% low, persentil serta lonjakan, lalu mengorelasikan kolom CPU, GPU, disk, dan suhu opsional. Data impor tidak pernah ditampilkan sebagai tangkapan langsung."
+    },
+    "Overlay Conflict Detector": {
+      "title": "Detektor Konflik Overlay",
+      "description": "Deteksi perangkat lunak overlay dan periksa korelasi sumber daya",
+      "detail": "Mendata perangkat lunak overlay yang didukung dan mengukur CPU interval serta working-set memori proses berjalan. Kehadiran proses tidak membuktikan overlay aktif; tidak ada aplikasi yang dihentikan atau diubah."
+    },
+    "Hardware Inventory": {
+      "title": "Inventaris Perangkat Keras",
+      "description": "Identifikasi komponen sistem, topologi, dan kapabilitas",
+      "detail": "Membaca motherboard, BIOS baca-saja, modul RAM, topologi prosesor, dan kesehatan keausan baterai."
+    },
+    "GPU Center": {
+      "title": "Pusat GPU",
+      "description": "Diagnostik grafis sadar vendor dan pengaturan yang didukung",
+      "detail": "Deteksi NVIDIA/AMD/Intel, telemetri NVIDIA langsung (utilisasi, VRAM, clock, suhu) bila tersedia dengan fallback Tidak Tersedia eksplisit, inspeksi shader cache, dan tautan driver resmi vendor."
+    },
+    "Hardware Vendor Center": {
+      "title": "Pusat Vendor Hardware",
+      "description": "Periksa integrasi dan utilitas vendor yang didukung",
+      "detail": "Mendata paket perangkat lunak vendor (MSI, ASUS, Corsair, NZXT, Lian Li, Logitech, Razer, Gigabyte) dan observasi perangkat Windows. Kontrol SDK RGB/kipas/pendinginan khusus vendor tidak tersedia."
+    },
+    "Driver Health": {
+      "title": "Kesehatan Driver",
+      "description": "Identifikasi galat perangkat dan informasi driver terverifikasi",
+      "detail": "Inventaris Win32_PnPSignedDriver, ringkasan bertanda tangan/tidak bertanda tangan, kode galat perangkat, metadata INF, dan tautan driver resmi vendor tanpa penginstal otomatis pihak ketiga yang tidak aman."
+    },
+    "Device Manager": {
+      "title": "Manajer Perangkat",
+      "description": "Periksa status perangkat dan buka kontrol yang didukung",
+      "detail": "Inventaris Win32_PnPSignedDriver, ringkasan bertanda tangan/tidak bertanda tangan, kode galat perangkat, metadata INF, dan tautan driver resmi vendor tanpa penginstal otomatis pihak ketiga yang tidak aman."
+    },
+    "RGB Software Detector": {
+      "title": "Detektor Perangkat RGB",
+      "description": "Ukur beban dari aplikasi pencahayaan RGB vendor",
+      "detail": "Mendata tanda tangan pengendali RGB yang didukung dari proses berjalan, layanan Windows, dan aplikasi terinstal. Melaporkan potensi konflik tanpa menghentikan atau mengubah perangkat lunak vendor."
+    },
+    "MSI Safe Optimizer": {
+      "title": "Pengoptimal Aman MSI",
+      "description": "Periksa utilitas MSI tanpa mengganggu layanan pendinginan",
+      "detail": "Mendata tanda tangan MSI Center, Mystic Light, dan Dragon Center di proses, layanan, dan aplikasi terinstal, mengukur beban proses berjalan, menampilkan dependensi layanan, serta melindungi pendinginan/kipas/pompa. Tidak pernah menghentikan layanan atau mengubah perangkat keras."
+    },
+    "Laptop & Battery": {
+      "title": "Laptop & Baterai",
+      "description": "Periksa kesehatan baterai dan kebijakan AC/DC",
+      "detail": "Rencana daya Windows yang ada dapat diperiksa dan diganti dengan cadangan DPAPI, verifikasi baca-ulang, dan rollback, disertai diagnostik keausan baterai WMI."
+    },
+    "Windows Optimization": {
+      "title": "Optimasi Windows",
+      "description": "Periksa preferensi sistem dan pengaturan yang didukung",
+      "detail": "Menampilkan seluruh preferensi visual, notifikasi, dan Explorer Windows yang aman dan reversibel dengan filter pencarian, pratinjau, cadangan DPAPI, verifikasi, dan rollback."
+    },
+    "Startup Manager": {
+      "title": "Manajer Startup",
+      "description": "Periksa entri startup dan kontrol yang dapat dipulihkan",
+      "detail": "Entri startup registri/folder, layanan otomatis, tugas terjadwal, durasi boot Diagnostics-Performance, serta kontrol nonaktif/pulih reversibel untuk entri HKCU Run dan item folder Startup pengguna."
+    },
+    "Boot Optimizer": {
+      "title": "Pengoptimal Boot",
+      "description": "Analisis durasi boot tercatat dan dampak startup",
+      "detail": "Membaca hingga sepuluh catatan boot Event 100 Windows Diagnostics-Performance, bukti perlambatan startup Event 101–110, dan dependensi layanan otomatis bila tersedia. Rute analisis ini tidak mengubah boot, layanan, atau tugas."
+    },
+    "App Load Optimizer": {
+      "title": "Pengoptimal Muat Aplikasi",
+      "description": "Ukur waktu peluncuran aplikasi dalam kondisi setara",
+      "detail": "Mendata aplikasi terinstal dari penyedia registri Windows terbatas. Meluncurkan executable lokal pilihan pengguna setelah konfirmasi eksplisit serta mencatat waktu pembuatan proses, kesiapan input GUI, sampel sumber daya awal, dan riwayat laporan tanpa menutup atau mengubah aplikasi."
+    },
+    "Process & Task Manager": {
+      "title": "Manajer Proses & Tugas",
+      "description": "Periksa konsumsi sumber daya dan proses terlindungi",
+      "detail": "Inventaris proses, sampling CPU/memori interval, serta kontrol prioritas proses sesi saat ini (BelowNormal/Normal/AboveNormal) dan afinitas CPU reversibel dengan validasi PID/waktu-mulai/sesi dan perlindungan Safety Guard."
+    },
+    "Windows Services": {
+      "title": "Layanan Windows",
+      "description": "Tinjau status layanan, dependensi, dan kontrol disetujui",
+      "detail": "Inventaris Win32_Service baca-saja yang dapat dicari beserta status dan mode startup; mutasi layanan elevated dan perubahan dependensi memerlukan verifikasi VM."
+    },
+    "Scheduled Tasks": {
+      "title": "Tugas Terjadwal",
+      "description": "Periksa pemicu tugas dan kontrol reversibel yang diizinkan",
+      "detail": "Inventaris MSFT_ScheduledTask baca-saja yang dapat dicari; atribusi pemicu dan mutasi tugas elevated belum diimplementasikan penuh di luar VM."
+    },
+    "Debloat Center": {
+      "title": "Pusat Debloat",
+      "description": "Tinjau paket opsional dan opsi pemulihannya",
+      "detail": "Inventaris aplikasi desktop dan MSIX/AppX terinstal, klasifikasi proteksi aplikasi penting, serta pengecualian pengguna terenkripsi tersedia. Penghapusan massal otomatis sengaja diblokir; gunakan Pengaturan Windows."
+    },
+    "Windows Update": {
+      "title": "Pembaruan Windows",
+      "description": "Periksa kesehatan pembaruan dan restart tertunda",
+      "detail": "Membaca hotfix layanan OS Windows (Win32_QuickFixEngineering — bukan riwayat lengkap Store/driver/Defender) dan indikator restart tertunda. Perbaikan pembaruan elevated tidak tersedia."
+    },
+    "Repair & Troubleshooting": {
+      "title": "Perbaikan & Pemecahan Masalah",
+      "description": "Jalankan pemeriksaan didukung dan alur perbaikan terverifikasi",
+      "detail": "Penganalisis kode galat Windows & HyperBoostX luring (0x80070005, 0x800F081F, HBX-*) ditambah tautan pemulihan resmi Windows. Eksekusi SFC/DISM elevated tidak dijalankan otomatis."
+    },
+    "Storage Center": {
+      "title": "Pusat Penyimpanan",
+      "description": "Periksa media penyimpanan, kapasitas, dan kesehatan",
+      "detail": "Volume, ukuran Recycle Bin, penghitung keandalan SMART/NVMe bila diekspos, toggle Storage Sense reversibel, dan inspeksi kapasitas. Analisis file duplikat/besar dan Optimasi Drive tersedia di rute khususnya."
+    },
+    "Cleanup Center": {
+      "title": "Pusat Pembersihan",
+      "description": "Pratinjau file aman dan ruang yang benar-benar bisa dipulihkan",
+      "detail": "Memindai file sementara lama dengan karantina/pemulihan SHA-256 reversibel ditambah pratinjau baca-saja Crash Dumps, Arsip WER, dan DirectX Shader Cache tanpa penghapusan diam-diam."
+    },
+    "Duplicate & Large Files": {
+      "title": "File Duplikat & Besar",
+      "description": "Tinjau kandidat duplikat dan file berukuran besar",
+      "detail": "Memindai folder lokal pilihan pengguna, mengelompokkan duplikat berdasarkan ukuran dan konten SHA-256, menampilkan file di atas ambang batas, melaporkan cakupan tidak lengkap secara eksplisit, melewati reparse point, dan tidak pernah menghapus file."
+    },
+    "Drive Optimization": {
+      "title": "Optimasi Drive",
+      "description": "Tinjau operasi pemeliharaan drive yang didukung",
+      "detail": "Mendata media fisik, volume, kesehatan, kebijakan TRIM, dan tugas ScheduledDefrag secara baca-saja. Windows Optimize Drives tersedia sebagai tautan resmi; HyperBoostX tidak menjalankan pemeliharaan otomatis."
+    },
+    "Network Center": {
+      "title": "Pusat Jaringan",
+      "description": "Periksa antarmuka dan diagnostik koneksi",
+      "detail": "Konfigurasi antarmuka/IP/DNS, uji ping/jitter/loss ICMP 6-probe, resolusi DNS sistem, benchmark DNS UDP/53 RFC-1035, dan profil DNS per adaptor yang dapat dipulihkan."
+    },
+    "DNS & Latency": {
+      "title": "DNS & Latensi",
+      "description": "Ukur waktu resolver DNS dan keterjangkauan endpoint",
+      "detail": "Mengukur ping/jitter/loss ICMP 6-probe, waktu resolusi DNS sistem Windows, dan benchmark DNS UDP/53 baca-saja ke Cloudflare, Google, dan Quad9 tanpa mengubah pengaturan DNS."
+    },
+    "Network Profiles": {
+      "title": "Profil Jaringan",
+      "description": "Pratinjau perubahan konfigurasi jaringan yang didukung",
+      "detail": "Mempratinjau profil diagnostik Seimbang atau Gaming menggunakan adaptor nyata, profil Windows, kebijakan DHCP/DNS, dan bukti latensi gateway opsional. Profil DNS per adaptor opsional memakai preset terkompilasi, tinjauan eksplisit dan persetujuan Administrator, cadangan tahan lama, verifikasi baca-ulang dan rollback; tidak ada tweak QoS, MTU, atau offload yang diterapkan."
+    },
+    "Streaming Center": {
+      "title": "Pusat Streaming",
+      "description": "Periksa encoder dan ketersediaan sumber daya streaming",
+      "detail": "Deteksi OBS/Streamlabs, keberadaan runtime NVENC/AMF/Quick Sync, deteksi perangkat lunak Audio/DJ, inventaris audio/kamera, dan inspeksi kebijakan privasi mikrofon/webcam secara baca-saja tanpa membuka perangkat tangkap."
+    },
+    "Audio & DJ Performance": {
+      "title": "Performa Audio & DJ",
+      "description": "Periksa perangkat audio dan beban produksi",
+      "detail": "Deteksi OBS/Streamlabs, keberadaan runtime NVENC/AMF/Quick Sync, deteksi perangkat lunak Audio/DJ, inventaris audio/kamera, dan inspeksi kebijakan privasi mikrofon/webcam secara baca-saja tanpa membuka perangkat tangkap."
+    },
+    "Webcam Diagnostics": {
+      "title": "Diagnostik Webcam",
+      "description": "Periksa kesiapan perangkat kamera dan mikrofon",
+      "detail": "Deteksi OBS/Streamlabs, keberadaan runtime NVENC/AMF/Quick Sync, deteksi perangkat lunak Audio/DJ, inventaris audio/kamera, dan inspeksi kebijakan privasi mikrofon/webcam secara baca-saja tanpa membuka perangkat tangkap."
+    },
+    "Privacy Center": {
+      "title": "Pusat Privasi",
+      "description": "Tinjau preferensi privasi dan persetujuan yang didukung",
+      "detail": "Preferensi privasi lokal, persetujuan, dan toggle privasi Windows reversibel (ID Iklan, Pengalaman Disesuaikan, Pelacakan Peluncuran Start, Pengenalan Ucapan Daring) tanpa melemahkan keamanan Windows."
+    },
+    "Security Health": {
+      "title": "Kesehatan Keamanan",
+      "description": "Baca status keamanan tanpa melemahkan proteksi",
+      "detail": "Membaca indikator nyata Windows Defender, firewall Domain/Private/Public, UAC, Secure Boot, dan pembaruan/restart tertunda melalui WMI, kebijakan Windows Firewall, dan registri. Rute ini sengaja bersifat diagnostik dan tidak pernah melemahkan proteksi."
+    },
+    "LCD Performance Guard": {
+      "title": "Penjaga Performa LCD",
+      "description": "Ukur beban utilitas LCD tanpa mengganggu pendinginan",
+      "detail": "Mengukur CPU dan memori proses utilitas LCD/sensor terhadap ambang batas pengguna. Peringatan khusus saat bermain game tersedia, dan proses pendinginan/kipas/pompa dilindungi; tidak ada proses yang dihentikan."
+    },
+    "Trust Center": {
+      "title": "Pusat Kepercayaan",
+      "description": "Periksa izin, integrasi, dan komponen tepercaya",
+      "detail": "Verifikasi rilis lokal, inspeksi paket pembaruan Authenticode/WinVerifyTrust, dan tinjauan manifes plugin fail-closed tersedia. Umpan pencabutan daring dan isolasi runtime plugin tetap tidak tersedia."
+    },
+    "Scheduled Automation": {
+      "title": "Otomasi Terjadwal",
+      "description": "Buat jadwal pemeliharaan opt-in dan periksa riwayatnya",
+      "detail": "Menyediakan jadwal opt-in dalam aplikasi untuk Smart Scan baca-saja, pemindaian pembersihan, dan pengingat yang diizinkan. Aturan mendukung interval terbatas, kondisi, cooldown, jeda/hapus, berhenti darurat, dan riwayat terenkripsi lokal; tidak ada perintah, skrip, atau mutasi tanpa pengawasan yang diterima."
+    },
+    "Task & Rule System": {
+      "title": "Sistem Tugas & Aturan",
+      "description": "Tentukan pemicu, kondisi, dan kebijakan konflik yang diizinkan",
+      "detail": "Menyediakan jadwal opt-in dalam aplikasi untuk Smart Scan baca-saja, pemindaian pembersihan, dan pengingat yang diizinkan. Aturan mendukung interval terbatas, kondisi, cooldown, jeda/hapus, berhenti darurat, dan riwayat terenkripsi lokal; tidak ada perintah, skrip, atau mutasi tanpa pengawasan yang diterima."
+    },
+    "Backup Snapshot Center": {
+      "title": "Pusat Snapshot Cadangan",
+      "description": "Periksa snapshot, integritas, dan pengaturan yang bisa dipulihkan",
+      "detail": "Snapshot konfigurasi terenkripsi dengan perbandingan kondisi langsung, jurnal aksi terkelola, rollback sesi batch, rekonsiliasi jurnal, verifikasi integritas SQLite, dan cadangan basis data lokal."
+    },
+    "Restore & Rollback": {
+      "title": "Pulihkan & Rollback",
+      "description": "Pulihkan pengaturan sebelumnya yang terverifikasi dan atasi konflik",
+      "detail": "Riwayat aksi terkelola, verifikasi kondisi, dan rollback sadar konflik tersedia."
+    },
+    "Emergency Recovery": {
+      "title": "Pemulihan Darurat",
+      "description": "Periksa transaksi terputus dan opsi pemulihan",
+      "detail": "Snapshot konfigurasi terenkripsi dengan perbandingan kondisi langsung, jurnal aksi terkelola, rollback sesi batch, rekonsiliasi jurnal, verifikasi integritas SQLite, dan cadangan basis data lokal."
+    },
+    "Benchmark Center": {
+      "title": "Pusat Benchmark",
+      "description": "Catat pengukuran berulang nyata beserta kondisinya",
+      "detail": "Benchmark terukur CPU SHA-256, salin memori 32 MiB, dan penyimpanan 64 MiB, impor/ekspor dataset CSV/XLSX Mode Riset, serta perbandingan laporan pengguna."
+    },
+    "Before / After Report": {
+      "title": "Laporan Sebelum / Sesudah",
+      "description": "Bandingkan pengukuran setara beserta regresi yang teramati",
+      "detail": "Membandingkan dua laporan diagnostik atau benchmark tersimpan secara berdampingan, menyoroti pengamatan yang berubah dan tidak berubah dengan metodologi non-kausalitas eksplisit."
+    },
+    "Research Mode": {
+      "title": "Mode Riset",
+      "description": "Catat konfigurasi eksperimen A/B/C/D dan uji ulang",
+      "detail": "Mencatat uji berulang A/B/C/D dengan beban kerja, metrik, satuan, dan catatan eksplisit di penyimpanan lokal terenkripsi, lalu menghitung rata-rata per varian dan delta terhadap A tanpa mengklaim kausalitas atau menyimulasikan perangkat keras."
+    },
+    "Reports Center": {
+      "title": "Pusat Laporan",
+      "description": "Ekspor laporan diagnostik sadar privasi dan bukti",
+      "detail": "Laporan lokal tersimpan, ekspor, dan bundel dukungan tersamar tersedia."
+    },
+    "Test Center": {
+      "title": "Pusat Uji",
+      "description": "Periksa kesehatan aplikasi nyata dan integrasi yang didukung",
+      "detail": "Menjalankan pemeriksaan kesehatan aplikasi baca-saja yang aman, SQLite, DPAPI, telemetri, dan IPC worker terkemas dengan hasil berstempel waktu tersimpan."
+    },
+    "Application Health": {
+      "title": "Kesehatan Aplikasi",
+      "description": "Periksa siklus hidup worker, dependensi, dan integritas",
+      "detail": "Melaporkan kondisi runtime aktual, binding 73 rute, registri 70 aksi, basis data, konfigurasi, pemulihan, telemetri, dan kesehatan worker terkemas."
+    },
+    "Plugin Manager": {
+      "title": "Manajer Plugin",
+      "description": "Tinjau manifes tepercaya dan izin plugin",
+      "detail": "Meninjau paket plugin lokal terbatas memakai manifes ketat, kompatibilitas versi aplikasi, SHA-256, daftar izin eksplisit, dan kepercayaan Authenticode Windows. Eksekusi plugin fail-closed dan dinonaktifkan; kode tak tepercaya tidak pernah dimuat."
+    },
+    "Discord Webhook": {
+      "title": "Webhook Discord",
+      "description": "Konfigurasi pelaporan galat tersamar berbasis opt-in",
+      "detail": "Webhook Discord metadata galat tersamar berbasis opt-in dengan validasi HTTPS, penyimpanan DPAPI, persetujuan privasi eksplisit, batas 1/menit, dan fallback riwayat lokal."
+    },
+    "License Center": {
+      "title": "Pusat Lisensi",
+      "description": "Tinjau edisi mandiri lengkap dan informasi lisensi lokal",
+      "detail": "Versi, hak lokal, dan batasan rilis ditampilkan. Build ini tidak memiliki paket berbayar atau syarat aktivasi."
+    },
+    "Update Center": {
+      "title": "Pusat Pembaruan",
+      "description": "Periksa paket rilis bertanda tangan dan riwayat pembaruan",
+      "detail": "Memeriksa executable saat ini atau paket rilis lokal pilihan pengguna menggunakan SHA-256, kepercayaan Windows Authenticode, penanda tangan dan versi, serta menyimpan riwayat. Tidak pernah mengunduh, menjalankan, atau memasang paket otomatis."
+    },
+    "Knowledge Base": {
+      "title": "Basis Pengetahuan",
+      "description": "Baca penjelasan luring dan instruksi pemulihan",
+      "detail": "Panduan luring tersedia; artikel tidak melakukan perubahan apa pun pada Windows."
+    },
+    "Settings": {
+      "title": "Pengaturan",
+      "description": "Kelola tampilan, bahasa, privasi, dan perilaku aplikasi",
+      "detail": "Preferensi tampilan lokal, tujuan, tingkat pengalaman, sidebar, dan jendela tersedia."
+    },
+    "About HyperBoostX": {
+      "title": "Tentang HyperBoostX",
+      "description": "Identitas produk dan atribusi pengembang",
+      "detail": "Versi, hak lokal, dan batasan rilis ditampilkan. Build ini tidak memiliki paket berbayar atau syarat aktivasi."
+    }
+  },
+  "features": {
+    "0.1% low": "0,1% terendah",
+    "1% low": "1% terendah",
+    "A Windows default": "A Bawaan Windows",
+    "AI": "AI",
+    "AMD": "AMD",
+    "AMF": "AMF",
+    "ASUS": "ASUS",
+    "Ableton": "Ableton",
+    "Action history": "Riwayat aksi",
+    "Activity": "Aktivitas",
+    "Adapters": "Adaptor",
+    "Affinity": "Afinitas",
+    "Alerts": "Peringatan",
+    "App inventory": "Inventaris aplikasi",
+    "App permissions": "Izin aplikasi",
+    "App startup": "Startup aplikasi",
+    "Approved actions": "Aksi disetujui",
+    "Armoury Crate": "Armoury Crate",
+    "Audio": "Audio",
+    "Audio endpoints": "Endpoint audio",
+    "Auto apply": "Terapkan otomatis",
+    "Auto restore": "Pulihkan otomatis",
+    "Average FPS": "FPS rata-rata",
+    "B HyperBoostX": "B HyperBoostX",
+    "BIOS read-only": "BIOS baca-saja",
+    "Backend": "Backend",
+    "Background apps": "Aplikasi latar",
+    "Background load": "Beban latar",
+    "Background usage": "Pemakaian latar",
+    "Backup": "Cadangan",
+    "Backups": "Cadangan",
+    "Balanced": "Seimbang",
+    "Balanced Safe": "Seimbang Aman",
+    "Battery capacity": "Kapasitas baterai",
+    "Benchmark": "Benchmark",
+    "Bluetooth": "Bluetooth",
+    "Boot": "Boot",
+    "Boot events": "Peristiwa boot",
+    "Boot history": "Riwayat boot",
+    "C SSD upgrade": "C Peningkatan SSD",
+    "CPU": "CPU",
+    "CPU encoder": "Encoder CPU",
+    "CPU idle": "CPU menganggur",
+    "CPU load": "Beban CPU",
+    "CPU policy": "Kebijakan CPU",
+    "CPU pressure": "Tekanan CPU",
+    "CPU readiness": "Kesiapan CPU",
+    "CPU topology": "Topologi CPU",
+    "CPU tweaks": "Tweak CPU",
+    "CPU usage": "Pemakaian CPU",
+    "Caches": "Cache",
+    "Categories": "Kategori",
+    "Charge": "Pengisian",
+    "Chipset": "Chipset",
+    "Cleanup": "Pembersihan",
+    "Clock telemetry": "Telemetri clock",
+    "Commit charge": "Beban commit",
+    "Compatibility": "Kompatibilitas",
+    "Conditions": "Kondisi",
+    "Conflict": "Konflik",
+    "Conflicts": "Konflik",
+    "Connection": "Koneksi",
+    "Cooldown": "Jeda ulang",
+    "Crash dumps": "Crash dump",
+    "Creator": "Kreator",
+    "Creator Boost": "Boost Kreator",
+    "Current plan": "Rencana aktif",
+    "Current values": "Nilai saat ini",
+    "Current version": "Versi saat ini",
+    "Custom Boost": "Boost Kustom",
+    "D RAM upgrade": "D Peningkatan RAM",
+    "DISM": "DISM",
+    "DNS policy": "Kebijakan DNS",
+    "DNS response": "Respons DNS",
+    "Data deletion": "Penghapusan data",
+    "Data export": "Ekspor data",
+    "Data sharing": "Berbagi data",
+    "Database": "Basis data",
+    "Deep scan": "Pindai mendalam",
+    "Defender": "Defender",
+    "Dependencies": "Dependensi",
+    "Device errors": "Galat perangkat",
+    "Device inventory": "Inventaris perangkat",
+    "Device power": "Daya perangkat",
+    "Disable automation": "Nonaktifkan otomasi",
+    "Discord": "Discord",
+    "Disk I/O": "I/O Disk",
+    "Disk diagnostics": "Diagnostik disk",
+    "Display": "Tampilan",
+    "Driver": "Driver",
+    "Driver health": "Kesehatan driver",
+    "Driver scan": "Pindai driver",
+    "Driver status": "Status driver",
+    "Duplicate groups": "Grup duplikat",
+    "Edition": "Edisi",
+    "Emergency stop": "Berhenti darurat",
+    "Energy profile": "Profil energi",
+    "Epic games": "Game Epic",
+    "Event logs": "Log peristiwa",
+    "Exclusions": "Pengecualian",
+    "Expert Custom": "Kustom Ahli",
+    "Explain results": "Jelaskan hasil",
+    "Explorer": "Explorer",
+    "Export": "Ekspor",
+    "Export diagnostics": "Ekspor diagnostik",
+    "FL Studio": "FL Studio",
+    "FPS": "FPS",
+    "Fan and pump exclusions": "Pengecualian kipas & pompa",
+    "File integrity": "Integritas file",
+    "Firewall": "Firewall",
+    "FiveM": "FiveM",
+    "Folder selection": "Pemilihan folder",
+    "Frame time": "Waktu frame",
+    "Frame-time spikes": "Lonjakan waktu frame",
+    "GPU": "GPU",
+    "GPU correlation": "Korelasi GPU",
+    "GPU load": "Beban GPU",
+    "GPU preference": "Preferensi GPU",
+    "GPU readiness": "Kesiapan GPU",
+    "GTA V Enhanced": "GTA V Enhanced",
+    "GTA V Legacy": "GTA V Legacy",
+    "Game detection": "Deteksi game",
+    "Game recommendations": "Rekomendasi game",
+    "Gaming": "Gaming",
+    "Gaming Boost": "Boost Gaming",
+    "Gaming diagnostics": "Diagnostik gaming",
+    "Gaming guard": "Penjaga gaming",
+    "Gaming scan": "Pindai gaming",
+    "Getting started": "Memulai",
+    "Graphics": "Grafis",
+    "Graphics recommendations": "Rekomendasi grafis",
+    "Graphics tweaks": "Tweak grafis",
+    "HDD": "HDD",
+    "Hardware": "Perangkat keras",
+    "Hardware scan": "Pindai hardware",
+    "Hardware upgrades": "Peningkatan hardware",
+    "Health": "Kesehatan",
+    "High-End PC": "PC Kelas Atas",
+    "History": "Riwayat",
+    "Hybrid graphics": "Grafis hibrida",
+    "HyperBoostX V3": "HyperBoostX V3",
+    "IP configuration": "Konfigurasi IP",
+    "Import": "Impor",
+    "Installed updates": "Pembaruan terinstal",
+    "Integrations": "Integrasi",
+    "Integrity": "Integritas",
+    "Intel": "Intel",
+    "Jitter": "Jitter",
+    "LAN": "LAN",
+    "Language": "Bahasa",
+    "Laptop Battery": "Baterai Laptop",
+    "Large files": "File besar",
+    "Last action": "Aksi terakhir",
+    "Last result": "Hasil terakhir",
+    "Launch timing": "Waktu peluncuran",
+    "Link speed": "Kecepatan tautan",
+    "Local fallback": "Fallback lokal",
+    "Local state": "Status lokal",
+    "Loss": "Kehilangan paket",
+    "Low-End Boost": "Boost Low-End",
+    "Low-End PC": "PC Low-End",
+    "MR.4NONY": "MR.4NONY",
+    "MSI": "MSI",
+    "MSI Center": "MSI Center",
+    "Managed gateway": "Gateway terkelola",
+    "Manual game": "Game manual",
+    "Maximum Safe": "Maksimum Aman",
+    "Media type": "Jenis media",
+    "Memory": "Memori",
+    "Memory pressure": "Tekanan memori",
+    "Memory tweaks": "Tweak memori",
+    "Memory usage": "Pemakaian memori",
+    "Microphones": "Mikrofon",
+    "Model discovery": "Penemuan model",
+    "Monitor only": "Pantau saja",
+    "Monitoring": "Pemantauan",
+    "Motherboard": "Motherboard",
+    "Mystic Light": "Mystic Light",
+    "NEXORAID": "NEXORAID",
+    "NVENC": "NVENC",
+    "NVIDIA": "NVIDIA",
+    "NVIDIA BYOK": "NVIDIA BYOK",
+    "NVMe": "NVMe",
+    "Network": "Jaringan",
+    "Network readiness": "Kesiapan jaringan",
+    "Notifications": "Notifikasi",
+    "OBS": "OBS",
+    "Office": "Kantor",
+    "Offline rules": "Aturan luring",
+    "OpenRGB": "OpenRGB",
+    "Optimize drives": "Optimasi drive",
+    "Optimizing safely": "Optimasi dengan aman",
+    "Other vendors": "Vendor lain",
+    "Overlay": "Overlay",
+    "Pause": "Jeda",
+    "Payload preview": "Pratinjau muatan",
+    "Pending restart": "Restart tertunda",
+    "Pending transaction": "Transaksi tertunda",
+    "Pending updates": "Pembaruan tertunda",
+    "Permissions": "Izin",
+    "Ping": "Ping",
+    "Plan inventory": "Inventaris rencana",
+    "Plugin inventory": "Inventaris plugin",
+    "Power": "Daya",
+    "Power plan": "Rencana daya",
+    "Power policies": "Kebijakan daya",
+    "Power policy": "Kebijakan daya",
+    "Power source": "Sumber daya",
+    "Priority": "Prioritas",
+    "Privacy": "Privasi",
+    "Privacy scan": "Pindai privasi",
+    "Process exclusions": "Pengecualian proses",
+    "Process tree": "Pohon proses",
+    "Processor": "Prosesor",
+    "Processor policy": "Kebijakan prosesor",
+    "Profile conflict": "Konflik profil",
+    "Profile editor": "Editor profil",
+    "Profile rollback": "Rollback profil",
+    "Protected processes": "Proses terlindungi",
+    "Protection": "Proteksi",
+    "Quick Sync": "Quick Sync",
+    "Quick scan": "Pindai cepat",
+    "RAM": "RAM",
+    "RAM idle": "RAM menganggur",
+    "RAM readiness": "Kesiapan RAM",
+    "RTSS": "RTSS",
+    "Rate limit": "Batas laju",
+    "Reclaimed space": "Ruang dipulihkan",
+    "Recovery": "Pemulihan",
+    "Recycle Bin": "Keranjang Sampah",
+    "Registry": "Registri",
+    "Registry entries": "Entri registri",
+    "Rekordbox": "Rekordbox",
+    "Reliability": "Keandalan",
+    "Reminders": "Pengingat",
+    "Repair": "Perbaikan",
+    "Resolver selection": "Pemilihan resolver",
+    "Restart status": "Status restart",
+    "Restore": "Pulihkan",
+    "Restore point": "Titik pemulihan",
+    "Roblox": "Roblox",
+    "Run history": "Riwayat jalankan",
+    "Runtime": "Runtime",
+    "SATA SSD": "SATA SSD",
+    "SFC": "SFC",
+    "SMART": "SMART",
+    "Safe Boost": "Boost Aman",
+    "Safe startup": "Startup aman",
+    "Schedule": "Jadwal",
+    "Scheduled scans": "Pindai terjadwal",
+    "Search indexing": "Indeks pencarian",
+    "Secure Boot": "Secure Boot",
+    "Serato": "Serato",
+    "Service dependencies": "Dependensi layanan",
+    "Service inventory": "Inventaris layanan",
+    "Services": "Layanan",
+    "Session exclusions": "Pengecualian sesi",
+    "Session history": "Riwayat sesi",
+    "Session restore": "Pulihkan sesi",
+    "Shader cache": "Cache shader",
+    "SignalRGB": "SignalRGB",
+    "Signed components": "Komponen bertanda tangan",
+    "Sleep": "Tidur",
+    "Snapshot": "Snapshot",
+    "Startup": "Startup",
+    "Startup folder": "Folder startup",
+    "Startup impact": "Dampak startup",
+    "Startup types": "Jenis startup",
+    "Steam": "Steam",
+    "Storage": "Penyimpanan",
+    "Storage Sense": "Sensor Penyimpanan",
+    "Storage health": "Kesehatan penyimpanan",
+    "Storage readiness": "Kesiapan penyimpanan",
+    "Store packages": "Paket Store",
+    "Streaming": "Streaming",
+    "Streamlabs": "Streamlabs",
+    "System diagnosis": "Diagnosis sistem",
+    "System notices": "Pemberitahuan sistem",
+    "System scan": "Pindai sistem",
+    "TRIM": "TRIM",
+    "Task inventory": "Inventaris tugas",
+    "Telemetry preferences": "Preferensi telemetri",
+    "Temp files": "File sementara",
+    "Theme": "Tema",
+    "Thermal awareness": "Kesadaran termal",
+    "Thermal data": "Data termal",
+    "Thermal limits": "Batas termal",
+    "Third-party acknowledgements": "Pengakuan pihak ketiga",
+    "Third-party licenses": "Lisensi pihak ketiga",
+    "Thresholds": "Ambang batas",
+    "Traffic": "Lalu lintas",
+    "Triggers": "Pemicu",
+    "Troubleshooting": "Pemecahan masalah",
+    "Trusted source": "Sumber tepercaya",
+    "Turbo indicators": "Indikator turbo",
+    "UAC": "UAC",
+    "UI binding": "Binding UI",
+    "USB": "USB",
+    "USB audio": "Audio USB",
+    "Uninstall preview": "Pratinjau hapus instalasi",
+    "Update diagnostics": "Diagnostik pembaruan",
+    "Update health": "Kesehatan pembaruan",
+    "Update history": "Riwayat pembaruan",
+    "User mode": "Mode pengguna",
+    "VRAM": "VRAM",
+    "VRAM pressure": "Tekanan VRAM",
+    "Vendor detection": "Deteksi vendor",
+    "Visual effects": "Efek visual",
+    "Volumes": "Volume",
+    "Webcam inventory": "Inventaris webcam",
+    "Webhook": "Webhook",
+    "Wi-Fi": "Wi-Fi",
+    "Win32 apps": "Aplikasi Win32",
+    "Windows": "Windows",
+    "Worker status": "Status worker",
+    "Xbox Game Bar": "Xbox Game Bar",
+    "iCUE": "iCUE"
+  }
+}

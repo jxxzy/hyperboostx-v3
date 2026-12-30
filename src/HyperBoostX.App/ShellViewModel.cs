@@ -140,7 +140,9 @@ public sealed partial class ShellViewModel:INotifyPropertyChanged
             Notify();
             if(wasReady)Status=Localization["ReadyStatus"];
             RefreshIdleRouteWorkflowStatus();
-            foreach(var name in new[]{nameof(RouteStatus),nameof(SidebarModeLabel),nameof(RouteBehaviorBadge),nameof(RouteSubfeatureBreakdown),nameof(RouteActionMetaSummary),nameof(RouteWorkflowStatus),nameof(SafetyStatus),nameof(SafetyDetail),nameof(ActionDescription),nameof(ObservationSummary),nameof(FactDetails),nameof(LiveCpu),nameof(LiveMemory),nameof(LiveNetwork),nameof(LiveUptime),nameof(UptimeText),nameof(TelemetryStatus)})Notify(name);
+            SidebarNavigationView.Refresh();
+            NavigationView.Refresh();
+            foreach(var name in new[]{nameof(RouteStatus),nameof(LocalizedTitle),nameof(LocalizedSubtitle),nameof(LocalizedRouteDetail),nameof(LocalizedRouteFeatures),nameof(LocalizedBreadcrumb),nameof(SafeRecoveryModeLabel),nameof(SelectedRouteExternalToolFormatsSummary),nameof(SidebarModeLabel),nameof(RouteBehaviorBadge),nameof(RouteSubfeatureBreakdown),nameof(RouteActionMetaSummary),nameof(RouteWorkflowStatus),nameof(SafetyStatus),nameof(SafetyDetail),nameof(ActionDescription),nameof(ObservationSummary),nameof(FactDetails),nameof(LiveCpu),nameof(LiveMemory),nameof(LiveNetwork),nameof(LiveUptime),nameof(UptimeText),nameof(TelemetryStatus)})Notify(name);
         }
     }
     public bool Expert=>Mode=="Expert";
@@ -203,20 +205,24 @@ public sealed partial class ShellViewModel:INotifyPropertyChanged
         _=>"BadgeUnavailable"
     }];
     public bool IsSafeRecoveryMode{get=>_isSafeRecoveryMode;private set{if(_isSafeRecoveryMode==value)return;_isSafeRecoveryMode=value;Notify();Notify(nameof(SafeRecoveryModeLabel));}}
-    public string SafeRecoveryModeLabel=>IsSafeRecoveryMode?"ACTIVE — Safe Diagnostic & Recovery Mode (--safe-mode): background automation paused.":"Standard desktop mode (use --safe-mode or the button below for minimal diagnostic & recovery startup).";
+    public string SafeRecoveryModeLabel=>IsSafeRecoveryMode?Localization["SafeRecoveryActive"]:Localization["SafeRecoveryStandard"];
     public void EnterSafeRecoveryMode()
     {
         IsSafeRecoveryMode=true;
         Runtime.Automation.EmergencyStop();
         SyncAutomationTimerState();
         Navigate("Emergency Recovery");
-        Status="Safe Recovery Mode active (--safe-mode). Background automation paused; journal reconciliation and rollback ready.";
+        Status=Localization["SafeRecoveryActivatedStatus"];
     }
     public bool IsRouteLimited=>RouteBinding.Support!=RouteSupport.Implemented;
     public string RouteDetail=>RouteBinding.Detail;
+    public string LocalizedRouteDetail=>Localization.RouteDetail(Title,RouteDetail);
     public string FeatureId=>Selected?.FeatureId??"";
     public IReadOnlyList<string> RouteFeatures=>Selected?.Features??[];
+    public IReadOnlyList<string> LocalizedRouteFeatures=>RouteFeatures.Select(Localization.FeatureChip).ToArray();
     public string Breadcrumb=>Selected is {} page?$"HYPERBOOSTX / {page.Group}":"HYPERBOOSTX / COMMAND CENTER";
+    public string LocalizedBreadcrumb=>Selected is {} page?$"HYPERBOOSTX / {Localization.GroupName(page.Group)}":$"HYPERBOOSTX / {Localization.GroupName("COMMAND CENTER")}";
+    public string SelectedRouteExternalToolFormatsSummary=>SelectedRouteExternalTool is {} tool?string.Format(Localization["SupportedFormatsFormat"],tool.SupportedFormatsDisplay):"";
     public string SafetyStatus=>Runtime.EnvironmentBlock() is null?Localization["SafetyGuardEnforced"]:Localization["ChangesBlocked"];
     public string SafetyDetail=>Runtime.EnvironmentBlock()??Localization["RegisteredActionsRequireReview"];
     public bool HasDetail=>!string.IsNullOrWhiteSpace(Detail);
@@ -258,7 +264,7 @@ public sealed partial class ShellViewModel:INotifyPropertyChanged
             Notify();
             var q=_search.Trim();
             Navigation.Clear();
-            foreach(var n in AllNavigation.Where(n=>(n.Name+" "+n.Aliases+" "+n.Group+" "+FeatureContractRegistry.WorkspaceFor(n.Name)).Contains(q,StringComparison.OrdinalIgnoreCase)))
+            foreach(var n in AllNavigation.Where(n=>(n.Name+" "+Localization.RouteTitle(n.Name)+" "+Localization.RouteDescription(n.Name,n.Description)+" "+n.Aliases+" "+n.Group+" "+Localization.GroupName(n.Group)+" "+FeatureContractRegistry.WorkspaceFor(n.Name)).Contains(q,StringComparison.OrdinalIgnoreCase)))
                 Navigation.Add(n);
             RebuildSidebarNavigation();
         }
@@ -283,7 +289,9 @@ public sealed partial class ShellViewModel:INotifyPropertyChanged
     public Change? SelectedChange{get=>_selectedChange;set{_selectedChange=value;Notify();if(value!=null)Detail=$"{value.ActionId}\nTarget: {value.Target}\nBefore: {value.Before}\nRequested: {value.Desired}\nObserved: {value.Observed}\n{value.Message}";CommandManager.InvalidateRequerySuggested();}}
     public Handoff? SelectedHandoff{get=>_selectedHandoff;set{_selectedHandoff=value;Notify();CommandManager.InvalidateRequerySuggested();}}
     public string Title=>Selected?.Name??"Dashboard";
+    public string LocalizedTitle=>Localization.RouteTitle(Title);
     public string Subtitle=>Selected?.Description??"";
+    public string LocalizedSubtitle=>Localization.RouteDescription(Title,Subtitle);
     public string ActionDescription=>SelectedAction==null?Localization["SelectChangeToReview"]:$"{SelectedAction.Description}\n{Localization["Scope"]}: {SelectedAction.Scope} · {Localization["Risk"]}: {SelectedAction.Risk} · {Localization["Restart"]}: {SelectedAction.Restart}";
     public bool IsDashboard=>SurfaceTitle=="Dashboard";
     public bool HasActions=>Actions.Count>0;
@@ -393,10 +401,10 @@ public sealed partial class ShellViewModel:INotifyPropertyChanged
         VerifyCommand=new Command(()=>Run(Verify),()=>!Busy&&SelectedChange!=null);
         ExportCommand=new Command(Export,()=>!Busy&&_report!=null);
         SupportCommand=new Command(Support,()=>!Busy);
-        PingCommand=new Command(()=>Run(async t=>{var report=await Diagnostics.PingAsync(Host.Trim(),t);t.ThrowIfCancellationRequested();Runtime.Journal.SaveReport(report);Show(report);Status="Pengukuran selesai. Tidak ada pengaturan jaringan yang diubah.";}),()=>!Busy&&IsNetwork);
+        PingCommand=new Command(()=>Run(async t=>{var report=await Diagnostics.PingAsync(Host.Trim(),t);t.ThrowIfCancellationRequested();Runtime.Journal.SaveReport(report);Show(report);Status=Localization["NetworkMeasurementComplete"];}),()=>!Busy&&IsNetwork);
         ResolveDnsCommand=new Command(()=>Run(async t=>{var report=await Diagnostics.ResolveDnsAsync(Host.Trim(),t);t.ThrowIfCancellationRequested();Runtime.Journal.SaveReport(report);Show(report);Status=Localization["DnsResultRecorded"];}),()=>!Busy&&IsNetwork);
-        OpenToolCommand=new Command(()=>{try{if(SelectedHandoff!=null){Handoffs.Open(SelectedHandoff);Status="Alat Windows dibuka. Hasil perubahan di alat eksternal belum diverifikasi HyperBoostX.";}}catch(Exception e){Status=e.Message;}},()=>!Busy&&RouteBinding.Support!=RouteSupport.Unsupported&&SelectedHandoff!=null);
-        BackupCommand=new Command(()=>Run(async _=>{await Task.Run(Runtime.Journal.Backup);Status="Backup database lokal selesai.";}),()=>!Busy);
+        OpenToolCommand=new Command(()=>{try{if(SelectedHandoff!=null){Handoffs.Open(SelectedHandoff);Status=Localization["ExternalWindowsToolOpened"];}}catch(Exception e){Status=e.Message;}},()=>!Busy&&RouteBinding.Support!=RouteSupport.Unsupported&&SelectedHandoff!=null);
+        BackupCommand=new Command(()=>Run(async _=>{await Task.Run(Runtime.Journal.Backup);Status=Localization["LocalDbBackupCompleted"];}),()=>!Busy);
         ExportSettingsCommand=new Command(()=>Run(_=>ExportUserSettings()),()=>!Busy);
         ImportSettingsCommand=new Command(()=>Run(ImportUserSettings),()=>!Busy);
         ResetSettingsCommand=new Command(()=>Run(ResetUserSettings),()=>!Busy);
@@ -445,8 +453,8 @@ public sealed partial class ShellViewModel:INotifyPropertyChanged
             Runtime.Journal.SetSetting("onboarding","complete");
         }
         var incomplete=Runtime.Journal.History().Count(c=>c.NeedsRecovery);
-        if(incomplete>0)Status=$"{incomplete} operasi belum selesai ditemukan. Buka Restore untuk memeriksa atau memulihkan.";
-        else if(Runtime.GamingSessions.Active)Status="Sesi gaming sebelumnya belum dipulihkan. Buka Game Library > Restore session.";
+        if(incomplete>0)Status=string.Format(Localization["PendingRecoveryNotice"],incomplete);
+        else if(Runtime.GamingSessions.Active)Status=Localization["PendingGamingSessionNotice"];
     }
     private void InvokePrimaryAction()
     {
@@ -494,9 +502,9 @@ public sealed partial class ShellViewModel:INotifyPropertyChanged
         if(surface=="Knowledge Base")LoadKnowledge();
         if(surface=="Repair")
         {
-            Facts.Add(new("SFC / DISM","Gunakan pemulihan Windows untuk pemeriksaan dan perbaikan sistem. Build ini belum mengeksekusi repair elevated otomatis.","Batas implementasi","Guidance"));
-            Facts.Add(new("Sebelum repair","Simpan pekerjaan, periksa backup dan kunci pemulihan BitLocker, gunakan daya AC pada laptop. Jangan hentikan servis keamanan.","Panduan pemulihan","Guidance"));
-            Facts.Add(new("Pemulihan HyperBoostX","Perubahan yang dibuat HyperBoostX tersedia pada Restore, terpisah dari Windows System Restore.","Action journal","Guidance"));
+            Facts.Add(new(Localization["RepairGuideSfcDismLabel"],Localization["RepairGuideSfcDismValue"],"Batas implementasi","Guidance"));
+            Facts.Add(new(Localization["RepairGuideBeforeLabel"],Localization["RepairGuideBeforeValue"],"Panduan pemulihan","Guidance"));
+            Facts.Add(new(Localization["RepairGuideRecoveryLabel"],Localization["RepairGuideRecoveryValue"],"Action journal","Guidance"));
         }
         if(surface is "Knowledge Base" or "Repair")Show(new DiagnosticReport(surface,DateTimeOffset.UtcNow,Facts.ToArray(),[]));
         LoadLegacyPage();
@@ -512,7 +520,7 @@ public sealed partial class ShellViewModel:INotifyPropertyChanged
         if(_routeReportCache.TryGetValue(Title,out var cached)&&surface is not ("Knowledge Base" or "Repair" or "Reports"))
             Show(cached);
         Notify(nameof(ObservationSummary));
-        foreach(var name in new[]{nameof(Title),nameof(Subtitle),nameof(Breadcrumb),nameof(SurfaceTitle),nameof(ActiveWorkspace),nameof(CurrentRouteActionMeta),nameof(PrimaryActionLabel),nameof(RouteActionMetaSummary),nameof(RouteBinding),nameof(RouteStatus),nameof(RouteBehaviorBadge),nameof(RouteSubfeatureBreakdown),nameof(RouteDetail),nameof(FeatureId),nameof(RouteFeatures),nameof(IsRouteLimited),nameof(IsDashboard),nameof(IsSmartMemoryGuard),nameof(IsSmartScan),nameof(IsRepair),nameof(IsFrameTime),nameof(IsBenchmark),nameof(IsStutterAnalyzer),nameof(IsResearchMode),nameof(IsExternalToolsSurface),nameof(IsStreamingCenter),nameof(IsStorageCenter),nameof(HasActions),nameof(HasTools),nameof(IsPower),nameof(IsStartup),nameof(IsNetwork),nameof(IsRestore),nameof(IsSettings),nameof(IsReports),nameof(IsTestCenter),nameof(IsFileAnalysis),nameof(IsAppLoadOptimizer),nameof(IsLcdGuard),nameof(IsNetworkProfiles),nameof(IsAutomation),nameof(IsUpdateCenter),nameof(IsPluginManager),nameof(IsDiagnostic),nameof(HasFindings)})Notify(name);
+        foreach(var name in new[]{nameof(Title),nameof(LocalizedTitle),nameof(Subtitle),nameof(LocalizedSubtitle),nameof(Breadcrumb),nameof(LocalizedBreadcrumb),nameof(SurfaceTitle),nameof(ActiveWorkspace),nameof(CurrentRouteActionMeta),nameof(PrimaryActionLabel),nameof(RouteActionMetaSummary),nameof(RouteBinding),nameof(RouteStatus),nameof(RouteBehaviorBadge),nameof(RouteSubfeatureBreakdown),nameof(RouteDetail),nameof(LocalizedRouteDetail),nameof(FeatureId),nameof(RouteFeatures),nameof(LocalizedRouteFeatures),nameof(SelectedRouteExternalToolFormatsSummary),nameof(SafeRecoveryModeLabel),nameof(IsRouteLimited),nameof(IsDashboard),nameof(IsSmartMemoryGuard),nameof(IsSmartScan),nameof(IsRepair),nameof(IsFrameTime),nameof(IsBenchmark),nameof(IsStutterAnalyzer),nameof(IsResearchMode),nameof(IsExternalToolsSurface),nameof(IsStreamingCenter),nameof(IsStorageCenter),nameof(HasActions),nameof(HasTools),nameof(IsPower),nameof(IsStartup),nameof(IsNetwork),nameof(IsRestore),nameof(IsSettings),nameof(IsReports),nameof(IsTestCenter),nameof(IsFileAnalysis),nameof(IsAppLoadOptimizer),nameof(IsLcdGuard),nameof(IsNetworkProfiles),nameof(IsAutomation),nameof(IsUpdateCenter),nameof(IsPluginManager),nameof(IsDiagnostic),nameof(HasFindings)})Notify(name);
         CommandManager.InvalidateRequerySuggested();
     }
     private void ExportCurrentRouteEvidence()
@@ -875,7 +883,7 @@ public sealed partial class ShellViewModel:INotifyPropertyChanged
     private async Task Execute(Func<CancellationToken,Task> task)
     {
         if(Busy)return;Busy=true;using var cts=new CancellationTokenSource(TimeSpan.FromMinutes(3));_cts=cts;
-        try{await task(cts.Token);}catch(OperationCanceledException){Status="Operasi dibatalkan pada batas aman. Periksa Restore jika perubahan sempat dimulai.";RouteWorkflowStatus=$"Error: {Status}";}catch(Exception e){Status=ReportExport.Redact(e.Message);RouteWorkflowStatus=$"Error: {Status}";Detail=Expert?ReportExport.Redact(e.ToString()):"Periksa target dan izin Windows, lalu ulangi scan. Tidak ada keberhasilan yang diasumsikan.";await RecordOperationFailure(e);}
+        try{await task(cts.Token);}catch(OperationCanceledException){Status=Localization["OperationCancelledSafe"];RouteWorkflowStatus=$"Error: {Status}";}catch(Exception e){Status=ReportExport.Redact(e.Message);RouteWorkflowStatus=$"Error: {Status}";Detail=Expert?ReportExport.Redact(e.ToString()):Localization["OperationFailedHint"];await RecordOperationFailure(e);}
         finally{_cts=null;Busy=false;}
     }
     public void Stop(){_cts?.Cancel();_gameWatchCts?.Cancel();_automationEvalCts?.Cancel();}
