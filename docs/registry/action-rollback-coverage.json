@@ -6,7 +6,7 @@
     "actionableRoutes": 65,
     "routesWithRollback": 65,
     "zeroRollbackRoutes": 0,
-    "actionEngineRoutes": 59,
+    "actionEngineRoutes": 54,
     "localStateUndoRoutes": 6
   },
   "routes": [
@@ -64,11 +64,11 @@
       "Route": "ai-assistant",
       "RouteName": "AI Assistant",
       "ActionCount": 1,
-      "PrimaryCommand": "ApplyRecommendedAiActionCommand",
-      "PrimaryActionId": "windows.gamemode.enable",
+      "PrimaryCommand": "OfflineAdviceCommand",
+      "PrimaryActionId": "ai.recommendation.generate",
       "SupportsRollback": true,
       "RollbackClassification": "ActionEngine",
-      "RollbackMechanism": "ActionEngine DPAPI backup \u002B read-back verification \u002B rollback (windows.gamemode.enable)"
+      "RollbackMechanism": "ActionEngine DPAPI backup \u002B read-back verification \u002B rollback (ai.recommendation.generate)"
     },
     {
       "Route": "ai-provider-center",
@@ -85,10 +85,10 @@
       "RouteName": "GPU AI Assistant",
       "ActionCount": 1,
       "PrimaryCommand": "ApplyGpuAiOptimizationCommand",
-      "PrimaryActionId": "power.pcie_aspm.set",
+      "PrimaryActionId": "gpu.performance.policy.apply",
       "SupportsRollback": true,
       "RollbackClassification": "ActionEngine",
-      "RollbackMechanism": "ActionEngine DPAPI backup \u002B read-back verification \u002B rollback (power.pcie_aspm.set)"
+      "RollbackMechanism": "ActionEngine DPAPI backup \u002B read-back verification \u002B rollback (gpu.performance.policy.apply)"
     },
     {
       "Route": "performance-profiles",
@@ -264,21 +264,21 @@
       "Route": "hardware-vendor-center",
       "RouteName": "Hardware Vendor Center",
       "ActionCount": 1,
-      "PrimaryCommand": "BackupDriverInventoryCommand",
-      "PrimaryActionId": "hardware.driver_inventory.backup",
+      "PrimaryCommand": "ApplyVendorProfileCommand",
+      "PrimaryActionId": "gpu.vendor.profile.apply",
       "SupportsRollback": true,
       "RollbackClassification": "ActionEngine",
-      "RollbackMechanism": "ActionEngine DPAPI backup \u002B read-back verification \u002B rollback (hardware.driver_inventory.backup)"
+      "RollbackMechanism": "ActionEngine DPAPI backup \u002B read-back verification \u002B rollback (gpu.vendor.profile.apply)"
     },
     {
       "Route": "driver-health",
       "RouteName": "Driver Health",
       "ActionCount": 1,
-      "PrimaryCommand": "BackupDriverHealthInventoryCommand",
-      "PrimaryActionId": "hardware.driver_inventory.backup",
+      "PrimaryCommand": "PreviewPrimaryActionCommand",
+      "PrimaryActionId": "gpu.driver.health.scan",
       "SupportsRollback": true,
-      "RollbackClassification": "ActionEngine",
-      "RollbackMechanism": "ActionEngine DPAPI backup \u002B read-back verification \u002B rollback (hardware.driver_inventory.backup)"
+      "RollbackClassification": "None",
+      "RollbackMechanism": "None"
     },
     {
       "Route": "device-manager",
@@ -334,21 +334,21 @@
       "Route": "startup-manager",
       "RouteName": "Startup Manager",
       "ActionCount": 3,
-      "PrimaryCommand": "ApplyCommand",
-      "PrimaryActionId": "startup.folder.disable",
+      "PrimaryCommand": "PreviewPrimaryActionCommand",
+      "PrimaryActionId": "startup.autorun.scan",
       "SupportsRollback": true,
       "RollbackClassification": "ActionEngine",
-      "RollbackMechanism": "ActionEngine DPAPI backup \u002B read-back verification \u002B rollback (startup.folder.disable)"
+      "RollbackMechanism": "ActionEngine DPAPI backup \u002B read-back verification \u002B rollback (startup.autorun.scan)"
     },
     {
       "Route": "boot-optimizer",
       "RouteName": "Boot Optimizer",
       "ActionCount": 1,
-      "PrimaryCommand": "OptimizeSafeBootStartupCommand",
-      "PrimaryActionId": "startup.folder.disable",
+      "PrimaryCommand": "PreviewPrimaryActionCommand",
+      "PrimaryActionId": "boot.timeline.analyze",
       "SupportsRollback": true,
-      "RollbackClassification": "ActionEngine",
-      "RollbackMechanism": "ActionEngine DPAPI backup \u002B read-back verification \u002B rollback (startup.folder.disable)"
+      "RollbackClassification": "None",
+      "RollbackMechanism": "None"
     },
     {
       "Route": "app-load-optimizer",
@@ -414,11 +414,11 @@
       "Route": "repair-troubleshooting",
       "RouteName": "Repair \u0026 Troubleshooting",
       "ActionCount": 1,
-      "PrimaryCommand": "RunBrokerFlushDnsCommand",
-      "PrimaryActionId": "network.dns.flush_cache",
+      "PrimaryCommand": "RunRepairDiagnosisCommand",
+      "PrimaryActionId": "repair.system.diagnose",
       "SupportsRollback": true,
-      "RollbackClassification": "ActionEngine",
-      "RollbackMechanism": "ActionEngine DPAPI backup \u002B read-back verification \u002B rollback (network.dns.flush_cache)"
+      "RollbackClassification": "None",
+      "RollbackMechanism": "None"
     },
     {
       "Route": "storage-center",
@@ -464,11 +464,11 @@
       "Route": "network-center",
       "RouteName": "Network Center",
       "ActionCount": 1,
-      "PrimaryCommand": "FlushDnsCacheCommand",
-      "PrimaryActionId": "network.dns.flush_cache",
+      "PrimaryCommand": "PreviewPrimaryActionCommand",
+      "PrimaryActionId": "network.diagnostics.scan",
       "SupportsRollback": true,
-      "RollbackClassification": "ActionEngine",
-      "RollbackMechanism": "ActionEngine DPAPI backup \u002B read-back verification \u002B rollback (network.dns.flush_cache)"
+      "RollbackClassification": "None",
+      "RollbackMechanism": "None"
     },
     {
       "Route": "dns-latency",
@@ -584,11 +584,11 @@
       "Route": "restore-rollback",
       "RouteName": "Restore \u0026 Rollback",
       "ActionCount": 2,
-      "PrimaryCommand": "VerifyCommand",
-      "PrimaryActionId": "windows.visual.transparency.disable",
+      "PrimaryCommand": "SelectRestoreTransactionCommand",
+      "PrimaryActionId": "restore.transaction.select",
       "SupportsRollback": true,
       "RollbackClassification": "ActionEngine",
-      "RollbackMechanism": "ActionEngine DPAPI backup \u002B read-back verification \u002B rollback (windows.visual.transparency.disable)"
+      "RollbackMechanism": "ActionEngine DPAPI backup \u002B read-back verification \u002B rollback (restore.transaction.select)"
     },
     {
       "Route": "emergency-recovery",
@@ -614,11 +614,11 @@
       "Route": "before-after-report",
       "RouteName": "Before / After Report",
       "ActionCount": 1,
-      "PrimaryCommand": "CompareAndApplyBetterProfileCommand",
-      "PrimaryActionId": "score.optimize_profile",
+      "PrimaryCommand": "CompareSelectedReportsCommand",
+      "PrimaryActionId": "report.before_after.compare",
       "SupportsRollback": true,
-      "RollbackClassification": "ActionEngine",
-      "RollbackMechanism": "ActionEngine DPAPI backup \u002B read-back verification \u002B rollback (score.optimize_profile)"
+      "RollbackClassification": "None",
+      "RollbackMechanism": "None"
     },
     {
       "Route": "research-mode",

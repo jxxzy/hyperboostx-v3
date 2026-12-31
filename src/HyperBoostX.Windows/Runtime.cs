@@ -58,7 +58,7 @@ public sealed class Runtime
         ExternalTools=new ExternalToolConfigStore(Documents);
         Notifications=new Notifications(Documents,ProviderHttp);
         Scripts=new SecureScriptRunner(defaultEvidenceRoot:Journal.Root,journal:Journal);
-        _allActions=RegistryAction.CreateAll().Concat<ISystemAction>([
+        var actionList=RegistryAction.CreateAll().Cast<ISystemAction>().Concat([
             new PowerAction(),new StartupDisableAction(),StartupFolder,Cleanup,new DnsProfileAction(),
             new ProcessPriorityAction(),new ProcessAffinityAction(),
             new WindowsServiceAction(true),new WindowsServiceAction(false),new WindowsServiceRestartAction(),new WindowsServiceStartupAction(),
@@ -103,7 +103,105 @@ public sealed class Runtime
             new WebcamPrivacyPolicyAction(Documents),
             new UpdateChannelPolicyAction(Journal),
             new DriveOptimizeAction(Journal)
-        ]).ToArray();
+        ]).ToList();
+
+        async Task<DiagnosticReport> AiRecommendationEvidence(CancellationToken token)
+        {
+            var scan=await Diagnostics.ScanSmartAsync("Full",token).ConfigureAwait(false);
+            var advice=LocalAiGatewayProvider.BuiltInAdvisor(scan,"Generate a measured, offline recommendation.",actionList.Select(a=>a.Info).ToArray());
+            return new DiagnosticReport("AI Recommendation",DateTimeOffset.UtcNow,
+            [
+                new("Source",advice.Source,"LocalAiGatewayProvider.BuiltInAdvisor","Direct","Available"),
+                new("Explanation",advice.Explanation,"LocalAiGatewayProvider.BuiltInAdvisor","Measured","Available"),
+                new("Suggested registered ActionIds",advice.ActionIds.Count==0?"None":string.Join(", ",advice.ActionIds),"ActionEngine allowlist","Direct","Available"),
+                new("Scan evidence",$"{scan.Facts.Count} observation(s), {scan.Findings.Count} finding(s)",scan.Center,"Measured","Available")
+            ],scan.Findings);
+        }
+
+        async Task<DiagnosticReport> RepairSystemEvidence(CancellationToken token)
+        {
+            var plan=await SystemManagementProviders.RunRepairDiagnosticPlanAsync(token).ConfigureAwait(false);
+            return plan.Report with { Center="Repair System Diagnosis" };
+        }
+
+        Task<DiagnosticReport> RestoreTransactionSelection(CancellationToken token)
+        {
+            token.ThrowIfCancellationRequested();
+            var recoverable=Journal.History(200).Count(c=>c.Recoverable);
+            var snapshots=Snapshots.List().Count;
+            return Task.FromResult(new DiagnosticReport("Restore Transaction Selection",DateTimeOffset.UtcNow,
+            [
+                new("Recoverable journal transactions",recoverable.ToString(),"Journal.History","Measured","Available"),
+                new("Saved configuration snapshots",snapshots.ToString(),"ConfigurationSnapshots","Measured","Available"),
+                new("Rollback policy","External drift is detected and preserved; no blind overwrite.","ActionEngine.RollbackAsync","Guidance","Available")
+            ],[]));
+        }
+
+        Task<DiagnosticReport> ReportBeforeAfterEvidence(CancellationToken token)
+        {
+            token.ThrowIfCancellationRequested();
+            var reports=Journal.Reports(100);
+            if(reports.Count>=2)return Task.FromResult(ReportExport.Compare(reports[1],reports[0]) with { Center="Before / After Report" });
+            return Task.FromResult(new DiagnosticReport("Before / After Report",DateTimeOffset.UtcNow,
+            [new("Saved reports available",reports.Count.ToString(),"Journal.Reports","Measured",reports.Count>0?"Available":"Unavailable"),
+             new("Comparison readiness","Two saved reports are required for a side-by-side comparison.","ReportExport.Compare","Guidance","Available")],[]));
+        }
+
+        var reportActionInfo=new ActionInfo(
+            "report.before_after.compare","Compare before/after reports","Reports",
+            "Compares the two newest saved reports with changed/unchanged observations and explicit non-causation wording.",
+            "Current user · local report evidence","Low · removable evidence","Immediate","ReportExport.Compare + Journal.Reports");
+
+        var diagnosticActions=new ISystemAction[]
+        {
+            new DiagnosticEvidenceAction(Journal,new ActionInfo(
+                "ai.recommendation.generate","Generate AI recommendation evidence","AI Center",
+                "Runs the free built-in offline advisor over a real Smart Scan and records suggested registered ActionIds. It never applies a Windows change.",
+                "Current user · local evidence","Low · removable evidence","Immediate","Smart Scan + LocalAiGatewayProvider.BuiltInAdvisor"),AiRecommendationEvidence),
+            new DiagnosticEvidenceAction(Journal,new ActionInfo(
+                "gpu.driver.health.scan","Scan GPU driver health","GPU",
+                "Captures real Win32 PnP driver health facts, status, signing and official support links into removable evidence.",
+                "Current user · read-only provider","Low · removable evidence","Immediate","Win32_PnPSignedDriver + AdvancedDiagnostics"),AdvancedDiagnostics.ScanDriverHealthAsync),
+            new DiagnosticEvidenceAction(Journal,new ActionInfo(
+                "startup.autorun.scan","Scan Windows autorun sources","Startup",
+                "Captures the bounded Startup Manager inventory (Run keys, Startup folders, services, tasks and boot observations) with explicit provider coverage.",
+                "Current user · read-only provider","Low · removable evidence","Immediate","Diagnostics.StartupEntries + BootDiagnostics + WMI"),token=>RouteDiagnostics.ScanStartupManagerAsync(this,token)),
+            new DiagnosticEvidenceAction(Journal,new ActionInfo(
+                "boot.timeline.analyze","Analyze boot timeline evidence","Startup",
+                "Captures Windows Diagnostics-Performance boot history and service dependency evidence without changing boot configuration.",
+                "Current user · read-only provider","Low · removable evidence","Immediate","Diagnostics-Performance Event Log + Win32_Service"),BootDiagnostics.ScanAsync),
+            new DiagnosticEvidenceAction(Journal,new ActionInfo(
+                "repair.system.diagnose","Diagnose Windows repair state","Repair",
+                "Runs the bounded repair diagnosis plan: servicing services, CBS tail correlation, pending restart indicators and recent system errors. It does not repair Windows.",
+                "Current user · read-only diagnosis","Low · removable evidence","Immediate","SystemManagementProviders.RunRepairDiagnosticPlanAsync"),RepairSystemEvidence),
+            new DiagnosticEvidenceAction(Journal,new ActionInfo(
+                "network.diagnostics.scan","Scan network diagnostics","Network",
+                "Captures adapter, IP, DNS, Wi-Fi and bounded network observations. It does not flush, reset, or reconfigure the network.",
+                "Current user · read-only provider","Low · removable evidence","Immediate","RouteDiagnostics.ScanNetworkCenterAsync + NativeNetworkSuite"),token=>RouteDiagnostics.ScanNetworkCenterAsync(this,token)),
+            new DiagnosticEvidenceAction(Journal,new ActionInfo(
+                "restore.transaction.select","Select recoverable transaction evidence","Restore",
+                "Lists recoverable journal transactions and snapshot readiness for user review. Selection itself does not restore Windows state.",
+                "Current user · local journal evidence","Low · removable evidence","Immediate","Journal.History + ConfigurationSnapshots"),RestoreTransactionSelection),
+            new DiagnosticEvidenceAction(Journal,reportActionInfo,ReportBeforeAfterEvidence)
+        };
+        actionList.AddRange(diagnosticActions);
+
+        var actionById=actionList.ToDictionary(a=>a.Info.Id,StringComparer.Ordinal);
+        actionList.Add(new AliasedSystemAction(actionById["graphics.gpu_preference.set"],new ActionInfo(
+            "gpu.performance.policy.apply","Apply GPU performance policy","GPU",
+            "Applies a reversible Windows per-application GPU preference through UserGpuPreferences. It does not claim vendor-specific driver or fan control.",
+            "Current user · selected local executable","Low · reversible","Restart target application","Windows DirectX UserGpuPreferences (HKCU)")));
+        actionList.Add(new AliasedSystemAction(actionById["startup.current_user.disable"],new ActionInfo(
+            "startup.autorun.disable","Disable selected autorun entry","Startup",
+            "Disables one validated HKCU Run entry through the shared Startup action. Other autorun sources remain visible as read-only evidence until a provider is qualified.",
+            "Current user · HKCU Run","Medium · reversible","Next sign-in","StartupDisableAction + HKCU Run")));
+        actionList.Add(new AliasedSystemAction(actionById["backup.snapshot.restore"],new ActionInfo(
+            "restore.transaction.rollback","Rollback selected configuration transaction","Restore",
+            "Restores a selected HyperBoostX configuration snapshot through the shared backup, read-back verification, drift detection and rollback lifecycle.",
+            "Current user · HKCU preferences","Low · reversible restore","Immediate","BackupSnapshotRestoreAction + ConfigurationSnapshots")));
+        actionList.Add(new AiRecommendationApplySelectedAction(id=>actionList.FirstOrDefault(a=>string.Equals(a.Info.Id,id,StringComparison.Ordinal))));
+        actionList.Add(new VendorProfileAction(Journal));
+        _allActions=actionList.ToArray();
         _owner=owner;
         Engine=new ActionEngine(_allActions,Journal,new SafetyGuard(EnvironmentBlock),owner);
         Workflow=new ActionEngineFeatureWorkflow(Engine,Journal);

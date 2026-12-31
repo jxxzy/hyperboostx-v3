@@ -70,9 +70,9 @@
       "Workspace": "Optimize",
       "RemediationCategory": "ACTIONABLE",
       "TargetSubmodule": "Optimize workspace",
-      "PrimaryCommand": "ApplyRecommendedAiActionCommand",
-      "ActionId": "windows.gamemode.enable",
-      "Provider": "NvidiaProvider.Offline \u002B ActionEngine",
+      "PrimaryCommand": "OfflineAdviceCommand",
+      "ActionId": "ai.recommendation.generate",
+      "Provider": "Smart Scan \u002B LocalAiGatewayProvider",
       "Justification": "Exposes concrete UI command(s) backed by a verified ActionEngine or LocalStateUndo lifecycle."
     },
     {
@@ -93,8 +93,8 @@
       "RemediationCategory": "ACTIONABLE",
       "TargetSubmodule": "Optimize workspace",
       "PrimaryCommand": "ApplyGpuAiOptimizationCommand",
-      "ActionId": "power.pcie_aspm.set",
-      "Provider": "HardwarePowerPolicyAction \u002B GpuTelemetryProvider",
+      "ActionId": "gpu.performance.policy.apply",
+      "Provider": "UserGpuPreferenceAction",
       "Justification": "Exposes concrete UI command(s) backed by a verified ActionEngine or LocalStateUndo lifecycle."
     },
     {
@@ -290,9 +290,9 @@
       "Workspace": "Hardware",
       "RemediationCategory": "ACTIONABLE",
       "TargetSubmodule": "Hardware workspace",
-      "PrimaryCommand": "BackupDriverInventoryCommand",
-      "ActionId": "hardware.driver_inventory.backup",
-      "Provider": "DriverInventorySnapshotAction \u002B VendorSoftwareDetection",
+      "PrimaryCommand": "ApplyVendorProfileCommand",
+      "ActionId": "gpu.vendor.profile.apply",
+      "Provider": "VendorProfileAction \u002B VendorSoftwareDetection",
       "Justification": "Exposes concrete UI command(s) backed by a verified ActionEngine or LocalStateUndo lifecycle."
     },
     {
@@ -301,9 +301,9 @@
       "Workspace": "Hardware",
       "RemediationCategory": "ACTIONABLE",
       "TargetSubmodule": "Hardware workspace",
-      "PrimaryCommand": "BackupDriverHealthInventoryCommand",
-      "ActionId": "hardware.driver_inventory.backup",
-      "Provider": "DriverInventorySnapshotAction \u002B AdvancedDiagnostics",
+      "PrimaryCommand": "PreviewPrimaryActionCommand",
+      "ActionId": "gpu.driver.health.scan",
+      "Provider": "AdvancedDiagnostics.ScanDriverHealthAsync",
       "Justification": "Exposes concrete UI command(s) backed by a verified ActionEngine or LocalStateUndo lifecycle."
     },
     {
@@ -367,9 +367,9 @@
       "Workspace": "Privacy, Startup \u0026 System",
       "RemediationCategory": "ACTIONABLE",
       "TargetSubmodule": "Privacy, Startup \u0026 System workspace",
-      "PrimaryCommand": "ApplyCommand",
-      "ActionId": "startup.folder.disable",
-      "Provider": "StartupFolderDisableAction",
+      "PrimaryCommand": "PreviewPrimaryActionCommand",
+      "ActionId": "startup.autorun.scan",
+      "Provider": "RouteDiagnostics.ScanStartupManagerAsync",
       "Justification": "Exposes concrete UI command(s) backed by a verified ActionEngine or LocalStateUndo lifecycle."
     },
     {
@@ -378,9 +378,9 @@
       "Workspace": "Privacy, Startup \u0026 System",
       "RemediationCategory": "ACTIONABLE",
       "TargetSubmodule": "Privacy, Startup \u0026 System workspace",
-      "PrimaryCommand": "OptimizeSafeBootStartupCommand",
-      "ActionId": "startup.folder.disable",
-      "Provider": "StartupFolderDisableAction \u002B BootDiagnostics",
+      "PrimaryCommand": "PreviewPrimaryActionCommand",
+      "ActionId": "boot.timeline.analyze",
+      "Provider": "BootDiagnostics.ScanAsync",
       "Justification": "Exposes concrete UI command(s) backed by a verified ActionEngine or LocalStateUndo lifecycle."
     },
     {
@@ -455,9 +455,9 @@
       "Workspace": "Privacy, Startup \u0026 System",
       "RemediationCategory": "ACTIONABLE",
       "TargetSubmodule": "Privacy, Startup \u0026 System workspace",
-      "PrimaryCommand": "RunBrokerFlushDnsCommand",
-      "ActionId": "network.dns.flush_cache",
-      "Provider": "AllowlistedCommandBroker \u002B DnsCacheFlushAction \u002B StorageAndCreatorDiagnostics",
+      "PrimaryCommand": "RunRepairDiagnosisCommand",
+      "ActionId": "repair.system.diagnose",
+      "Provider": "SystemManagementProviders.RunRepairDiagnosticPlanAsync",
       "Justification": "Exposes concrete UI command(s) backed by a verified ActionEngine or LocalStateUndo lifecycle."
     },
     {
@@ -510,9 +510,9 @@
       "Workspace": "Network",
       "RemediationCategory": "ACTIONABLE",
       "TargetSubmodule": "Network workspace",
-      "PrimaryCommand": "FlushDnsCacheCommand",
-      "ActionId": "network.dns.flush_cache",
-      "Provider": "Diagnostics (NetworkInterface) \u002B DnsCacheFlushAction",
+      "PrimaryCommand": "PreviewPrimaryActionCommand",
+      "ActionId": "network.diagnostics.scan",
+      "Provider": "RouteDiagnostics.ScanNetworkCenterAsync",
       "Justification": "Exposes concrete UI command(s) backed by a verified ActionEngine or LocalStateUndo lifecycle."
     },
     {
@@ -653,9 +653,9 @@
       "Workspace": "Creator, Recovery \u0026 Settings",
       "RemediationCategory": "ACTIONABLE",
       "TargetSubmodule": "Creator, Recovery \u0026 Settings workspace",
-      "PrimaryCommand": "VerifyCommand",
-      "ActionId": "windows.visual.transparency.disable",
-      "Provider": "ActionEngine.RollbackAsync",
+      "PrimaryCommand": "SelectRestoreTransactionCommand",
+      "ActionId": "restore.transaction.select",
+      "Provider": "Journal.History \u002B ConfigurationSnapshots",
       "Justification": "Exposes concrete UI command(s) backed by a verified ActionEngine or LocalStateUndo lifecycle."
     },
     {
@@ -686,9 +686,9 @@
       "Workspace": "Creator, Recovery \u0026 Settings",
       "RemediationCategory": "ACTIONABLE",
       "TargetSubmodule": "Creator, Recovery \u0026 Settings workspace",
-      "PrimaryCommand": "CompareAndApplyBetterProfileCommand",
-      "ActionId": "score.optimize_profile",
-      "Provider": "ScoreOptimizeProfileAction \u002B ReportExport.Compare",
+      "PrimaryCommand": "CompareSelectedReportsCommand",
+      "ActionId": "report.before_after.compare",
+      "Provider": "ReportExport.Compare \u002B Journal.Reports",
       "Justification": "Exposes concrete UI command(s) backed by a verified ActionEngine or LocalStateUndo lifecycle."
     },
     {

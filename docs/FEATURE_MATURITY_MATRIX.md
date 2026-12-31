@@ -5,9 +5,9 @@ Generated directly from [`docs/registry/feature-contracts.json`](registry/featur
 ## Summary Counts
 - **Total Routes:** 73 (73 Implemented, 0 Limited, 0 Unsupported)
 - **Total Subfeatures:** 371 (371 Implemented, 0 Limited, 0 Unsupported)
-- **Registered Reversible ActionIds:** 95 (`docs/registry/runtime.json`)
-- **Subfeature Maturity Breakdown:** `M2_RealAnalysis`=241, `M6_CompleteWorkflow`=130
-- **Subfeature Honest Status Breakdown:** `COMPLETE_WORKFLOW`=33, `REAL_ANALYSIS`=241, `REVERSIBLE_WORKFLOW`=97
+- **Registered Reversible ActionIds:** 108 (`docs/registry/runtime.json`)
+- **Subfeature Maturity Breakdown:** `M2_RealAnalysis`=246, `M6_CompleteWorkflow`=125
+- **Subfeature Honest Status Breakdown:** `COMPLETE_WORKFLOW`=33, `REAL_ANALYSIS`=246, `REVERSIBLE_WORKFLOW`=92
 - **Route Maturity Breakdown:** `M2_RealAnalysis`=8, `M6_CompleteWorkflow`=65
 
 ## Per-Route Maturity Table (All 73 Routes)

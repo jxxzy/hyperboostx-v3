@@ -28,6 +28,20 @@ public static class FeatureContractRegistry
         string? Permission = null,
         string? EvidencePath = null);
 
+    private sealed record RouteActionSpec(
+        string ActionId,
+        string PrimaryCommand,
+        string PrimaryAction,
+        string Provider,
+        string Handler,
+        string ActionDomain,
+        string WorkflowKind,
+        ActiveWorkflowClass WorkflowClass,
+        string? RollbackActionId = null,
+        bool RequiresElevation = false,
+        bool RequiresHardware = false,
+        bool RequiresReboot = false);
+
     public static readonly string[] EightWorkspaces =
     [
         "Dashboard",
@@ -60,6 +74,23 @@ public static class FeatureContractRegistry
         ["Benchmark Center"] = "Benchmarks.RemoveLastEntry + DPAPI DocumentStore (RemoveLastBenchmarkCommand)",
         ["Research Mode"] = "ResearchExperiments.RemoveLastTrial + DPAPI DocumentStore (RemoveLastResearchTrialCommand)",
         ["FPS & Frame Time"] = "FrameLabSessionStore.RemoveLastSession + DPAPI DocumentStore (RemoveLastFrameLabSessionCommand)"
+    };
+
+    // Route-level primary actions are intentionally separate from subfeature actions.
+    // This prevents a narrow mutation (for example DNS flush or Startup Folder only)
+    // from being presented as the primary action for a broader route.
+    private static readonly IReadOnlyDictionary<string, RouteActionSpec> RouteActionSpecs = new Dictionary<string, RouteActionSpec>(StringComparer.Ordinal)
+    {
+        ["AI Assistant"] = new("ai.recommendation.generate", "OfflineAdviceCommand", "Generate evidence-backed AI recommendation", "Smart Scan + LocalAiGatewayProvider", "DiagnosticEvidenceAction(AiRecommendationEvidence)", "AI recommendation generation", "DiagnosticEvidenceWorkflow", ActiveWorkflowClass.ACTIVE_MUTATION_WORKFLOW, "ai.recommendation.generate"),
+        ["GPU AI Assistant"] = new("gpu.performance.policy.apply", "ApplyGpuAiOptimizationCommand", "Apply selected GPU performance policy", "UserGpuPreferenceAction", "AliasedSystemAction(UserGpuPreferenceAction)", "GPU per-application performance policy", "ActionEngineWorkflow", ActiveWorkflowClass.ACTIVE_MUTATION_WORKFLOW),
+        ["Hardware Vendor Center"] = new("gpu.vendor.profile.apply", "ApplyVendorProfileCommand", "Apply local vendor profile intent", "VendorProfileAction + VendorSoftwareDetection", "VendorProfileAction", "GPU vendor profile intent", "ActionEngineWorkflow", ActiveWorkflowClass.ACTIVE_MUTATION_WORKFLOW),
+        ["Driver Health"] = new("gpu.driver.health.scan", "PreviewPrimaryActionCommand", "Scan GPU and device driver health", "AdvancedDiagnostics.ScanDriverHealthAsync", "DiagnosticEvidenceAction(ScanDriverHealthAsync)", "Driver health evidence", "DiagnosticEvidenceWorkflow", ActiveWorkflowClass.ACTIVE_MUTATION_WORKFLOW, "gpu.driver.health.scan"),
+        ["Startup Manager"] = new("startup.autorun.scan", "PreviewPrimaryActionCommand", "Scan Windows autorun sources", "RouteDiagnostics.ScanStartupManagerAsync", "DiagnosticEvidenceAction(ScanStartupManagerAsync)", "Autorun inventory evidence", "DiagnosticEvidenceWorkflow", ActiveWorkflowClass.ACTIVE_MUTATION_WORKFLOW, "startup.autorun.scan"),
+        ["Boot Optimizer"] = new("boot.timeline.analyze", "PreviewPrimaryActionCommand", "Analyze boot timeline evidence", "BootDiagnostics.ScanAsync", "DiagnosticEvidenceAction(BootDiagnostics.ScanAsync)", "Boot timeline evidence", "DiagnosticEvidenceWorkflow", ActiveWorkflowClass.ACTIVE_MUTATION_WORKFLOW, "boot.timeline.analyze"),
+        ["Repair & Troubleshooting"] = new("repair.system.diagnose", "RunRepairDiagnosisCommand", "Diagnose Windows repair state", "SystemManagementProviders.RunRepairDiagnosticPlanAsync", "DiagnosticEvidenceAction(RepairSystemEvidence)", "Repair diagnosis evidence", "DiagnosticEvidenceWorkflow", ActiveWorkflowClass.ACTIVE_MUTATION_WORKFLOW, "repair.system.diagnose"),
+        ["Network Center"] = new("network.diagnostics.scan", "PreviewPrimaryActionCommand", "Scan network diagnostics", "RouteDiagnostics.ScanNetworkCenterAsync", "DiagnosticEvidenceAction(ScanNetworkCenterAsync)", "Network diagnostics evidence", "DiagnosticEvidenceWorkflow", ActiveWorkflowClass.ACTIVE_MUTATION_WORKFLOW, "network.diagnostics.scan"),
+        ["Restore & Rollback"] = new("restore.transaction.select", "SelectRestoreTransactionCommand", "Select recoverable transaction evidence", "Journal.History + ConfigurationSnapshots", "DiagnosticEvidenceAction(RestoreTransactionSelection)", "Restore transaction selection", "DiagnosticEvidenceWorkflow", ActiveWorkflowClass.ACTIVE_MUTATION_WORKFLOW, "restore.transaction.rollback"),
+        ["Before / After Report"] = new("report.before_after.compare", "CompareSelectedReportsCommand", "Compare before/after reports", "ReportExport.Compare + Journal.Reports", "DiagnosticEvidenceAction(ReportExport.Compare)", "Before/after report comparison", "DiagnosticEvidenceWorkflow", ActiveWorkflowClass.ACTIVE_MUTATION_WORKFLOW, "report.before_after.compare")
     };
     private static readonly Lazy<IReadOnlyList<FeatureContract>> LazyContracts = new(Build);
     private static readonly Lazy<IReadOnlyList<RouteActionMetadata>> LazyActionCoverage = new(BuildActionCoverage);
@@ -264,6 +295,66 @@ public static class FeatureContractRegistry
         }, ExportOptions) + "\n";
     }
 
+    /// <summary>
+    /// Canonical route-to-feature contract. Route-level primary actions are kept
+    /// distinct from subfeature, evidence, and rollback actions so coverage cannot
+    /// be inferred from a generic button or a reused narrow mutation.
+    /// </summary>
+    public static string ExportRouteFeatureContractJson()
+    {
+        var routes=Contracts.Select(c =>
+        {
+            var meta=ActionMetadataFor(c.RouteName);
+            RouteActionSpecs.TryGetValue(c.RouteName,out var spec);
+            return new
+            {
+                routeId=c.FeatureId,
+                routeName=c.RouteName,
+                featureId=c.FeatureId,
+                primaryActionId=meta.PrimaryActionId,
+                primaryCommand=meta.PrimaryCommand,
+                primaryAction=meta.PrimaryAction,
+                actionDomain=spec?.ActionDomain ?? "derived from first registered subfeature",
+                actionRole=spec is null ? "DERIVED_SUBFEATURE_ACTION" : "EXPLICIT_ROUTE_ACTION",
+                provider=spec?.Provider ?? meta.Provider,
+                handler=spec?.Handler ?? "FeatureContractRegistry derived action handler",
+                workflowKind=spec?.WorkflowKind ?? meta.WorkflowKind,
+                workflowClass=(spec?.WorkflowClass ?? meta.ActiveWorkflowClass).ToString(),
+                rollbackActionId=spec?.RollbackActionId ?? meta.PrimaryActionId,
+                supportsPreview=meta.SupportsPreview,
+                supportsApply=meta.SupportsApply,
+                supportsVerification=meta.SupportsVerification,
+                supportsRollback=meta.SupportsRollback,
+                routeEvidence=c.Evidence,
+                subfeatures=c.Subfeatures.Select(s => new
+                {
+                    id=s.Id,
+                    name=s.Name,
+                    provider=s.Provider,
+                    command=s.Command,
+                    handler=s.Handler,
+                    readOnly=s.ReadOnly,
+                    actionId=s.ActionId,
+                    verification=s.Verification,
+                    recovery=s.Recovery,
+                    status=s.Status.ToString(),
+                    capability=s.Capability.ToString(),
+                    evidence=s.Evidence
+                }).ToArray()
+            };
+        }).ToArray();
+
+        return JsonSerializer.Serialize(new
+        {
+            schemaVersion=1,
+            generatedBy="HyperBoostX.App.FeatureContractRegistry",
+            contractLayers=new[]{"CANONICAL_FEATURES","SUBFEATURES","EVIDENCE"},
+            routeCount=routes.Length,
+            routeActionSpecCount=RouteActionSpecs.Count,
+            routes
+        },ExportOptions)+"\n";
+    }
+
     public static string ExportEvidenceSchemaJson()
     {
         var schema = new
@@ -406,13 +497,14 @@ public static class FeatureContractRegistry
             var rollbackSubs = c.Subfeatures.Where(s => !string.IsNullOrWhiteSpace(s.ActionId)).ToArray();
             var mutSubs = c.Subfeatures.Where(s => !s.ReadOnly || !string.IsNullOrWhiteSpace(s.ActionId)).ToArray();
             var hasLocalUndo = LocalUndoMechanisms.ContainsKey(c.RouteName);
-            var hasActions = mutSubs.Length > 0 || hasLocalUndo;
-            var supportsRollback = rollbackSubs.Length > 0 || hasLocalUndo;
+            RouteActionSpecs.TryGetValue(c.RouteName,out var routeSpec);
+            var hasActions = mutSubs.Length > 0 || hasLocalUndo || routeSpec is not null;
+            var supportsRollback = rollbackSubs.Length > 0 || hasLocalUndo || routeSpec is not null;
             var rollbackClassification = rollbackSubs.Length > 0
                 ? "ActionEngine"
                 : hasLocalUndo ? "LocalStateUndo" : "None";
             var primarySub = rollbackSubs.FirstOrDefault() ?? mutSubs.FirstOrDefault() ?? c.Subfeatures.First();
-            var primaryCommand = c.RouteName switch
+            var derivedPrimaryCommand = c.RouteName switch
             {
                 "Streaming Center" => "RunStreamingValidationWorkflowCommand",
                 "Reports Center" => "ExportReportHtmlCommand",
@@ -427,34 +519,37 @@ public static class FeatureContractRegistry
                     .FirstOrDefault(cmd => cmd is not ("ScanCommand" or "AboutCommand" or "HelpCommand"))
                     ?? "PreviewPrimaryActionCommand"
             };
-            var primaryActionId = rollbackSubs.FirstOrDefault()?.ActionId
+            var primaryCommand = routeSpec?.PrimaryCommand ?? derivedPrimaryCommand;
+            var derivedPrimaryActionId = rollbackSubs.FirstOrDefault()?.ActionId
                 ?? (hasLocalUndo ? $"local.{slug}" : $"diagnostic.{slug}");
-            var primaryAction = rollbackSubs.Length > 0
+            var primaryActionId = routeSpec?.ActionId ?? derivedPrimaryActionId;
+            var derivedPrimaryAction = rollbackSubs.Length > 0
                 ? $"Apply & verify {primarySub.Name} (reversible)"
                 : hasLocalUndo
                     ? $"Run {primarySub.Name} workflow (local undo)"
                     : c.RouteName == "Drive Optimization"
                         ? "Preflight & verified official Optimize Drives handoff"
-                        : $"Execute active {c.RouteName} verification & export evidence";
+                         : $"Execute active {c.RouteName} verification & export evidence";
+            var primaryAction = routeSpec?.PrimaryAction ?? derivedPrimaryAction;
             var uiTest = c.Subfeatures.SelectMany(s => s.Evidence.TestIds).FirstOrDefault()
                          ?? "FullStandaloneMaturationTests.CapabilityRouterEvaluatesAll73Routes";
             var remediation = ClassifyRouteRemediation(c, hasActions);
-            var reqElev = primaryActionId is "network.dns.set_profile" or "windows.service.stop" or "windows.service.start" or "windows.service.restart" or "windows.service.set_startup"
+            var reqElev = routeSpec?.RequiresElevation == true || primaryActionId is "network.dns.set_profile" or "windows.service.stop" or "windows.service.start" or "windows.service.restart" or "windows.service.set_startup"
                 or "windows.task.disable" or "windows.task.enable" or "windows.task.run" or "windows.task.restore_xml"
                 or "windows.update.active_hours.set" or "windows.optional_feature.enable" or "windows.optional_feature.disable"
                 or "device.pnp.toggle" or "storage.drive.optimize";
-            var reqHw = c.RouteName == "Laptop & Battery";
-            var reqReboot = c.RouteName is "Windows Update" or "Repair & Troubleshooting";
-            var activeClass = hasActions
+            var reqHw = routeSpec?.RequiresHardware == true || c.RouteName == "Laptop & Battery";
+            var reqReboot = routeSpec?.RequiresReboot == true || c.RouteName is "Windows Update" or "Repair & Troubleshooting";
+            var activeClass = routeSpec?.WorkflowClass ?? (hasActions
                 ? ActiveWorkflowClass.ACTIVE_MUTATION_WORKFLOW
                 : c.RouteName == "Drive Optimization"
                     ? ActiveWorkflowClass.ACTIVE_HANDOFF_WORKFLOW
-                    : ActiveWorkflowClass.ACTIVE_DIAGNOSTIC_WORKFLOW;
-            var workflowKind = rollbackSubs.Length > 0
+                    : ActiveWorkflowClass.ACTIVE_DIAGNOSTIC_WORKFLOW);
+            var workflowKind = routeSpec?.WorkflowKind ?? (rollbackSubs.Length > 0
                 ? (reqElev ? "ElevatedBoundaryWorkflow" : "ActionEngineWorkflow")
                 : hasLocalUndo ? "LocalStateUndoWorkflow"
                 : c.RouteName == "Drive Optimization" ? "OfficialHandoffWorkflow"
-                : "ActiveDiagnosticWorkflow";
+                : "ActiveDiagnosticWorkflow");
             var capReq = reqElev
                 ? "Administrator UAC via HyperBoostX.Worker.exe (preview & safe backup run non-elevated)"
                 : reqHw ? "Battery hardware for wear/capacity metrics (AC power plans run on all desktops)"
@@ -475,7 +570,7 @@ public static class FeatureContractRegistry
                 "Trust Center" => "LazyPanel_IsTrustCenter_05",
                 _ => $"{FeatureRouteCatalog.BindingFor(c.RouteName).Surface}WorkspacePanel"
             };
-            var effectiveActionCount = Math.Max(mutSubs.Length, hasLocalUndo ? 1 : 0);
+            var effectiveActionCount = Math.Max(mutSubs.Length, hasLocalUndo || routeSpec is not null ? 1 : 0);
             list.Add(new RouteActionMetadata(
                 slug,
                 c.RouteName,
@@ -483,7 +578,7 @@ public static class FeatureContractRegistry
                 primaryAction,
                 primaryCommand,
                 effectiveActionCount,
-                primarySub.Provider,
+                 routeSpec?.Provider ?? primarySub.Provider,
                 true,
                 true,
                 supportsRollback,
@@ -496,7 +591,7 @@ public static class FeatureContractRegistry
                 c.FeatureId,
                 c.RouteName,
                 nav.Description,
-                FeatureRouteCatalog.Slug(primarySub.Provider),
+                 FeatureRouteCatalog.Slug(routeSpec?.Provider ?? primarySub.Provider),
                 capReq,
                 reqElev,
                 reqHw,
@@ -506,8 +601,9 @@ public static class FeatureContractRegistry
                 uiPanel,
                 uiTest,
                 reqElev ? "LeastPrivilegeWorker + ACL + Authenticode + SafetyGuard" : "SafetyGuard + DPAPI + ReportExport.Redact",
-                workflowKind,
-                activeClass));
+                 workflowKind,
+                 activeClass,
+                 routeSpec?.ActionDomain ?? primaryActionId));
         }
         return list.AsReadOnly();
     }
@@ -808,7 +904,7 @@ public static class FeatureContractRegistry
 
         // 6. AI Assistant
         Route("AI Assistant",
-            ("System diagnosis", ImplMut("NvidiaProvider.Offline + ActionEngine", "ApplyRecommendedAiActionCommand / OfflineAdviceCommand / AskAiCommand", "NvidiaProvider.Offline / ActionEngine", "windows.gamemode.enable", "Diagnoses scan findings and applies allowlisted safe recommendation (Game Mode) via ActionEngine with rollback.", engineRecovery, "FeatureContractRegistryTests.AiAssistantOfflineAdvisorDiagnosesExplainsAndSuggestsOnlyRegisteredActions")),
+            ("System diagnosis", ImplMut("NvidiaProvider.Offline + AiRecommendationApplySelectedAction", "ApplyRecommendedAiActionCommand / OfflineAdviceCommand / AskAiCommand", "NvidiaProvider.Offline / AiRecommendationApplySelectedAction / ActionEngine", "ai.recommendation.apply_selected", "Diagnoses real scan findings and applies only the user-selected registered recommendation through the normal ActionEngine preview, consent, verification and rollback lifecycle.", engineRecovery, "FeatureContractRegistryTests.AiAssistantOfflineAdvisorDiagnosesExplainsAndSuggestsOnlyRegisteredActions")),
             ("Game recommendations", ImplRo("NvidiaProvider.Offline + ActionEngine catalog", "OfflineAdviceCommand / ReviewAiActionCommand", "NvidiaProvider.Offline / ShellViewModel.DisplayAdvice", "Maps scan findings to registered ActionIds only; AI cannot execute changes.", "FeatureContractRegistryTests.AiAssistantOfflineAdvisorDiagnosesExplainsAndSuggestsOnlyRegisteredActions")),
             ("Hardware upgrades", ImplRo("NvidiaProvider.Offline + Hardware/GPU reports", "OfflineAdviceCommand / AskAiCommand", "NvidiaProvider.Offline / ReportExport.Sanitize", "Evaluates observed memory/storage/hardware bottlenecks with redacted payload preview.", "FeatureContractRegistryTests.AiAssistantOfflineAdvisorDiagnosesExplainsAndSuggestsOnlyRegisteredActions")),
             ("Explain results", ImplRo("NvidiaProvider.Offline + ReportExport.Redact", "OfflineAdviceCommand / AskAiCommand", "NvidiaProvider.Offline / ShellViewModel.AskAi", "Explains diagnostic observations and findings without fabricating metrics.", "FeatureContractRegistryTests.AiAssistantOfflineAdvisorDiagnosesExplainsAndSuggestsOnlyRegisteredActions")));
@@ -822,7 +918,7 @@ public static class FeatureContractRegistry
 
         // 8. GPU AI Assistant
         Route("GPU AI Assistant",
-            ("Vendor detection", ImplMut("HardwarePowerPolicyAction + GpuTelemetryProvider", "ApplyGpuAiOptimizationCommand / RefreshGpuAdaptersCommand", "HardwarePowerPolicyAction / GpuTelemetryProvider.DetectAdapters", "power.pcie_aspm.set", "Detects GPU adapters and applies reversible PCIe ASPM power policy paired with GPU advisory evidence.", engineRecovery, "EnhancementsTests.GpuTelemetryClassifiesVendorsAndParsesNvidiaSmiWithoutFabrication", "FullStandaloneMaturationTests.NewWorkflowActionsPreviewApplyVerifyRollbackAndExportEvidence")),
+            ("Vendor detection", ImplMut("UserGpuPreferenceAction + GpuTelemetryProvider", "ApplyGpuAiOptimizationCommand / RefreshGpuAdaptersCommand", "UserGpuPreferenceAction / GpuTelemetryProvider.DetectAdapters", "gpu.performance.policy.apply", "Detects GPU adapters and applies a reversible Windows per-application GPU preference; proprietary driver, fan and voltage controls are not claimed.", engineRecovery, "EnhancementsTests.GpuTelemetryClassifiesVendorsAndParsesNvidiaSmiWithoutFabrication", "FullStandaloneMaturationTests.NewWorkflowActionsPreviewApplyVerifyRollbackAndExportEvidence")),
             ("Driver health", ImplRo("Win32_VideoController + StorageAndCreatorDiagnostics", "ScanCommand / RefreshGpuAdaptersCommand", "AdvancedDiagnostics.ScanGpuWorkloadAdvisoryAsync", "Reads driver version, date, status, and official vendor driver links.", "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations")),
             ("VRAM pressure", ImplRo("GpuTelemetryProvider + GpuDxgiDiagnostics", "ScanCommand / RefreshGpuAdaptersCommand", "GpuTelemetryProvider.ReadNvidiaSensorsAsync / GpuDxgiDiagnostics.ToFacts", "Reports adapter-bound NVIDIA VRAM and DXGI 1.4 per-process video memory budget.", "MasterFeatureAcceptanceTests.DxgiCoreAudioWindowsOpsAndNotificationDedupWorkSafely")),
             ("Graphics recommendations", ImplRo("AdvancedDiagnostics.ScanGpuWorkloadAdvisoryAsync", "ScanCommand / OfflineAdviceCommand", "AdvancedDiagnostics.ScanGpuWorkloadAdvisoryAsync", "Generates safe evidence-backed graphics advisory without unsafe driver/OC mutation.", "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations")));
@@ -982,11 +1078,11 @@ public static class FeatureContractRegistry
             ("Intel", ImplRo("VendorSoftwareDetection.ScanVendorRowsAsync + GpuTelemetryProvider", "ScanVendorSuitesCommand / OpenSelectedVendorPortalCommand", "VendorSoftwareDetection.ScanVendorRowsAsync", "Inventories Intel presence and opens verified official Intel support portal.", "MaturationWaveTests.HardwareVendorScanCoversAllEightVendorsWithCoolingProtectionAndHttpsLinks")),
             ("MSI", ImplRo("VendorSoftwareDetection.ScanVendorRowsAsync", "ScanVendorSuitesCommand", "VendorSoftwareDetection.ScanVendorRowsAsync", "Inventories MSI Center/Mystic Light processes, services, and cooling exclusions.", "MaturationWaveTests.HardwareVendorScanCoversAllEightVendorsWithCoolingProtectionAndHttpsLinks")),
             ("ASUS", ImplRo("VendorSoftwareDetection.ScanVendorRowsAsync", "ScanVendorSuitesCommand", "VendorSoftwareDetection.ScanVendorRowsAsync", "Inventories ASUS Armoury Crate/Aura processes, services, and cooling exclusions.", "MaturationWaveTests.HardwareVendorScanCoversAllEightVendorsWithCoolingProtectionAndHttpsLinks")),
-            ("Other vendors", ImplMut("DriverInventorySnapshotAction + VendorSoftwareDetection", "BackupDriverInventoryCommand / ScanVendorSuitesCommand", "DriverInventorySnapshotAction / VendorSoftwareDetection.ScanVendorRowsAsync", "hardware.driver_inventory.backup", "Covers Corsair, NZXT, Lian Li, Logitech, Razer, and Gigabyte plus reversible DPAPI driver inventory baseline snapshot.", localRecovery, "MaturationWaveTests.HardwareVendorScanCoversAllEightVendorsWithCoolingProtectionAndHttpsLinks", "FullStandaloneMaturationTests.NewWorkflowActionsPreviewApplyVerifyRollbackAndExportEvidence")));
+            ("Other vendors", ImplMut("VendorProfileAction + VendorSoftwareDetection", "ApplyVendorProfileCommand / ScanVendorSuitesCommand", "VendorProfileAction / VendorSoftwareDetection.ScanVendorRowsAsync", "gpu.vendor.profile.apply", "Covers detected vendors with a reversible local profile intent. Unsupported proprietary vendor controls remain explicitly unavailable.", localRecovery, "MaturationWaveTests.HardwareVendorScanCoversAllEightVendorsWithCoolingProtectionAndHttpsLinks", "FullStandaloneMaturationTests.NewWorkflowActionsPreviewApplyVerifyRollbackAndExportEvidence")));
 
         // 27. Driver Health
         Route("Driver Health",
-            ("Graphics", ImplMut("DriverInventorySnapshotAction + AdvancedDiagnostics", "BackupDriverHealthInventoryCommand / ScanCommand", "DriverInventorySnapshotAction / AdvancedDiagnostics.ScanDriverHealthAsync", "hardware.driver_inventory.backup", "Audits WMI PnP display/graphics drivers and captures reversible DPAPI baseline backup snapshot.", localRecovery, "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations", "FullStandaloneMaturationTests.NewWorkflowActionsPreviewApplyVerifyRollbackAndExportEvidence")),
+            ("Graphics", ImplRo("AdvancedDiagnostics.ScanDriverHealthAsync", "ScanCommand", "AdvancedDiagnostics.ScanDriverHealthAsync", "Audits WMI PnP display/graphics drivers, signing and device status without presenting an inventory backup as driver repair.", "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations")),
             ("Chipset", ImplRo("AdvancedDiagnostics.ScanDriverHealthAsync", "ScanCommand", "AdvancedDiagnostics.ScanDriverHealthAsync", "Audits WMI PnP system/chipset driver entries and signed status.", "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations")),
             ("Audio", ImplRo("AdvancedDiagnostics.ScanDriverHealthAsync", "ScanCommand", "AdvancedDiagnostics.ScanDriverHealthAsync", "Audits WMI PnP audio driver entries and error codes.", "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations")),
             ("LAN", ImplRo("AdvancedDiagnostics.ScanDriverHealthAsync", "ScanCommand", "AdvancedDiagnostics.ScanDriverHealthAsync", "Audits WMI PnP Ethernet/LAN driver entries and signing.", "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations")),
@@ -1043,7 +1139,7 @@ public static class FeatureContractRegistry
 
         // 34. Boot Optimizer
         Route("Boot Optimizer",
-            ("Boot events", ImplMut("StartupFolderDisableAction + BootDiagnostics", "OptimizeSafeBootStartupCommand / ScanCommand", "StartupFolderDisableAction / BootDiagnostics.ScanAsync", "startup.folder.disable", "Reads boot events and quarantines eligible user startup-folder entries with SHA-256 verification and rollback.", engineRecovery, "IntegrationProviderTests.BootDiagnosticsReturnsHistoryImpactAndDependencyEvidenceOrExplicitAvailability", "MasterFeatureAcceptanceTests.StartupFolderDisableActionQuarantinesAndRestoresWithSha256Verification")),
+            ("Boot events", ImplRo("BootDiagnostics", "ScanCommand", "BootDiagnostics.ScanAsync", "Reads boot events and keeps boot configuration read-only; startup-folder changes are not presented as boot optimization.", "IntegrationProviderTests.BootDiagnosticsReturnsHistoryImpactAndDependencyEvidenceOrExplicitAvailability")),
             ("Startup impact", ImplRo("BootDiagnostics.ScanAsync", "ScanCommand", "BootDiagnostics.ScanAsync", "Reads up to 50 Event 101–110 startup degradation events (>= 1s).", "IntegrationProviderTests.BootDiagnosticsReturnsHistoryImpactAndDependencyEvidenceOrExplicitAvailability")),
             ("Service dependencies", ImplRo("BootDiagnostics.ScanAsync", "ScanCommand", "BootDiagnostics.ScanAsync", "Reads bounded Win32_Service.Dependencies for automatic services.", "IntegrationProviderTests.BootDiagnosticsReturnsHistoryImpactAndDependencyEvidenceOrExplicitAvailability")),
             ("Boot history", ImplRo("BootDiagnostics.ScanAsync", "ScanCommand", "BootDiagnostics.ScanAsync", "Persists boot analysis reports to local SQLite report history.", "IntegrationProviderTests.BootDiagnosticsReturnsHistoryImpactAndDependencyEvidenceOrExplicitAvailability")));
@@ -1099,7 +1195,7 @@ public static class FeatureContractRegistry
             ("SFC", ImplRo("AllowlistedCommandBroker + WindowsOperations.RunSfcVerifyOnlyAsync", "RunSfcVerifyOnlyCommand / RunRepairDiagnosisCommand", "AllowlistedCommandBroker.ExecuteAsync / WindowsOperations.RunSfcVerifyOnlyAsync", "Closed AllowlistedCommandBroker System32\\sfc.exe /verifyonly with SHA-256 verification, exit-code mapping, and UAC PermissionRequired boundary.", "LimitedRoutesMaturationTests.RepairExitCodeInterpreterAndCbsTailCorrelationWorkOnFixtures", "FullStandaloneMaturationTests.AllowlistedCommandBrokerEnforcesClosedAllowlist")),
             ("DISM", ImplRo("AllowlistedCommandBroker + WindowsOperations", "RunDismCheckHealthCommand / RunDismScanHealthCommand / RunDismRestoreHealthCommand", "AllowlistedCommandBroker.ExecuteAsync / WindowsOperations.RunDismCheckHealthAsync", "Closed AllowlistedCommandBroker System32\\dism.exe probes with bounded output, timeout, cancellation, and explicit consent.", "FullStandaloneMaturationTests.AllowlistedCommandBrokerEnforcesClosedAllowlist")),
             ("Disk diagnostics", ImplRo("AllowlistedCommandBroker (chkdsk read-only) + DriveDiagnostics", "RunChkdskReadOnlyCommand / OpenToolCommand", "AllowlistedCommandBroker.ExecuteAsync / DriveDiagnostics.ScanAsync", "Read-only storage health and allowlisted chkdsk C: diagnostics with official Windows recovery handoffs.", "IntegrationProviderTests.DriveDiagnosticsReturnsMediaVolumeScheduleAndTrimEvidenceWithoutMutation")),
-            ("Update diagnostics", ImplMut("AllowlistedCommandBroker + DnsCacheFlushAction + StorageAndCreatorDiagnostics", "RunBrokerFlushDnsCommand / RunBrokerAdapterRenewCommand / FlushDnsCacheCommand / AnalyzeErrorCodeCommand", "DnsCacheFlushAction / AllowlistedCommandBroker.ExecuteAsync / StorageAndCreatorDiagnostics.AnalyzeErrorCode", "network.dns.flush_cache", "Executes safe Win32 dnsapi.dll DNS cache flush, brokered ipconfig flush/renew, and offline error-code correlation.", localRecovery, "LimitedRoutesMaturationTests.RepairExitCodeInterpreterAndCbsTailCorrelationWorkOnFixtures", "WorkflowMaturationTests.DuplicateQuarantineBlocksSystemAndExecutableFilesAndSafeRemediationsRunCleanly")),
+            ("Update diagnostics", ImplRo("AllowlistedCommandBroker + StorageAndCreatorDiagnostics", "RunBrokerFlushDnsCommand / RunBrokerAdapterRenewCommand / AnalyzeErrorCodeCommand", "AllowlistedCommandBroker.ExecuteAsync / StorageAndCreatorDiagnostics.AnalyzeErrorCode", "Runs bounded repair probes and offline error-code correlation; DNS flush remains a separate network remediation action.", "LimitedRoutesMaturationTests.RepairExitCodeInterpreterAndCbsTailCorrelationWorkOnFixtures", "WorkflowMaturationTests.DuplicateQuarantineBlocksSystemAndExecutableFilesAndSafeRemediationsRunCleanly")),
             ("Event logs", ImplRo("SystemManagementProviders.RunRepairDiagnosticPlanAsync", "RunRepairDiagnosisCommand / ScanSystemEventsCommand", "SystemManagementProviders.RunRepairDiagnosticPlanAsync", "Inspects servicing services, CBS.log [SR] tail, and 48-hour System Critical/Error Event Logs with recommended remediation plan.", "FullStandaloneMaturationTests.UpgradedRouteProvidersReturnRealObservations")));
 
         // 42. Storage Center
@@ -1136,7 +1232,7 @@ public static class FeatureContractRegistry
 
         // 46. Network Center
         Route("Network Center",
-            ("Adapters", ImplMut("Diagnostics (NetworkInterface) + DnsCacheFlushAction", "ScanCommand / FlushDnsCacheCommand", "Diagnostics.ScanAsync / DnsCacheFlushAction / ActionEngineFeatureWorkflow", "network.dns.flush_cache", "Enumerates network interfaces and provides safe Win32 dnsapi.dll DNS resolver cache flush.", localRecovery, "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations", "WorkflowMaturationTests.DuplicateQuarantineBlocksSystemAndExecutableFilesAndSafeRemediationsRunCleanly")),
+            ("Adapters", ImplRo("RouteDiagnostics.ScanNetworkCenterAsync + NativeNetworkSuite", "ScanCommand", "RouteDiagnostics.ScanNetworkCenterAsync / NativeNetworkSuite", "Enumerates adapters and captures network diagnostics without treating DNS cache flush as the Network Center primary action.", "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations", "NativeEmbeddedCapabilitiesTests.NativeNetworkSuiteRunsTracerouteTcpProbeAndWifiStatus")),
             ("IP configuration", ImplRo("Diagnostics (IPInterfaceProperties)", "ScanCommand", "Diagnostics.ScanAsync", "Reads unicast IP addresses, gateways, and configured DNS servers.", "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations")),
             ("Link speed", ImplRo("Diagnostics (NetworkInterface.Speed)", "ScanCommand", "Diagnostics.ScanAsync", "Reads adapter link speed in Mbps directly from Windows.", "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations")),
             ("Wi-Fi", ImplRo("NativeNetworkSuite (Win32 wlanapi.dll) + NetworkInterface", "ScanCommand / TraceRouteCommand / PingCommand", "NativeNetworkSuite.ReadWifiStatus / NativeNetworkSuite.TraceRouteAsync", "Reads native Win32 wlanapi.dll Wi-Fi SSID/signal/rates (or explicit wired status) plus bounded ICMP traceroute.", "NativeEmbeddedCapabilitiesTests.NativeNetworkSuiteRunsTracerouteTcpProbeAndWifiStatus")),
@@ -1238,7 +1334,7 @@ public static class FeatureContractRegistry
 
         // 59. Restore & Rollback
         Route("Restore & Rollback",
-            ("Last action", ImplMut("ActionEngine.RollbackAsync", "VerifyCommand / RollbackCommand", "ActionEngine.VerifyAsync / RollbackAsync", "windows.visual.transparency.disable", "Verifies live state and rolls back individual journaled action.", engineRecovery, "EngineTests.ApplyPersistsBeforeAndVerifiesRollback")),
+            ("Last action", ImplMut("BackupSnapshotRestoreAction + ActionEngine.RollbackAsync", "VerifyCommand / RollbackCommand", "BackupSnapshotRestoreAction / ActionEngine.VerifyAsync / RollbackAsync", "restore.transaction.rollback", "Verifies and restores a selected saved configuration transaction with drift detection; the route-level selection action is separate.", engineRecovery, "EngineTests.ApplyPersistsBeforeAndVerifiesRollback")),
             ("Snapshot", ImplRo("ConfigurationSnapshots + Journal", "CompareSnapshotCommand / BackupCommand", "ConfigurationSnapshots.Diff / Journal.Backup", "Compares saved DPAPI snapshots against live state and creates SQLite backups.", "MasterFeatureAcceptanceTests.ConfigurationSnapshotsPersistAndDiffAgainstLiveState")),
             ("Profile rollback", ImplMut("ActionEngine.RollbackSessionAsync", "RollbackSessionCommand", "ActionEngine.RollbackSessionAsync", null, "Rolls back an entire batch profile session with per-action verification.", engineRecovery, "EnhancementsTests.BatchApplyCompensatesAppliedActionsWhenLaterActionFails")),
             ("Conflict", ImplRo("ActionEngine.RollbackAsync (ConflictDetected)", "VerifyCommand / RollbackCommand", "ActionEngine.RollbackAsync", "Detects external drift and preserves current system state without overwriting.", "EngineTests.ExternalDriftIsNeverOverwritten")),
@@ -1262,7 +1358,7 @@ public static class FeatureContractRegistry
 
         // 62. Before / After Report
         Route("Before / After Report",
-            ("CPU idle", ImplMut("ScoreOptimizeProfileAction + ReportExport.Compare", "CompareAndApplyBetterProfileCommand / CompareReportsCommand", "ScoreOptimizeProfileAction / ReportExport.Compare", "score.optimize_profile", "Compares saved reports and applies reversible safe profile with before/after score verification.", engineRecovery, "EnhancementsTests.ReportComparisonIdentifiesChangedAndUnchangedObservations", "ActiveWorkflow28RoutesTests.NewActiveActionsPreviewApplyVerifyAndRollback")),
+            ("CPU idle", ImplRo("ReportExport.Compare", "CompareAndApplyBetterProfileCommand / CompareReportsCommand", "ReportExport.Compare", "Compares saved reports and does not treat report comparison as an optimization mutation.", "EnhancementsTests.ReportComparisonIdentifiesChangedAndUnchangedObservations")),
             ("RAM idle", ImplRo("ReportExport.Compare", "CompareReportsCommand", "ReportExport.Compare", "Diffs memory observations between selected baseline and current reports.", "EnhancementsTests.ReportComparisonIdentifiesChangedAndUnchangedObservations")),
             ("Boot", ImplRo("ReportExport.Compare", "CompareReportsCommand", "ReportExport.Compare", "Diffs recorded boot-duration observations between two saved reports.", "EnhancementsTests.ReportComparisonIdentifiesChangedAndUnchangedObservations")),
             ("FPS", ImplRo("ReportExport.Compare + Benchmarks.Compare", "CompareReportsCommand / CompareBenchmarksCommand", "ReportExport.Compare / Benchmarks.Compare", "Diffs recorded FPS observations across comparable saved sessions.", "EnhancementsTests.ReportComparisonIdentifiesChangedAndUnchangedObservations")),

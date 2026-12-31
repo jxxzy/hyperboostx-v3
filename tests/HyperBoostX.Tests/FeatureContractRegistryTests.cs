@@ -32,7 +32,7 @@ public sealed class FeatureContractRegistryTests
         {
             var rt = new Runtime(dir);
             var validActionIds = rt.Engine.Actions.Select(a => a.Id).ToHashSet(StringComparer.Ordinal);
-            Assert.Equal(95, validActionIds.Count);
+            Assert.Equal(108, validActionIds.Count);
 
             var contracts = FeatureContractRegistry.All;
             Assert.Equal(73, contracts.Count);
@@ -136,12 +136,19 @@ public sealed class FeatureContractRegistryTests
         Assert.True(File.Exists(remPath), $"Expected canonical read-only route remediation at {remPath}");
         Assert.Equal(expectedRem, File.ReadAllText(remPath).Replace("\r\n", "\n"));
 
+        var sync = string.Equals(Environment.GetEnvironmentVariable("HBX_SYNC_CONTRACTS"), "1", StringComparison.Ordinal);
         var rbPath = Path.Combine(repoRoot, "docs", "registry", "action-rollback-coverage.json");
         var expectedRb = FeatureContractRegistry.ExportActionRollbackCoverageJson().Replace("\r\n", "\n");
         if (string.Equals(Environment.GetEnvironmentVariable("HBX_SYNC_CONTRACTS"), "1", StringComparison.Ordinal))
             File.WriteAllText(rbPath, expectedRb, new System.Text.UTF8Encoding(false));
         Assert.True(File.Exists(rbPath), $"Expected canonical action rollback coverage at {rbPath}");
         Assert.Equal(expectedRb, File.ReadAllText(rbPath).Replace("\r\n", "\n"));
+
+        var routeFeaturePath = Path.Combine(repoRoot, "docs", "registry", "route-feature-contract.json");
+        var expectedRouteFeature = FeatureContractRegistry.ExportRouteFeatureContractJson().Replace("\r\n", "\n");
+        if (sync) File.WriteAllText(routeFeaturePath, expectedRouteFeature, new System.Text.UTF8Encoding(false));
+        Assert.True(File.Exists(routeFeaturePath), $"Expected canonical route-feature contract at {routeFeaturePath}");
+        Assert.Equal(expectedRouteFeature, File.ReadAllText(routeFeaturePath).Replace("\r\n", "\n"));
 
         var closurePath = Path.Combine(repoRoot, "docs", "registry", "limited-subfeature-closure.json");
         var expectedClosure = FeatureContractRegistry.ExportLimitedSubfeatureClosureJson().Replace("\r\n", "\n");
@@ -150,7 +157,6 @@ public sealed class FeatureContractRegistryTests
         Assert.True(File.Exists(closurePath), $"Expected canonical limited subfeature closure at {closurePath}");
         Assert.Equal(expectedClosure, File.ReadAllText(closurePath).Replace("\r\n", "\n"));
 
-        var sync = string.Equals(Environment.GetEnvironmentVariable("HBX_SYNC_CONTRACTS"), "1", StringComparison.Ordinal);
         (string FileName, string Content)[] extraRegistries =
         [
             ("provider-registry.json", FeatureContractRegistry.ExportProviderRegistryJson()),
@@ -182,6 +188,43 @@ public sealed class FeatureContractRegistryTests
         Assert.All(FeatureContractRegistry.LimitedClosureAll,
             e => Assert.False(e.ClosureCategory.Contains("Complete", StringComparison.OrdinalIgnoreCase) && e.Limitation.Contains("read-only", StringComparison.OrdinalIgnoreCase),
                 $"Read-only Limited subfeature {e.Id} must not be labeled Complete."));
+
+        using var runtimeRegistry = System.Text.Json.JsonDocument.Parse(File.ReadAllText(Path.Combine(repoRoot, "docs", "registry", "runtime.json")));
+        var validRouteActionIds = runtimeRegistry.RootElement.GetProperty("Actions").EnumerateArray()
+            .Select(action => action.GetProperty("Id").GetString()!)
+            .ToHashSet(StringComparer.Ordinal);
+        var expectedPrimaryActions = new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            ["AI Assistant"] = "ai.recommendation.generate",
+            ["GPU AI Assistant"] = "gpu.performance.policy.apply",
+            ["Hardware Vendor Center"] = "gpu.vendor.profile.apply",
+            ["Driver Health"] = "gpu.driver.health.scan",
+            ["Startup Manager"] = "startup.autorun.scan",
+            ["Boot Optimizer"] = "boot.timeline.analyze",
+            ["Repair & Troubleshooting"] = "repair.system.diagnose",
+            ["Network Center"] = "network.diagnostics.scan",
+            ["Restore & Rollback"] = "restore.transaction.select",
+            ["Before / After Report"] = "report.before_after.compare"
+        };
+        foreach (var routeExpected in expectedPrimaryActions)
+        {
+            var meta = FeatureContractRegistry.ActionMetadataFor(routeExpected.Key);
+            Assert.Equal(routeExpected.Value, meta.PrimaryActionId);
+            Assert.True(meta.PrimaryActionId is not null && validRouteActionIds.Contains(meta.PrimaryActionId), $"Route action {meta.PrimaryActionId} is not registered.");
+            Assert.NotEqual("power.pcie_aspm.set", meta.PrimaryActionId);
+            Assert.NotEqual("hardware.driver_inventory.backup", meta.PrimaryActionId);
+            Assert.NotEqual("startup.folder.disable", meta.PrimaryActionId);
+            Assert.NotEqual("network.dns.flush_cache", meta.PrimaryActionId);
+            Assert.NotEqual("windows.visual.transparency.disable", meta.PrimaryActionId);
+            Assert.NotEqual("score.optimize_profile", meta.PrimaryActionId);
+        }
+
+        var domainConflicts = FeatureContractRegistry.RouteActionCoverageAll
+            .Where(r => !string.IsNullOrWhiteSpace(r.ActionDomain))
+            .GroupBy(r => r.PrimaryActionId, StringComparer.Ordinal)
+            .Where(group => group.Select(r => r.ActionDomain).Distinct(StringComparer.Ordinal).Count() > 1)
+            .ToArray();
+        Assert.Empty(domainConflicts);
     }
 
     [Fact]

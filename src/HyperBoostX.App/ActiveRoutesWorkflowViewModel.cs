@@ -190,13 +190,22 @@ public sealed partial class ShellViewModel
             Show(ReportExport.Compare(before, after));
             Status = $"{res.Status}: Score profile applied (tx {res.TransactionId[..8]}). Before/After comparison saved.";
         }), () => !Busy);
-        ApplyRecommendedAiActionCommand = new Command(() => Run(t => ApplyWorkflowActionHelper("windows.gamemode.enable", "", t)), () => !Busy);
+        ApplyRecommendedAiActionCommand = new Command(() => Run(t =>
+        {
+            if (SelectedAiAction is not { } selected)
+            {
+                Status = "Generate and review an AI recommendation before applying a selected action.";
+                return Task.CompletedTask;
+            }
+            var target = ResolveAiRecommendationTarget(selected.Id);
+            return ApplyWorkflowActionHelper("ai.recommendation.apply_selected", $"{selected.Id}::{target}", t);
+        }), () => !Busy && SelectedAiAction is not null);
         ApplyAiProviderConfigCommand = new Command(() => Run(t =>
         {
             var target = $"{SelectedAiProviderMode}|{AiProviderEndpointInput.Trim()}|{AiProviderLocked}";
             return ApplyWorkflowActionHelper("ai.provider.config.apply", target, t);
         }), () => !Busy);
-        ApplyGpuAiOptimizationCommand = new Command(() => Run(t => ApplyWorkflowActionHelper("power.pcie_aspm.set", SelectedPcieAspmMode, t)), () => !Busy);
+        ApplyGpuAiOptimizationCommand = new Command(() => Run(t => ApplyWorkflowActionHelper("gpu.performance.policy.apply", ResolveGpuPolicyTargetForAssistant(), t)), () => !Busy);
         ApplyStutterGamingProfileCommand = new Command(() => Run(t => ApplyWorkflowActionHelper("gaming.capture.disable", "", t)), () => !Busy);
         MitigateWindowsOverlayCommand = new Command(() => Run(t => ApplyWorkflowActionHelper("gaming.overlay.mitigate", "disable", t)), () => !Busy);
         CaptureHardwareSnapshotCommand = new Command(() => Run(t => ApplyWorkflowActionHelper("hardware.inventory.snapshot", "Hardware Baseline", t)), () => !Busy);
@@ -708,6 +717,29 @@ public sealed partial class ShellViewModel
         var res = await Runtime.Workflow.ApplyAsync(new FeatureRequest(actionId, target, UserConsented: true), token);
         RefreshHistory();
         Status = $"{res.Status}: {actionId} (tx {res.TransactionId[..8]}).";
+    }
+
+    private string ResolveAiRecommendationTarget(string actionId) => actionId switch
+    {
+        "memory.guard.policy.apply" => $"{MemoryGuardEnabled}|{MemoryGuardThreshold}|{MemoryGuardCooldownMinutes}",
+        "cpu.processor.boost_mode.set" => SelectedCpuBoostMode,
+        "cpu.processor.min_state.set" => "5",
+        "cpu.processor.max_state.set" => "100",
+        "windows.power.set_plan" => SelectedPlan?.Id ?? throw new HbxException("HBX-AI-ACTION-0007: Select a power plan before applying the recommendation."),
+        "graphics.gpu_preference.set" => ResolveGpuPolicyTargetForAssistant(),
+        _ => string.Empty
+    };
+
+    private string ResolveGpuPolicyTargetForAssistant()
+    {
+        var exe=string.IsNullOrWhiteSpace(SelectedGpuPreferenceExe)
+            ? Path.Combine(AppContext.BaseDirectory,"hbx.exe")
+            : SelectedGpuPreferenceExe.Trim();
+        if (!File.Exists(exe))
+            exe=Path.Combine(AppContext.BaseDirectory,"HyperBoostX.exe");
+        if (!File.Exists(exe))
+            throw new HbxException("HBX-GPU-POLICY-0001: Select an existing local executable before applying a GPU policy.");
+        return $"{exe}|{SelectedGpuPreferenceMode}";
     }
 
     private void LoadActiveRoutesWorkflowPage()

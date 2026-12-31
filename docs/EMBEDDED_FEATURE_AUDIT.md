@@ -1,11 +1,11 @@
 # HyperBoostX V3 — Embedded Feature Audit (73 Routes / 371 Subfeatures)
 
-Generated directly from `docs/registry/feature-contracts.json` (compiled `FeatureContractRegistry`), `docs/registry/runtime.json` (95 ActionIds), and `docs/registry/requirement-traceability.json`.
+Generated directly from `docs/registry/feature-contracts.json` (compiled `FeatureContractRegistry`), `docs/registry/runtime.json` (108 ActionIds), and `docs/registry/requirement-traceability.json`.
 
 - **Primary Routes**: 73 (`73 Implemented`, `0 Limited`, `0 Unsupported`)
 - **Subfeatures**: 371 (`371 Implemented`, `0 Limited`, `0 Unsupported`)
 - **Total Navigation Items**: 444
-- **Registered Reversible ActionIds**: 95
+- **Registered Reversible ActionIds**: 108
 - **External Tools (Optional / Non-Mandatory)**: 21 allowlisted, 21 dedicated adapters, 0 bundled
 
 | Route | Support | Subfeature | Capability | Provider | Command | Handler | ActionId | Status |

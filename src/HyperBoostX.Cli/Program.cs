@@ -55,7 +55,7 @@ try
             hbx updates                        Native WUA + QFE + WSUS + pending-restart diagnostics
             hbx repair                         Native CBS.log correlation + 48h System Event Log diagnostics
             hbx vendors                        Native 8-vendor hardware suite inventory (cooling protected)
-            hbx trust-audit                    Native Authenticode, SBOM, SQLite integrity, 95 actions & 21 tools audit
+            hbx trust-audit                    Native Authenticode, SBOM, SQLite integrity, 108 actions & 21 tools audit
             hbx cpu-turbo-pdh                  Live per-core PDH English counters (perf %, effective MHz, parking)
             hbx local-ai-probe                 Probe local loopback AI servers (Ollama/LM Studio/llama.cpp)
             hbx updates-structured             Structured WUA COM + QFE KB inventory & channel metadata
@@ -71,7 +71,7 @@ try
             hbx benchmark memory               Two-second 32 MiB sequential memory copy test
             hbx benchmark stability            Bounded 16 MiB RAM pattern + SHA-256 compute consistency check
             hbx benchmark storage --yes        64 MiB scratch-file write/read test
-            hbx actions                        Registered 95 typed ActionIds
+            hbx actions                        Registered 108 typed ActionIds
             hbx registry                       Runtime feature and handoff inventory
             hbx reports                        Saved local reports (may contain private data)
             hbx games                          Local registered games

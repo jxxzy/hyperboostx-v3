@@ -103,6 +103,7 @@ public sealed partial class ShellViewModel
     public ICommand ApplyPrimaryActionCommand { get; private set; } = null!;
     public ICommand VerifyPrimaryActionCommand { get; private set; } = null!;
     public ICommand RollbackPrimaryActionCommand { get; private set; } = null!;
+    public ICommand SelectRestoreTransactionCommand { get; private set; } = null!;
     public ICommand PreviewRouteScriptCommand { get; private set; } = null!;
     public ICommand RunRouteScriptCommand { get; private set; } = null!;
     public ICommand RollbackRouteScriptCommand { get; private set; } = null!;
@@ -139,6 +140,7 @@ public sealed partial class ShellViewModel
         ApplyPrimaryActionCommand = new Command(() => Run(ApplyPrimaryRouteActionAsync), () => !Busy);
         VerifyPrimaryActionCommand = new Command(() => Run(VerifyPrimaryRouteActionAsync), () => !Busy && CanVerifyPrimaryAction);
         RollbackPrimaryActionCommand = new Command(() => Run(RollbackPrimaryRouteActionAsync), () => !Busy && CanRollbackPrimaryAction);
+        SelectRestoreTransactionCommand = new Command(() => Run(PreviewPrimaryRouteActionAsync), () => !Busy && Title == "Restore & Rollback");
         ResolveCapabilityPrerequisiteCommand = new Command(() =>
         {
             var cmdName = _currentHostCapability?.ResolutionCommandName;
@@ -795,7 +797,6 @@ public sealed partial class ShellViewModel
             case "One Click Boost":
             case "Performance Profiles":
             case "Windows Optimization":
-            case "Restore & Rollback":
                 return await PreviewToggleWithFallbackAsync(routeName,
                 [
                     ("windows.visual.transparency.disable", "windows.visual.transparency.enable"),
@@ -824,7 +825,10 @@ public sealed partial class ShellViewModel
                     ("windows.notifications.tips.disable", "windows.notifications.tips.enable")
                 ], token);
             case "Hardware Vendor Center":
-                return await PreviewActionPlanAsync(routeName, "hardware.driver_inventory.backup", "Driver Baseline", token);
+            {
+                var vendor=SelectedVendorSuite?.Vendor ?? "NVIDIA";
+                return await PreviewActionPlanAsync(routeName, "gpu.vendor.profile.apply", $"{vendor}|Balanced", token);
+            }
             case "Windows Update":
                 return await PreviewActionPlanAsync(routeName, "windows.update.diagnostics_snapshot", "Windows Update Baseline", token);
             case "FPS & Frame Time":
@@ -891,10 +895,7 @@ public sealed partial class ShellViewModel
             }
             case "Startup Manager":
             {
-                var item = SelectedStartupFolderItem ?? Runtime.StartupFolder.ListItems().FirstOrDefault(i => !i.Protected);
-                if (item is not null)
-                    return await PreviewActionPlanAsync(routeName, "startup.folder.disable", item.FullPath, token);
-                return await PreviewTogglePlanAsync(routeName, "windows.notifications.tips.disable", "windows.notifications.tips.enable", token);
+                return await PreviewActionPlanAsync(routeName, "startup.autorun.scan", "", token);
             }
             case "Windows Services":
             {
@@ -929,7 +930,8 @@ public sealed partial class ShellViewModel
             }
             case "Repair & Troubleshooting":
             case "Network Center":
-                return await PreviewActionPlanAsync(routeName, "network.dns.flush_cache", "", token);
+                return await PreviewActionPlanAsync(routeName,
+                    routeName == "Repair & Troubleshooting" ? "repair.system.diagnose" : "network.diagnostics.scan", "", token);
             case "DNS & Latency":
             case "Network Profiles":
             {
@@ -985,6 +987,8 @@ public sealed partial class ShellViewModel
                     snap = Runtime.Snapshots.Save("Smoke Restore Baseline", new Dictionary<string, string>(), "Seeded baseline for snapshot preview");
                 return await PreviewActionPlanAsync(routeName, "backup.snapshot.restore", snap.Id, token);
             }
+            case "Restore & Rollback":
+                return await PreviewActionPlanAsync(routeName, "restore.transaction.select", "", token);
             case "Emergency Recovery":
                 return await PreviewActionPlanAsync(routeName, "application.journal.cleanup_orphans", "", token);
             case "Application Health":
@@ -1003,18 +1007,15 @@ public sealed partial class ShellViewModel
                 return await PreviewActionPlanAsync(routeName, "smart_scan.apply_recommended", target, token);
             }
             case "HyperBoost Score":
-            case "Before / After Report":
             {
                 var cur = await Runtime.Workflow.PreviewAsync(new FeatureRequest("score.optimize_profile", "boost"), token);
                 var target = cur.Before == cur.Desired ? "balanced" : "boost";
                 return await PreviewActionPlanAsync(routeName, "score.optimize_profile", target, token);
             }
+            case "Before / After Report":
+                return await PreviewActionPlanAsync(routeName, "report.before_after.compare", "", token);
             case "AI Assistant":
-                return await PreviewToggleWithFallbackAsync(routeName,
-                [
-                    ("windows.gamemode.enable", "windows.gamemode.disable"),
-                    ("windows.notifications.tips.disable", "windows.notifications.tips.enable")
-                ], token);
+                return await PreviewActionPlanAsync(routeName, "ai.recommendation.generate", "", token);
             case "AI Provider Center":
             {
                 var lockedNow = bool.TryParse(Runtime.Journal.GetSetting("ai-provider-locked", "False"), out var lk) && lk;
@@ -1024,10 +1025,7 @@ public sealed partial class ShellViewModel
             }
             case "GPU AI Assistant":
             {
-                var cur = await Runtime.Workflow.PreviewAsync(new FeatureRequest("power.pcie_aspm.set", "0"), token);
-                var ac = ExtractPowerAcValue(cur.Before.Value, 0);
-                var next = ac == 0 ? "1" : "0";
-                return await PreviewActionPlanAsync(routeName, "power.pcie_aspm.set", next, token);
+                return await PreviewActionPlanAsync(routeName, "gpu.performance.policy.apply", ResolveGpuPolicyTargetForAssistant(), token);
             }
             case "Stutter Analyzer":
                 return await PreviewToggleWithFallbackAsync(routeName,
@@ -1044,7 +1042,7 @@ public sealed partial class ShellViewModel
             case "Hardware Inventory":
                 return await PreviewActionPlanAsync(routeName, "hardware.inventory.snapshot", "Hardware Baseline", token);
             case "Driver Health":
-                return await PreviewActionPlanAsync(routeName, "hardware.driver_inventory.backup", "Driver Health Baseline", token);
+                return await PreviewActionPlanAsync(routeName, "gpu.driver.health.scan", "", token);
             case "Device Manager":
             {
                 var protectedBlocked = false;
@@ -1067,10 +1065,7 @@ public sealed partial class ShellViewModel
             }
             case "Boot Optimizer":
             {
-                var item = SelectedStartupFolderItem ?? Runtime.StartupFolder.ListItems().FirstOrDefault(i => !i.Protected);
-                if (item is not null)
-                    return await PreviewActionPlanAsync(routeName, "startup.folder.disable", item.FullPath, token);
-                return await PreviewTogglePlanAsync(routeName, "windows.notifications.tips.disable", "windows.notifications.tips.enable", token);
+                return await PreviewActionPlanAsync(routeName, "boot.timeline.analyze", "", token);
             }
             case "App Load Optimizer":
             {

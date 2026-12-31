@@ -230,6 +230,7 @@ public sealed partial class ShellViewModel
     public ICommand CompareFrameLabSessionsCommand { get; private set; } = null!;
     public ICommand RemoveLastFrameLabSessionCommand { get; private set; } = null!;
     public ICommand ScanVendorSuitesCommand { get; private set; } = null!;
+    public ICommand ApplyVendorProfileCommand { get; private set; } = null!;
     public ICommand BackupDriverInventoryCommand { get; private set; } = null!;
     public ICommand OpenSelectedVendorPortalCommand { get; private set; } = null!;
     public ICommand PreviewSetServiceStartupModeCommand { get; private set; } = null!;
@@ -386,6 +387,17 @@ public sealed partial class ShellViewModel
             SelectedVendorSuite = VendorSuites.FirstOrDefault();
             Status = $"Scanned {rows.Count} hardware vendor ecosystems ({rows.Count(r => r.Status == "Active")} active).";
         }), () => !Busy && IsHardwareVendorCenter);
+
+        ApplyVendorProfileCommand = new Command(() => Run(async token =>
+        {
+            var vendor = SelectedVendorSuite?.Vendor;
+            if (string.IsNullOrWhiteSpace(vendor))
+            {
+                Status = "Scan vendor ecosystems and select a vendor before applying a local profile intent.";
+                return;
+            }
+            await ApplyWorkflowActionHelper("gpu.vendor.profile.apply", $"{vendor}|Balanced", token);
+        }), () => !Busy && IsHardwareVendorCenter && SelectedVendorSuite is not null);
 
         BackupDriverInventoryCommand = new Command(() => Run(async token =>
         {

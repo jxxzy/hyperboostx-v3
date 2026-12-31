@@ -21,7 +21,7 @@
     "actionableRoutesWithoutRollback": 0,
     "routesWithPreviewAndVerify": 73,
     "routesReadOnlyDiagnostic": 8,
-    "actionEngineRoutes": 59,
+    "actionEngineRoutes": 54,
     "localStateUndoRoutes": 6,
     "activeWorkflowTotal": 73,
     "byActiveWorkflowClass": {
@@ -104,7 +104,8 @@
       "IntegrationTest": "TelemetryBenchmarkTests.WindowsTelemetryReportsMeasuredMemoryAndBoundedCpu",
       "SecurityPolicy": "SafetyGuard \u002B DPAPI \u002B ReportExport.Redact",
       "WorkflowKind": "ActionEngineWorkflow",
-      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW"
+      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW",
+      "ActionDomain": "application.snapshot.create"
     },
     {
       "Route": "smart-scan",
@@ -137,7 +138,8 @@
       "IntegrationTest": "MasterFeatureAcceptanceTests.SmartScanScopesAndActionFilterAreBoundOnShell",
       "SecurityPolicy": "SafetyGuard \u002B DPAPI \u002B ReportExport.Redact",
       "WorkflowKind": "ActionEngineWorkflow",
-      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW"
+      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW",
+      "ActionDomain": "smart_scan.apply_recommended"
     },
     {
       "Route": "one-click-boost",
@@ -170,7 +172,8 @@
       "IntegrationTest": "EnhancementsTests.BuiltInProfilesUseRegisteredNonConflictingActionsAndCustomProfilesValidate",
       "SecurityPolicy": "SafetyGuard \u002B DPAPI \u002B ReportExport.Redact",
       "WorkflowKind": "ActionEngineWorkflow",
-      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW"
+      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW",
+      "ActionDomain": "windows.visual.transparency.disable"
     },
     {
       "Route": "hyperboost-score",
@@ -203,7 +206,8 @@
       "IntegrationTest": "ShellTests.HyperBoostScoreProvidesMeasuredSixComponentScan",
       "SecurityPolicy": "SafetyGuard \u002B DPAPI \u002B ReportExport.Redact",
       "WorkflowKind": "ActionEngineWorkflow",
-      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW"
+      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW",
+      "ActionDomain": "score.optimize_profile"
     },
     {
       "Route": "activity-notifications",
@@ -236,29 +240,30 @@
       "IntegrationTest": "LimitedRoutesMaturationTests.ActivityNotificationsSupportsFilterMarkReadDetailClearAndRedactedExport",
       "SecurityPolicy": "SafetyGuard \u002B DPAPI \u002B ReportExport.Redact",
       "WorkflowKind": "ActionEngineWorkflow",
-      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW"
+      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW",
+      "ActionDomain": "notifications.rule.apply"
     },
     {
       "Route": "ai-assistant",
       "RouteName": "AI Assistant",
       "Workspace": "Optimize",
-      "PrimaryAction": "Apply \u0026 verify System diagnosis (reversible)",
-      "PrimaryCommand": "ApplyRecommendedAiActionCommand",
+      "PrimaryAction": "Generate evidence-backed AI recommendation",
+      "PrimaryCommand": "OfflineAdviceCommand",
       "ActionCount": 1,
-      "Provider": "NvidiaProvider.Offline \u002B ActionEngine",
+      "Provider": "Smart Scan \u002B LocalAiGatewayProvider",
       "SupportsPreview": true,
       "SupportsVerification": true,
       "SupportsRollback": true,
       "UiTest": "FeatureContractRegistryTests.AiAssistantOfflineAdvisorDiagnosesExplainsAndSuggestsOnlyRegisteredActions",
       "HonestStatus": "REVERSIBLE_WORKFLOW",
-      "PrimaryActionId": "windows.gamemode.enable",
+      "PrimaryActionId": "ai.recommendation.generate",
       "RollbackClassification": "ActionEngine",
       "RemediationCategory": "ACTIONABLE",
       "IsPrimaryNavigation": false,
       "RouteId": "ui.ai-intelligence.ai-assistant",
       "DisplayName": "AI Assistant",
       "Description": "Hardware-aware assistance and safe action plans",
-      "ProviderId": "nvidiaprovider-offline-actionengine",
+      "ProviderId": "smart-scan-localaigatewayprovider",
       "CapabilityRequirements": "Windows 10/11 x64 standard user",
       "RequiresElevation": false,
       "RequiresHardware": false,
@@ -268,8 +273,9 @@
       "UiPanel": "AI CenterWorkspacePanel",
       "IntegrationTest": "FeatureContractRegistryTests.AiAssistantOfflineAdvisorDiagnosesExplainsAndSuggestsOnlyRegisteredActions",
       "SecurityPolicy": "SafetyGuard \u002B DPAPI \u002B ReportExport.Redact",
-      "WorkflowKind": "ActionEngineWorkflow",
-      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW"
+      "WorkflowKind": "DiagnosticEvidenceWorkflow",
+      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW",
+      "ActionDomain": "AI recommendation generation"
     },
     {
       "Route": "ai-provider-center",
@@ -302,29 +308,30 @@
       "IntegrationTest": "FeatureContractRegistryTests.AiAssistantOfflineAdvisorDiagnosesExplainsAndSuggestsOnlyRegisteredActions",
       "SecurityPolicy": "SafetyGuard \u002B DPAPI \u002B ReportExport.Redact",
       "WorkflowKind": "ActionEngineWorkflow",
-      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW"
+      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW",
+      "ActionDomain": "ai.provider.config.apply"
     },
     {
       "Route": "gpu-ai-assistant",
       "RouteName": "GPU AI Assistant",
       "Workspace": "Optimize",
-      "PrimaryAction": "Apply \u0026 verify Vendor detection (reversible)",
+      "PrimaryAction": "Apply selected GPU performance policy",
       "PrimaryCommand": "ApplyGpuAiOptimizationCommand",
       "ActionCount": 1,
-      "Provider": "HardwarePowerPolicyAction \u002B GpuTelemetryProvider",
+      "Provider": "UserGpuPreferenceAction",
       "SupportsPreview": true,
       "SupportsVerification": true,
       "SupportsRollback": true,
       "UiTest": "EnhancementsTests.GpuTelemetryClassifiesVendorsAndParsesNvidiaSmiWithoutFabrication",
       "HonestStatus": "REVERSIBLE_WORKFLOW",
-      "PrimaryActionId": "power.pcie_aspm.set",
+      "PrimaryActionId": "gpu.performance.policy.apply",
       "RollbackClassification": "ActionEngine",
       "RemediationCategory": "ACTIONABLE",
       "IsPrimaryNavigation": false,
       "RouteId": "ui.ai-intelligence.gpu-ai-assistant",
       "DisplayName": "GPU AI Assistant",
       "Description": "Analyze graphics workloads and configuration options",
-      "ProviderId": "hardwarepowerpolicyaction-gputelemetryprovider",
+      "ProviderId": "usergpupreferenceaction",
       "CapabilityRequirements": "Windows 10/11 x64 standard user",
       "RequiresElevation": false,
       "RequiresHardware": false,
@@ -335,7 +342,8 @@
       "IntegrationTest": "EnhancementsTests.GpuTelemetryClassifiesVendorsAndParsesNvidiaSmiWithoutFabrication",
       "SecurityPolicy": "SafetyGuard \u002B DPAPI \u002B ReportExport.Redact",
       "WorkflowKind": "ActionEngineWorkflow",
-      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW"
+      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW",
+      "ActionDomain": "GPU per-application performance policy"
     },
     {
       "Route": "performance-profiles",
@@ -368,7 +376,8 @@
       "IntegrationTest": "EnhancementsTests.BuiltInProfilesUseRegisteredNonConflictingActionsAndCustomProfilesValidate",
       "SecurityPolicy": "SafetyGuard \u002B DPAPI \u002B ReportExport.Redact",
       "WorkflowKind": "ActionEngineWorkflow",
-      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW"
+      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW",
+      "ActionDomain": "windows.visual.transparency.enable"
     },
     {
       "Route": "safe-tweak-library",
@@ -401,7 +410,8 @@
       "IntegrationTest": "EnhancementsTests.ProcessPriorityActionVerifiesAndRollsBackSafeChildProcessAndRejectsPidReuse",
       "SecurityPolicy": "SafetyGuard \u002B DPAPI \u002B ReportExport.Redact",
       "WorkflowKind": "ActionEngineWorkflow",
-      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW"
+      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW",
+      "ActionDomain": "process.priority.set"
     },
     {
       "Route": "advanced-tweaks",
@@ -434,7 +444,8 @@
       "IntegrationTest": "MasterFeatureAcceptanceTests.AdvancedTweaksAndHardwareTunerUseDedicatedCapabilityReports",
       "SecurityPolicy": "SafetyGuard \u002B DPAPI \u002B ReportExport.Redact",
       "WorkflowKind": "ActionEngineWorkflow",
-      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW"
+      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW",
+      "ActionDomain": "windows.explorer.file_extensions.show"
     },
     {
       "Route": "cpu-optimization",
@@ -467,7 +478,8 @@
       "IntegrationTest": "MasterFeatureAcceptanceTests.CpuTurboDiagnosticsIncludesBoundedClockLoadTimelineWithoutOverclaiming",
       "SecurityPolicy": "SafetyGuard \u002B DPAPI \u002B ReportExport.Redact",
       "WorkflowKind": "ActionEngineWorkflow",
-      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW"
+      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW",
+      "ActionDomain": "process.priority.set"
     },
     {
       "Route": "cpu-turbo-diagnostics",
@@ -500,7 +512,8 @@
       "IntegrationTest": "MasterFeatureAcceptanceTests.CpuTurboDiagnosticsIncludesBoundedClockLoadTimelineWithoutOverclaiming",
       "SecurityPolicy": "SafetyGuard \u002B DPAPI \u002B ReportExport.Redact",
       "WorkflowKind": "ActionEngineWorkflow",
-      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW"
+      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW",
+      "ActionDomain": "cpu.processor.boost_mode.set"
     },
     {
       "Route": "smart-memory-guard",
@@ -533,7 +546,8 @@
       "IntegrationTest": "EnhancementsTests.ShellExposesCommandPaletteProfilesAndNewRouteWorkflows",
       "SecurityPolicy": "SafetyGuard \u002B DPAPI \u002B ReportExport.Redact",
       "WorkflowKind": "ActionEngineWorkflow",
-      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW"
+      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW",
+      "ActionDomain": "memory.guard.policy.apply"
     },
     {
       "Route": "power-optimization",
@@ -566,7 +580,8 @@
       "IntegrationTest": "MaturationWaveTests.PowerPolicyDiagnosticsReadsEppAndPowerSourceFacts",
       "SecurityPolicy": "SafetyGuard \u002B DPAPI \u002B ReportExport.Redact",
       "WorkflowKind": "ActionEngineWorkflow",
-      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW"
+      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW",
+      "ActionDomain": "windows.power.set_plan"
     },
     {
       "Route": "hardware-tuner",
@@ -599,7 +614,8 @@
       "IntegrationTest": "MasterFeatureAcceptanceTests.AdvancedTweaksAndHardwareTunerUseDedicatedCapabilityReports",
       "SecurityPolicy": "SafetyGuard \u002B DPAPI \u002B ReportExport.Redact",
       "WorkflowKind": "ActionEngineWorkflow",
-      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW"
+      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW",
+      "ActionDomain": "cpu.processor.min_state.set"
     },
     {
       "Route": "game-boost-engine",
@@ -632,7 +648,8 @@
       "IntegrationTest": "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations",
       "SecurityPolicy": "SafetyGuard \u002B DPAPI \u002B ReportExport.Redact",
       "WorkflowKind": "ActionEngineWorkflow",
-      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW"
+      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW",
+      "ActionDomain": "windows.gamemode.enable"
     },
     {
       "Route": "game-library",
@@ -665,7 +682,8 @@
       "IntegrationTest": "EnhancementsTests.GameDiscoveryParsersHandleSteamAndEpicFormats",
       "SecurityPolicy": "SafetyGuard \u002B DPAPI \u002B ReportExport.Redact",
       "WorkflowKind": "LocalStateUndoWorkflow",
-      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW"
+      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW",
+      "ActionDomain": "local.game-library"
     },
     {
       "Route": "per-game-profiles",
@@ -698,7 +716,8 @@
       "IntegrationTest": "LegacyFeatureTests.SessionAppliesAndRestoresThroughSharedJournalAcrossRestart",
       "SecurityPolicy": "SafetyGuard \u002B DPAPI \u002B ReportExport.Redact",
       "WorkflowKind": "ActionEngineWorkflow",
-      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW"
+      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW",
+      "ActionDomain": "windows.power.set_plan"
     },
     {
       "Route": "auto-gaming-mode",
@@ -731,7 +750,8 @@
       "IntegrationTest": "LegacyFeatureTests.SessionAppliesAndRestoresThroughSharedJournalAcrossRestart",
       "SecurityPolicy": "SafetyGuard \u002B DPAPI \u002B ReportExport.Redact",
       "WorkflowKind": "ActionEngineWorkflow",
-      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW"
+      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW",
+      "ActionDomain": "gaming.capture.disable"
     },
     {
       "Route": "fps-frame-time",
@@ -764,7 +784,8 @@
       "IntegrationTest": "NativeEmbeddedCapabilitiesTests.NativeDwmFrameTimingWorksWithoutExternalTools",
       "SecurityPolicy": "SafetyGuard \u002B DPAPI \u002B ReportExport.Redact",
       "WorkflowKind": "LocalStateUndoWorkflow",
-      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW"
+      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW",
+      "ActionDomain": "local.fps-frame-time"
     },
     {
       "Route": "stutter-analyzer",
@@ -797,7 +818,8 @@
       "IntegrationTest": "EngineTests.FrametimeCsvCalculatesLowsSpikesAndOptionalCorrelations",
       "SecurityPolicy": "SafetyGuard \u002B DPAPI \u002B ReportExport.Redact",
       "WorkflowKind": "ActionEngineWorkflow",
-      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW"
+      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW",
+      "ActionDomain": "gaming.capture.disable"
     },
     {
       "Route": "overlay-conflict-detector",
@@ -830,7 +852,8 @@
       "IntegrationTest": "IntegrationProviderTests.OverlayInventoryMeasuresRunningProcessAndCombinedLoad",
       "SecurityPolicy": "SafetyGuard \u002B DPAPI \u002B ReportExport.Redact",
       "WorkflowKind": "ActionEngineWorkflow",
-      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW"
+      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW",
+      "ActionDomain": "gaming.overlay.mitigate"
     },
     {
       "Route": "hardware-inventory",
@@ -863,7 +886,8 @@
       "IntegrationTest": "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations",
       "SecurityPolicy": "SafetyGuard \u002B DPAPI \u002B ReportExport.Redact",
       "WorkflowKind": "ActionEngineWorkflow",
-      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW"
+      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW",
+      "ActionDomain": "hardware.inventory.snapshot"
     },
     {
       "Route": "gpu-center",
@@ -896,29 +920,30 @@
       "IntegrationTest": "EnhancementsTests.GpuTelemetryClassifiesVendorsAndParsesNvidiaSmiWithoutFabrication",
       "SecurityPolicy": "SafetyGuard \u002B DPAPI \u002B ReportExport.Redact",
       "WorkflowKind": "ActionEngineWorkflow",
-      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW"
+      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW",
+      "ActionDomain": "graphics.gpu_preference.set"
     },
     {
       "Route": "hardware-vendor-center",
       "RouteName": "Hardware Vendor Center",
       "Workspace": "Hardware",
-      "PrimaryAction": "Apply \u0026 verify Other vendors (reversible)",
-      "PrimaryCommand": "BackupDriverInventoryCommand",
+      "PrimaryAction": "Apply local vendor profile intent",
+      "PrimaryCommand": "ApplyVendorProfileCommand",
       "ActionCount": 1,
-      "Provider": "DriverInventorySnapshotAction \u002B VendorSoftwareDetection",
+      "Provider": "VendorProfileAction \u002B VendorSoftwareDetection",
       "SupportsPreview": true,
       "SupportsVerification": true,
       "SupportsRollback": true,
       "UiTest": "MaturationWaveTests.HardwareVendorScanCoversAllEightVendorsWithCoolingProtectionAndHttpsLinks",
       "HonestStatus": "REVERSIBLE_WORKFLOW",
-      "PrimaryActionId": "hardware.driver_inventory.backup",
+      "PrimaryActionId": "gpu.vendor.profile.apply",
       "RollbackClassification": "ActionEngine",
       "RemediationCategory": "ACTIONABLE",
       "IsPrimaryNavigation": false,
       "RouteId": "ui.hardware.hardware-vendor-center",
       "DisplayName": "Hardware Vendor Center",
       "Description": "Inspect supported vendor integration and utilities",
-      "ProviderId": "driverinventorysnapshotaction-vendorsoftwaredetection",
+      "ProviderId": "vendorprofileaction-vendorsoftwaredetection",
       "CapabilityRequirements": "Windows 10/11 x64 standard user",
       "RequiresElevation": false,
       "RequiresHardware": false,
@@ -929,29 +954,30 @@
       "IntegrationTest": "MaturationWaveTests.HardwareVendorScanCoversAllEightVendorsWithCoolingProtectionAndHttpsLinks",
       "SecurityPolicy": "SafetyGuard \u002B DPAPI \u002B ReportExport.Redact",
       "WorkflowKind": "ActionEngineWorkflow",
-      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW"
+      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW",
+      "ActionDomain": "GPU vendor profile intent"
     },
     {
       "Route": "driver-health",
       "RouteName": "Driver Health",
       "Workspace": "Hardware",
-      "PrimaryAction": "Apply \u0026 verify Graphics (reversible)",
-      "PrimaryCommand": "BackupDriverHealthInventoryCommand",
+      "PrimaryAction": "Scan GPU and device driver health",
+      "PrimaryCommand": "PreviewPrimaryActionCommand",
       "ActionCount": 1,
-      "Provider": "DriverInventorySnapshotAction \u002B AdvancedDiagnostics",
+      "Provider": "AdvancedDiagnostics.ScanDriverHealthAsync",
       "SupportsPreview": true,
       "SupportsVerification": true,
       "SupportsRollback": true,
       "UiTest": "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations",
-      "HonestStatus": "REVERSIBLE_WORKFLOW",
-      "PrimaryActionId": "hardware.driver_inventory.backup",
-      "RollbackClassification": "ActionEngine",
+      "HonestStatus": "REAL_ANALYSIS",
+      "PrimaryActionId": "gpu.driver.health.scan",
+      "RollbackClassification": "None",
       "RemediationCategory": "ACTIONABLE",
       "IsPrimaryNavigation": false,
       "RouteId": "ui.hardware.driver-health",
       "DisplayName": "Driver Health",
       "Description": "Identify device errors and verified driver information",
-      "ProviderId": "driverinventorysnapshotaction-advanceddiagnostics",
+      "ProviderId": "advanceddiagnostics-scandriverhealthasync",
       "CapabilityRequirements": "Windows 10/11 x64 standard user",
       "RequiresElevation": false,
       "RequiresHardware": false,
@@ -961,8 +987,9 @@
       "UiPanel": "HardwareWorkspacePanel",
       "IntegrationTest": "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations",
       "SecurityPolicy": "SafetyGuard \u002B DPAPI \u002B ReportExport.Redact",
-      "WorkflowKind": "ActionEngineWorkflow",
-      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW"
+      "WorkflowKind": "DiagnosticEvidenceWorkflow",
+      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW",
+      "ActionDomain": "Driver health evidence"
     },
     {
       "Route": "device-manager",
@@ -995,7 +1022,8 @@
       "IntegrationTest": "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations",
       "SecurityPolicy": "LeastPrivilegeWorker \u002B ACL \u002B Authenticode \u002B SafetyGuard",
       "WorkflowKind": "ElevatedBoundaryWorkflow",
-      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW"
+      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW",
+      "ActionDomain": "device.pnp.toggle"
     },
     {
       "Route": "rgb-software-detector",
@@ -1028,7 +1056,8 @@
       "IntegrationTest": "IntegrationProviderTests.RgbInventoryMeasuresRunningControllerCpuAndMemory",
       "SecurityPolicy": "SafetyGuard \u002B DPAPI \u002B ReportExport.Redact",
       "WorkflowKind": "ActionEngineWorkflow",
-      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW"
+      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW",
+      "ActionDomain": "hardware.rgb.conflict_policy"
     },
     {
       "Route": "msi-safe-optimizer",
@@ -1061,7 +1090,8 @@
       "IntegrationTest": "IntegrationProviderTests.MsiSafeOptimizerMeasuresARealNamedProcessWithoutStoppingIt",
       "SecurityPolicy": "SafetyGuard \u002B DPAPI \u002B ReportExport.Redact",
       "WorkflowKind": "ActionEngineWorkflow",
-      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW"
+      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW",
+      "ActionDomain": "hardware.msi.safe_preset"
     },
     {
       "Route": "laptop-battery",
@@ -1094,7 +1124,8 @@
       "IntegrationTest": "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations",
       "SecurityPolicy": "SafetyGuard \u002B DPAPI \u002B ReportExport.Redact",
       "WorkflowKind": "ActionEngineWorkflow",
-      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW"
+      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW",
+      "ActionDomain": "windows.power.set_plan"
     },
     {
       "Route": "windows-optimization",
@@ -1127,29 +1158,30 @@
       "IntegrationTest": "RuntimeRegistryTests.RuntimeActionRegistryMatchesTheExecutableActionHandlers",
       "SecurityPolicy": "SafetyGuard \u002B DPAPI \u002B ReportExport.Redact",
       "WorkflowKind": "ActionEngineWorkflow",
-      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW"
+      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW",
+      "ActionDomain": "windows.visual.transparency.disable"
     },
     {
       "Route": "startup-manager",
       "RouteName": "Startup Manager",
       "Workspace": "Privacy, Startup \u0026 System",
-      "PrimaryAction": "Apply \u0026 verify Startup folder (reversible)",
-      "PrimaryCommand": "ApplyCommand",
+      "PrimaryAction": "Scan Windows autorun sources",
+      "PrimaryCommand": "PreviewPrimaryActionCommand",
       "ActionCount": 3,
-      "Provider": "StartupFolderDisableAction",
+      "Provider": "RouteDiagnostics.ScanStartupManagerAsync",
       "SupportsPreview": true,
       "SupportsVerification": true,
       "SupportsRollback": true,
       "UiTest": "MasterFeatureAcceptanceTests.StartupFolderDisableActionQuarantinesAndRestoresWithSha256Verification",
       "HonestStatus": "REVERSIBLE_WORKFLOW",
-      "PrimaryActionId": "startup.folder.disable",
+      "PrimaryActionId": "startup.autorun.scan",
       "RollbackClassification": "ActionEngine",
       "RemediationCategory": "ACTIONABLE",
       "IsPrimaryNavigation": true,
       "RouteId": "ui.windows.startup-manager",
       "DisplayName": "Startup Manager",
       "Description": "Inspect startup entries and reversible controls",
-      "ProviderId": "startupfolderdisableaction",
+      "ProviderId": "routediagnostics-scanstartupmanagerasync",
       "CapabilityRequirements": "Windows 10/11 x64 standard user",
       "RequiresElevation": false,
       "RequiresHardware": false,
@@ -1159,30 +1191,31 @@
       "UiPanel": "StartupWorkspacePanel",
       "IntegrationTest": "MasterFeatureAcceptanceTests.StartupFolderDisableActionQuarantinesAndRestoresWithSha256Verification",
       "SecurityPolicy": "SafetyGuard \u002B DPAPI \u002B ReportExport.Redact",
-      "WorkflowKind": "ActionEngineWorkflow",
-      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW"
+      "WorkflowKind": "DiagnosticEvidenceWorkflow",
+      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW",
+      "ActionDomain": "Autorun inventory evidence"
     },
     {
       "Route": "boot-optimizer",
       "RouteName": "Boot Optimizer",
       "Workspace": "Privacy, Startup \u0026 System",
-      "PrimaryAction": "Apply \u0026 verify Boot events (reversible)",
-      "PrimaryCommand": "OptimizeSafeBootStartupCommand",
+      "PrimaryAction": "Analyze boot timeline evidence",
+      "PrimaryCommand": "PreviewPrimaryActionCommand",
       "ActionCount": 1,
-      "Provider": "StartupFolderDisableAction \u002B BootDiagnostics",
+      "Provider": "BootDiagnostics.ScanAsync",
       "SupportsPreview": true,
       "SupportsVerification": true,
       "SupportsRollback": true,
       "UiTest": "IntegrationProviderTests.BootDiagnosticsReturnsHistoryImpactAndDependencyEvidenceOrExplicitAvailability",
-      "HonestStatus": "REVERSIBLE_WORKFLOW",
-      "PrimaryActionId": "startup.folder.disable",
-      "RollbackClassification": "ActionEngine",
+      "HonestStatus": "REAL_ANALYSIS",
+      "PrimaryActionId": "boot.timeline.analyze",
+      "RollbackClassification": "None",
       "RemediationCategory": "ACTIONABLE",
       "IsPrimaryNavigation": false,
       "RouteId": "ui.windows.boot-optimizer",
       "DisplayName": "Boot Optimizer",
       "Description": "Analyze recorded boot duration and startup impact",
-      "ProviderId": "startupfolderdisableaction-bootdiagnostics",
+      "ProviderId": "bootdiagnostics-scanasync",
       "CapabilityRequirements": "Windows 10/11 x64 standard user",
       "RequiresElevation": false,
       "RequiresHardware": false,
@@ -1192,8 +1225,9 @@
       "UiPanel": "StartupWorkspacePanel",
       "IntegrationTest": "IntegrationProviderTests.BootDiagnosticsReturnsHistoryImpactAndDependencyEvidenceOrExplicitAvailability",
       "SecurityPolicy": "SafetyGuard \u002B DPAPI \u002B ReportExport.Redact",
-      "WorkflowKind": "ActionEngineWorkflow",
-      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW"
+      "WorkflowKind": "DiagnosticEvidenceWorkflow",
+      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW",
+      "ActionDomain": "Boot timeline evidence"
     },
     {
       "Route": "app-load-optimizer",
@@ -1226,7 +1260,8 @@
       "IntegrationTest": "IntegrationProviderTests.InstalledApplicationInventoryIsBoundedAndReportsCoverage",
       "SecurityPolicy": "SafetyGuard \u002B DPAPI \u002B ReportExport.Redact",
       "WorkflowKind": "ActionEngineWorkflow",
-      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW"
+      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW",
+      "ActionDomain": "graphics.gpu_preference.set"
     },
     {
       "Route": "process-task-manager",
@@ -1259,7 +1294,8 @@
       "IntegrationTest": "TelemetryBenchmarkTests.ProcessCpuDeltaIsNormalizedToLogicalProcessorsAndClamped",
       "SecurityPolicy": "SafetyGuard \u002B DPAPI \u002B ReportExport.Redact",
       "WorkflowKind": "ActionEngineWorkflow",
-      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW"
+      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW",
+      "ActionDomain": "process.priority.set"
     },
     {
       "Route": "windows-services",
@@ -1292,7 +1328,8 @@
       "IntegrationTest": "LimitedRoutesMaturationTests.WindowsServicesAndTasksEnforceProtectedGuardsAndElevationBoundary",
       "SecurityPolicy": "LeastPrivilegeWorker \u002B ACL \u002B Authenticode \u002B SafetyGuard",
       "WorkflowKind": "ElevatedBoundaryWorkflow",
-      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW"
+      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW",
+      "ActionDomain": "windows.service.set_startup"
     },
     {
       "Route": "scheduled-tasks",
@@ -1325,7 +1362,8 @@
       "IntegrationTest": "LimitedRoutesMaturationTests.WindowsServicesAndTasksEnforceProtectedGuardsAndElevationBoundary",
       "SecurityPolicy": "SafetyGuard \u002B DPAPI \u002B ReportExport.Redact",
       "WorkflowKind": "ActionEngineWorkflow",
-      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW"
+      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW",
+      "ActionDomain": "windows.task.backup_xml"
     },
     {
       "Route": "debloat-center",
@@ -1358,7 +1396,8 @@
       "IntegrationTest": "LimitedRoutesMaturationTests.DebloatClassificationExclusionsAndDependencyPreviewWorkHonesty",
       "SecurityPolicy": "SafetyGuard \u002B DPAPI \u002B ReportExport.Redact",
       "WorkflowKind": "ActionEngineWorkflow",
-      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW"
+      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW",
+      "ActionDomain": "debloat.appx.backup_manifest"
     },
     {
       "Route": "windows-update",
@@ -1391,29 +1430,30 @@
       "IntegrationTest": "LimitedRoutesMaturationTests.WindowsUpdateDistinguishesWuaQfeChannelsAndRestartState",
       "SecurityPolicy": "LeastPrivilegeWorker \u002B ACL \u002B Authenticode \u002B SafetyGuard",
       "WorkflowKind": "ElevatedBoundaryWorkflow",
-      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW"
+      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW",
+      "ActionDomain": "windows.update.active_hours.set"
     },
     {
       "Route": "repair-troubleshooting",
       "RouteName": "Repair \u0026 Troubleshooting",
       "Workspace": "Privacy, Startup \u0026 System",
-      "PrimaryAction": "Apply \u0026 verify Update diagnostics (reversible)",
-      "PrimaryCommand": "RunBrokerFlushDnsCommand",
+      "PrimaryAction": "Diagnose Windows repair state",
+      "PrimaryCommand": "RunRepairDiagnosisCommand",
       "ActionCount": 1,
-      "Provider": "AllowlistedCommandBroker \u002B DnsCacheFlushAction \u002B StorageAndCreatorDiagnostics",
+      "Provider": "SystemManagementProviders.RunRepairDiagnosticPlanAsync",
       "SupportsPreview": true,
       "SupportsVerification": true,
       "SupportsRollback": true,
       "UiTest": "LimitedRoutesMaturationTests.RepairExitCodeInterpreterAndCbsTailCorrelationWorkOnFixtures",
-      "HonestStatus": "REVERSIBLE_WORKFLOW",
-      "PrimaryActionId": "network.dns.flush_cache",
-      "RollbackClassification": "ActionEngine",
+      "HonestStatus": "REAL_ANALYSIS",
+      "PrimaryActionId": "repair.system.diagnose",
+      "RollbackClassification": "None",
       "RemediationCategory": "ACTIONABLE",
       "IsPrimaryNavigation": false,
       "RouteId": "ui.windows.repair-troubleshooting",
       "DisplayName": "Repair \u0026 Troubleshooting",
       "Description": "Run supported checks and verified repair workflows",
-      "ProviderId": "allowlistedcommandbroker-dnscacheflushaction-storageandcreatordiagnostics",
+      "ProviderId": "systemmanagementproviders-runrepairdiagnosticplanasync",
       "CapabilityRequirements": "Windows 10/11 x64 standard user",
       "RequiresElevation": false,
       "RequiresHardware": false,
@@ -1423,8 +1463,9 @@
       "UiPanel": "LazyPanel_IsRepair_44",
       "IntegrationTest": "LimitedRoutesMaturationTests.RepairExitCodeInterpreterAndCbsTailCorrelationWorkOnFixtures",
       "SecurityPolicy": "SafetyGuard \u002B DPAPI \u002B ReportExport.Redact",
-      "WorkflowKind": "ActionEngineWorkflow",
-      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW"
+      "WorkflowKind": "DiagnosticEvidenceWorkflow",
+      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW",
+      "ActionDomain": "Repair diagnosis evidence"
     },
     {
       "Route": "storage-center",
@@ -1457,7 +1498,8 @@
       "IntegrationTest": "IntegrationProviderTests.DriveDiagnosticsReturnsMediaVolumeScheduleAndTrimEvidenceWithoutMutation",
       "SecurityPolicy": "SafetyGuard \u002B DPAPI \u002B ReportExport.Redact",
       "WorkflowKind": "ActionEngineWorkflow",
-      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW"
+      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW",
+      "ActionDomain": "windows.storage.storage_sense_temp.enable"
     },
     {
       "Route": "cleanup-center",
@@ -1490,7 +1532,8 @@
       "IntegrationTest": "CleanupTests.RealFileQuarantineAndRestorePreserveBytesAndTimestamp",
       "SecurityPolicy": "SafetyGuard \u002B DPAPI \u002B ReportExport.Redact",
       "WorkflowKind": "ActionEngineWorkflow",
-      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW"
+      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW",
+      "ActionDomain": "storage.temp.quarantine"
     },
     {
       "Route": "duplicate-large-files",
@@ -1523,7 +1566,8 @@
       "IntegrationTest": "ShellTests.DuplicateAndLargeFileRouteRunsRealReadOnlyAnalysis",
       "SecurityPolicy": "SafetyGuard \u002B DPAPI \u002B ReportExport.Redact",
       "WorkflowKind": "ActionEngineWorkflow",
-      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW"
+      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW",
+      "ActionDomain": "storage.duplicate.quarantine"
     },
     {
       "Route": "drive-optimization",
@@ -1556,29 +1600,30 @@
       "IntegrationTest": "IntegrationProviderTests.DriveDiagnosticsReturnsMediaVolumeScheduleAndTrimEvidenceWithoutMutation",
       "SecurityPolicy": "LeastPrivilegeWorker \u002B ACL \u002B Authenticode \u002B SafetyGuard",
       "WorkflowKind": "ElevatedBoundaryWorkflow",
-      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW"
+      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW",
+      "ActionDomain": "storage.drive.optimize"
     },
     {
       "Route": "network-center",
       "RouteName": "Network Center",
       "Workspace": "Network",
-      "PrimaryAction": "Apply \u0026 verify Adapters (reversible)",
-      "PrimaryCommand": "FlushDnsCacheCommand",
+      "PrimaryAction": "Scan network diagnostics",
+      "PrimaryCommand": "PreviewPrimaryActionCommand",
       "ActionCount": 1,
-      "Provider": "Diagnostics (NetworkInterface) \u002B DnsCacheFlushAction",
+      "Provider": "RouteDiagnostics.ScanNetworkCenterAsync",
       "SupportsPreview": true,
       "SupportsVerification": true,
       "SupportsRollback": true,
       "UiTest": "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations",
-      "HonestStatus": "REVERSIBLE_WORKFLOW",
-      "PrimaryActionId": "network.dns.flush_cache",
-      "RollbackClassification": "ActionEngine",
+      "HonestStatus": "REAL_ANALYSIS",
+      "PrimaryActionId": "network.diagnostics.scan",
+      "RollbackClassification": "None",
       "RemediationCategory": "ACTIONABLE",
       "IsPrimaryNavigation": true,
       "RouteId": "ui.network.network-center",
       "DisplayName": "Network Center",
       "Description": "Inspect interfaces and connection diagnostics",
-      "ProviderId": "diagnostics-networkinterface-dnscacheflushaction",
+      "ProviderId": "routediagnostics-scannetworkcenterasync",
       "CapabilityRequirements": "Windows 10/11 x64 standard user",
       "RequiresElevation": false,
       "RequiresHardware": false,
@@ -1588,8 +1633,9 @@
       "UiPanel": "NetworkWorkspacePanel",
       "IntegrationTest": "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations",
       "SecurityPolicy": "SafetyGuard \u002B DPAPI \u002B ReportExport.Redact",
-      "WorkflowKind": "ActionEngineWorkflow",
-      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW"
+      "WorkflowKind": "DiagnosticEvidenceWorkflow",
+      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW",
+      "ActionDomain": "Network diagnostics evidence"
     },
     {
       "Route": "dns-latency",
@@ -1622,7 +1668,8 @@
       "IntegrationTest": "ShellTests.DnsDiagnosticsHandleIpInputsAndRejectUrls",
       "SecurityPolicy": "LeastPrivilegeWorker \u002B ACL \u002B Authenticode \u002B SafetyGuard",
       "WorkflowKind": "ElevatedBoundaryWorkflow",
-      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW"
+      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW",
+      "ActionDomain": "network.dns.set_profile"
     },
     {
       "Route": "network-profiles",
@@ -1655,7 +1702,8 @@
       "IntegrationTest": "IntegrationProviderTests.NetworkProfilePreviewReturnsAdaptersDnsPolicyProfilesAndExplicitNoChangeState",
       "SecurityPolicy": "LeastPrivilegeWorker \u002B ACL \u002B Authenticode \u002B SafetyGuard",
       "WorkflowKind": "ElevatedBoundaryWorkflow",
-      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW"
+      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW",
+      "ActionDomain": "network.dns.set_profile"
     },
     {
       "Route": "streaming-center",
@@ -1688,7 +1736,8 @@
       "IntegrationTest": "NativeEmbeddedCapabilitiesTests.NativeCreatorProvidersReadAsioAndObsProfilesReadOnly",
       "SecurityPolicy": "SafetyGuard \u002B DPAPI \u002B ReportExport.Redact",
       "WorkflowKind": "ActiveDiagnosticWorkflow",
-      "ActiveWorkflowClass": "ACTIVE_DIAGNOSTIC_WORKFLOW"
+      "ActiveWorkflowClass": "ACTIVE_DIAGNOSTIC_WORKFLOW",
+      "ActionDomain": "diagnostic.streaming-center"
     },
     {
       "Route": "audio-dj-performance",
@@ -1721,7 +1770,8 @@
       "IntegrationTest": "MasterFeatureAcceptanceTests.HighMemoryProcessScanAndAudioDjDetectionReturnReadOnlyEvidence",
       "SecurityPolicy": "SafetyGuard \u002B DPAPI \u002B ReportExport.Redact",
       "WorkflowKind": "ActionEngineWorkflow",
-      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW"
+      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW",
+      "ActionDomain": "audio.communications_ducking.disable"
     },
     {
       "Route": "webcam-diagnostics",
@@ -1754,7 +1804,8 @@
       "IntegrationTest": "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations",
       "SecurityPolicy": "SafetyGuard \u002B DPAPI \u002B ReportExport.Redact",
       "WorkflowKind": "ActionEngineWorkflow",
-      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW"
+      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW",
+      "ActionDomain": "creator.webcam.privacy_policy"
     },
     {
       "Route": "privacy-center",
@@ -1787,7 +1838,8 @@
       "IntegrationTest": "RuntimeRegistryTests.RuntimeActionRegistryMatchesTheExecutableActionHandlers",
       "SecurityPolicy": "SafetyGuard \u002B DPAPI \u002B ReportExport.Redact",
       "WorkflowKind": "ActionEngineWorkflow",
-      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW"
+      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW",
+      "ActionDomain": "windows.privacy.advertising_id.disable"
     },
     {
       "Route": "security-health",
@@ -1820,7 +1872,8 @@
       "IntegrationTest": "ShellTests.SecurityHealthIsImplementedAsReadOnlyProtectionEvidence",
       "SecurityPolicy": "SafetyGuard \u002B DPAPI \u002B ReportExport.Redact",
       "WorkflowKind": "ActionEngineWorkflow",
-      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW"
+      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW",
+      "ActionDomain": "security.safe_remediation.apply"
     },
     {
       "Route": "lcd-performance-guard",
@@ -1853,7 +1906,8 @@
       "IntegrationTest": "IntegrationProviderTests.LcdGuardMeasuresARealUtilityNamedProcessAndHonorsGamingAlertGate",
       "SecurityPolicy": "SafetyGuard \u002B DPAPI \u002B ReportExport.Redact",
       "WorkflowKind": "ActionEngineWorkflow",
-      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW"
+      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW",
+      "ActionDomain": "lcd.guard.policy.apply"
     },
     {
       "Route": "trust-center",
@@ -1886,7 +1940,8 @@
       "IntegrationTest": "MaturationWaveTests.TrustAuditReports37ActionIdsAnd21ExternalToolsAndSqliteIntegrity",
       "SecurityPolicy": "SafetyGuard \u002B DPAPI \u002B ReportExport.Redact",
       "WorkflowKind": "ActionEngineWorkflow",
-      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW"
+      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW",
+      "ActionDomain": "trust.integrity.audit_repair"
     },
     {
       "Route": "scheduled-automation",
@@ -1919,7 +1974,8 @@
       "IntegrationTest": "EngineTests.AutomationRulesAreOptInAllowlistedDueAndEmergencyStoppable",
       "SecurityPolicy": "SafetyGuard \u002B DPAPI \u002B ReportExport.Redact",
       "WorkflowKind": "LocalStateUndoWorkflow",
-      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW"
+      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW",
+      "ActionDomain": "local.scheduled-automation"
     },
     {
       "Route": "task-rule-system",
@@ -1952,7 +2008,8 @@
       "IntegrationTest": "EngineTests.AutomationRulesAreOptInAllowlistedDueAndEmergencyStoppable",
       "SecurityPolicy": "SafetyGuard \u002B DPAPI \u002B ReportExport.Redact",
       "WorkflowKind": "LocalStateUndoWorkflow",
-      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW"
+      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW",
+      "ActionDomain": "local.task-rule-system"
     },
     {
       "Route": "backup-snapshot-center",
@@ -1985,29 +2042,30 @@
       "IntegrationTest": "MasterFeatureAcceptanceTests.ConfigurationSnapshotsPersistAndDiffAgainstLiveState",
       "SecurityPolicy": "SafetyGuard \u002B DPAPI \u002B ReportExport.Redact",
       "WorkflowKind": "ActionEngineWorkflow",
-      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW"
+      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW",
+      "ActionDomain": "backup.snapshot.restore"
     },
     {
       "Route": "restore-rollback",
       "RouteName": "Restore \u0026 Rollback",
       "Workspace": "Creator, Recovery \u0026 Settings",
-      "PrimaryAction": "Apply \u0026 verify Last action (reversible)",
-      "PrimaryCommand": "VerifyCommand",
+      "PrimaryAction": "Select recoverable transaction evidence",
+      "PrimaryCommand": "SelectRestoreTransactionCommand",
       "ActionCount": 2,
-      "Provider": "ActionEngine.RollbackAsync",
+      "Provider": "Journal.History \u002B ConfigurationSnapshots",
       "SupportsPreview": true,
       "SupportsVerification": true,
       "SupportsRollback": true,
       "UiTest": "EngineTests.ApplyPersistsBeforeAndVerifiesRollback",
       "HonestStatus": "REVERSIBLE_WORKFLOW",
-      "PrimaryActionId": "windows.visual.transparency.disable",
+      "PrimaryActionId": "restore.transaction.select",
       "RollbackClassification": "ActionEngine",
       "RemediationCategory": "ACTIONABLE",
       "IsPrimaryNavigation": false,
       "RouteId": "ui.backup-recovery.restore-rollback",
       "DisplayName": "Restore \u0026 Rollback",
       "Description": "Restore verified previous settings and resolve conflicts",
-      "ProviderId": "actionengine-rollbackasync",
+      "ProviderId": "journal-history-configurationsnapshots",
       "CapabilityRequirements": "Windows 10/11 x64 standard user",
       "RequiresElevation": false,
       "RequiresHardware": false,
@@ -2017,8 +2075,9 @@
       "UiPanel": "RestoreWorkspacePanel",
       "IntegrationTest": "EngineTests.ApplyPersistsBeforeAndVerifiesRollback",
       "SecurityPolicy": "SafetyGuard \u002B DPAPI \u002B ReportExport.Redact",
-      "WorkflowKind": "ActionEngineWorkflow",
-      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW"
+      "WorkflowKind": "DiagnosticEvidenceWorkflow",
+      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW",
+      "ActionDomain": "Restore transaction selection"
     },
     {
       "Route": "emergency-recovery",
@@ -2051,7 +2110,8 @@
       "IntegrationTest": "EngineTests.DatabaseAndEncryptedDocumentsExposeReadOnlyIntegrityChecks",
       "SecurityPolicy": "SafetyGuard \u002B DPAPI \u002B ReportExport.Redact",
       "WorkflowKind": "ActionEngineWorkflow",
-      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW"
+      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW",
+      "ActionDomain": "application.journal.cleanup_orphans"
     },
     {
       "Route": "benchmark-center",
@@ -2084,29 +2144,30 @@
       "IntegrationTest": "TelemetryBenchmarkTests.StorageBenchmarkUsesAndRemovesOnlyItsScratchFile",
       "SecurityPolicy": "SafetyGuard \u002B DPAPI \u002B ReportExport.Redact",
       "WorkflowKind": "LocalStateUndoWorkflow",
-      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW"
+      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW",
+      "ActionDomain": "local.benchmark-center"
     },
     {
       "Route": "before-after-report",
       "RouteName": "Before / After Report",
       "Workspace": "Creator, Recovery \u0026 Settings",
-      "PrimaryAction": "Apply \u0026 verify CPU idle (reversible)",
-      "PrimaryCommand": "CompareAndApplyBetterProfileCommand",
+      "PrimaryAction": "Compare before/after reports",
+      "PrimaryCommand": "CompareSelectedReportsCommand",
       "ActionCount": 1,
-      "Provider": "ScoreOptimizeProfileAction \u002B ReportExport.Compare",
+      "Provider": "ReportExport.Compare \u002B Journal.Reports",
       "SupportsPreview": true,
       "SupportsVerification": true,
       "SupportsRollback": true,
       "UiTest": "EnhancementsTests.ReportComparisonIdentifiesChangedAndUnchangedObservations",
-      "HonestStatus": "REVERSIBLE_WORKFLOW",
-      "PrimaryActionId": "score.optimize_profile",
-      "RollbackClassification": "ActionEngine",
+      "HonestStatus": "REAL_ANALYSIS",
+      "PrimaryActionId": "report.before_after.compare",
+      "RollbackClassification": "None",
       "RemediationCategory": "ACTIONABLE",
       "IsPrimaryNavigation": false,
       "RouteId": "ui.reports-tests.before-after-report",
       "DisplayName": "Before / After Report",
       "Description": "Compare comparable measurements with observed regressions",
-      "ProviderId": "scoreoptimizeprofileaction-reportexport-compare",
+      "ProviderId": "reportexport-compare-journal-reports",
       "CapabilityRequirements": "Windows 10/11 x64 standard user",
       "RequiresElevation": false,
       "RequiresHardware": false,
@@ -2116,8 +2177,9 @@
       "UiPanel": "ReportsWorkspacePanel",
       "IntegrationTest": "EnhancementsTests.ReportComparisonIdentifiesChangedAndUnchangedObservations",
       "SecurityPolicy": "SafetyGuard \u002B DPAPI \u002B ReportExport.Redact",
-      "WorkflowKind": "ActionEngineWorkflow",
-      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW"
+      "WorkflowKind": "DiagnosticEvidenceWorkflow",
+      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW",
+      "ActionDomain": "Before/after report comparison"
     },
     {
       "Route": "research-mode",
@@ -2150,7 +2212,8 @@
       "IntegrationTest": "EngineTests.ResearchTrialsPersistRepeatVariantsAndCalculateDeltaAgainstA",
       "SecurityPolicy": "SafetyGuard \u002B DPAPI \u002B ReportExport.Redact",
       "WorkflowKind": "LocalStateUndoWorkflow",
-      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW"
+      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW",
+      "ActionDomain": "local.research-mode"
     },
     {
       "Route": "reports-center",
@@ -2183,7 +2246,8 @@
       "IntegrationTest": "TelemetryBenchmarkTests.HtmlExportEscapesUntrustedContentAndRedactsTokens",
       "SecurityPolicy": "SafetyGuard \u002B DPAPI \u002B ReportExport.Redact",
       "WorkflowKind": "ActiveDiagnosticWorkflow",
-      "ActiveWorkflowClass": "ACTIVE_DIAGNOSTIC_WORKFLOW"
+      "ActiveWorkflowClass": "ACTIVE_DIAGNOSTIC_WORKFLOW",
+      "ActionDomain": "diagnostic.reports-center"
     },
     {
       "Route": "test-center",
@@ -2216,7 +2280,8 @@
       "IntegrationTest": "ShellTests.SafeTestCenterRunsAndPersistsHonestTimestampedResults",
       "SecurityPolicy": "SafetyGuard \u002B DPAPI \u002B ReportExport.Redact",
       "WorkflowKind": "ActiveDiagnosticWorkflow",
-      "ActiveWorkflowClass": "ACTIVE_DIAGNOSTIC_WORKFLOW"
+      "ActiveWorkflowClass": "ACTIVE_DIAGNOSTIC_WORKFLOW",
+      "ActionDomain": "diagnostic.test-center"
     },
     {
       "Route": "application-health",
@@ -2249,7 +2314,8 @@
       "IntegrationTest": "ShellTests.SafeTestCenterRunsAndPersistsHonestTimestampedResults",
       "SecurityPolicy": "SafetyGuard \u002B DPAPI \u002B ReportExport.Redact",
       "WorkflowKind": "ActionEngineWorkflow",
-      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW"
+      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW",
+      "ActionDomain": "application.config.repair"
     },
     {
       "Route": "plugin-manager",
@@ -2282,7 +2348,8 @@
       "IntegrationTest": "IntegrationProviderTests.PluginManifestInspectionValidatesHashPermissionsCompatibilityAndNeverLoadsCode",
       "SecurityPolicy": "SafetyGuard \u002B DPAPI \u002B ReportExport.Redact",
       "WorkflowKind": "ActiveDiagnosticWorkflow",
-      "ActiveWorkflowClass": "ACTIVE_DIAGNOSTIC_WORKFLOW"
+      "ActiveWorkflowClass": "ACTIVE_DIAGNOSTIC_WORKFLOW",
+      "ActionDomain": "diagnostic.plugin-manager"
     },
     {
       "Route": "discord-webhook",
@@ -2315,7 +2382,8 @@
       "IntegrationTest": "IntegrationProviderTests.NotificationsSuppressMentionsAndEnforceLocalRateLimit",
       "SecurityPolicy": "SafetyGuard \u002B DPAPI \u002B ReportExport.Redact",
       "WorkflowKind": "ActiveDiagnosticWorkflow",
-      "ActiveWorkflowClass": "ACTIVE_DIAGNOSTIC_WORKFLOW"
+      "ActiveWorkflowClass": "ACTIVE_DIAGNOSTIC_WORKFLOW",
+      "ActionDomain": "diagnostic.discord-webhook"
     },
     {
       "Route": "license-center",
@@ -2348,7 +2416,8 @@
       "IntegrationTest": "ShellTests.EveryNavigationPageHasItsExpectedCommands",
       "SecurityPolicy": "SafetyGuard \u002B DPAPI \u002B ReportExport.Redact",
       "WorkflowKind": "ActiveDiagnosticWorkflow",
-      "ActiveWorkflowClass": "ACTIVE_DIAGNOSTIC_WORKFLOW"
+      "ActiveWorkflowClass": "ACTIVE_DIAGNOSTIC_WORKFLOW",
+      "ActionDomain": "diagnostic.license-center"
     },
     {
       "Route": "update-center",
@@ -2381,7 +2450,8 @@
       "IntegrationTest": "IntegrationProviderTests.ReleasePackageInspectionHashesAndTrustChecksWithoutExecutingTheCandidate",
       "SecurityPolicy": "SafetyGuard \u002B DPAPI \u002B ReportExport.Redact",
       "WorkflowKind": "ActionEngineWorkflow",
-      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW"
+      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW",
+      "ActionDomain": "update.channel.policy.apply"
     },
     {
       "Route": "knowledge-base",
@@ -2414,7 +2484,8 @@
       "IntegrationTest": "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations",
       "SecurityPolicy": "SafetyGuard \u002B DPAPI \u002B ReportExport.Redact",
       "WorkflowKind": "ActiveDiagnosticWorkflow",
-      "ActiveWorkflowClass": "ACTIVE_DIAGNOSTIC_WORKFLOW"
+      "ActiveWorkflowClass": "ACTIVE_DIAGNOSTIC_WORKFLOW",
+      "ActionDomain": "diagnostic.knowledge-base"
     },
     {
       "Route": "settings",
@@ -2447,7 +2518,8 @@
       "IntegrationTest": "ShellTests.VersionedSettingsDocumentsValidateBeforeImport",
       "SecurityPolicy": "SafetyGuard \u002B DPAPI \u002B ReportExport.Redact",
       "WorkflowKind": "ActionEngineWorkflow",
-      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW"
+      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW",
+      "ActionDomain": "settings.preferences.apply"
     },
     {
       "Route": "about-hyperboostx",
@@ -2480,7 +2552,8 @@
       "IntegrationTest": "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations",
       "SecurityPolicy": "SafetyGuard \u002B DPAPI \u002B ReportExport.Redact",
       "WorkflowKind": "ActiveDiagnosticWorkflow",
-      "ActiveWorkflowClass": "ACTIVE_DIAGNOSTIC_WORKFLOW"
+      "ActiveWorkflowClass": "ACTIVE_DIAGNOSTIC_WORKFLOW",
+      "ActionDomain": "diagnostic.about-hyperboostx"
     }
   ]
 }

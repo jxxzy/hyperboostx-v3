@@ -12,13 +12,13 @@
     "limitedSubfeatures": 0,
     "unsupportedSubfeatures": 0,
     "maturityCounts": {
-      "M2_RealAnalysis": 241,
-      "M6_CompleteWorkflow": 130
+      "M2_RealAnalysis": 246,
+      "M6_CompleteWorkflow": 125
     },
     "honestStatusCounts": {
       "COMPLETE_WORKFLOW": 33,
-      "REAL_ANALYSIS": 241,
-      "REVERSIBLE_WORKFLOW": 97
+      "REAL_ANALYSIS": 246,
+      "REVERSIBLE_WORKFLOW": 92
     },
     "routesWithHiddenLimitedSubfeatures": []
   },
@@ -804,16 +804,16 @@
         {
           "Id": "ui.ai-intelligence.ai-assistant.system-diagnosis-001",
           "Name": "System diagnosis",
-          "Provider": "NvidiaProvider.Offline \u002B ActionEngine",
+          "Provider": "NvidiaProvider.Offline \u002B AiRecommendationApplySelectedAction",
           "Command": "ApplyRecommendedAiActionCommand / OfflineAdviceCommand / AskAiCommand",
           "ReadOnly": false,
-          "ActionId": "windows.gamemode.enable",
+          "ActionId": "ai.recommendation.apply_selected",
           "RequiredPermission": "Current user (explicit preview \u0026 approval)",
           "SupportedWindows": "Windows 10/11 x64; provider availability observed at runtime",
-          "Verification": "Diagnoses scan findings and applies allowlisted safe recommendation (Game Mode) via ActionEngine with rollback.",
+          "Verification": "Diagnoses real scan findings and applies only the user-selected registered recommendation through the normal ActionEngine preview, consent, verification and rollback lifecycle.",
           "Recovery": "ActionEngine DPAPI backup, read-back verification, and conflict-aware rollback.",
           "Evidence": {
-            "VerificationMethod": "Diagnoses scan findings and applies allowlisted safe recommendation (Game Mode) via ActionEngine with rollback.",
+            "VerificationMethod": "Diagnoses real scan findings and applies only the user-selected registered recommendation through the normal ActionEngine preview, consent, verification and rollback lifecycle.",
             "TestIds": [
               "FeatureContractRegistryTests.AiAssistantOfflineAdvisorDiagnosesExplainsAndSuggestsOnlyRegisteredActions"
             ],
@@ -821,7 +821,7 @@
             "VerifiedAt": null
           },
           "Status": "Implemented",
-          "Handler": "NvidiaProvider.Offline / ActionEngine",
+          "Handler": "NvidiaProvider.Offline / AiRecommendationApplySelectedAction / ActionEngine",
           "Limitation": null,
           "Capability": "EmbeddedWithRollback",
           "Maturity": "M6_CompleteWorkflow",
@@ -1058,16 +1058,16 @@
         {
           "Id": "ui.ai-intelligence.gpu-ai-assistant.vendor-detection-001",
           "Name": "Vendor detection",
-          "Provider": "HardwarePowerPolicyAction \u002B GpuTelemetryProvider",
+          "Provider": "UserGpuPreferenceAction \u002B GpuTelemetryProvider",
           "Command": "ApplyGpuAiOptimizationCommand / RefreshGpuAdaptersCommand",
           "ReadOnly": false,
-          "ActionId": "power.pcie_aspm.set",
+          "ActionId": "gpu.performance.policy.apply",
           "RequiredPermission": "Current user (explicit preview \u0026 approval)",
           "SupportedWindows": "Windows 10/11 x64; provider availability observed at runtime",
-          "Verification": "Detects GPU adapters and applies reversible PCIe ASPM power policy paired with GPU advisory evidence.",
+          "Verification": "Detects GPU adapters and applies a reversible Windows per-application GPU preference; proprietary driver, fan and voltage controls are not claimed.",
           "Recovery": "ActionEngine DPAPI backup, read-back verification, and conflict-aware rollback.",
           "Evidence": {
-            "VerificationMethod": "Detects GPU adapters and applies reversible PCIe ASPM power policy paired with GPU advisory evidence.",
+            "VerificationMethod": "Detects GPU adapters and applies a reversible Windows per-application GPU preference; proprietary driver, fan and voltage controls are not claimed.",
             "TestIds": [
               "EnhancementsTests.GpuTelemetryClassifiesVendorsAndParsesNvidiaSmiWithoutFabrication",
               "FullStandaloneMaturationTests.NewWorkflowActionsPreviewApplyVerifyRollbackAndExportEvidence"
@@ -1076,7 +1076,7 @@
             "VerifiedAt": null
           },
           "Status": "Implemented",
-          "Handler": "HardwarePowerPolicyAction / GpuTelemetryProvider.DetectAdapters",
+          "Handler": "UserGpuPreferenceAction / GpuTelemetryProvider.DetectAdapters",
           "Limitation": null,
           "Capability": "EmbeddedWithRollback",
           "Maturity": "M6_CompleteWorkflow",
@@ -4259,16 +4259,16 @@
         {
           "Id": "ui.hardware.hardware-vendor-center.other-vendors-006",
           "Name": "Other vendors",
-          "Provider": "DriverInventorySnapshotAction \u002B VendorSoftwareDetection",
-          "Command": "BackupDriverInventoryCommand / ScanVendorSuitesCommand",
+          "Provider": "VendorProfileAction \u002B VendorSoftwareDetection",
+          "Command": "ApplyVendorProfileCommand / ScanVendorSuitesCommand",
           "ReadOnly": false,
-          "ActionId": "hardware.driver_inventory.backup",
+          "ActionId": "gpu.vendor.profile.apply",
           "RequiredPermission": "Current user (explicit preview \u0026 approval)",
           "SupportedWindows": "Windows 10/11 x64; provider availability observed at runtime",
-          "Verification": "Covers Corsair, NZXT, Lian Li, Logitech, Razer, and Gigabyte plus reversible DPAPI driver inventory baseline snapshot.",
+          "Verification": "Covers detected vendors with a reversible local profile intent. Unsupported proprietary vendor controls remain explicitly unavailable.",
           "Recovery": "Encrypted local DPAPI DocumentStore / SQLite state; reversible without mutating Windows.",
           "Evidence": {
-            "VerificationMethod": "Covers Corsair, NZXT, Lian Li, Logitech, Razer, and Gigabyte plus reversible DPAPI driver inventory baseline snapshot.",
+            "VerificationMethod": "Covers detected vendors with a reversible local profile intent. Unsupported proprietary vendor controls remain explicitly unavailable.",
             "TestIds": [
               "MaturationWaveTests.HardwareVendorScanCoversAllEightVendorsWithCoolingProtectionAndHttpsLinks",
               "FullStandaloneMaturationTests.NewWorkflowActionsPreviewApplyVerifyRollbackAndExportEvidence"
@@ -4277,7 +4277,7 @@
             "VerifiedAt": null
           },
           "Status": "Implemented",
-          "Handler": "DriverInventorySnapshotAction / VendorSoftwareDetection.ScanVendorRowsAsync",
+          "Handler": "VendorProfileAction / VendorSoftwareDetection.ScanVendorRowsAsync",
           "Limitation": null,
           "Capability": "EmbeddedWithRollback",
           "Maturity": "M6_CompleteWorkflow",
@@ -4309,29 +4309,28 @@
         {
           "Id": "ui.hardware.driver-health.graphics-001",
           "Name": "Graphics",
-          "Provider": "DriverInventorySnapshotAction \u002B AdvancedDiagnostics",
-          "Command": "BackupDriverHealthInventoryCommand / ScanCommand",
-          "ReadOnly": false,
-          "ActionId": "hardware.driver_inventory.backup",
-          "RequiredPermission": "Current user (explicit preview \u0026 approval)",
+          "Provider": "AdvancedDiagnostics.ScanDriverHealthAsync",
+          "Command": "ScanCommand",
+          "ReadOnly": true,
+          "ActionId": null,
+          "RequiredPermission": "Standard user (read-only)",
           "SupportedWindows": "Windows 10/11 x64; provider availability observed at runtime",
-          "Verification": "Audits WMI PnP display/graphics drivers and captures reversible DPAPI baseline backup snapshot.",
-          "Recovery": "Encrypted local DPAPI DocumentStore / SQLite state; reversible without mutating Windows.",
+          "Verification": "Audits WMI PnP display/graphics drivers, signing and device status without presenting an inventory backup as driver repair.",
+          "Recovery": "Read-only; no Windows mutation performed; unavailable providers reported explicitly.",
           "Evidence": {
-            "VerificationMethod": "Audits WMI PnP display/graphics drivers and captures reversible DPAPI baseline backup snapshot.",
+            "VerificationMethod": "Audits WMI PnP display/graphics drivers, signing and device status without presenting an inventory backup as driver repair.",
             "TestIds": [
-              "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations",
-              "FullStandaloneMaturationTests.NewWorkflowActionsPreviewApplyVerifyRollbackAndExportEvidence"
+              "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations"
             ],
             "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
             "VerifiedAt": null
           },
           "Status": "Implemented",
-          "Handler": "DriverInventorySnapshotAction / AdvancedDiagnostics.ScanDriverHealthAsync",
+          "Handler": "AdvancedDiagnostics.ScanDriverHealthAsync",
           "Limitation": null,
-          "Capability": "EmbeddedWithRollback",
-          "Maturity": "M6_CompleteWorkflow",
-          "HonestStatus": "REVERSIBLE_WORKFLOW"
+          "Capability": "EmbeddedNativeReady",
+          "Maturity": "M2_RealAnalysis",
+          "HonestStatus": "REAL_ANALYSIS"
         },
         {
           "Id": "ui.hardware.driver-health.chipset-002",
@@ -4494,14 +4493,13 @@
       "Evidence": {
         "VerificationMethod": "Verified via concrete provider/behavioral tests and route subfeature contracts.",
         "TestIds": [
-          "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations",
-          "FullStandaloneMaturationTests.NewWorkflowActionsPreviewApplyVerifyRollbackAndExportEvidence"
+          "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations"
         ],
         "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
         "VerifiedAt": null
       },
-      "Maturity": "M6_CompleteWorkflow",
-      "HonestStatus": "REVERSIBLE_WORKFLOW",
+      "Maturity": "M2_RealAnalysis",
+      "HonestStatus": "REAL_ANALYSIS",
       "HasLimitedSubfeatures": false,
       "ActiveWorkflowClass": "ACTIVE_DIAGNOSTIC_WORKFLOW"
     },
@@ -5404,29 +5402,28 @@
         {
           "Id": "ui.windows.boot-optimizer.boot-events-001",
           "Name": "Boot events",
-          "Provider": "StartupFolderDisableAction \u002B BootDiagnostics",
-          "Command": "OptimizeSafeBootStartupCommand / ScanCommand",
-          "ReadOnly": false,
-          "ActionId": "startup.folder.disable",
-          "RequiredPermission": "Current user (explicit preview \u0026 approval)",
+          "Provider": "BootDiagnostics",
+          "Command": "ScanCommand",
+          "ReadOnly": true,
+          "ActionId": null,
+          "RequiredPermission": "Standard user (read-only)",
           "SupportedWindows": "Windows 10/11 x64; provider availability observed at runtime",
-          "Verification": "Reads boot events and quarantines eligible user startup-folder entries with SHA-256 verification and rollback.",
-          "Recovery": "ActionEngine DPAPI backup, read-back verification, and conflict-aware rollback.",
+          "Verification": "Reads boot events and keeps boot configuration read-only; startup-folder changes are not presented as boot optimization.",
+          "Recovery": "Read-only; no Windows mutation performed; unavailable providers reported explicitly.",
           "Evidence": {
-            "VerificationMethod": "Reads boot events and quarantines eligible user startup-folder entries with SHA-256 verification and rollback.",
+            "VerificationMethod": "Reads boot events and keeps boot configuration read-only; startup-folder changes are not presented as boot optimization.",
             "TestIds": [
-              "IntegrationProviderTests.BootDiagnosticsReturnsHistoryImpactAndDependencyEvidenceOrExplicitAvailability",
-              "MasterFeatureAcceptanceTests.StartupFolderDisableActionQuarantinesAndRestoresWithSha256Verification"
+              "IntegrationProviderTests.BootDiagnosticsReturnsHistoryImpactAndDependencyEvidenceOrExplicitAvailability"
             ],
             "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
             "VerifiedAt": null
           },
           "Status": "Implemented",
-          "Handler": "StartupFolderDisableAction / BootDiagnostics.ScanAsync",
+          "Handler": "BootDiagnostics.ScanAsync",
           "Limitation": null,
-          "Capability": "EmbeddedWithRollback",
-          "Maturity": "M6_CompleteWorkflow",
-          "HonestStatus": "REVERSIBLE_WORKFLOW"
+          "Capability": "EmbeddedNativeReady",
+          "Maturity": "M2_RealAnalysis",
+          "HonestStatus": "REAL_ANALYSIS"
         },
         {
           "Id": "ui.windows.boot-optimizer.startup-impact-002",
@@ -5511,14 +5508,13 @@
       "Evidence": {
         "VerificationMethod": "Verified via concrete provider/behavioral tests and route subfeature contracts.",
         "TestIds": [
-          "IntegrationProviderTests.BootDiagnosticsReturnsHistoryImpactAndDependencyEvidenceOrExplicitAvailability",
-          "MasterFeatureAcceptanceTests.StartupFolderDisableActionQuarantinesAndRestoresWithSha256Verification"
+          "IntegrationProviderTests.BootDiagnosticsReturnsHistoryImpactAndDependencyEvidenceOrExplicitAvailability"
         ],
         "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
         "VerifiedAt": null
       },
-      "Maturity": "M6_CompleteWorkflow",
-      "HonestStatus": "REVERSIBLE_WORKFLOW",
+      "Maturity": "M2_RealAnalysis",
+      "HonestStatus": "REAL_ANALYSIS",
       "HasLimitedSubfeatures": false,
       "ActiveWorkflowClass": "ACTIVE_DIAGNOSTIC_WORKFLOW"
     },
@@ -6486,16 +6482,16 @@
         {
           "Id": "ui.windows.repair-troubleshooting.update-diagnostics-004",
           "Name": "Update diagnostics",
-          "Provider": "AllowlistedCommandBroker \u002B DnsCacheFlushAction \u002B StorageAndCreatorDiagnostics",
-          "Command": "RunBrokerFlushDnsCommand / RunBrokerAdapterRenewCommand / FlushDnsCacheCommand / AnalyzeErrorCodeCommand",
-          "ReadOnly": false,
-          "ActionId": "network.dns.flush_cache",
-          "RequiredPermission": "Current user (explicit preview \u0026 approval)",
+          "Provider": "AllowlistedCommandBroker \u002B StorageAndCreatorDiagnostics",
+          "Command": "RunBrokerFlushDnsCommand / RunBrokerAdapterRenewCommand / AnalyzeErrorCodeCommand",
+          "ReadOnly": true,
+          "ActionId": null,
+          "RequiredPermission": "Standard user (read-only)",
           "SupportedWindows": "Windows 10/11 x64; provider availability observed at runtime",
-          "Verification": "Executes safe Win32 dnsapi.dll DNS cache flush, brokered ipconfig flush/renew, and offline error-code correlation.",
-          "Recovery": "Encrypted local DPAPI DocumentStore / SQLite state; reversible without mutating Windows.",
+          "Verification": "Runs bounded repair probes and offline error-code correlation; DNS flush remains a separate network remediation action.",
+          "Recovery": "Read-only; no Windows mutation performed; unavailable providers reported explicitly.",
           "Evidence": {
-            "VerificationMethod": "Executes safe Win32 dnsapi.dll DNS cache flush, brokered ipconfig flush/renew, and offline error-code correlation.",
+            "VerificationMethod": "Runs bounded repair probes and offline error-code correlation; DNS flush remains a separate network remediation action.",
             "TestIds": [
               "LimitedRoutesMaturationTests.RepairExitCodeInterpreterAndCbsTailCorrelationWorkOnFixtures",
               "WorkflowMaturationTests.DuplicateQuarantineBlocksSystemAndExecutableFilesAndSafeRemediationsRunCleanly"
@@ -6504,11 +6500,11 @@
             "VerifiedAt": null
           },
           "Status": "Implemented",
-          "Handler": "DnsCacheFlushAction / AllowlistedCommandBroker.ExecuteAsync / StorageAndCreatorDiagnostics.AnalyzeErrorCode",
+          "Handler": "AllowlistedCommandBroker.ExecuteAsync / StorageAndCreatorDiagnostics.AnalyzeErrorCode",
           "Limitation": null,
-          "Capability": "EmbeddedWithRollback",
-          "Maturity": "M6_CompleteWorkflow",
-          "HonestStatus": "REVERSIBLE_WORKFLOW"
+          "Capability": "EmbeddedNativeReady",
+          "Maturity": "M2_RealAnalysis",
+          "HonestStatus": "REAL_ANALYSIS"
         },
         {
           "Id": "ui.windows.repair-troubleshooting.event-logs-005",
@@ -6550,8 +6546,8 @@
         "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
         "VerifiedAt": null
       },
-      "Maturity": "M6_CompleteWorkflow",
-      "HonestStatus": "REVERSIBLE_WORKFLOW",
+      "Maturity": "M2_RealAnalysis",
+      "HonestStatus": "REAL_ANALYSIS",
       "HasLimitedSubfeatures": false,
       "ActiveWorkflowClass": "ACTIVE_DIAGNOSTIC_WORKFLOW"
     },
@@ -7184,29 +7180,29 @@
         {
           "Id": "ui.network.network-center.adapters-001",
           "Name": "Adapters",
-          "Provider": "Diagnostics (NetworkInterface) \u002B DnsCacheFlushAction",
-          "Command": "ScanCommand / FlushDnsCacheCommand",
-          "ReadOnly": false,
-          "ActionId": "network.dns.flush_cache",
-          "RequiredPermission": "Current user (explicit preview \u0026 approval)",
+          "Provider": "RouteDiagnostics.ScanNetworkCenterAsync \u002B NativeNetworkSuite",
+          "Command": "ScanCommand",
+          "ReadOnly": true,
+          "ActionId": null,
+          "RequiredPermission": "Standard user (read-only)",
           "SupportedWindows": "Windows 10/11 x64; provider availability observed at runtime",
-          "Verification": "Enumerates network interfaces and provides safe Win32 dnsapi.dll DNS resolver cache flush.",
-          "Recovery": "Encrypted local DPAPI DocumentStore / SQLite state; reversible without mutating Windows.",
+          "Verification": "Enumerates adapters and captures network diagnostics without treating DNS cache flush as the Network Center primary action.",
+          "Recovery": "Read-only; no Windows mutation performed; unavailable providers reported explicitly.",
           "Evidence": {
-            "VerificationMethod": "Enumerates network interfaces and provides safe Win32 dnsapi.dll DNS resolver cache flush.",
+            "VerificationMethod": "Enumerates adapters and captures network diagnostics without treating DNS cache flush as the Network Center primary action.",
             "TestIds": [
               "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations",
-              "WorkflowMaturationTests.DuplicateQuarantineBlocksSystemAndExecutableFilesAndSafeRemediationsRunCleanly"
+              "NativeEmbeddedCapabilitiesTests.NativeNetworkSuiteRunsTracerouteTcpProbeAndWifiStatus"
             ],
             "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
             "VerifiedAt": null
           },
           "Status": "Implemented",
-          "Handler": "Diagnostics.ScanAsync / DnsCacheFlushAction / ActionEngineFeatureWorkflow",
+          "Handler": "RouteDiagnostics.ScanNetworkCenterAsync / NativeNetworkSuite",
           "Limitation": null,
-          "Capability": "EmbeddedWithRollback",
-          "Maturity": "M6_CompleteWorkflow",
-          "HonestStatus": "REVERSIBLE_WORKFLOW"
+          "Capability": "EmbeddedNativeReady",
+          "Maturity": "M2_RealAnalysis",
+          "HonestStatus": "REAL_ANALYSIS"
         },
         {
           "Id": "ui.network.network-center.ip-configuration-002",
@@ -7318,15 +7314,14 @@
         "VerificationMethod": "Verified via concrete provider/behavioral tests and route subfeature contracts.",
         "TestIds": [
           "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations",
-          "WorkflowMaturationTests.DuplicateQuarantineBlocksSystemAndExecutableFilesAndSafeRemediationsRunCleanly",
           "NativeEmbeddedCapabilitiesTests.NativeNetworkSuiteRunsTracerouteTcpProbeAndWifiStatus",
           "TelemetryBenchmarkTests.WindowsTelemetryReportsMeasuredMemoryAndBoundedCpu"
         ],
         "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
         "VerifiedAt": null
       },
-      "Maturity": "M6_CompleteWorkflow",
-      "HonestStatus": "REVERSIBLE_WORKFLOW",
+      "Maturity": "M2_RealAnalysis",
+      "HonestStatus": "REAL_ANALYSIS",
       "HasLimitedSubfeatures": false,
       "ActiveWorkflowClass": "ACTIVE_DIAGNOSTIC_WORKFLOW"
     },
@@ -9129,16 +9124,16 @@
         {
           "Id": "ui.backup-recovery.restore-rollback.last-action-001",
           "Name": "Last action",
-          "Provider": "ActionEngine.RollbackAsync",
+          "Provider": "BackupSnapshotRestoreAction \u002B ActionEngine.RollbackAsync",
           "Command": "VerifyCommand / RollbackCommand",
           "ReadOnly": false,
-          "ActionId": "windows.visual.transparency.disable",
+          "ActionId": "restore.transaction.rollback",
           "RequiredPermission": "Current user (explicit preview \u0026 approval)",
           "SupportedWindows": "Windows 10/11 x64; provider availability observed at runtime",
-          "Verification": "Verifies live state and rolls back individual journaled action.",
+          "Verification": "Verifies and restores a selected saved configuration transaction with drift detection; the route-level selection action is separate.",
           "Recovery": "ActionEngine DPAPI backup, read-back verification, and conflict-aware rollback.",
           "Evidence": {
-            "VerificationMethod": "Verifies live state and rolls back individual journaled action.",
+            "VerificationMethod": "Verifies and restores a selected saved configuration transaction with drift detection; the route-level selection action is separate.",
             "TestIds": [
               "EngineTests.ApplyPersistsBeforeAndVerifiesRollback"
             ],
@@ -9146,7 +9141,7 @@
             "VerifiedAt": null
           },
           "Status": "Implemented",
-          "Handler": "ActionEngine.VerifyAsync / RollbackAsync",
+          "Handler": "BackupSnapshotRestoreAction / ActionEngine.VerifyAsync / RollbackAsync",
           "Limitation": null,
           "Capability": "EmbeddedWithRollback",
           "Maturity": "M6_CompleteWorkflow",
@@ -9596,29 +9591,28 @@
         {
           "Id": "ui.reports-tests.before-after-report.cpu-idle-001",
           "Name": "CPU idle",
-          "Provider": "ScoreOptimizeProfileAction \u002B ReportExport.Compare",
+          "Provider": "ReportExport.Compare",
           "Command": "CompareAndApplyBetterProfileCommand / CompareReportsCommand",
-          "ReadOnly": false,
-          "ActionId": "score.optimize_profile",
-          "RequiredPermission": "Current user (explicit preview \u0026 approval)",
+          "ReadOnly": true,
+          "ActionId": null,
+          "RequiredPermission": "Standard user (read-only)",
           "SupportedWindows": "Windows 10/11 x64; provider availability observed at runtime",
-          "Verification": "Compares saved reports and applies reversible safe profile with before/after score verification.",
-          "Recovery": "ActionEngine DPAPI backup, read-back verification, and conflict-aware rollback.",
+          "Verification": "Compares saved reports and does not treat report comparison as an optimization mutation.",
+          "Recovery": "Read-only; no Windows mutation performed; unavailable providers reported explicitly.",
           "Evidence": {
-            "VerificationMethod": "Compares saved reports and applies reversible safe profile with before/after score verification.",
+            "VerificationMethod": "Compares saved reports and does not treat report comparison as an optimization mutation.",
             "TestIds": [
-              "EnhancementsTests.ReportComparisonIdentifiesChangedAndUnchangedObservations",
-              "ActiveWorkflow28RoutesTests.NewActiveActionsPreviewApplyVerifyAndRollback"
+              "EnhancementsTests.ReportComparisonIdentifiesChangedAndUnchangedObservations"
             ],
             "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
             "VerifiedAt": null
           },
           "Status": "Implemented",
-          "Handler": "ScoreOptimizeProfileAction / ReportExport.Compare",
+          "Handler": "ReportExport.Compare",
           "Limitation": null,
-          "Capability": "EmbeddedWithRollback",
-          "Maturity": "M6_CompleteWorkflow",
-          "HonestStatus": "REVERSIBLE_WORKFLOW"
+          "Capability": "EmbeddedNativeReady",
+          "Maturity": "M2_RealAnalysis",
+          "HonestStatus": "REAL_ANALYSIS"
         },
         {
           "Id": "ui.reports-tests.before-after-report.ram-idle-002",
@@ -9755,14 +9749,13 @@
       "Evidence": {
         "VerificationMethod": "Verified via concrete provider/behavioral tests and route subfeature contracts.",
         "TestIds": [
-          "EnhancementsTests.ReportComparisonIdentifiesChangedAndUnchangedObservations",
-          "ActiveWorkflow28RoutesTests.NewActiveActionsPreviewApplyVerifyAndRollback"
+          "EnhancementsTests.ReportComparisonIdentifiesChangedAndUnchangedObservations"
         ],
         "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
         "VerifiedAt": null
       },
-      "Maturity": "M6_CompleteWorkflow",
-      "HonestStatus": "REVERSIBLE_WORKFLOW",
+      "Maturity": "M2_RealAnalysis",
+      "HonestStatus": "REAL_ANALYSIS",
       "HasLimitedSubfeatures": false,
       "ActiveWorkflowClass": "ACTIVE_DIAGNOSTIC_WORKFLOW"
     },
@@ -10471,7 +10464,7 @@
           "HonestStatus": "REVERSIBLE_WORKFLOW"
         }
       ],
-      "Limitation": "Reports actual runtime, 73-route bindings, 95-action registry, database, configuration, recovery, telemetry, and packaged worker health checks.",
+      "Limitation": "Reports actual runtime, 73-route bindings, 108-action registry, database, configuration, recovery, telemetry, and packaged worker health checks.",
       "Evidence": {
         "VerificationMethod": "Verified via concrete provider/behavioral tests and route subfeature contracts.",
         "TestIds": [

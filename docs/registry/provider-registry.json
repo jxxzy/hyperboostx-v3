@@ -1,18 +1,16 @@
 {
   "schemaVersion": 1,
   "generatedBy": "HyperBoostX.App.FeatureContractRegistry",
-  "providerCount": 289,
+  "providerCount": 288,
   "providers": [
     {
       "providerId": "actionengine-rollbackasync",
       "provider": "ActionEngine.RollbackAsync",
       "routes": [
-        "Restore \u0026 Rollback",
         "Startup Manager"
       ],
       "actionIds": [
-        "startup.current_user.disable",
-        "windows.visual.transparency.disable"
+        "startup.current_user.disable"
       ],
       "supportsMutation": true,
       "capability": "EmbeddedWithRollback"
@@ -102,16 +100,14 @@
       "capability": "EmbeddedWithRollback"
     },
     {
-      "providerId": "allowlistedcommandbroker-dnscacheflushaction-storageandcreatordiagnostics",
-      "provider": "AllowlistedCommandBroker \u002B DnsCacheFlushAction \u002B StorageAndCreatorDiagnostics",
+      "providerId": "allowlistedcommandbroker-storageandcreatordiagnostics",
+      "provider": "AllowlistedCommandBroker \u002B StorageAndCreatorDiagnostics",
       "routes": [
         "Repair \u0026 Troubleshooting"
       ],
-      "actionIds": [
-        "network.dns.flush_cache"
-      ],
-      "supportsMutation": true,
-      "capability": "EmbeddedWithRollback"
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
     },
     {
       "providerId": "allowlistedcommandbroker-windowsoperations",
@@ -299,6 +295,18 @@
       "capability": "EmbeddedNativeReady"
     },
     {
+      "providerId": "backupsnapshotrestoreaction-actionengine-rollbackasync",
+      "provider": "BackupSnapshotRestoreAction \u002B ActionEngine.RollbackAsync",
+      "routes": [
+        "Restore \u0026 Rollback"
+      ],
+      "actionIds": [
+        "restore.transaction.rollback"
+      ],
+      "supportsMutation": true,
+      "capability": "EmbeddedWithRollback"
+    },
+    {
       "providerId": "benchmarks-user-reported-fps-csv",
       "provider": "Benchmarks (user-reported FPS \u002B CSV)",
       "routes": [
@@ -306,6 +314,16 @@
       ],
       "actionIds": [],
       "supportsMutation": true,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "bootdiagnostics",
+      "provider": "BootDiagnostics",
+      "routes": [
+        "Boot Optimizer"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
       "capability": "EmbeddedNativeReady"
     },
     {
@@ -504,18 +522,6 @@
       "actionIds": [],
       "supportsMutation": false,
       "capability": "EmbeddedNativeReady"
-    },
-    {
-      "providerId": "diagnostics-networkinterface-dnscacheflushaction",
-      "provider": "Diagnostics (NetworkInterface) \u002B DnsCacheFlushAction",
-      "routes": [
-        "Network Center"
-      ],
-      "actionIds": [
-        "network.dns.flush_cache"
-      ],
-      "supportsMutation": true,
-      "capability": "EmbeddedWithRollback"
     },
     {
       "providerId": "diagnostics-networkinterface-speed",
@@ -881,30 +887,6 @@
       "capability": "EmbeddedWithRollback"
     },
     {
-      "providerId": "driverinventorysnapshotaction-advanceddiagnostics",
-      "provider": "DriverInventorySnapshotAction \u002B AdvancedDiagnostics",
-      "routes": [
-        "Driver Health"
-      ],
-      "actionIds": [
-        "hardware.driver_inventory.backup"
-      ],
-      "supportsMutation": true,
-      "capability": "EmbeddedWithRollback"
-    },
-    {
-      "providerId": "driverinventorysnapshotaction-vendorsoftwaredetection",
-      "provider": "DriverInventorySnapshotAction \u002B VendorSoftwareDetection",
-      "routes": [
-        "Hardware Vendor Center"
-      ],
-      "actionIds": [
-        "hardware.driver_inventory.backup"
-      ],
-      "supportsMutation": true,
-      "capability": "EmbeddedWithRollback"
-    },
-    {
       "providerId": "externaltoolregistry-externaltooldetection",
       "provider": "ExternalToolRegistry \u002B ExternalToolDetection",
       "routes": [
@@ -1247,18 +1229,6 @@
       "provider": "HardwarePowerPolicyAction (PowrProf)",
       "routes": [
         "Hardware Tuner"
-      ],
-      "actionIds": [
-        "power.pcie_aspm.set"
-      ],
-      "supportsMutation": true,
-      "capability": "EmbeddedWithRollback"
-    },
-    {
-      "providerId": "hardwarepowerpolicyaction-gputelemetryprovider",
-      "provider": "HardwarePowerPolicyAction \u002B GpuTelemetryProvider",
-      "routes": [
-        "GPU AI Assistant"
       ],
       "actionIds": [
         "power.pcie_aspm.set"
@@ -1695,18 +1665,6 @@
       "capability": "EmbeddedNativeReady"
     },
     {
-      "providerId": "nvidiaprovider-offline-actionengine",
-      "provider": "NvidiaProvider.Offline \u002B ActionEngine",
-      "routes": [
-        "AI Assistant"
-      ],
-      "actionIds": [
-        "windows.gamemode.enable"
-      ],
-      "supportsMutation": true,
-      "capability": "EmbeddedWithRollback"
-    },
-    {
       "providerId": "nvidiaprovider-offline-actionengine-catalog",
       "provider": "NvidiaProvider.Offline \u002B ActionEngine catalog",
       "routes": [
@@ -1715,6 +1673,18 @@
       "actionIds": [],
       "supportsMutation": false,
       "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "nvidiaprovider-offline-airecommendationapplyselectedaction",
+      "provider": "NvidiaProvider.Offline \u002B AiRecommendationApplySelectedAction",
+      "routes": [
+        "AI Assistant"
+      ],
+      "actionIds": [
+        "ai.recommendation.apply_selected"
+      ],
+      "supportsMutation": true,
+      "capability": "EmbeddedWithRollback"
     },
     {
       "providerId": "nvidiaprovider-offline-hardware-gpu-reports",
@@ -2195,6 +2165,16 @@
       "capability": "EmbeddedWithRollback"
     },
     {
+      "providerId": "routediagnostics-scannetworkcenterasync-nativenetworksuite",
+      "provider": "RouteDiagnostics.ScanNetworkCenterAsync \u002B NativeNetworkSuite",
+      "routes": [
+        "Network Center"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
       "providerId": "safetyguard-gamelibrary",
       "provider": "SafetyGuard \u002B GameLibrary",
       "routes": [
@@ -2232,18 +2212,6 @@
       ],
       "actionIds": [
         "windows.task.backup_xml"
-      ],
-      "supportsMutation": true,
-      "capability": "EmbeddedWithRollback"
-    },
-    {
-      "providerId": "scoreoptimizeprofileaction-reportexport-compare",
-      "provider": "ScoreOptimizeProfileAction \u002B ReportExport.Compare",
-      "routes": [
-        "Before / After Report"
-      ],
-      "actionIds": [
-        "score.optimize_profile"
       ],
       "supportsMutation": true,
       "capability": "EmbeddedWithRollback"
@@ -2425,18 +2393,6 @@
       "provider": "StartupFolderDisableAction",
       "routes": [
         "Startup Manager"
-      ],
-      "actionIds": [
-        "startup.folder.disable"
-      ],
-      "supportsMutation": true,
-      "capability": "EmbeddedWithRollback"
-    },
-    {
-      "providerId": "startupfolderdisableaction-bootdiagnostics",
-      "provider": "StartupFolderDisableAction \u002B BootDiagnostics",
-      "routes": [
-        "Boot Optimizer"
       ],
       "actionIds": [
         "startup.folder.disable"
@@ -2900,6 +2856,18 @@
       "capability": "EmbeddedWithRollback"
     },
     {
+      "providerId": "usergpupreferenceaction-gputelemetryprovider",
+      "provider": "UserGpuPreferenceAction \u002B GpuTelemetryProvider",
+      "routes": [
+        "GPU AI Assistant"
+      ],
+      "actionIds": [
+        "gpu.performance.policy.apply"
+      ],
+      "supportsMutation": true,
+      "capability": "EmbeddedWithRollback"
+    },
+    {
       "providerId": "usergpupreferenceaction-installedapplicationdetection",
       "provider": "UserGpuPreferenceAction \u002B InstalledApplicationDetection",
       "routes": [
@@ -2919,6 +2887,18 @@
       ],
       "actionIds": [
         "graphics.gpu_preference.set"
+      ],
+      "supportsMutation": true,
+      "capability": "EmbeddedWithRollback"
+    },
+    {
+      "providerId": "vendorprofileaction-vendorsoftwaredetection",
+      "provider": "VendorProfileAction \u002B VendorSoftwareDetection",
+      "routes": [
+        "Hardware Vendor Center"
+      ],
+      "actionIds": [
+        "gpu.vendor.profile.apply"
       ],
       "supportsMutation": true,
       "capability": "EmbeddedWithRollback"

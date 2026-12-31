@@ -216,7 +216,8 @@ public sealed record RouteActionMetadata(
     string IntegrationTest = "",
     string SecurityPolicy = "SafetyGuard + DPAPI",
     string WorkflowKind = "ActiveDiagnosticWorkflow",
-    ActiveWorkflowClass ActiveWorkflowClass = ActiveWorkflowClass.ACTIVE_DIAGNOSTIC_WORKFLOW);
+    ActiveWorkflowClass ActiveWorkflowClass = ActiveWorkflowClass.ACTIVE_DIAGNOSTIC_WORKFLOW,
+    string ActionDomain = "");
 
 public sealed record ReadOnlyRouteRemediationEntry(
     string Route,
