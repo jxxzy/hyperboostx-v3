@@ -219,4 +219,101 @@ public static class VendorSoftwareDetection
 
         return new DiagnosticReport("Hardware Vendor Center", DateTimeOffset.UtcNow, facts, findings);
     }, token);
+
+    public sealed record VendorSuiteRow(
+        string Vendor,
+        string Status,
+        int ProcessCount,
+        int ServiceCount,
+        int InstalledApps,
+        double MemoryMiB,
+        bool CoolingProtected,
+        string ConflictNote,
+        string OfficialPortalUrl);
+
+    public static Task<IReadOnlyList<VendorSuiteRow>> ScanVendorRowsAsync(CancellationToken token) => Task.Run(() =>
+    {
+        var procs = new List<(string Name, double MemMiB)>();
+        foreach (var p in Process.GetProcesses())
+            using (p)
+            {
+                try { procs.Add((p.ProcessName, p.WorkingSet64 / 1_048_576d)); }
+                catch { }
+            }
+
+        var svcs = new List<string>();
+        try
+        {
+            using var s = new ManagementObjectSearcher(@"root\cimv2", "SELECT Name,DisplayName,State FROM Win32_Service");
+            using var rows = s.Get();
+            foreach (ManagementObject row in rows)
+                using (row)
+                {
+                    token.ThrowIfCancellationRequested();
+                    svcs.Add($"{row["Name"]} {row["DisplayName"]} ({row["State"]})");
+                }
+        }
+        catch { }
+
+        var apps = new List<string>();
+        foreach (var hive in new[] { RegistryHive.LocalMachine, RegistryHive.CurrentUser })
+        foreach (var view in new[] { RegistryView.Registry64, RegistryView.Registry32 })
+        {
+            token.ThrowIfCancellationRequested();
+            try
+            {
+                using var baseKey = RegistryKey.OpenBaseKey(hive, view);
+                using var uninstall = baseKey.OpenSubKey(@"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall");
+                if (uninstall is null) continue;
+                foreach (var subName in uninstall.GetSubKeyNames().Take(400))
+                {
+                    using var sub = uninstall.OpenSubKey(subName);
+                    var display = sub?.GetValue("DisplayName")?.ToString();
+                    if (!string.IsNullOrWhiteSpace(display)) apps.Add(display);
+                }
+            }
+            catch { }
+        }
+
+        var catalog = new (string Vendor, string[] Patterns, bool Cooling, string Url)[]
+        {
+            ("NVIDIA", ["nvidia", "geforce", "nvcontainer"], false, "https://www.nvidia.com/Download/index.aspx"),
+            ("AMD", ["radeon", "amd ", "adrenalin", "amdrsserv"], false, "https://www.amd.com/en/support"),
+            ("Intel", ["intel", "igfx", "arc control"], false, "https://www.intel.com/content/www/us/en/download-center/home.html"),
+            ("MSI", ["msi center", "msicenter", "mystic light", "ledkeeper", "frozr"], true, "https://www.msi.com/support"),
+            ("ASUS", ["asus", "armoury crate", "armourycrate", "lightingservice", "fan xpert"], true, "https://www.asus.com/support/"),
+            ("Corsair", ["corsair", "icue", "linksystem"], true, "https://www.corsair.com/us/en/s/downloads"),
+            ("NZXT", ["nzxt", "cam_helper", "nzxt cam"], true, "https://nzxt.com/software/cam"),
+            ("Lian Li", ["lian li", "lianli", "l-connect", "lconnect"], true, "https://lian-li.com/l-connect3/"),
+            ("Logitech", ["logitech", "lghub", "g hub"], false, "https://support.logi.com/"),
+            ("Razer", ["razer", "synapse", "chroma"], false, "https://www.razer.com/synapse-3"),
+            ("Gigabyte", ["gigabyte", "gcc", "rgb fusion", "aorus"], true, "https://www.gigabyte.com/Support")
+        };
+
+        var result = new List<VendorSuiteRow>(catalog.Length);
+        var activeCount = 0;
+        foreach (var entry in catalog)
+        {
+            token.ThrowIfCancellationRequested();
+            bool Match(string s) => entry.Patterns.Any(pat => s.Contains(pat, StringComparison.OrdinalIgnoreCase));
+            var mp = procs.Where(x => Match(x.Name)).ToArray();
+            var ms = svcs.Where(Match).ToArray();
+            var ma = apps.Where(Match).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+            var mem = Math.Round(mp.Sum(x => x.MemMiB), 1);
+            var running = mp.Length > 0 || ms.Any(x => x.Contains("(Running)", StringComparison.OrdinalIgnoreCase));
+            if (running) activeCount++;
+            var status = running ? "Active" : (ma.Length > 0 || ms.Length > 0 ? "Installed (Idle)" : "Not Detected");
+            result.Add(new(entry.Vendor, status, mp.Length, ms.Length, ma.Length, mem, entry.Cooling, "", entry.Url));
+        }
+
+        if (activeCount > 1)
+        {
+            for (var i = 0; i < result.Count; i++)
+            {
+                if (result[i].Status == "Active")
+                    result[i] = result[i] with { ConflictNote = "Multiple active vendor suites detected; review overlapping RGB/sensor utilities." };
+            }
+        }
+        return (IReadOnlyList<VendorSuiteRow>)result.AsReadOnly();
+    }, token);
 }

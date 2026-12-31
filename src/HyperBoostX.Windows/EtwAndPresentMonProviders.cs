@@ -413,3 +413,89 @@ public sealed class FrameTimingProvider : IFrameTimingProvider
     [DllImport("dwmapi.dll")]
     private static extern int DwmGetCompositionTimingInfo(IntPtr hwnd, ref DwmTimingInfo pTimingInfo);
 }
+
+public sealed record FrameLabSessionRecord(
+    string SessionId,
+    DateTimeOffset CapturedAtUtc,
+    string Source,
+    string TargetProcess,
+    int TargetPid,
+    int SampleCount,
+    double DurationSeconds,
+    double AverageFps,
+    double AverageFrameTimeMs,
+    double OnePercentLowFps,
+    double ZeroPointOnePercentLowFps,
+    double P95FrameTimeMs,
+    double P99FrameTimeMs,
+    int StutterCount,
+    int HitchCount,
+    string? CsvPath)
+{
+    public string DisplaySummary => string.Create(CultureInfo.InvariantCulture,
+        $"{TargetProcess} · {AverageFps:F1} FPS avg · 1% {OnePercentLowFps:F1} · P99 {P99FrameTimeMs:F2} ms ({CapturedAtUtc.ToLocalTime():HH:mm:ss})");
+}
+
+/// <summary>
+/// DPAPI-persisted FrameLab session history with LocalStateUndo and Before/After delta comparison.
+/// </summary>
+public static class FrameLabSessionStore
+{
+    private const string StoreKey = "framelab-sessions";
+
+    public static IReadOnlyList<FrameLabSessionRecord> ListSessions(DocumentStore store) =>
+        store.Read(StoreKey, new List<FrameLabSessionRecord>())
+            .OrderByDescending(r => r.CapturedAtUtc)
+            .ToArray();
+
+    public static FrameLabSessionRecord AddSession(DocumentStore store, FrameTimingCaptureResult capture)
+    {
+        var rec = new FrameLabSessionRecord(
+            $"fl-{Guid.NewGuid():N}"[..16],
+            DateTimeOffset.UtcNow,
+            capture.Source,
+            capture.TargetProcess,
+            capture.TargetPid,
+            capture.SampleCount,
+            capture.DurationSeconds,
+            capture.AverageFps,
+            capture.AverageFrameTimeMs,
+            capture.OnePercentLowFps,
+            capture.ZeroPointOnePercentLowFps,
+            capture.P95FrameTimeMs,
+            capture.P99FrameTimeMs,
+            capture.StutterCount,
+            capture.HitchCount,
+            capture.CsvEvidencePath);
+        store.Update(StoreKey, new List<FrameLabSessionRecord>(), items =>
+            items.Append(rec).TakeLast(100).ToList());
+        return rec;
+    }
+
+    public static FrameLabSessionRecord? RemoveLastSession(DocumentStore store)
+    {
+        FrameLabSessionRecord? removed = null;
+        store.Update(StoreKey, new List<FrameLabSessionRecord>(), items =>
+        {
+            if (items.Count == 0) return items;
+            removed = items[^1];
+            items.RemoveAt(items.Count - 1);
+            return items;
+        });
+        return removed;
+    }
+
+    public static Fact Compare(FrameLabSessionRecord baseline, FrameLabSessionRecord current)
+    {
+        var dFps = current.AverageFps - baseline.AverageFps;
+        var d1 = current.OnePercentLowFps - baseline.OnePercentLowFps;
+        var dP99 = current.P99FrameTimeMs - baseline.P99FrameTimeMs;
+        return new Fact(
+            "FrameLab session comparison",
+            string.Create(CultureInfo.InvariantCulture,
+                $"Avg FPS {baseline.AverageFps:F1} -> {current.AverageFps:F1} ({dFps:+0.0;-0.0;0.0}) · 1% Low {baseline.OnePercentLowFps:F1} -> {current.OnePercentLowFps:F1} ({d1:+0.0;-0.0;0.0}) · P99 {baseline.P99FrameTimeMs:F2} -> {current.P99FrameTimeMs:F2} ms ({dP99:+0.00;-0.00;0.00} ms)"),
+            "FrameLabSessionStore",
+            "Measured",
+            "Available");
+    }
+}

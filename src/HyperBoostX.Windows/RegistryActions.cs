@@ -44,6 +44,8 @@ public sealed class RegistryAction(string id,string name,string center,string pa
         yield return new("windows.privacy.settings_suggestions.enable","Enable Windows Settings suggested content","Security",@"Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager","SubscribedContent-338393Enabled",1,"Re-enable per-user suggested content cards inside Windows Settings.");
         yield return new("windows.storage.storage_sense_temp.enable","Enable Storage Sense temporary file cleanup","Storage",@"Software\Microsoft\Windows\CurrentVersion\StorageSense\Parameters\StoragePolicy","04",1,"Allow Windows Storage Sense to clean unused app temporary files per Windows policy.");
         yield return new("windows.storage.storage_sense_temp.disable","Disable Storage Sense temporary file cleanup","Storage",@"Software\Microsoft\Windows\CurrentVersion\StorageSense\Parameters\StoragePolicy","04",0,"Disable automatic temporary file cleanup in Windows Storage Sense.");
+        yield return new("windows.explorer.file_extensions.show","Show known file extensions in Explorer","Optimize",@"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced","HideFileExt",0,"Show file name extensions for known file types in File Explorer (safer visibility against disguised executables). Fully reversible.");
+        yield return new("windows.explorer.file_extensions.hide","Hide known file extensions in Explorer","Optimize",@"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced","HideFileExt",1,"Hide file name extensions for known file types in File Explorer.");
     }
     public void Validate(string target)
     {

@@ -129,6 +129,54 @@ public sealed record IntegrationContract(
     ToolIntegrationTier IntegrationTier = ToolIntegrationTier.VERIFIED_IMPORTER,
     string DisplayRoleLabel = "External evidence importer");
 
+public enum HostCapabilityStatus
+{
+    Ready,
+    RequiresElevation,
+    RequiresReboot,
+    RequiresHardware,
+    MissingOptionalProvider,
+    UnsupportedByWindowsVersion,
+    FailedWithRecovery
+}
+
+public enum RouteWorkflowState
+{
+    Ready,
+    Preview,
+    Apply,
+    Verifying,
+    Applied,
+    Rollback,
+    RequiresElevation,
+    RequiresReboot,
+    HardwareUnavailable,
+    Failed
+}
+
+public enum ProviderKind
+{
+    NativeApi,
+    ComApi,
+    ElevatedWorker,
+    AllowlistedPowerShell,
+    AllowlistedCmd,
+    ExternalToolAdapter
+}
+
+public sealed record CapabilityRouteDecision(
+    string RouteId,
+    string RouteName,
+    string ProviderId,
+    ProviderKind ProviderKind,
+    HostCapabilityStatus Status,
+    string PrerequisiteSummary,
+    string PrerequisiteResolution,
+    string? ResolutionCommandName,
+    bool RequiresElevation,
+    bool RequiresHardware,
+    bool RequiresReboot);
+
 public sealed record RouteActionMetadata(
     string Route,
     string RouteName,
@@ -145,7 +193,21 @@ public sealed record RouteActionMetadata(
     string? PrimaryActionId = null,
     string RollbackClassification = "None",
     string RemediationCategory = "DIAGNOSTIC_SUBMODULE",
-    bool IsPrimaryNavigation = false);
+    bool IsPrimaryNavigation = false,
+    string RouteId = "",
+    string DisplayName = "",
+    string Description = "",
+    string ProviderId = "",
+    string CapabilityRequirements = "",
+    bool RequiresElevation = false,
+    bool RequiresHardware = false,
+    bool RequiresReboot = false,
+    bool SupportsApply = true,
+    string EvidenceType = "JSON",
+    string UiPanel = "",
+    string IntegrationTest = "",
+    string SecurityPolicy = "SafetyGuard + DPAPI",
+    string WorkflowKind = "ActiveDiagnosticWorkflow");
 
 public sealed record ReadOnlyRouteRemediationEntry(
     string Route,

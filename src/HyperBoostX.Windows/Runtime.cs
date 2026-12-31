@@ -71,7 +71,17 @@ public sealed class Runtime
             new SettingsPreferencesAction(Journal),
             new NotificationMarkReadAction(Notifications),
             new NotificationRuleApplyAction(Notifications),
-            new TrustIntegrityAuditRepairAction(Journal,Scripts)
+            new TrustIntegrityAuditRepairAction(Journal,Scripts),
+            new HardwarePowerPolicyAction(HardwarePowerPolicyAction.SettingKind.PcieAspm),
+            new HardwarePowerPolicyAction(HardwarePowerPolicyAction.SettingKind.UsbSelectiveSuspend),
+            new DriverInventorySnapshotAction(Journal),
+            new ServiceStateSnapshotAction(Journal),
+            new ScheduledTaskXmlBackupAction(Journal),
+            new AppMetadataBackupAction(Journal,Debloat),
+            new WindowsUpdateBaselineAction(Journal),
+            new WindowsUpdateActiveHoursAction(),
+            new OptionalFeatureAction(true,Journal.Root),
+            new OptionalFeatureAction(false,Journal.Root)
         ]).ToArray();
         _owner=owner;
         Engine=new ActionEngine(_allActions,Journal,new SafetyGuard(EnvironmentBlock),owner);

@@ -55,7 +55,14 @@ try
             hbx updates                        Native WUA + QFE + WSUS + pending-restart diagnostics
             hbx repair                         Native CBS.log correlation + 48h System Event Log diagnostics
             hbx vendors                        Native 8-vendor hardware suite inventory (cooling protected)
-            hbx trust-audit                    Native Authenticode, SBOM, SQLite integrity, 70 actions & 21 tools audit
+            hbx trust-audit                    Native Authenticode, SBOM, SQLite integrity, 82 actions & 21 tools audit
+            hbx cpu-turbo-pdh                  Live per-core PDH English counters (perf %, effective MHz, parking)
+            hbx local-ai-probe                 Probe local loopback AI servers (Ollama/LM Studio/llama.cpp)
+            hbx updates-structured             Structured WUA COM + QFE KB inventory & channel metadata
+            hbx repair-diagnose                CBS.log [SR] tail + 48h System error repair diagnosis plan
+            hbx advanced-tweaks                Analyze all registered tweaks with live compatibility checks
+            hbx capability-matrix              Live host CapabilityRouter posture & provider kind summary
+            hbx broker-list                    List closed AllowlistedCommandBroker fixed operations
             hbx verify-signed [dir] [--require-signed] Verify Authenticode signatures on HyperBoostX binaries (exit 2 if unsigned with --require-signed)
             hbx script list                    List all 61 allowlisted PowerShell 5.1 backend scripts
             hbx script verify                  Verify script backend SHA-256 manifest & reparse-point integrity
@@ -64,7 +71,7 @@ try
             hbx benchmark memory               Two-second 32 MiB sequential memory copy test
             hbx benchmark stability            Bounded 16 MiB RAM pattern + SHA-256 compute consistency check
             hbx benchmark storage --yes        64 MiB scratch-file write/read test
-            hbx actions                        Registered 70 typed ActionIds
+            hbx actions                        Registered 82 typed ActionIds
             hbx registry                       Runtime feature and handoff inventory
             hbx reports                        Saved local reports (may contain private data)
             hbx games                          Local registered games
@@ -191,6 +198,22 @@ try
             var ven=await VendorSoftwareDetection.ScanHardwareVendorsAsync(cts.Token);runtime.Journal.SaveReport(ven);Console.WriteLine(Json.Write(ven));break;
         case "trust-audit":
             var trust=await SystemManagementProviders.RunUnifiedTrustAuditAsync(runtime,cts.Token);runtime.Journal.SaveReport(trust);Console.WriteLine(Json.Write(trust));break;
+        case "cpu-turbo-pdh":
+            Console.WriteLine(Json.Write(await CpuTurboTelemetryProvider.SamplePerCoreAsync(cts.Token)));break;
+        case "local-ai-probe":
+            using(var http=BoundedHttp.CreateClient()){Console.WriteLine(Json.Write(await LocalAiGatewayProvider.ProbeLocalServersAsync(http,cts.Token)));}break;
+        case "updates-structured":
+            Console.WriteLine(Json.Write(await WindowsOperations.ReadStructuredUpdateInventoryAsync(cts.Token)));break;
+        case "repair-diagnose":
+            var diagPlan=await SystemManagementProviders.RunRepairDiagnosticPlanAsync(cts.Token);
+            runtime.Journal.SaveReport(diagPlan.Report);
+            Console.WriteLine(Json.Write(new{diagPlan.Summary,diagPlan.RecommendedSteps,Facts=diagPlan.Report.Facts.Count}));break;
+        case "advanced-tweaks":
+            Console.WriteLine(Json.Write(await SystemManagementProviders.AnalyzeAdvancedTweaksAsync(runtime,cts.Token)));break;
+        case "capability-matrix":
+            Console.WriteLine(Json.Write(runtime.Engine.Actions.Select(a=>new{a.Id,a.Center,a.RequiresElevation,a.Scope}).ToArray()));break;
+        case "broker-list":
+            Console.WriteLine(Json.Write(AllowlistedCommandBroker.Operations));break;
         case "verify-signed":
             var targetDir=arguments.Count>1?Path.GetFullPath(arguments[1]):AppContext.BaseDirectory;
             string[] ownedNames=["HyperBoostX.exe","HyperBoostX.dll","HyperBoostX.Core.dll","HyperBoostX.Windows.dll","HyperBoostX.Worker.exe","HyperBoostX.Worker.dll","hbx.exe","hbx.dll"];

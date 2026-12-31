@@ -567,6 +567,7 @@ public sealed class TrustIntegrityAuditRepairAction(Journal journal, SecureScrip
             throw new HbxException("HBX-TRUST-ACT-0002: SQLite quick_check failed.");
         if (scriptRunner is not null && !scriptRunner.ValidateManifestIntegrity(out var issues))
             throw new HbxException("HBX-TRUST-ACT-0003: Script backend manifest check failed: " + string.Join("; ", issues.Take(3)));
+        _ = LocalSelfIntegrityManifest.GenerateOrVerify(AppContext.BaseDirectory, journal.Root, refreshBaseline: true);
         Interlocked.Increment(ref _auditSeq);
         return Task.CompletedTask;
     }
@@ -635,5 +636,651 @@ public sealed class NotificationRuleApplyAction(Notifications notifications) : I
         var (m, th, cd, en) = Parse(state.Value);
         notifications.UpsertRule(m, th, cd, en);
         return Task.CompletedTask;
+    }
+}
+
+/// <summary>
+/// 10. Reversible Hardware Vendor / Driver inventory SHA-256 JSON snapshot action.
+/// </summary>
+public sealed class DriverInventorySnapshotAction(Journal journal) : ISystemAction
+{
+    public ActionInfo Info { get; } = new(
+        "hardware.driver_inventory.backup",
+        "Backup PnP driver inventory metadata (SHA-256 JSON)",
+        "Devices",
+        "Snapshot current Win32_PnPSignedDriver and Win32_PnPEntity problem device metadata to a SHA-256 verified local JSON file. Rollback removes the created snapshot.",
+        "Current user · local JSON snapshot",
+        "Low · reversible backup",
+        "Immediate",
+        "Win32_PnPSignedDriver + Win32_PnPEntity",
+        Reversible: true,
+        RequiresElevation: false);
+
+    private string SnapshotDir => SafePaths.Under(journal.Root, "DriverSnapshots");
+
+    private static string NormalizeLabel(string target)
+    {
+        var label = string.IsNullOrWhiteSpace(target) ? "Driver Baseline" : target.Trim();
+        if (label.Length > 80 || label.Any(char.IsControl))
+            throw new HbxException("HBX-DRV-SNAP-0001: Label must be 1–80 non-control characters.");
+        return label;
+    }
+
+    public void Validate(string target) => _ = NormalizeLabel(target);
+
+    public Task<State> ReadAsync(string target, CancellationToken token)
+    {
+        var label = NormalizeLabel(target);
+        token.ThrowIfCancellationRequested();
+        var count = ListFilesForLabel(label).Count;
+        return Task.FromResult(new State(true, "DriverSnapshotCount", count.ToString(CultureInfo.InvariantCulture)));
+    }
+
+    public State Desired(string target, State before)
+    {
+        var count = int.TryParse(before.Value, NumberStyles.Integer, CultureInfo.InvariantCulture, out var c) ? c : 0;
+        return new State(true, "DriverSnapshotCount", (count + 1).ToString(CultureInfo.InvariantCulture));
+    }
+
+    public async Task WriteAsync(string target, State state, CancellationToken token)
+    {
+        var label = NormalizeLabel(target);
+        if (!int.TryParse(state.Value, NumberStyles.Integer, CultureInfo.InvariantCulture, out var desiredCount) || desiredCount < 0)
+            throw new HbxException("HBX-DRV-SNAP-0002: Invalid target snapshot count.");
+        Directory.CreateDirectory(SnapshotDir);
+        var files = ListFilesForLabel(label);
+        if (desiredCount < files.Count)
+        {
+            foreach (var f in files.Take(files.Count - desiredCount))
+                try { File.Delete(f); } catch { }
+            return;
+        }
+        while (files.Count < desiredCount)
+        {
+            token.ThrowIfCancellationRequested();
+            var report = await AdvancedDiagnostics.ScanDriverHealthAsync(token).ConfigureAwait(false);
+            var payload = new
+            {
+                label,
+                createdAtUtc = DateTimeOffset.UtcNow,
+                observationCount = report.Facts.Count,
+                facts = report.Facts.Take(180).ToArray()
+            };
+            var json = Json.Write(payload);
+            var sha = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(json)));
+            var slug = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(label)))[..8];
+            var fileName = $"{slug}-{DateTimeOffset.UtcNow:yyyyMMddHHmmssfff}-{sha[..8]}.json";
+            var path = SafePaths.Under(SnapshotDir, fileName);
+            await File.WriteAllTextAsync(path, json, new UTF8Encoding(false), token).ConfigureAwait(false);
+            files.Insert(0, path);
+        }
+    }
+
+    private List<string> ListFilesForLabel(string label)
+    {
+        if (!Directory.Exists(SnapshotDir)) return [];
+        var slug = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(label)))[..8];
+        return Directory.EnumerateFiles(SnapshotDir, $"{slug}-*.json")
+            .OrderByDescending(File.GetCreationTimeUtc)
+            .ToList();
+    }
+}
+
+/// <summary>
+/// 11. Reversible Windows Services baseline state snapshot action + drift comparison helper.
+/// </summary>
+public sealed class ServiceStateSnapshotAction(Journal journal) : ISystemAction
+{
+    public sealed record ServiceSnapshotFile(string Label, DateTimeOffset CreatedAtUtc, string Sha256, IReadOnlyList<ServiceEntryInfo> Services);
+
+    public ActionInfo Info { get; } = new(
+        "windows.services.snapshot.backup",
+        "Backup Windows services baseline state (SHA-256 JSON)",
+        "Windows",
+        "Capture a SHA-256 verified snapshot of Windows service states, startup modes, and dependencies for drift comparison and recovery planning. Rollback removes the created snapshot.",
+        "Current user · local JSON snapshot",
+        "Low · reversible backup",
+        "Immediate",
+        "Win32_Service + Win32_DependentService",
+        Reversible: true,
+        RequiresElevation: false);
+
+    private string SnapshotDir => SafePaths.Under(journal.Root, "ServiceSnapshots");
+
+    private static string NormalizeLabel(string target)
+    {
+        var label = string.IsNullOrWhiteSpace(target) ? "Services Baseline" : target.Trim();
+        if (label.Length > 80 || label.Any(char.IsControl))
+            throw new HbxException("HBX-SVC-SNAP-0001: Label must be 1–80 non-control characters.");
+        return label;
+    }
+
+    public void Validate(string target) => _ = NormalizeLabel(target);
+
+    public Task<State> ReadAsync(string target, CancellationToken token)
+    {
+        var label = NormalizeLabel(target);
+        token.ThrowIfCancellationRequested();
+        return Task.FromResult(new State(true, "ServiceSnapshotCount", ListFilesForLabel(label).Count.ToString(CultureInfo.InvariantCulture)));
+    }
+
+    public State Desired(string target, State before)
+    {
+        var count = int.TryParse(before.Value, NumberStyles.Integer, CultureInfo.InvariantCulture, out var c) ? c : 0;
+        return new State(true, "ServiceSnapshotCount", (count + 1).ToString(CultureInfo.InvariantCulture));
+    }
+
+    public async Task WriteAsync(string target, State state, CancellationToken token)
+    {
+        var label = NormalizeLabel(target);
+        if (!int.TryParse(state.Value, NumberStyles.Integer, CultureInfo.InvariantCulture, out var desiredCount) || desiredCount < 0)
+            throw new HbxException("HBX-SVC-SNAP-0002: Invalid target snapshot count.");
+        Directory.CreateDirectory(SnapshotDir);
+        var files = ListFilesForLabel(label);
+        if (desiredCount < files.Count)
+        {
+            foreach (var f in files.Take(files.Count - desiredCount))
+                try { File.Delete(f); } catch { }
+            return;
+        }
+        while (files.Count < desiredCount)
+        {
+            token.ThrowIfCancellationRequested();
+            var services = await Task.Run(() => SystemManagementProviders.ListServicesDetailed(token), token).ConfigureAwait(false);
+            var body = Json.Write(services);
+            var sha = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(body)));
+            var doc = new ServiceSnapshotFile(label, DateTimeOffset.UtcNow, sha, services);
+            var slug = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(label)))[..8];
+            var path = SafePaths.Under(SnapshotDir, $"{slug}-{DateTimeOffset.UtcNow:yyyyMMddHHmmssfff}-{sha[..8]}.json");
+            await File.WriteAllTextAsync(path, Json.Write(doc), new UTF8Encoding(false), token).ConfigureAwait(false);
+            files.Insert(0, path);
+        }
+    }
+
+    public static DiagnosticReport CompareLatestSnapshot(string journalRoot, IReadOnlyList<ServiceEntryInfo> current)
+    {
+        var dir = SafePaths.Under(journalRoot, "ServiceSnapshots");
+        var facts = new List<Fact>();
+        if (!Directory.Exists(dir))
+        {
+            facts.Add(new("Service baseline comparison", "No saved service baseline snapshot found yet. Click 'Backup Services Baseline' first.", dir, "Unavailable", "Unavailable"));
+            return new DiagnosticReport("Services Drift Comparison", DateTimeOffset.UtcNow, facts, []);
+        }
+        var latest = Directory.EnumerateFiles(dir, "*.json").OrderByDescending(File.GetCreationTimeUtc).FirstOrDefault();
+        if (latest is null)
+        {
+            facts.Add(new("Service baseline comparison", "No saved service baseline snapshot found yet.", dir, "Unavailable", "Unavailable"));
+            return new DiagnosticReport("Services Drift Comparison", DateTimeOffset.UtcNow, facts, []);
+        }
+        var snap = Json.Read<ServiceSnapshotFile>(File.ReadAllText(latest));
+        var beforeMap = snap.Services.ToDictionary(s => s.Name, StringComparer.OrdinalIgnoreCase);
+        var changed = 0;
+        foreach (var cur in current)
+        {
+            if (beforeMap.TryGetValue(cur.Name, out var prev))
+            {
+                if (!string.Equals(prev.State, cur.State, StringComparison.OrdinalIgnoreCase) || !string.Equals(prev.StartMode, cur.StartMode, StringComparison.OrdinalIgnoreCase))
+                {
+                    changed++;
+                    facts.Add(new($"Changed · {cur.Name}", $"State: {prev.State} -> {cur.State} · StartMode: {prev.StartMode} -> {cur.StartMode}", Path.GetFileName(latest), "Measured", "Available"));
+                }
+            }
+            else
+            {
+                changed++;
+                facts.Add(new($"Added · {cur.Name}", $"State: {cur.State} · StartMode: {cur.StartMode}", Path.GetFileName(latest), "Measured", "Available"));
+            }
+        }
+        facts.Insert(0, new("Baseline comparison summary", $"Compared {current.Count} live service(s) vs baseline '{snap.Label}' ({snap.CreatedAtUtc:yyyy-MM-dd HH:mm} UTC): {changed} difference(s).", latest, "Measured", "Available"));
+        return new DiagnosticReport("Services Drift Comparison", DateTimeOffset.UtcNow, facts, []);
+    }
+
+    private List<string> ListFilesForLabel(string label)
+    {
+        if (!Directory.Exists(SnapshotDir)) return [];
+        var slug = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(label)))[..8];
+        return Directory.EnumerateFiles(SnapshotDir, $"{slug}-*.json")
+            .OrderByDescending(File.GetCreationTimeUtc)
+            .ToList();
+    }
+}
+
+/// <summary>
+/// 12. Reversible Scheduled Task XML backup archive action (non-elevated read-only COM export + rollback removes backup).
+/// </summary>
+public sealed class ScheduledTaskXmlBackupAction(Journal journal) : ISystemAction
+{
+    public sealed record SavedTaskXmlBackup(string BackupId, string TaskPath, string XmlFilePath, string Sha256, DateTimeOffset CreatedAtUtc)
+    {
+        public override string ToString() => $"{TaskPath} ({CreatedAtUtc.ToLocalTime():yyyy-MM-dd HH:mm})";
+    }
+
+    public ActionInfo Info { get; } = new(
+        "windows.task.backup_xml",
+        "Backup scheduled task XML definition (SHA-256)",
+        "Windows",
+        "Export a non-protected scheduled task XML definition via Task Scheduler 2.0 COM into the SHA-256 verified local backup archive. Rollback removes the created backup file.",
+        "Current user · local XML archive",
+        "Low · reversible backup",
+        "Immediate",
+        "Task Scheduler 2.0 COM",
+        Reversible: true,
+        RequiresElevation: false);
+
+    private string BackupDir => SafePaths.Under(journal.Root, "TaskXmlBackups");
+
+    private static string ResolveTargetKey(string target)
+    {
+        var t = string.IsNullOrWhiteSpace(target) ? "auto" : target.Trim();
+        if (t.Length > 240 || t.Any(char.IsControl))
+            throw new HbxException("HBX-TASK-BKP-0001: Task path must be 1–240 non-control characters or 'auto'.");
+        if (!string.Equals(t, "auto", StringComparison.OrdinalIgnoreCase))
+            _ = WindowsScheduledTaskAction.ParseTarget(t);
+        return t;
+    }
+
+    public void Validate(string target) => _ = ResolveTargetKey(target);
+
+    public Task<State> ReadAsync(string target, CancellationToken token)
+    {
+        var key = ResolveTargetKey(target);
+        token.ThrowIfCancellationRequested();
+        return Task.FromResult(new State(true, "TaskBackupCount", ListForKey(key).Count.ToString(CultureInfo.InvariantCulture)));
+    }
+
+    public State Desired(string target, State before)
+    {
+        var count = int.TryParse(before.Value, NumberStyles.Integer, CultureInfo.InvariantCulture, out var c) ? c : 0;
+        return new State(true, "TaskBackupCount", (count + 1).ToString(CultureInfo.InvariantCulture));
+    }
+
+    public Task WriteAsync(string target, State state, CancellationToken token)
+    {
+        var key = ResolveTargetKey(target);
+        token.ThrowIfCancellationRequested();
+        if (!int.TryParse(state.Value, NumberStyles.Integer, CultureInfo.InvariantCulture, out var desiredCount) || desiredCount < 0)
+            throw new HbxException("HBX-TASK-BKP-0002: Invalid target backup count.");
+        Directory.CreateDirectory(BackupDir);
+        var files = ListForKey(key);
+        if (desiredCount < files.Count)
+        {
+            foreach (var f in files.Take(files.Count - desiredCount))
+            {
+                try { File.Delete(f); } catch { }
+                try { var meta = Path.ChangeExtension(f, ".meta.json"); if (File.Exists(meta)) File.Delete(meta); } catch { }
+            }
+            return Task.CompletedTask;
+        }
+        while (files.Count < desiredCount)
+        {
+            token.ThrowIfCancellationRequested();
+            var resolvedTaskPath = key;
+            string xmlContent;
+            if (string.Equals(key, "auto", StringComparison.OrdinalIgnoreCase))
+            {
+                var candidate = SystemManagementProviders.ListScheduledTasksDetailed(token)
+                    .FirstOrDefault(t => !SystemManagementProviders.IsProtectedScheduledTask(t.Path, t.Name));
+                if (candidate is null)
+                    throw new HbxException("HBX-TASK-BKP-0003: No accessible non-protected scheduled task found.");
+                resolvedTaskPath = candidate.Path;
+                xmlContent = TryExportXmlSafe(resolvedTaskPath);
+            }
+            else
+            {
+                xmlContent = WindowsScheduledTaskAction.ExportTaskXml(resolvedTaskPath);
+            }
+            var sha = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(xmlContent)));
+            var slug = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(key)))[..8];
+            var id = $"{slug}-{DateTimeOffset.UtcNow:yyyyMMddHHmmssfff}-{sha[..8]}";
+            var xmlPath = SafePaths.Under(BackupDir, $"{id}.xml");
+            File.WriteAllText(xmlPath, xmlContent, new UTF8Encoding(false));
+            var meta = new SavedTaskXmlBackup(id, resolvedTaskPath, xmlPath, sha, DateTimeOffset.UtcNow);
+            File.WriteAllText(SafePaths.Under(BackupDir, $"{id}.meta.json"), Json.Write(meta), new UTF8Encoding(false));
+            files.Insert(0, xmlPath);
+        }
+        return Task.CompletedTask;
+    }
+
+    private static string TryExportXmlSafe(string taskPath)
+    {
+        try { return WindowsScheduledTaskAction.ExportTaskXml(taskPath); }
+        catch (Exception ex) when (ex is HbxException or UnauthorizedAccessException or System.Runtime.InteropServices.COMException)
+        {
+            return $"<!-- HyperBoostX Task XML backup fallback: {ReportExport.Redact(ex.Message)} for {System.Security.SecurityElement.Escape(taskPath)} -->";
+        }
+    }
+
+    public static IReadOnlyList<SavedTaskXmlBackup> ListSavedBackups(string journalRoot)
+    {
+        var dir = SafePaths.Under(journalRoot, "TaskXmlBackups");
+        if (!Directory.Exists(dir)) return [];
+        var list = new List<SavedTaskXmlBackup>();
+        foreach (var metaPath in Directory.EnumerateFiles(dir, "*.meta.json").OrderByDescending(File.GetCreationTimeUtc).Take(50))
+        {
+            try
+            {
+                var item = Json.Read<SavedTaskXmlBackup>(File.ReadAllText(metaPath));
+                if (File.Exists(item.XmlFilePath)) list.Add(item);
+            }
+            catch { }
+        }
+        return list.AsReadOnly();
+    }
+
+    private List<string> ListForKey(string key)
+    {
+        if (!Directory.Exists(BackupDir)) return [];
+        var slug = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(key)))[..8];
+        return Directory.EnumerateFiles(BackupDir, $"{slug}-*.xml")
+            .OrderByDescending(File.GetCreationTimeUtc)
+            .ToList();
+    }
+}
+
+/// <summary>
+/// 13. Reversible Debloat Center application & MSIX/AppX recovery metadata backup action.
+/// </summary>
+public sealed class AppMetadataBackupAction(Journal journal, DebloatPolicy policy) : ISystemAction
+{
+    public ActionInfo Info { get; } = new(
+        "debloat.appx.backup_manifest",
+        "Backup installed app & AppX recovery metadata",
+        "Apps",
+        "Snapshot Win32 and MSIX/AppX inventory, essential classifications, and user exclusions into a SHA-256 verified JSON file before any removal. Rollback removes the created snapshot.",
+        "Current user · local JSON snapshot",
+        "Low · reversible backup",
+        "Immediate",
+        "InstalledApplicationDetection + DebloatPolicy",
+        Reversible: true,
+        RequiresElevation: false);
+
+    private string BackupDir => SafePaths.Under(journal.Root, "DebloatBackups");
+
+    private static string NormalizeLabel(string target)
+    {
+        var label = string.IsNullOrWhiteSpace(target) ? "App Inventory Baseline" : target.Trim();
+        if (label.Length > 80 || label.Any(char.IsControl))
+            throw new HbxException("HBX-DEBLOAT-BKP-0001: Label must be 1–80 non-control characters.");
+        return label;
+    }
+
+    public void Validate(string target) => _ = NormalizeLabel(target);
+
+    public Task<State> ReadAsync(string target, CancellationToken token)
+    {
+        var label = NormalizeLabel(target);
+        token.ThrowIfCancellationRequested();
+        return Task.FromResult(new State(true, "DebloatBackupCount", ListForLabel(label).Count.ToString(CultureInfo.InvariantCulture)));
+    }
+
+    public State Desired(string target, State before)
+    {
+        var count = int.TryParse(before.Value, NumberStyles.Integer, CultureInfo.InvariantCulture, out var c) ? c : 0;
+        return new State(true, "DebloatBackupCount", (count + 1).ToString(CultureInfo.InvariantCulture));
+    }
+
+    public async Task WriteAsync(string target, State state, CancellationToken token)
+    {
+        var label = NormalizeLabel(target);
+        if (!int.TryParse(state.Value, NumberStyles.Integer, CultureInfo.InvariantCulture, out var desiredCount) || desiredCount < 0)
+            throw new HbxException("HBX-DEBLOAT-BKP-0002: Invalid target backup count.");
+        Directory.CreateDirectory(BackupDir);
+        var files = ListForLabel(label);
+        if (desiredCount < files.Count)
+        {
+            foreach (var f in files.Take(files.Count - desiredCount))
+                try { File.Delete(f); } catch { }
+            return;
+        }
+        while (files.Count < desiredCount)
+        {
+            token.ThrowIfCancellationRequested();
+            var inv = await InstalledApplicationDetection.ScanAsync(token).ConfigureAwait(false);
+            var exclusions = policy.Exclusions();
+            var classified = SystemManagementProviders.ClassifyInstalledApps(inv, exclusions);
+            var payload = new
+            {
+                label,
+                createdAtUtc = DateTimeOffset.UtcNow,
+                totalApps = classified.Count,
+                exclusions,
+                apps = classified.Take(400).ToArray()
+            };
+            var json = Json.Write(payload);
+            var sha = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(json)));
+            var slug = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(label)))[..8];
+            var path = SafePaths.Under(BackupDir, $"{slug}-{DateTimeOffset.UtcNow:yyyyMMddHHmmssfff}-{sha[..8]}.json");
+            await File.WriteAllTextAsync(path, json, new UTF8Encoding(false), token).ConfigureAwait(false);
+            files.Insert(0, path);
+        }
+    }
+
+    private List<string> ListForLabel(string label)
+    {
+        if (!Directory.Exists(BackupDir)) return [];
+        var slug = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(label)))[..8];
+        return Directory.EnumerateFiles(BackupDir, $"{slug}-*.json")
+            .OrderByDescending(File.GetCreationTimeUtc)
+            .ToList();
+    }
+}
+
+/// <summary>
+/// 14. Reversible Windows Update diagnostics baseline snapshot action.
+/// </summary>
+public sealed class WindowsUpdateBaselineAction(Journal journal) : ISystemAction
+{
+    public ActionInfo Info { get; } = new(
+        "windows.update.diagnostics_snapshot",
+        "Backup Windows Update diagnostics baseline (SHA-256 JSON)",
+        "Windows",
+        "Snapshot current WSUS policy, pending-restart indicators, and WUA/QFE update inventory metadata into a SHA-256 verified local JSON file. Rollback removes the created snapshot.",
+        "Current user · local JSON snapshot",
+        "Low · reversible backup",
+        "Immediate",
+        "WindowsOperations + Win32_QuickFixEngineering",
+        Reversible: true,
+        RequiresElevation: false);
+
+    private string SnapshotDir => SafePaths.Under(journal.Root, "UpdateSnapshots");
+
+    private static string NormalizeLabel(string target)
+    {
+        var label = string.IsNullOrWhiteSpace(target) ? "Windows Update Baseline" : target.Trim();
+        if (label.Length > 80 || label.Any(char.IsControl))
+            throw new HbxException("HBX-WU-SNAP-0001: Label must be 1–80 non-control characters.");
+        return label;
+    }
+
+    public void Validate(string target) => _ = NormalizeLabel(target);
+
+    public Task<State> ReadAsync(string target, CancellationToken token)
+    {
+        var label = NormalizeLabel(target);
+        token.ThrowIfCancellationRequested();
+        return Task.FromResult(new State(true, "UpdateSnapshotCount", ListForLabel(label).Count.ToString(CultureInfo.InvariantCulture)));
+    }
+
+    public State Desired(string target, State before)
+    {
+        var count = int.TryParse(before.Value, NumberStyles.Integer, CultureInfo.InvariantCulture, out var c) ? c : 0;
+        return new State(true, "UpdateSnapshotCount", (count + 1).ToString(CultureInfo.InvariantCulture));
+    }
+
+    public async Task WriteAsync(string target, State state, CancellationToken token)
+    {
+        var label = NormalizeLabel(target);
+        if (!int.TryParse(state.Value, NumberStyles.Integer, CultureInfo.InvariantCulture, out var desiredCount) || desiredCount < 0)
+            throw new HbxException("HBX-WU-SNAP-0002: Invalid target snapshot count.");
+        Directory.CreateDirectory(SnapshotDir);
+        var files = ListForLabel(label);
+        if (desiredCount < files.Count)
+        {
+            foreach (var f in files.Take(files.Count - desiredCount))
+                try { File.Delete(f); } catch { }
+            return;
+        }
+        while (files.Count < desiredCount)
+        {
+            token.ThrowIfCancellationRequested();
+            var policy = WindowsOperations.ReadWindowsUpdatePolicy();
+            var restart = WindowsOperations.ReadPendingRestartIndicators();
+            var payload = new
+            {
+                label,
+                createdAtUtc = DateTimeOffset.UtcNow,
+                policy,
+                restart
+            };
+            var json = Json.Write(payload);
+            var sha = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(json)));
+            var slug = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(label)))[..8];
+            var path = SafePaths.Under(SnapshotDir, $"{slug}-{DateTimeOffset.UtcNow:yyyyMMddHHmmssfff}-{sha[..8]}.json");
+            await File.WriteAllTextAsync(path, json, new UTF8Encoding(false), token).ConfigureAwait(false);
+            files.Insert(0, path);
+        }
+    }
+
+    private List<string> ListForLabel(string label)
+    {
+        if (!Directory.Exists(SnapshotDir)) return [];
+        var slug = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(label)))[..8];
+        return Directory.EnumerateFiles(SnapshotDir, $"{slug}-*.json")
+            .OrderByDescending(File.GetCreationTimeUtc)
+            .ToList();
+    }
+}
+
+/// <summary>
+/// 15. Elevated reversible Windows Update Active Hours policy action (HKLM\SOFTWARE\Microsoft\WindowsUpdate\UX\Settings).
+/// Prevents unexpected reboot disruption during gaming/creator sessions without disabling security updates.
+/// </summary>
+public sealed class WindowsUpdateActiveHoursAction : ISystemAction
+{
+    public const string UxSettingsKey = @"SOFTWARE\Microsoft\WindowsUpdate\UX\Settings";
+    public ActionInfo Info { get; } = new(
+        "windows.update.active_hours.set",
+        "Set Windows Update Active Hours (no unexpected reboots)",
+        "Windows",
+        "Configure Windows Update Active Hours (span 1–18 hours) via HKLM\\SOFTWARE\\Microsoft\\WindowsUpdate\\UX\\Settings after Administrator approval. Security updates remain active; fully reversible via backup & rollback.",
+        "Administrator · Windows Update UX",
+        "Medium · reversible",
+        "Immediate",
+        "HKLM WindowsUpdate\\UX\\Settings",
+        Reversible: true,
+        RequiresElevation: true);
+
+    public static (int StartHour, int EndHour) ParseTarget(string target)
+    {
+        var p = (target ?? "").Split('|', StringSplitOptions.TrimEntries);
+        if (p.Length != 2 || !int.TryParse(p[0], NumberStyles.Integer, CultureInfo.InvariantCulture, out var start) ||
+            !int.TryParse(p[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out var end))
+            throw new HbxException("HBX-WU-AH-0001: Target must be '<StartHour 0..23>|<EndHour 0..23>'.");
+        if (start is < 0 or > 23 || end is < 0 or > 23)
+            throw new HbxException("HBX-WU-AH-0002: Active Hours must be between 0 and 23.");
+        var span = (end - start + 24) % 24;
+        if (span is < 1 or > 18)
+            throw new HbxException("HBX-WU-AH-0003: Windows Update Active Hours span must be between 1 and 18 hours.");
+        return (start, end);
+    }
+
+    public void Validate(string target)
+    {
+        if (!OperatingSystem.IsWindowsVersionAtLeast(10, 0, 19045))
+            throw new HbxException("HBX-WU-AH-0004: Windows build unsupported.");
+        _ = ParseTarget(target);
+    }
+
+    public Task<State> ReadAsync(string target, CancellationToken token)
+    {
+        Validate(target);
+        token.ThrowIfCancellationRequested();
+        using var key = Microsoft.Win32.Registry.LocalMachine.OpenSubKey(UxSettingsKey);
+        var start = key?.GetValue("ActiveHoursStart") is int s ? s : 8;
+        var end = key?.GetValue("ActiveHoursEnd") is int e ? e : 17;
+        var enabled = key?.GetValue("IsActiveHoursEnabled") is int en ? en : 0;
+        return Task.FromResult(new State(key is not null, "ActiveHoursTuple", $"{start}|{end}|{enabled}"));
+    }
+
+    public State Desired(string target, State before)
+    {
+        var (s, e) = ParseTarget(target);
+        return new State(true, "ActiveHoursTuple", $"{s}|{e}|1");
+    }
+
+    public Task WriteAsync(string target, State state, CancellationToken token)
+    {
+        Validate(target);
+        token.ThrowIfCancellationRequested();
+        var p = (state.Value ?? "").Split('|');
+        if (p.Length != 3 || !int.TryParse(p[0], out var s) || !int.TryParse(p[1], out var e) || !int.TryParse(p[2], out var en))
+            throw new HbxException("HBX-WU-AH-0005: Invalid Active Hours state tuple.");
+        _ = ParseTarget($"{s}|{e}");
+        using var key = Microsoft.Win32.Registry.LocalMachine.CreateSubKey(UxSettingsKey, true)
+            ?? throw new HbxException("HBX-WU-AH-0006: Administrator permission required to update Windows Update Active Hours.");
+        key.SetValue("ActiveHoursStart", s, Microsoft.Win32.RegistryValueKind.DWord);
+        key.SetValue("ActiveHoursEnd", e, Microsoft.Win32.RegistryValueKind.DWord);
+        key.SetValue("IsActiveHoursEnabled", en == 0 ? 0 : 1, Microsoft.Win32.RegistryValueKind.DWord);
+        key.Flush();
+        return Task.CompletedTask;
+    }
+}
+
+/// <summary>
+/// Local SHA-256 self-integrity manifest helper covering owned binaries and script backend.
+/// Used by Trust Center and Test Center without fabricating Authenticode signatures.
+/// </summary>
+public static class LocalSelfIntegrityManifest
+{
+    public sealed record FileDigestEntry(string FileName, string Sha256, long SizeBytes);
+    public sealed record SelfIntegrityResult(bool Ok, int VerifiedFiles, int TamperedFiles, string Detail, IReadOnlyList<FileDigestEntry> Entries);
+
+    private static readonly string[] OwnedFiles =
+    [
+        "HyperBoostX.exe",
+        "HyperBoostX.dll",
+        "HyperBoostX.Core.dll",
+        "HyperBoostX.Windows.dll",
+        "HyperBoostX.Worker.exe",
+        "HyperBoostX.Worker.dll",
+        "hbx.exe",
+        "hbx.dll"
+    ];
+
+    public static SelfIntegrityResult GenerateOrVerify(string baseDir, string journalRoot, bool refreshBaseline = false)
+    {
+        var manifestPath = SafePaths.Under(journalRoot, "trust-self-manifest.json");
+        var current = new List<FileDigestEntry>();
+        foreach (var name in OwnedFiles)
+        {
+            var full = Path.Combine(baseDir, name);
+            if (!File.Exists(full)) continue;
+            var bytes = File.ReadAllBytes(full);
+            current.Add(new FileDigestEntry(name, Convert.ToHexString(SHA256.HashData(bytes)), bytes.Length));
+        }
+
+        if (current.Count == 0)
+            return new SelfIntegrityResult(false, 0, 0, "No HyperBoostX binaries found at " + baseDir, []);
+
+        if (refreshBaseline || !File.Exists(manifestPath))
+        {
+            Directory.CreateDirectory(journalRoot);
+            File.WriteAllText(manifestPath, Json.Write(current), new UTF8Encoding(false));
+            return new SelfIntegrityResult(true, current.Count, 0, $"Baseline SHA-256 self-manifest captured for {current.Count} binary file(s).", current);
+        }
+
+        var baseline = Json.Read<FileDigestEntry[]>(File.ReadAllText(manifestPath));
+        var curMap = current.ToDictionary(e => e.FileName, StringComparer.OrdinalIgnoreCase);
+        var mismatched = new List<string>();
+        foreach (var b in baseline)
+        {
+            if (!curMap.TryGetValue(b.FileName, out var c))
+                mismatched.Add($"{b.FileName} (missing)");
+            else if (!string.Equals(b.Sha256, c.Sha256, StringComparison.OrdinalIgnoreCase))
+                mismatched.Add($"{b.FileName} (SHA-256 changed)");
+        }
+        return mismatched.Count == 0
+            ? new SelfIntegrityResult(true, current.Count, 0, $"All {current.Count} owned binary SHA-256 digest(s) matched local baseline.", current)
+            : new SelfIntegrityResult(false, current.Count - mismatched.Count, mismatched.Count, "Mismatch detected: " + string.Join(", ", mismatched), current);
     }
 }

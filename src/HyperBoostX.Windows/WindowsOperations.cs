@@ -301,4 +301,73 @@ public static class WindowsOperations
         }
         return new DiagnosticReport("Windows Update (Pending)", DateTimeOffset.UtcNow, facts, []);
     }, token);
+
+    public sealed record WindowsUpdateRow(
+        string KbId,
+        string Title,
+        string Channel,
+        string Status,
+        string Date,
+        string RebootRequired,
+        string ReversibilityNote);
+
+    public static Task<IReadOnlyList<WindowsUpdateRow>> ReadStructuredUpdateInventoryAsync(CancellationToken token) => Task.Run(() =>
+    {
+        var rows = new List<WindowsUpdateRow>();
+        var kbRegex = new System.Text.RegularExpressions.Regex(@"KB\d{6,8}", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+
+        try
+        {
+            using var qfe = new System.Management.ManagementObjectSearcher(@"root\cimv2", "SELECT HotFixID,Description,InstalledOn FROM Win32_QuickFixEngineering");
+            using var qfeRows = qfe.Get();
+            foreach (System.Management.ManagementObject row in qfeRows)
+                using (row)
+                {
+                    token.ThrowIfCancellationRequested();
+                    var kb = row["HotFixID"]?.ToString() ?? "OS-QFE";
+                    var desc = row["Description"]?.ToString() ?? "Windows Servicing Update";
+                    var date = row["InstalledOn"]?.ToString() ?? "Unknown";
+                    rows.Add(new(kb, desc, "OS Servicing (QFE)", "Installed", date, "Unknown", "Manage uninstall via Windows Settings / wusa if supported"));
+                    if (rows.Count >= 40) break;
+                }
+        }
+        catch { }
+
+        try
+        {
+            var sessionType = Type.GetTypeFromProgID("Microsoft.Update.Session");
+            if (sessionType is not null)
+            {
+                dynamic session = Activator.CreateInstance(sessionType)!;
+                dynamic searcher = session.CreateUpdateSearcher();
+                int total = (int)searcher.GetTotalHistoryCount();
+                int take = Math.Min(total, 25);
+                if (take > 0)
+                {
+                    dynamic history = searcher.QueryHistory(0, take);
+                    for (int i = 0; i < (int)history.Count; i++)
+                    {
+                        token.ThrowIfCancellationRequested();
+                        dynamic entry = history[i];
+                        string title = Convert.ToString(entry.Title) ?? "Windows Update";
+                        DateTime date = Convert.ToDateTime(entry.Date);
+                        int resCode = Convert.ToInt32(entry.ResultCode);
+                        var kbMatch = kbRegex.Match(title);
+                        var kb = kbMatch.Success ? kbMatch.Value.ToUpperInvariant() : "WUA";
+                        var channel = title.Contains("Defender", StringComparison.OrdinalIgnoreCase) ? "Defender"
+                            : title.Contains("Driver", StringComparison.OrdinalIgnoreCase) ? "Driver" : "WUA Software";
+                        var status = resCode switch { 2 => "Succeeded", 3 => "WithErrors", 4 => "Failed", 5 => "Aborted", _ => "InProgress" };
+                        var rev = channel == "Defender" ? "Definition update (do not roll back)" : "Review via Windows Settings Update History";
+                        rows.Add(new(kb, title, channel, status, date.ToLocalTime().ToString("yyyy-MM-dd HH:mm"), "No", rev));
+                    }
+                }
+            }
+        }
+        catch { }
+
+        if (rows.Count == 0)
+            rows.Add(new("N/A", "No update history records exposed to this user context.", "Windows Update", "Unavailable", "", "Unknown", "Check Windows Settings -> Windows Update"));
+
+        return (IReadOnlyList<WindowsUpdateRow>)rows.AsReadOnly();
+    }, token);
 }

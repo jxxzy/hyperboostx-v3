@@ -14,6 +14,16 @@ public enum ScriptExitCode
     UnauthorizedAction = 90
 }
 
+public sealed record AllowlistedOperation(
+    string OperationId,
+    string ExecutablePath,
+    IReadOnlyList<string> FixedArguments,
+    bool RequiresElevation,
+    TimeSpan Timeout,
+    int[] AllowedExitCodes,
+    string EvidenceParser,
+    string RollbackOperationId);
+
 public sealed record ScriptDefinition(
     string ActionId,
     string Domain,

@@ -198,6 +198,8 @@ public static class AdvancedDiagnostics
             }
             if (index < 3) await Task.Delay(TimeSpan.FromMilliseconds(500), token).ConfigureAwait(false);
         }
+        var pdhSnap = await CpuTurboTelemetryProvider.SamplePerCoreAsync(token).ConfigureAwait(false);
+        facts.AddRange(CpuTurboTelemetryProvider.ToFacts(pdhSnap));
         facts.Add(new("Clock/load timeline", string.Join("\n", samples), "Win32_Processor · 4 samples / 500 ms", "Measured", samples.Any(sample => sample.Contains("Unavailable", StringComparison.Ordinal)) ? "Limited" : "Available"));
         facts.Add(new("Turbo interpretation", "Clock samples are WMI current-clock observations. They do not prove turbo residency, multiplier state, voltage, throttling cause, or CPU-die temperature.", "Safety boundary", "Guidance", "Available"));
         return baseReport with { Center = "CPU Turbo Diagnostics", Facts = facts };

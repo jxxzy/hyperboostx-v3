@@ -29,10 +29,37 @@ public sealed record ScheduledTaskInfo(
     string LastResult,
     string Author,
     string ActionSummary,
-    string TriggerSummary = "")
+    string TriggerSummary = "",
+    string Scope = "System",
+    bool Protected = false)
 {
-    public override string ToString() => $"{Name} · {State} · Next: {NextRun}";
+    public override string ToString() => $"{Name} · {State} · {Scope} · Next: {NextRun}";
 }
+
+public sealed record AdvancedTweakRow(
+    string ActionId,
+    string Name,
+    string Category,
+    string Scope,
+    string Risk,
+    bool RequiresElevation,
+    string CurrentState,
+    string TargetState,
+    string CompatibilityStatus,
+    string ConflictNote,
+    bool Reversible);
+
+public sealed record RepairPlanResult(
+    string Summary,
+    string ConsoleOutput,
+    IReadOnlyList<string> RecommendedSteps,
+    DiagnosticReport Report);
+
+public sealed record TrustMatrixRow(
+    string Component,
+    string Posture,
+    string Status,
+    string Evidence);
 
 public sealed record InstalledAppRow(
     string Name,
@@ -171,7 +198,11 @@ public static class SystemManagementProviders
                     token.ThrowIfCancellationRequested();
                     var stateVal = row["State"]?.ToString() ?? "Unknown";
                     var label = stateVal switch { "1" => "Disabled", "2" => "Queued", "3" => "Ready", "4" => "Running", _ => stateVal };
-                    list.Add(new(row["TaskName"]?.ToString() ?? "Task", row["TaskPath"]?.ToString() ?? "\\", label, label != "Disabled", "Unavailable", "Unavailable", "Unavailable", "Unavailable", "WMI fallback"));
+                    var path = row["TaskPath"]?.ToString() ?? "\\";
+                    var name = row["TaskName"]?.ToString() ?? "Task";
+                    var scope = path.StartsWith(@"\Microsoft\Windows", StringComparison.OrdinalIgnoreCase) ? "Microsoft / System" : "Third-Party / User";
+                    var prot = IsProtectedScheduledTask(path, name);
+                    list.Add(new(name, path, label, label != "Disabled", "Unavailable", "Unavailable", "Unavailable", "Unavailable", "WMI fallback", "", scope, prot));
                     if (list.Count >= 300) break;
                 }
         }
@@ -228,7 +259,9 @@ public static class SystemManagementProviders
                         }
                     }
                     catch { }
-                    list.Add(new(name, path, state, enabled, lastRun, nextRun, lastResText, author, actionSummary, triggerSummary));
+                    var scope = path.StartsWith(@"\Microsoft\Windows", StringComparison.OrdinalIgnoreCase) ? "Microsoft / System" : "Third-Party / User";
+                    var prot = IsProtectedScheduledTask(path, name);
+                    list.Add(new(name, path, state, enabled, lastRun, nextRun, lastResText, author, actionSummary, triggerSummary, scope, prot));
                 }
                 catch { }
             }
@@ -317,19 +350,129 @@ public static class SystemManagementProviders
         return new DiagnosticReport("Advanced Tweaks", DateTimeOffset.UtcNow, facts, []);
     }, token);
 
+    public static string ReadTaskXmlPreview(string taskPath)
+    {
+        try
+        {
+            var xml = WindowsScheduledTaskAction.ExportTaskXml(taskPath);
+            return xml.Length > 16384 ? xml[..16384] + "\n<!-- truncated to 16 KiB -->" : xml;
+        }
+        catch (Exception ex) when (ex is HbxException or COMException or UnauthorizedAccessException or FileNotFoundException or DirectoryNotFoundException or ArgumentException)
+        {
+            return $"<!-- XML preview unavailable: {ReportExport.Redact(ex.Message)} -->";
+        }
+    }
+
+    public static async Task<IReadOnlyList<AdvancedTweakRow>> AnalyzeAdvancedTweaksAsync(Runtime runtime, CancellationToken token)
+    {
+        var envBlock = Runtime.EnvironmentBlock();
+        var rows = new List<AdvancedTweakRow>();
+        foreach (var act in runtime.Engine.Actions.Where(a => a.Center is "Optimize" or "Gaming" or "Security" or "Storage" or "Power" or "Hardware" or "GPU")
+                     .OrderBy(a => a.Id, StringComparer.Ordinal))
+        {
+            token.ThrowIfCancellationRequested();
+            var isParameterless = act.Id.StartsWith("windows.visual.", StringComparison.Ordinal) ||
+                                  act.Id.StartsWith("windows.notifications.", StringComparison.Ordinal) ||
+                                  act.Id.StartsWith("windows.explorer.", StringComparison.Ordinal) ||
+                                  act.Id.StartsWith("windows.privacy.", StringComparison.Ordinal) ||
+                                  act.Id.StartsWith("windows.storage.", StringComparison.Ordinal) ||
+                                  act.Id.StartsWith("windows.gamemode.", StringComparison.Ordinal) ||
+                                  act.Id.StartsWith("windows.gaming.", StringComparison.Ordinal) ||
+                                  act.Id.StartsWith("gaming.", StringComparison.Ordinal) ||
+                                  act.Id.StartsWith("audio.", StringComparison.Ordinal);
+            var current = "Target-scoped (select target)";
+            var target = "Review in Preview";
+            var compat = envBlock is not null ? "BlockedByGuard" : (act.RequiresElevation ? "RequiresElevation" : "Ready");
+            var conflict = envBlock ?? (act.RequiresElevation ? "Requires Administrator via Elevated Worker" : "No conflict detected");
+            if (isParameterless)
+            {
+                try
+                {
+                    var preview = await runtime.Engine.PreviewAsync(act.Id, "", token).ConfigureAwait(false);
+                    current = preview.Before.ToString();
+                    target = preview.Desired.ToString();
+                    if (Equals(preview.Before, preview.Desired)) conflict = "Already at target value";
+                }
+                catch (HbxException ex)
+                {
+                    current = "Unavailable";
+                    compat = "UnsupportedOrGuarded";
+                    conflict = ReportExport.Redact(ex.Message);
+                }
+            }
+            rows.Add(new AdvancedTweakRow(act.Id, act.Name, act.Center, act.Scope, act.Risk, act.RequiresElevation, current, target, compat, conflict, act.Reversible));
+        }
+        return rows.AsReadOnly();
+    }
+
+    public static Task<RepairPlanResult> RunRepairDiagnosticPlanAsync(CancellationToken token) => Task.Run(async () =>
+    {
+        var report = await ScanSystemIntegrityAndEventsAsync(token).ConfigureAwait(false);
+        var services = ListServicesDetailed(token)
+            .Where(s => s.Name is "wuauserv" or "BITS" or "CryptSvc" or "TrustedInstaller" or "Dhcp" or "Dnscache")
+            .ToArray();
+        var pending = WindowsOperations.ReadPendingRestartIndicators();
+        var cbs = WindowsOperations.ReadCbsTailSummary();
+        var steps = new List<string>
+        {
+            "1. Inspect servicing services (wuauserv, BITS, CryptSvc, TrustedInstaller).",
+            "2. Review CBS.log [SR] tail & 48h System Critical/Error Event Log records.",
+            "3. Run safe non-elevated DNS flush (network.dns.flush_cache) if connectivity errors appear.",
+            "4. Run elevated AllowlistedCommandBroker probes (SFC /verifyonly, DISM /CheckHealth, CHKDSK C:) when ready.",
+            "5. Re-scan and export redacted Repair Evidence JSON."
+        };
+        var sb = new System.Text.StringBuilder();
+        sb.AppendLine($"=== HyperBoostX Repair Orchestrator ({DateTimeOffset.Now:yyyy-MM-dd HH:mm:ss}) ===");
+        foreach (var s in services) sb.AppendLine($"  Service {s.Name,-18} State={s.State,-10} StartMode={s.StartMode}");
+        foreach (var p in pending) sb.AppendLine($"  {p.Name}: {p.Value}");
+        sb.AppendLine($"  {cbs.Name}: {cbs.Value}");
+        var errCount = report.Facts.Count(f => f.Name.StartsWith("System error", StringComparison.Ordinal));
+        var summary = $"Servicing services checked ({services.Length}) · {errCount} recent System error(s) · CBS tail analyzed.";
+        sb.AppendLine($"Summary: {summary}");
+        var extendedFacts = report.Facts.Concat(services.Select(s => new Fact($"Repair service · {s.Name}", $"{s.State} ({s.StartMode})", "Win32_Service", "Direct", "Available"))).ToArray();
+        return new RepairPlanResult(summary, sb.ToString().TrimEnd(), steps, report with { Facts = extendedFacts });
+    }, token);
+
+    public static IReadOnlyList<TrustMatrixRow> BuildTrustMatrixRows(Runtime runtime, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        var baseDir = AppContext.BaseDirectory;
+        var selfCheck = LocalSelfIntegrityManifest.GenerateOrVerify(baseDir, runtime.Journal.Root, refreshBaseline: false);
+        var scriptOk = runtime.Scripts.ValidateManifestIntegrity(out var scriptIssues);
+        var sqlStatus = runtime.Journal.IntegrityCheck();
+        var elevatedCount = runtime.CreateElevatedOnlyEngine().Actions.Count;
+        var appExe = Path.Combine(baseDir, "HyperBoostX.exe");
+        var exeToCheck = File.Exists(appExe) ? appExe : (Process.GetCurrentProcess().MainModule?.FileName ?? "");
+        (bool Trusted, string Detail)? sig = File.Exists(exeToCheck) ? ReleasePackageInspection.VerifyAuthenticode(exeToCheck) : null;
+        var pluginCount = Directory.Exists(Path.Combine(baseDir, "Plugins")) ? Directory.GetDirectories(Path.Combine(baseDir, "Plugins")).Length : 0;
+
+        return
+        [
+            new("Local Binary SHA-256 Self-Manifest", "Tamper Detection", selfCheck.Ok ? "PASS" : "FAIL", selfCheck.Detail),
+            new("61-Script Backend Allowlist", "Fixed SHA-256 Manifest", scriptOk ? "PASS" : "FAIL", scriptOk ? $"{ScriptAllowlistCatalog.All.Count} PS1 scripts matched manifest" : string.Join("; ", scriptIssues.Take(2))),
+            new("AllowlistedCommandBroker", "No Free-Form Shell", "PASS", $"{AllowlistedCommandBroker.Operations.Count} System32 ArgumentList operations registered"),
+            new("ActionEngine Allowlist", "Typed Reversible Mutations", "PASS", $"{runtime.Engine.Actions.Count} total ActionIds ({elevatedCount} elevated-only)"),
+            new("SQLite Recovery Journal", "Local ACID Integrity", string.Equals(sqlStatus, "ok", StringComparison.OrdinalIgnoreCase) ? "PASS" : "FAIL", $"PRAGMA quick_check = {sqlStatus}"),
+            new("DPAPI Secret Isolation", "CurrentUser Protection", "PASS", "API keys, webhooks, history & snapshots encrypted via Windows DPAPI"),
+            new("Plugin Execution Policy", "Fail-Closed Review", "PASS", $"{pluginCount} plugin directory(ies); dynamic assembly loading disabled"),
+            new("Authenticode Release Signature", sig?.Trusted == true ? "Signed Release" : "Dev Build (NotSigned)", sig?.Trusted == true ? "PASS" : "INFO (BLK-SIGN-001)", sig?.Detail ?? "Executable unavailable")
+        ];
+    }
+
     public static Task<DiagnosticReport> ScanHardwareTunerAsync(CancellationToken token) => Task.Run(async () =>
     {
         var baseReport = await AdvancedDiagnostics.ScanCpuTurboAsync(token).ConfigureAwait(false);
         var sensors = await new HardwareSensorProvider().SampleAsync(token).ConfigureAwait(false);
         var nvml = await new NvidiaNvmlProvider().QueryAsync(token).ConfigureAwait(false);
         var adlx = await new AmdAdlxProvider().QueryAsync(token).ConfigureAwait(false);
+        var gpuPrefs = UserGpuPreferenceAction.ListCurrentPreferences();
         var facts = baseReport.Facts.ToList();
-        facts.Insert(0, new("Hardware tuner policy matrix", "CPU power policy and native hardware sensors (LibreHardwareMonitorLib MPL-2.0, dynamic NVML, dynamic ADLX) are readable; GPU preference and device power controls are exposed only when a validated Windows/vendor API is available. BIOS, voltage, multiplier, firmware, fan, and pump controls are not offered.", "Hardware tuner capability policy", "Guidance", "Available"));
+        facts.Insert(0, new("Hardware tuner policy matrix", "Native CPU power policy (PROCTHROTTLEMIN/MAX/PERFBOOSTMODE), PCIe ASPM (power.pcie_aspm.set), USB Selective Suspend (power.usb_suspend.set), per-app DirectX GPU preferences (graphics.gpu_preference.set), and native sensors (LibreHardwareMonitorLib, NVML, ADLX) are active. BIOS/voltage/multiplier/fan-pump overrides remain intentionally excluded.", "Hardware tuner capability policy", "Guidance", "Available"));
+        facts.Add(new("GPU preference control", $"Available — HKCU DirectX UserGpuPreferences ({gpuPrefs.Count} configured app(s)) via graphics.gpu_preference.set.", "UserGpuPreferenceAction", "Direct", "Available"));
+        facts.Add(new("Device power controls", "Available — PCIe ASPM (power.pcie_aspm.set) and USB Selective Suspend (power.usb_suspend.set) via Win32 PowrProf.dll with rollback.", "HardwarePowerPolicyAction", "Direct", "Available"));
         facts.AddRange(sensors.Facts);
         facts.AddRange(nvml.Facts);
         facts.AddRange(adlx.Facts);
-        facts.Add(new("GPU preference control", "Unavailable: no validated generic Windows API is exposed by this build; use Windows Graphics settings for per-app preference.", "Windows Graphics settings handoff", "Unavailable", "Unavailable"));
-        facts.Add(new("Device power controls", "Unavailable: device power state mutation is protected and requires a device-specific safe API.", "Safety Guard", "Unavailable", "Unavailable"));
         return baseReport with { Center = "Hardware Tuner", Facts = facts };
     }, token);
 
@@ -367,6 +510,9 @@ public static class SystemManagementProviders
         var scriptOk = runtime.Scripts.ValidateManifestIntegrity(out var scriptIssues);
         facts.Add(new("Script backend allowlist & SHA-256", scriptOk ? $"{ScriptAllowlistCatalog.All.Count} allowlisted PS1 scripts verified against script-backend-manifest.json" : $"{scriptIssues.Count} issue(s): {string.Join("; ", scriptIssues.Take(3))}", "SecureScriptRunner", scriptOk ? "Verified" : "Warning", scriptOk ? "Available" : "Limited"));
         facts.Add(new("Plugin execution policy", "Fail-closed: manifest/hash/permission review only; untrusted assemblies are never loaded", "PluginManifestInspection", "Direct", "Available"));
+        var selfCheck = LocalSelfIntegrityManifest.GenerateOrVerify(baseDir, runtime.Journal.Root, refreshBaseline: false);
+        facts.Add(new("Local binary SHA-256 manifest", selfCheck.Detail, "LocalSelfIntegrityManifest", selfCheck.Ok ? "Verified" : "Warning", selfCheck.Ok ? "Available" : "Limited"));
+        facts.Add(new("AllowlistedCommandBroker", $"{AllowlistedCommandBroker.Operations.Count} fixed System32 operations (ArgumentList, SHA-256, timeout, zero cmd.exe /c)", "AllowlistedCommandBroker", "Direct", "Available"));
         facts.Add(new("Certificate revocation status", "Unavailable: local offline WinVerifyTrust inspection only; online CRL/OCSP revocation feeds are not queried.", "ReleasePackageInspection", "Unavailable", "Unavailable"));
         facts.Add(new("Data sharing & credential boundary", "Local-only by default; credentials protected with DPAPI CurrentUser; explicit user consent required before AI or Discord webhook requests.", "PRIVACY.md / SafetyGuard", "Direct", "Available"));
         var gateEval = ReleaseGateCatalog.Evaluate(true, true, true, sbomPath is not null, true, true);

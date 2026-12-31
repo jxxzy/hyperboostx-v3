@@ -88,4 +88,29 @@ public sealed class UserGpuPreferenceAction : ISystemAction
         key.Flush();
         return Task.CompletedTask;
     }
+
+    public sealed record GpuAppPreferenceRow(string ExecutablePath, string PreferenceLabel, string RawValue);
+
+    public static IReadOnlyList<GpuAppPreferenceRow> ListCurrentPreferences()
+    {
+        var list = new List<GpuAppPreferenceRow>();
+        if (!OperatingSystem.IsWindows()) return list;
+        try
+        {
+            using var key = Registry.CurrentUser.OpenSubKey(RegistrySubKey);
+            if (key is null) return list;
+            foreach (var name in key.GetValueNames().OrderBy(n => n, StringComparer.OrdinalIgnoreCase))
+            {
+                if (string.IsNullOrWhiteSpace(name)) continue;
+                var raw = key.GetValue(name)?.ToString() ?? "";
+                var label = raw.Contains("GpuPreference=2", StringComparison.OrdinalIgnoreCase) ? "HighPerformance"
+                    : raw.Contains("GpuPreference=1", StringComparison.OrdinalIgnoreCase) ? "PowerSaving"
+                    : raw.Contains("GpuPreference=0", StringComparison.OrdinalIgnoreCase) ? "SystemDefault"
+                    : "Custom";
+                list.Add(new GpuAppPreferenceRow(name, label, raw));
+            }
+        }
+        catch { }
+        return list.AsReadOnly();
+    }
 }

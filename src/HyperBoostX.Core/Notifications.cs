@@ -102,6 +102,44 @@ public sealed class Notifications(DocumentStore store,HttpClient http)
         }).ToList());
         return count;
     }
+    public int ClearReadNotifications()
+    {
+        var removed=0;
+        store.Update("notifications",new List<NotificationEvent>(),items=>
+        {
+            var kept=items.Where(item=>!item.IsRead).ToList();
+            removed=items.Count-kept.Count;
+            return kept;
+        });
+        return removed;
+    }
+    public int EvaluateAlertRules(double? cpuPercent,double ramPercent,double? gpuTempC=null,double? diskUsedPercent=null)
+    {
+        var triggered=0;
+        var now=DateTimeOffset.UtcNow;
+        var history=History;
+        foreach(var rule in Rules.Where(r=>r.Enabled))
+        {
+            double? observed=rule.Metric.ToUpperInvariant() switch
+            {
+                "CPU"=>cpuPercent,
+                "RAM"=>ramPercent,
+                "GPU"=>gpuTempC,
+                "TEMP"=>gpuTempC,
+                "DISK"=>diskUsedPercent,
+                _=>null
+            };
+            if(observed is not {} val||!double.IsFinite(val)||val<rule.ThresholdPercent)continue;
+            var recent=history.Any(h=>string.Equals(h.Code,$"HBX-RULE-{rule.Metric.ToUpperInvariant()}",StringComparison.OrdinalIgnoreCase)
+                &&(h.SnoozedUntilUtc is {} snooze&&snooze>now||(now-h.CreatedAt).TotalMinutes<rule.CooldownMinutes));
+            if(recent)continue;
+            var sev=val>=95?"Critical":"Warning";
+            var key=$"rule-{rule.Metric.ToLowerInvariant()}-{now:yyyyMMddHHmm}";
+            if(RecordDedupedLocal("AlertRule",$"HBX-RULE-{rule.Metric.ToUpperInvariant()}",key,sev,$"{rule.Metric} measured {val:F1}% >= rule threshold {rule.ThresholdPercent}% (cooldown {rule.CooldownMinutes}m)."))
+                triggered++;
+        }
+        return triggered;
+    }
     public static Uri ValidateWebhook(string text)
     {
         if(!Uri.TryCreate(text,UriKind.Absolute,out var uri)||uri.Scheme!="https"||!uri.IsDefaultPort||uri.Host!="discord.com"||uri.UserInfo!=""||uri.Query!=""||uri.Fragment!=""||

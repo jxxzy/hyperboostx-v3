@@ -30,10 +30,10 @@ public sealed class Diagnostics
         token.ThrowIfCancellationRequested();
         var facts=new List<Fact>
         {
-            new("System notices scope","Latest 10 Critical/Error records per System and Application channel in the past 24 hours. Event message payloads are not read.","Windows Event Log","Methodology","Available")
+            new("System notices scope","Latest 10 Critical/Error records per System, Application, and Setup channel in the past 48 hours. Event message payloads are not read.","Windows Event Log","Methodology","Available")
         };
-        const string query="*[System[(Level=1 or Level=2) and TimeCreated[timediff(@SystemTime) <= 86400000]]]";
-        foreach(var channel in new[]{"System","Application"})
+        const string query="*[System[(Level=1 or Level=2) and TimeCreated[timediff(@SystemTime) <= 172800000]]]";
+        foreach(var channel in new[]{"System","Application","Setup"})
         {
             token.ThrowIfCancellationRequested();
             try
@@ -47,7 +47,7 @@ public sealed class Diagnostics
                     if(entry is null)break;
                     facts.Add(new($"{channel} · event {entry.Id}",$"{entry.TimeCreated:O} · {entry.ProviderName} · record {entry.RecordId}","Windows Event Log / "+channel,"Direct","Available"));
                 }
-                if(count==0)facts.Add(new(channel+" notices","No matching Critical/Error records observed in the bounded 24-hour query.","Windows Event Log / "+channel,"Direct","Available"));
+                if(count==0)facts.Add(new(channel+" notices","No matching Critical/Error records observed in the bounded 48-hour query.","Windows Event Log / "+channel,"Direct","Available"));
             }
             catch(Exception error) when(error is EventLogException or UnauthorizedAccessException or System.Security.SecurityException)
             {facts.Add(new(channel+" notices","Unavailable: "+error.GetType().Name,"Windows Event Log / "+channel,"Unavailable","Unavailable"));}
