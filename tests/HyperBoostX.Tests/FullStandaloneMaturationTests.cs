@@ -157,6 +157,23 @@ public sealed class FullStandaloneMaturationTests : IDisposable
     }
 
     [Fact]
+    public void CapabilitySnapshotExposesProviderSpecificLiveStates()
+    {
+        var rt = new Runtime(_tempDir);
+        var rows = CapabilityRouter.Snapshot(rt, CancellationToken.None);
+
+        Assert.True(rows.Count >= 7);
+        Assert.Equal(rows.Count, rows.Select(r => r.ProviderId).Distinct(StringComparer.Ordinal).Count());
+        Assert.Contains(rows, r => r.ProviderId == "action-engine" && r.Available && r.ActionIds.Count >= 114);
+        Assert.Contains(rows, r => r.ProviderId == "privileged-worker" && r.RequiresElevation);
+        Assert.All(rows, r =>
+        {
+            Assert.False(string.IsNullOrWhiteSpace(r.Status));
+            Assert.False(string.IsNullOrWhiteSpace(r.Detail));
+        });
+    }
+
+    [Fact]
     public async Task CpuTurboPdhAndPowerPolicyActionsWork()
     {
         var snap = await CpuTurboTelemetryProvider.SamplePerCoreAsync(CancellationToken.None);

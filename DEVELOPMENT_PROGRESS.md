@@ -614,3 +614,9 @@ Run `dotnet test HyperBoostX.sln -c Release` after feature tests and use the iso
   - `scripts/soak-test.ps1 -DurationSeconds 60`: **6 samples**, **0 failures**, private-memory delta **-0.07 MiB**, max handles **544**; this is a smoke soak and does **not** close the 24–72 hour blocker.
   - Published CLI smoke: `self-check`, `scan Power`, and `scan Creator` all exit **0** in isolated data (`114` ActionIds, `21` external tool definitions, release remains Development).
 - `python scripts/validate_release_gates.py`: Product Functional Gate **PASS**; Environment Qualification Gate **PENDING** with `BLK-SIGN-001`, `BLK-ETW-002`, `BLK-VM-003`, `BLK-HW-004`, `BLK-SOAK-005`. P2 provider matrix, P3 route-specific UI evidence, and P4 long soak remain next; P5 external evidence is not fabricated.
+
+## Latest continuation — P2 live provider capability matrix
+
+- Added `CapabilityRouter.Snapshot(Runtime, CancellationToken)` and changed `hbx capability-matrix` to emit provider-specific posture rows rather than only an ActionId list. Rows include typed ActionEngine, privileged Worker, GPU/NVML/ADLX on-demand posture, hardware-sensor permission boundary, PresentMon API2 on-demand posture, and audio/MIDI on-demand posture with explicit `Ready`, `ProbeOnDemand`, `PermissionRequired`, or `HardwareUnavailable` semantics.
+- The snapshot is intentionally bounded/non-blocking: heavyweight hardware/audio telemetry remains an explicit route scan, preventing capability-matrix UI/CLI checks from hanging on external DLL or WMI providers.
+- Focused verification: `CapabilityRouterEvaluatesAll73Routes` **PASS** and `CapabilitySnapshotExposesProviderSpecificLiveStates` **PASS**. Latest clean build: **0 warnings / 0 errors**. A subsequent full-suite rerun was interrupted by stale testhost/build-server behavior after the earlier **390/390 PASS** baseline; no full-suite pass is claimed for this P2-only edit until the host test runner is restarted cleanly.

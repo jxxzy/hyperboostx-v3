@@ -211,7 +211,7 @@ try
         case "advanced-tweaks":
             Console.WriteLine(Json.Write(await SystemManagementProviders.AnalyzeAdvancedTweaksAsync(runtime,cts.Token)));break;
         case "capability-matrix":
-            Console.WriteLine(Json.Write(runtime.Engine.Actions.Select(a=>new{a.Id,a.Center,a.RequiresElevation,a.Scope}).ToArray()));break;
+            Console.WriteLine(Json.Write(CapabilityRouter.Snapshot(runtime,cts.Token)));break;
         case "broker-list":
             Console.WriteLine(Json.Write(AllowlistedCommandBroker.Operations));break;
         case "verify-signed":

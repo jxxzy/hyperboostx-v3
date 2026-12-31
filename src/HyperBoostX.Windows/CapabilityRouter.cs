@@ -2,12 +2,50 @@ using HyperBoostX.Core;
 
 namespace HyperBoostX.Windows;
 
+public sealed record ProviderCapabilityObservation(
+    string ProviderId,
+    string ProviderKind,
+    string Status,
+    string Detail,
+    bool Available,
+    bool RequiresElevation,
+    IReadOnlyList<string> ActionIds);
+
 /// <summary>
 /// Evaluates live host prerequisites for any of the 73 routes without fabricating availability.
 /// Returns concrete status plus an actionable prerequisite resolution label and ViewModel command name.
 /// </summary>
 public static class CapabilityRouter
 {
+    /// <summary>
+    /// Returns a live, provider-specific capability snapshot for the CLI/Test Center.
+    /// Missing hardware, permission boundaries and optional providers remain explicit;
+    /// this method never substitutes a fabricated sensor value.
+    /// </summary>
+    public static IReadOnlyList<ProviderCapabilityObservation> Snapshot(Runtime runtime, CancellationToken token)
+    {
+        ArgumentNullException.ThrowIfNull(runtime);
+        token.ThrowIfCancellationRequested();
+        var rows=new List<ProviderCapabilityObservation>();
+        void Add(string id,string kind,string status,string detail,bool available,bool elevated,params string[] actions) =>
+            rows.Add(new(id,kind,status,detail,available,elevated,actions));
+
+        var actions=runtime.Engine.Actions;
+        Add("action-engine","NativeApi","Ready",$"{actions.Count} registered typed ActionId(s); preview/approval/read-back/rollback lifecycle active.",true,false,actions.Select(a=>a.Id).ToArray());
+        var elevated=runtime.CreateElevatedOnlyEngine().Actions;
+        Add("privileged-worker","ElevatedWorker",elevated.Count>0?"RequiresElevation":"Unavailable",$"{elevated.Count} elevation-bound typed action(s); no arbitrary command surface.",elevated.Count>0,true,elevated.Select(a=>a.Id).ToArray());
+
+        Add("gpu-adapters","NativeApi","ProbeOnDemand","GPU adapter detection is performed by the explicit GPU Center scan so capability-matrix remains bounded and non-blocking.",false,false,"gpu.inventory.scan","gpu.performance.policy.apply");
+        Add("nvidia-nvml","NativeApi","ProbeOnDemand","NVIDIA NVML sampling runs on explicit GPU Center route request; no sensor value is inferred here.",false,false,"gpu.inventory.scan");
+        Add("amd-adlx","EmbeddedSdk","ProbeOnDemand","AMD ADLX sampling runs on explicit GPU Center route request; hardware support remains runtime-dependent.",false,false,"gpu.inventory.scan");
+        var sensorElevated=HardwareSensorProvider.IsCurrentProcessElevated();
+        Add("hardware-sensors","EmbeddedSdk",sensorElevated?"ProbeOnDemandElevated":"PermissionRequired",
+            sensorElevated?"Hardware sensor provider is eligible for an explicit route sample.":"Hardware sensor sampling requires an elevated provider context; no sensor value is inferred here.",false,!sensorElevated,"gpu.inventory.scan","process.telemetry.scan");
+        Add("presentmon-api2","NativeApi","ProbeOnDemand","PresentMonAPI2 and native frame timing are probed by the FPS/FrameLab route; capability-matrix does not block on external DLL discovery.",false,false,"report.before_after.compare");
+        Add("audio-midi","EmbeddedSdk","ProbeOnDemand","Audio/MIDI inventory runs on explicit route request; the capability matrix does not infer device availability.",false,false,"audio.communications_ducking.disable");
+        return rows.AsReadOnly();
+    }
+
     public static CapabilityRouteDecision Evaluate(string routeId, string routeName, Runtime runtime, string providerId, bool requiresElevation, bool requiresHardware)
     {
         var kind = ClassifyProviderKind(routeName, providerId, requiresElevation);
