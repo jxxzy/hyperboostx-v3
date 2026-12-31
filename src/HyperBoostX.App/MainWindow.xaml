@@ -9,6 +9,21 @@
   <sys:String x:Key="GlyphBench">▤</sys:String>
   <sys:String x:Key="GlyphTest">▥</sys:String>
   <sys:String x:Key="ShortcutCtrlK">Ctrl K</sys:String>
+  <sys:String x:Key="GlyphShield">◈</sys:String>
+  <sys:String x:Key="GlyphArrowUpRight">↗</sys:String>
+  <sys:String x:Key="GlyphSparkle">✦</sys:String>
+  <sys:String x:Key="GlyphMiddleDot"> · </sys:String>
+  <sys:String x:Key="GlyphAvatarNx">NX</sys:String>
+  <sys:String x:Key="GlyphCompleteCount">73 · 371</sys:String>
+  <sys:String x:Key="GlyphStep01">01</sys:String>
+  <sys:String x:Key="GlyphStep02">02</sys:String>
+  <sys:String x:Key="GlyphStep03">03</sys:String>
+  <sys:String x:Key="GlyphStep04">04</sys:String>
+  <sys:String x:Key="GlyphStep05">05</sys:String>
+  <sys:String x:Key="GlyphCount73">73</sys:String>
+  <sys:String x:Key="GlyphCount371">371</sys:String>
+  <sys:String x:Key="GlyphCount95">95</sys:String>
+  <sys:String x:Key="GlyphCount100Pct">100%</sys:String>
   <local:RouteTitleConverter x:Key="RouteTitleConverter"/>
   <local:GroupTitleConverter x:Key="GroupTitleConverter"/>
   <DataTemplate x:Key="ExpandedGroupHeader">
@@ -227,7 +242,7 @@
        </WrapPanel>
        <DataGrid ItemsSource="{Binding FilteredClassifiedApps}" SelectedItem="{Binding SelectedClassifiedApp}" Height="180" Margin="0,0,0,8" AutomationProperties.Name="{Binding Localization[ColApplication]}" AutomationProperties.AutomationId="ClassifiedAppsGrid">
         <DataGrid.Columns>
-         <DataGridTextColumn Binding="{Binding Name}" Width="*"><DataGridTextColumn.HeaderTemplate><DataTemplate><TextBlock Text="{Binding DataContext.Localization[ColApplication],RelativeSource={RelativeSource AncestorType=DataGrid}}"/></DataTemplate></DataGridTextColumn.HeaderTemplate></DataGridTextColumn>
+         <DataGridTextColumn Binding="{Binding Name}" Width="*" MinWidth="180"><DataGridTextColumn.HeaderTemplate><DataTemplate><TextBlock Text="{Binding DataContext.Localization[ColApplication],RelativeSource={RelativeSource AncestorType=DataGrid}}"/></DataTemplate></DataGridTextColumn.HeaderTemplate></DataGridTextColumn>
          <DataGridTextColumn Binding="{Binding Publisher}" Width="160"><DataGridTextColumn.HeaderTemplate><DataTemplate><TextBlock Text="{Binding DataContext.Localization[ColPublisher],RelativeSource={RelativeSource AncestorType=DataGrid}}"/></DataTemplate></DataGridTextColumn.HeaderTemplate></DataGridTextColumn>
          <DataGridTextColumn Binding="{Binding Version}" Width="100"><DataGridTextColumn.HeaderTemplate><DataTemplate><TextBlock Text="{Binding DataContext.Localization[ColVersion],RelativeSource={RelativeSource AncestorType=DataGrid}}"/></DataTemplate></DataGridTextColumn.HeaderTemplate></DataGridTextColumn>
          <DataGridTextColumn Binding="{Binding Classification}" Width="150"><DataGridTextColumn.HeaderTemplate><DataTemplate><TextBlock Text="{Binding DataContext.Localization[ColClassification],RelativeSource={RelativeSource AncestorType=DataGrid}}"/></DataTemplate></DataGridTextColumn.HeaderTemplate></DataGridTextColumn>
@@ -263,11 +278,11 @@
        </WrapPanel>
        <DataGrid ItemsSource="{Binding FilteredServices}" SelectedItem="{Binding SelectedService}" Height="180" AutomationProperties.Name="Windows services table" AutomationProperties.AutomationId="ServicesDetailedGrid">
         <DataGrid.Columns>
-         <DataGridTextColumn Binding="{Binding DisplayName}" Width="*"><DataGridTextColumn.HeaderTemplate><DataTemplate><TextBlock Text="{Binding DataContext.Localization[ColDisplayName],RelativeSource={RelativeSource AncestorType=DataGrid}}"/></DataTemplate></DataGridTextColumn.HeaderTemplate></DataGridTextColumn>
-         <DataGridTextColumn Binding="{Binding Name}" Width="140"><DataGridTextColumn.HeaderTemplate><DataTemplate><TextBlock Text="{Binding DataContext.Localization[ColService],RelativeSource={RelativeSource AncestorType=DataGrid}}"/></DataTemplate></DataGridTextColumn.HeaderTemplate></DataGridTextColumn>
-         <DataGridTextColumn Binding="{Binding State}" Width="85"><DataGridTextColumn.HeaderTemplate><DataTemplate><TextBlock Text="{Binding DataContext.Localization[ColState],RelativeSource={RelativeSource AncestorType=DataGrid}}"/></DataTemplate></DataGridTextColumn.HeaderTemplate></DataGridTextColumn>
-         <DataGridTextColumn Binding="{Binding StartMode}" Width="90"><DataGridTextColumn.HeaderTemplate><DataTemplate><TextBlock Text="{Binding DataContext.Localization[ColStartMode],RelativeSource={RelativeSource AncestorType=DataGrid}}"/></DataTemplate></DataGridTextColumn.HeaderTemplate></DataGridTextColumn>
-         <DataGridCheckBoxColumn Binding="{Binding Protected}" Width="75"><DataGridCheckBoxColumn.HeaderTemplate><DataTemplate><TextBlock Text="{Binding DataContext.Localization[ColProtected],RelativeSource={RelativeSource AncestorType=DataGrid}}"/></DataTemplate></DataGridCheckBoxColumn.HeaderTemplate></DataGridCheckBoxColumn>
+         <DataGridTextColumn Binding="{Binding DisplayName}" Width="*" MinWidth="180"><DataGridTextColumn.HeaderTemplate><DataTemplate><TextBlock Text="{Binding DataContext.Localization[ColDisplayName],RelativeSource={RelativeSource AncestorType=DataGrid}}"/></DataTemplate></DataGridTextColumn.HeaderTemplate></DataGridTextColumn>
+         <DataGridTextColumn Binding="{Binding Name}" Width="130"><DataGridTextColumn.HeaderTemplate><DataTemplate><TextBlock Text="{Binding DataContext.Localization[ColService],RelativeSource={RelativeSource AncestorType=DataGrid}}"/></DataTemplate></DataGridTextColumn.HeaderTemplate></DataGridTextColumn>
+         <DataGridTextColumn Binding="{Binding State}" Width="80"><DataGridTextColumn.HeaderTemplate><DataTemplate><TextBlock Text="{Binding DataContext.Localization[ColState],RelativeSource={RelativeSource AncestorType=DataGrid}}"/></DataTemplate></DataGridTextColumn.HeaderTemplate></DataGridTextColumn>
+         <DataGridTextColumn Binding="{Binding StartMode}" Width="95"><DataGridTextColumn.HeaderTemplate><DataTemplate><TextBlock Text="{Binding DataContext.Localization[ColStartMode],RelativeSource={RelativeSource AncestorType=DataGrid}}"/></DataTemplate></DataGridTextColumn.HeaderTemplate></DataGridTextColumn>
+         <DataGridCheckBoxColumn Binding="{Binding Protected}" Width="92"><DataGridCheckBoxColumn.HeaderTemplate><DataTemplate><TextBlock Text="{Binding DataContext.Localization[ColProtected],RelativeSource={RelativeSource AncestorType=DataGrid}}"/></DataTemplate></DataGridCheckBoxColumn.HeaderTemplate></DataGridCheckBoxColumn>
         </DataGrid.Columns>
        </DataGrid>
        <TextBlock Text="{Binding SelectedServiceDetail}" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,8,0,0"/>
@@ -294,7 +309,7 @@
        </WrapPanel>
        <DataGrid ItemsSource="{Binding FilteredTasks}" SelectedItem="{Binding SelectedTask}" Height="180" AutomationProperties.Name="Scheduled tasks table" AutomationProperties.AutomationId="ScheduledTasksDetailedGrid">
         <DataGrid.Columns>
-         <DataGridTextColumn Binding="{Binding Name}" Width="*"><DataGridTextColumn.HeaderTemplate><DataTemplate><TextBlock Text="{Binding DataContext.Localization[ColTask],RelativeSource={RelativeSource AncestorType=DataGrid}}"/></DataTemplate></DataGridTextColumn.HeaderTemplate></DataGridTextColumn>
+         <DataGridTextColumn Binding="{Binding Name}" Width="*" MinWidth="180"><DataGridTextColumn.HeaderTemplate><DataTemplate><TextBlock Text="{Binding DataContext.Localization[ColTask],RelativeSource={RelativeSource AncestorType=DataGrid}}"/></DataTemplate></DataGridTextColumn.HeaderTemplate></DataGridTextColumn>
          <DataGridTextColumn Binding="{Binding State}" Width="85"><DataGridTextColumn.HeaderTemplate><DataTemplate><TextBlock Text="{Binding DataContext.Localization[ColState],RelativeSource={RelativeSource AncestorType=DataGrid}}"/></DataTemplate></DataGridTextColumn.HeaderTemplate></DataGridTextColumn>
          <DataGridTextColumn Binding="{Binding LastRun}" Width="125"><DataGridTextColumn.HeaderTemplate><DataTemplate><TextBlock Text="{Binding DataContext.Localization[ColLastRun],RelativeSource={RelativeSource AncestorType=DataGrid}}"/></DataTemplate></DataGridTextColumn.HeaderTemplate></DataGridTextColumn>
          <DataGridTextColumn Binding="{Binding NextRun}" Width="125"><DataGridTextColumn.HeaderTemplate><DataTemplate><TextBlock Text="{Binding DataContext.Localization[ColNextRun],RelativeSource={RelativeSource AncestorType=DataGrid}}"/></DataTemplate></DataGridTextColumn.HeaderTemplate></DataGridTextColumn>
@@ -332,7 +347,7 @@
          <DataGridTextColumn Binding="{Binding ServiceCount}" Width="75"><DataGridTextColumn.HeaderTemplate><DataTemplate><TextBlock Text="{Binding DataContext.Localization[ColService],RelativeSource={RelativeSource AncestorType=DataGrid}}"/></DataTemplate></DataGridTextColumn.HeaderTemplate></DataGridTextColumn>
          <DataGridTextColumn Binding="{Binding InstalledApps}" Width="80"><DataGridTextColumn.HeaderTemplate><DataTemplate><TextBlock Text="{Binding DataContext.Localization[ColApplication],RelativeSource={RelativeSource AncestorType=DataGrid}}"/></DataTemplate></DataGridTextColumn.HeaderTemplate></DataGridTextColumn>
          <DataGridCheckBoxColumn Binding="{Binding CoolingProtected}" Width="105"><DataGridCheckBoxColumn.HeaderTemplate><DataTemplate><TextBlock Text="{Binding DataContext.Localization[ColCoolingProtected],RelativeSource={RelativeSource AncestorType=DataGrid}}"/></DataTemplate></DataGridCheckBoxColumn.HeaderTemplate></DataGridCheckBoxColumn>
-         <DataGridTextColumn Binding="{Binding ConflictNote}" Width="*"><DataGridTextColumn.HeaderTemplate><DataTemplate><TextBlock Text="{Binding DataContext.Localization[ColNote],RelativeSource={RelativeSource AncestorType=DataGrid}}"/></DataTemplate></DataGridTextColumn.HeaderTemplate></DataGridTextColumn>
+         <DataGridTextColumn Binding="{Binding ConflictNote}" Width="*" MinWidth="160"><DataGridTextColumn.HeaderTemplate><DataTemplate><TextBlock Text="{Binding DataContext.Localization[ColNote],RelativeSource={RelativeSource AncestorType=DataGrid}}"/></DataTemplate></DataGridTextColumn.HeaderTemplate></DataGridTextColumn>
         </DataGrid.Columns>
        </DataGrid>
       </StackPanel>
@@ -392,7 +407,7 @@
         <DataGrid.Columns>
          <DataGridTextColumn Binding="{Binding KbId}" Width="115"><DataGridTextColumn.HeaderTemplate><DataTemplate><TextBlock Text="{Binding DataContext.Localization[ColKb],RelativeSource={RelativeSource AncestorType=DataGrid}}"/></DataTemplate></DataGridTextColumn.HeaderTemplate></DataGridTextColumn>
          <DataGridTextColumn Binding="{Binding Channel}" Width="135"><DataGridTextColumn.HeaderTemplate><DataTemplate><TextBlock Text="{Binding DataContext.Localization[ColChannel],RelativeSource={RelativeSource AncestorType=DataGrid}}"/></DataTemplate></DataGridTextColumn.HeaderTemplate></DataGridTextColumn>
-         <DataGridTextColumn Binding="{Binding Title}" Width="*"><DataGridTextColumn.HeaderTemplate><DataTemplate><TextBlock Text="{Binding DataContext.Localization[ColTitle],RelativeSource={RelativeSource AncestorType=DataGrid}}"/></DataTemplate></DataGridTextColumn.HeaderTemplate></DataGridTextColumn>
+         <DataGridTextColumn Binding="{Binding Title}" Width="*" MinWidth="180"><DataGridTextColumn.HeaderTemplate><DataTemplate><TextBlock Text="{Binding DataContext.Localization[ColTitle],RelativeSource={RelativeSource AncestorType=DataGrid}}"/></DataTemplate></DataGridTextColumn.HeaderTemplate></DataGridTextColumn>
          <DataGridTextColumn Binding="{Binding Status}" Width="110"><DataGridTextColumn.HeaderTemplate><DataTemplate><TextBlock Text="{Binding DataContext.Localization[ColStatus],RelativeSource={RelativeSource AncestorType=DataGrid}}"/></DataTemplate></DataGridTextColumn.HeaderTemplate></DataGridTextColumn>
          <DataGridTextColumn Binding="{Binding Date}" Width="110"><DataGridTextColumn.HeaderTemplate><DataTemplate><TextBlock Text="{Binding DataContext.Localization[ColDate],RelativeSource={RelativeSource AncestorType=DataGrid}}"/></DataTemplate></DataGridTextColumn.HeaderTemplate></DataGridTextColumn>
         </DataGrid.Columns>
@@ -710,7 +725,7 @@
   <DataTemplate x:Key="LazyPanel_IsReports_45">
      <StackPanel>
       <TextBlock Text="{Binding Localization[LocalReports]}" FontSize="24" FontWeight="SemiBold"/><TextBlock Text="{Binding Localization[SupportBundleConsent]}" Foreground="{DynamicResource MutedBrush}" Margin="0,12,0,14"/>
-      <WrapPanel Margin="0,0,0,10"><TextBlock Text="{Binding Localization[Search]}" VerticalAlignment="Center" Margin="0,0,8,0"/><TextBox Text="{Binding ReportSearch,UpdateSourceTrigger=PropertyChanged}" Width="260" AutomationProperties.Name="Filter saved reports" AutomationProperties.AutomationId="ReportSearchBox"/></WrapPanel>
+      <WrapPanel Margin="0,0,0,10"><TextBlock Text="{Binding Localization[FilterLabel]}" VerticalAlignment="Center" Margin="0,0,8,0"/><TextBox Text="{Binding ReportSearch,UpdateSourceTrigger=PropertyChanged}" Width="260" AutomationProperties.Name="{Binding Localization[FilterLabel]}" AutomationProperties.AutomationId="ReportSearchBox"/></WrapPanel>
       <ComboBox ItemsSource="{Binding Reports}" SelectedItem="{Binding SelectedReport}" DisplayMemberPath="DisplayName" AutomationProperties.Name="{Binding Localization[SavedReports]}" Margin="0,0,0,12"/>
       <WrapPanel><Button Content="{Binding Localization[ExportSelectedReport]}" Command="{Binding ExportCommand}"/><Button Content="{Binding Localization[PrivacyRedactionPreview]}" Command="{Binding PreviewRedactedReportCommand}" AutomationProperties.AutomationId="PreviewRedactedReportButton"/><Button Content="{Binding Localization[CreateSupportZip]}" Command="{Binding SupportCommand}"/></WrapPanel>
       <TextBlock Text="{Binding ObservationSummary}" Margin="0,20,0,0" Foreground="{DynamicResource MutedBrush}"/>
@@ -723,8 +738,8 @@
   </DataTemplate>
   <DataTemplate x:Key="LazyPanel_HasFacts_47">
      <StackPanel>
-      <DockPanel Margin="0,0,0,10"><Button DockPanel.Dock="Right" Content="{Binding Localization[Export]}" Command="{Binding ExportCommand}" Padding="12,5" MinHeight="30"/><TextBlock DockPanel.Dock="Right" Text="{Binding Localization[Search]}" Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center" Margin="0,0,8,0"/><TextBox DockPanel.Dock="Right" Text="{Binding FactFilter,UpdateSourceTrigger=PropertyChanged}" Width="220" Margin="0,0,8,0" ToolTip="{Binding Localization[Search]}" AutomationProperties.Name="{Binding Localization[Search]}" AutomationProperties.AutomationId="ObservationFilter"/><TextBlock Text="{Binding Localization[Observations]}" Foreground="{DynamicResource MutedBrush}" FontSize="11" VerticalAlignment="Center"/></DockPanel>
-      <DataGrid ItemsSource="{Binding FactsView}" SelectedItem="{Binding SelectedFact,Mode=TwoWay}" Height="340" AutomationProperties.Name="{Binding Localization[Observations]}" AutomationProperties.AutomationId="ObservationFacts"><DataGrid.Columns><DataGridTextColumn Binding="{Binding Name}" Width="220"><DataGridTextColumn.HeaderTemplate><DataTemplate><TextBlock Text="{Binding DataContext.Localization[Observation],RelativeSource={RelativeSource AncestorType=DataGrid}}"/></DataTemplate></DataGridTextColumn.HeaderTemplate></DataGridTextColumn><DataGridTextColumn Binding="{Binding Value}" Width="*"><DataGridTextColumn.HeaderTemplate><DataTemplate><TextBlock Text="{Binding DataContext.Localization[Value],RelativeSource={RelativeSource AncestorType=DataGrid}}"/></DataTemplate></DataGridTextColumn.HeaderTemplate></DataGridTextColumn><DataGridTextColumn Binding="{Binding Quality}" Width="100"><DataGridTextColumn.HeaderTemplate><DataTemplate><TextBlock Text="{Binding DataContext.Localization[Evidence],RelativeSource={RelativeSource AncestorType=DataGrid}}"/></DataTemplate></DataGridTextColumn.HeaderTemplate></DataGridTextColumn></DataGrid.Columns><DataGrid.RowStyle><Style TargetType="DataGridRow"><Setter Property="ToolTip"><Setter.Value><TextBlock Text="{Binding Source}" MaxWidth="600"/></Setter.Value></Setter></Style></DataGrid.RowStyle></DataGrid>
+      <DockPanel Margin="0,0,0,10"><Button DockPanel.Dock="Right" Content="{Binding Localization[Export]}" Command="{Binding ExportCommand}" Padding="12,5" MinHeight="30"/><TextBlock DockPanel.Dock="Right" Text="{Binding Localization[FilterLabel]}" Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center" Margin="0,0,8,0"/><TextBox DockPanel.Dock="Right" Text="{Binding FactFilter,UpdateSourceTrigger=PropertyChanged}" Width="220" Margin="0,0,8,0" ToolTip="{Binding Localization[FilterLabel]}" AutomationProperties.Name="{Binding Localization[FilterLabel]}" AutomationProperties.AutomationId="ObservationFilter"/><TextBlock Text="{Binding Localization[Observations]}" Foreground="{DynamicResource MutedBrush}" FontSize="11" VerticalAlignment="Center"/></DockPanel>
+      <DataGrid ItemsSource="{Binding FactsView}" SelectedItem="{Binding SelectedFact,Mode=TwoWay}" Height="340" AutomationProperties.Name="{Binding Localization[Observations]}" AutomationProperties.AutomationId="ObservationFacts"><DataGrid.Columns><DataGridTextColumn Binding="{Binding Name}" Width="220"><DataGridTextColumn.HeaderTemplate><DataTemplate><TextBlock Text="{Binding DataContext.Localization[Observation],RelativeSource={RelativeSource AncestorType=DataGrid}}"/></DataTemplate></DataGridTextColumn.HeaderTemplate></DataGridTextColumn><DataGridTextColumn Binding="{Binding Value}" Width="*" MinWidth="200"><DataGridTextColumn.HeaderTemplate><DataTemplate><TextBlock Text="{Binding DataContext.Localization[Value],RelativeSource={RelativeSource AncestorType=DataGrid}}"/></DataTemplate></DataGridTextColumn.HeaderTemplate></DataGridTextColumn><DataGridTextColumn Binding="{Binding Quality}" Width="105"><DataGridTextColumn.HeaderTemplate><DataTemplate><TextBlock Text="{Binding DataContext.Localization[Evidence],RelativeSource={RelativeSource AncestorType=DataGrid}}"/></DataTemplate></DataGridTextColumn.HeaderTemplate></DataGridTextColumn></DataGrid.Columns><DataGrid.RowStyle><Style TargetType="DataGridRow"><Setter Property="ToolTip"><Setter.Value><TextBlock Text="{Binding Source}" MaxWidth="600"/></Setter.Value></Setter></Style></DataGrid.RowStyle></DataGrid>
       <Border Visibility="{Binding HasFactDetails,Converter={StaticResource BoolVisibility}}" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="12" Margin="0,10,0,0"><TextBlock Text="{Binding FactDetails}" TextWrapping="Wrap" Foreground="{DynamicResource MutedBrush}" AutomationProperties.Name="{Binding FactDetails}" AutomationProperties.AutomationId="FactDetailsText"/></Border>
       <TextBlock Text="{Binding ObservationSummary}" FontSize="11" Foreground="{DynamicResource MutedBrush}" Margin="0,10,0,0"/>
      </StackPanel>
@@ -747,7 +762,7 @@
          <DataGridTextColumn Binding="{Binding Category}" Width="110"><DataGridTextColumn.HeaderTemplate><DataTemplate><TextBlock Text="{Binding DataContext.Localization[ColCategory],RelativeSource={RelativeSource AncestorType=DataGrid}}"/></DataTemplate></DataGridTextColumn.HeaderTemplate></DataGridTextColumn>
          <DataGridTextColumn Binding="{Binding CurrentState}" Width="125"><DataGridTextColumn.HeaderTemplate><DataTemplate><TextBlock Text="{Binding DataContext.Localization[ColCurrentValue],RelativeSource={RelativeSource AncestorType=DataGrid}}"/></DataTemplate></DataGridTextColumn.HeaderTemplate></DataGridTextColumn>
          <DataGridTextColumn Binding="{Binding Risk}" Width="110"><DataGridTextColumn.HeaderTemplate><DataTemplate><TextBlock Text="{Binding DataContext.Localization[ColRisk],RelativeSource={RelativeSource AncestorType=DataGrid}}"/></DataTemplate></DataGridTextColumn.HeaderTemplate></DataGridTextColumn>
-         <DataGridTextColumn Binding="{Binding CompatibilityStatus}" Width="*"><DataGridTextColumn.HeaderTemplate><DataTemplate><TextBlock Text="{Binding DataContext.Localization[ColCompatibility],RelativeSource={RelativeSource AncestorType=DataGrid}}"/></DataTemplate></DataGridTextColumn.HeaderTemplate></DataGridTextColumn>
+         <DataGridTextColumn Binding="{Binding CompatibilityStatus}" Width="*" MinWidth="160"><DataGridTextColumn.HeaderTemplate><DataTemplate><TextBlock Text="{Binding DataContext.Localization[ColCompatibility],RelativeSource={RelativeSource AncestorType=DataGrid}}"/></DataTemplate></DataGridTextColumn.HeaderTemplate></DataGridTextColumn>
         </DataGrid.Columns>
        </DataGrid>
       </StackPanel>
@@ -788,7 +803,7 @@
        <DataGrid ItemsSource="{Binding HardwareSensors}" Height="160" AutomationProperties.Name="{Binding Localization[LiveSensorsTitle]}" AutomationProperties.AutomationId="HardwareSensorsGrid">
         <DataGrid.Columns>
          <DataGridTextColumn Binding="{Binding HardwareName}" Width="210"><DataGridTextColumn.HeaderTemplate><DataTemplate><TextBlock Text="{Binding DataContext.Localization[ColComponent],RelativeSource={RelativeSource AncestorType=DataGrid}}"/></DataTemplate></DataGridTextColumn.HeaderTemplate></DataGridTextColumn>
-         <DataGridTextColumn Binding="{Binding SensorName}" Width="*"><DataGridTextColumn.HeaderTemplate><DataTemplate><TextBlock Text="{Binding DataContext.Localization[ColSensor],RelativeSource={RelativeSource AncestorType=DataGrid}}"/></DataTemplate></DataGridTextColumn.HeaderTemplate></DataGridTextColumn>
+         <DataGridTextColumn Binding="{Binding SensorName}" Width="*" MinWidth="160"><DataGridTextColumn.HeaderTemplate><DataTemplate><TextBlock Text="{Binding DataContext.Localization[ColSensor],RelativeSource={RelativeSource AncestorType=DataGrid}}"/></DataTemplate></DataGridTextColumn.HeaderTemplate></DataGridTextColumn>
          <DataGridTextColumn Binding="{Binding Value,StringFormat={}{0:F1}}" Width="90"><DataGridTextColumn.HeaderTemplate><DataTemplate><TextBlock Text="{Binding DataContext.Localization[ColSensorValue],RelativeSource={RelativeSource AncestorType=DataGrid}}"/></DataTemplate></DataGridTextColumn.HeaderTemplate></DataGridTextColumn>
          <DataGridTextColumn Binding="{Binding Unit}" Width="75"><DataGridTextColumn.HeaderTemplate><DataTemplate><TextBlock Text="{Binding DataContext.Localization[ColFormat],RelativeSource={RelativeSource AncestorType=DataGrid}}"/></DataTemplate></DataGridTextColumn.HeaderTemplate></DataGridTextColumn>
         </DataGrid.Columns>
@@ -887,17 +902,119 @@
       </StackPanel>
      </Border>
   </DataTemplate>
+  <DataTemplate x:Key="PrototypeContextRailTemplate">
+     <StackPanel>
+      <Border Background="{DynamicResource SafetyCardBackgroundBrush}" BorderBrush="{DynamicResource SafetyCardBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="18" Margin="0,0,0,14">
+       <StackPanel>
+        <DockPanel Margin="0,0,0,12">
+         <Border DockPanel.Dock="Right" Background="{DynamicResource AccentSoftBrush}" BorderBrush="{DynamicResource HeroBorderBrush}" BorderThickness="1" CornerRadius="5" Padding="8,3">
+          <TextBlock Text="{Binding Localization[ProtoAlwaysOn]}" Foreground="{DynamicResource AccentBrush}" FontSize="9" FontWeight="Bold"/>
+         </Border>
+         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+          <TextBlock Text="{StaticResource GlyphShield}" Foreground="{DynamicResource AccentBrush}" FontSize="14" Margin="0,0,7,0" VerticalAlignment="Center"/>
+          <TextBlock Text="{Binding Localization[ProtoSafetyGuardTitle]}" FontSize="14" FontWeight="Bold" VerticalAlignment="Center"/>
+         </StackPanel>
+        </DockPanel>
+        <StackPanel Margin="2,0,0,10">
+         <DockPanel Margin="0,0,0,7"><Ellipse Width="5" Height="5" Fill="{DynamicResource AccentBrush}" Margin="0,6,9,0" VerticalAlignment="Top"/><TextBlock Text="{Binding Localization[ProtoSafetyBullet1]}" Foreground="{DynamicResource SubTextBrush}" FontSize="11" TextWrapping="Wrap"/></DockPanel>
+         <DockPanel Margin="0,0,0,7"><Ellipse Width="5" Height="5" Fill="{DynamicResource AccentBrush}" Margin="0,6,9,0" VerticalAlignment="Top"/><TextBlock Text="{Binding Localization[ProtoSafetyBullet2]}" Foreground="{DynamicResource SubTextBrush}" FontSize="11" TextWrapping="Wrap"/></DockPanel>
+         <DockPanel Margin="0,0,0,7"><Ellipse Width="5" Height="5" Fill="{DynamicResource AccentBrush}" Margin="0,6,9,0" VerticalAlignment="Top"/><TextBlock Text="{Binding Localization[ProtoSafetyBullet3]}" Foreground="{DynamicResource SubTextBrush}" FontSize="11" TextWrapping="Wrap"/></DockPanel>
+         <DockPanel><Ellipse Width="5" Height="5" Fill="{DynamicResource AccentBrush}" Margin="0,6,9,0" VerticalAlignment="Top"/><TextBlock Text="{Binding Localization[ProtoSafetyBullet4]}" Foreground="{DynamicResource SubTextBrush}" FontSize="11" TextWrapping="Wrap"/></DockPanel>
+        </StackPanel>
+        <Border BorderBrush="{DynamicResource SafetyCardBorderBrush}" BorderThickness="0,1,0,0" Padding="0,9,0,0">
+         <TextBlock Text="{Binding SafetyStatus}" Foreground="{DynamicResource AccentBrush}" FontSize="10" FontWeight="Bold"/>
+        </Border>
+       </StackPanel>
+      </Border>
+      <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="12" Padding="18" Margin="0,0,0,14">
+       <StackPanel>
+        <TextBlock Text="{Binding Localization[ProtoProductContractTitle]}" FontSize="13" FontWeight="Bold" Margin="0,0,0,10"/>
+        <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1" Padding="0,8"><DockPanel><TextBlock DockPanel.Dock="Left" Text="{Binding Localization[ProtoFieldFeatureId]}" Foreground="{DynamicResource MutedBrush}" FontSize="10" Margin="0,0,8,0"/><TextBlock Text="{Binding FeatureId}" FontSize="10" FontWeight="SemiBold" HorizontalAlignment="Right" TextTrimming="CharacterEllipsis"/></DockPanel></Border>
+        <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1" Padding="0,8"><DockPanel><TextBlock DockPanel.Dock="Left" Text="{Binding Localization[ProtoFieldWorkspace]}" Foreground="{DynamicResource MutedBrush}" FontSize="10" Margin="0,0,8,0"/><TextBlock Text="{Binding ActiveWorkspace}" FontSize="10.5" FontWeight="SemiBold" HorizontalAlignment="Right" TextTrimming="CharacterEllipsis"/></DockPanel></Border>
+        <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1" Padding="0,8"><DockPanel><TextBlock DockPanel.Dock="Left" Text="{Binding Localization[ProtoFieldProvider]}" Foreground="{DynamicResource MutedBrush}" FontSize="10" Margin="0,0,8,0"/><TextBlock Text="{Binding CurrentRouteProviderDisplay}" FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource CyanBrush}" HorizontalAlignment="Right" TextTrimming="CharacterEllipsis"/></DockPanel></Border>
+        <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1" Padding="0,8"><DockPanel><TextBlock DockPanel.Dock="Left" Text="{Binding Localization[ProtoFieldPrimaryAction]}" Foreground="{DynamicResource MutedBrush}" FontSize="10" Margin="0,0,8,0"/><TextBlock Text="{Binding CurrentRoutePrimaryActionIdDisplay}" FontSize="10" FontWeight="SemiBold" HorizontalAlignment="Right" TextTrimming="CharacterEllipsis"/></DockPanel></Border>
+        <Border Padding="0,8"><DockPanel><TextBlock DockPanel.Dock="Left" Text="{Binding Localization[ProtoRecoveryLabel]}" Foreground="{DynamicResource MutedBrush}" FontSize="9.5" Margin="0,0,8,0"/><TextBlock Text="{Binding CurrentRouteRollbackDisplay}" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Right"/></DockPanel></Border>
+        <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0" Margin="0,6,0,0" Padding="0,10,0,0">
+         <TextBlock Text="{Binding LocalizedRouteDetail}" Foreground="{DynamicResource MutedBrush}" FontSize="10.5" TextWrapping="Wrap"/>
+        </Border>
+       </StackPanel>
+      </Border>
+      <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="12" Padding="18">
+       <StackPanel>
+        <DockPanel Margin="0,0,0,12">
+         <Button DockPanel.Dock="Right" Content="{Binding Localization[ProtoViewAllActivity]}" Command="{Binding NotificationsCommand}" Padding="9,4" MinHeight="26" FontSize="10" Margin="0" AutomationProperties.Name="{Binding Localization[ProtoViewAllActivity]}"/>
+         <TextBlock Text="{Binding Localization[ProtoRecentEventsTitle]}" FontSize="13" FontWeight="Bold" VerticalAlignment="Center"/>
+        </DockPanel>
+        <ItemsControl ItemsSource="{Binding RecentRouteEvents}">
+         <ItemsControl.ItemTemplate>
+          <DataTemplate>
+           <DockPanel Margin="0,0,0,10">
+            <Border DockPanel.Dock="Left" Width="28" Height="28" CornerRadius="8" Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Margin="0,0,9,0" VerticalAlignment="Top">
+             <TextBlock Text="{Binding Glyph}" Foreground="{DynamicResource AccentBrush}" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+            <TextBlock DockPanel.Dock="Right" Text="{Binding TimeDisplay}" Foreground="{DynamicResource MutedBrush}" FontSize="9" VerticalAlignment="Top" Margin="6,2,0,0"/>
+            <StackPanel>
+             <TextBlock Text="{Binding Title}" FontSize="11" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+             <TextBlock Text="{Binding Detail}" Foreground="{DynamicResource MutedBrush}" FontSize="10" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
+            </StackPanel>
+           </DockPanel>
+          </DataTemplate>
+         </ItemsControl.ItemTemplate>
+        </ItemsControl>
+       </StackPanel>
+      </Border>
+     </StackPanel>
+  </DataTemplate>
   <DataTemplate x:Key="LazyTab_Help">
-     <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="18" Margin="0,0,0,14">
-      <StackPanel>
-       <TextBlock Text="{Binding Localization[RouteHelpHeading]}" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,8"/>
-       <TextBlock Text="{Binding LocalizedRouteDetail}" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,0,0,12"/>
-       <ItemsControl ItemsSource="{Binding LocalizedRouteFeatures}">
-        <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
-        <ItemsControl.ItemTemplate><DataTemplate><Border Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="9,4" Margin="0,0,6,6"><TextBlock Text="{Binding}" Foreground="{DynamicResource TextBrush}" FontSize="11"/></Border></DataTemplate></ItemsControl.ItemTemplate>
-       </ItemsControl>
-      </StackPanel>
-     </Border>
+     <StackPanel>
+      <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="12" Padding="18" Margin="0,0,0,14">
+       <StackPanel>
+        <DockPanel Margin="0,0,0,10">
+         <Border DockPanel.Dock="Right" Background="{DynamicResource AccentSoftBrush}" BorderBrush="{DynamicResource HeroBorderBrush}" BorderThickness="1" CornerRadius="5" Padding="8,3">
+          <TextBlock Text="{Binding RouteBehaviorBadge}" Foreground="{DynamicResource AccentBrush}" FontSize="9.5" FontWeight="Bold"/>
+         </Border>
+         <TextBlock Text="{Binding Localization[RouteHelpHeading]}" FontSize="15" FontWeight="Bold" VerticalAlignment="Center"/>
+        </DockPanel>
+        <TextBlock Text="{Binding LocalizedRouteDetail}" Foreground="{DynamicResource SubTextBrush}" TextWrapping="Wrap" FontSize="12" Margin="0,0,0,14"/>
+        <ItemsControl ItemsSource="{Binding RouteCapabilityCards}">
+         <ItemsControl.ItemTemplate>
+          <DataTemplate>
+           <Border Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="12" Margin="0,0,0,8">
+            <DockPanel>
+             <Button DockPanel.Dock="Right" Content="{Binding DataContext.Localization[PrimaryPreview],RelativeSource={RelativeSource AncestorType=Window}}" Command="{Binding DataContext.InvokeCapabilityCardCommand,RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}" Padding="10,4" MinHeight="28" FontSize="10.5" Margin="10,0,0,0" VerticalAlignment="Center" AutomationProperties.Name="{Binding Title}"/>
+             <Border DockPanel.Dock="Left" Width="32" Height="32" CornerRadius="8" Background="{DynamicResource AccentSoftBrush}" Margin="0,0,11,0" VerticalAlignment="Center">
+              <TextBlock Text="{Binding IconGlyph}" Foreground="{DynamicResource AccentBrush}" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+             </Border>
+             <StackPanel VerticalAlignment="Center">
+              <TextBlock Text="{Binding Title}" FontSize="12" FontWeight="SemiBold"/>
+              <TextBlock Foreground="{DynamicResource MutedBrush}" FontSize="10.5" Margin="0,2,0,0"><Run Text="{Binding BadgeText,Mode=OneWay}" Foreground="{DynamicResource AccentBrush}"/><Run Text="{StaticResource GlyphMiddleDot}"/><Run Text="{Binding Provider,Mode=OneWay}"/></TextBlock>
+             </StackPanel>
+            </DockPanel>
+           </Border>
+          </DataTemplate>
+         </ItemsControl.ItemTemplate>
+        </ItemsControl>
+       </StackPanel>
+      </Border>
+      <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="12" Padding="18" Margin="0,0,0,14">
+       <StackPanel>
+        <DockPanel Margin="0,0,0,12">
+         <Border DockPanel.Dock="Right" Background="{DynamicResource AccentSoftBrush}" BorderBrush="{DynamicResource HeroBorderBrush}" BorderThickness="1" CornerRadius="5" Padding="8,3">
+          <TextBlock Text="{Binding Localization[ProtoSafetyGuardTitle]}" Foreground="{DynamicResource AccentBrush}" FontSize="9.5" FontWeight="Bold"/>
+         </Border>
+         <TextBlock Text="{Binding Localization[ProtoWorkflowStepsTitle]}" FontSize="14" FontWeight="Bold" VerticalAlignment="Center"/>
+        </DockPanel>
+        <UniformGrid Columns="3">
+         <Border Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="9" Padding="12" Margin="0,0,8,8"><StackPanel><TextBlock Text="{Binding Localization[ProtoStep01Discover]}" Foreground="{DynamicResource AccentBrush}" FontSize="9.5" FontWeight="Bold"/><TextBlock Text="{Binding CurrentRouteProviderDisplay}" Foreground="{DynamicResource SubTextBrush}" FontSize="10.5" Margin="0,4,0,0"/></StackPanel></Border>
+         <Border Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="9" Padding="12" Margin="0,0,8,8"><StackPanel><TextBlock Text="{Binding Localization[ProtoStep02Analyze]}" Foreground="{DynamicResource AccentBrush}" FontSize="9.5" FontWeight="Bold"/><TextBlock Text="{Binding RouteSubfeatureBreakdown}" Foreground="{DynamicResource SubTextBrush}" FontSize="10.5" Margin="0,4,0,0"/></StackPanel></Border>
+         <Border Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="9" Padding="12" Margin="0,0,0,8"><StackPanel><TextBlock Text="{Binding Localization[ProtoStep03Preview]}" Foreground="{DynamicResource AccentBrush}" FontSize="9.5" FontWeight="Bold"/><TextBlock Text="{Binding Localization[PrimaryPreview]}" Foreground="{DynamicResource SubTextBrush}" FontSize="10.5" Margin="0,4,0,0"/></StackPanel></Border>
+         <Border Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="9" Padding="12" Margin="0,0,8,0"><StackPanel><TextBlock Text="{Binding Localization[ProtoStep04ApproveBackup]}" Foreground="{DynamicResource AccentBrush}" FontSize="9.5" FontWeight="Bold"/><TextBlock Text="{Binding Localization[SafetyGuardEnforced]}" Foreground="{DynamicResource SubTextBrush}" FontSize="10.5" Margin="0,4,0,0"/></StackPanel></Border>
+         <Border Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="9" Padding="12" Margin="0,0,8,0"><StackPanel><TextBlock Text="{Binding Localization[ProtoStep05ApplyVerify]}" Foreground="{DynamicResource AccentBrush}" FontSize="9.5" FontWeight="Bold"/><TextBlock Text="{Binding Localization[PrimaryVerify]}" Foreground="{DynamicResource SubTextBrush}" FontSize="10.5" Margin="0,4,0,0"/></StackPanel></Border>
+         <Border Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="9" Padding="12"><StackPanel><TextBlock Text="{Binding Localization[ProtoStep06Recover]}" Foreground="{DynamicResource AccentBrush}" FontSize="9.5" FontWeight="Bold"/><TextBlock Text="{Binding CurrentRouteRollbackDisplay}" Foreground="{DynamicResource SubTextBrush}" FontSize="10.5" Margin="0,4,0,0"/></StackPanel></Border>
+        </UniformGrid>
+       </StackPanel>
+      </Border>
+     </StackPanel>
   </DataTemplate>
   <DataTemplate x:Key="LazyTab_Technical">
      <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="18" Margin="0,0,0,14">
@@ -909,7 +1026,7 @@
   </DataTemplate>
  </Window.Resources>
  <Grid>
-  <Grid.RowDefinitions><RowDefinition Height="60"/><RowDefinition Height="*"/><RowDefinition Height="30"/></Grid.RowDefinitions>
+  <Grid.RowDefinitions><RowDefinition Height="62"/><RowDefinition Height="*"/><RowDefinition Height="30"/></Grid.RowDefinitions>
   <Grid.ColumnDefinitions><ColumnDefinition Width="{Binding SidebarWidth}"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
   <Border Grid.Row="0" Grid.ColumnSpan="2" Background="{DynamicResource SidebarBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1">
    <Grid Margin="14,0">
@@ -925,34 +1042,50 @@
      <ColumnDefinition Width="Auto"/>
      <ColumnDefinition Width="Auto"/>
      <ColumnDefinition Width="Auto"/>
+     <ColumnDefinition Width="Auto"/>
     </Grid.ColumnDefinitions>
     <Button Grid.Column="0" Content="☰" Command="{Binding ToggleSidebarCommand}" Padding="8,5" MinHeight="34" Margin="0" AutomationProperties.Name="{Binding Localization[ToggleNavigation]}" AutomationProperties.AutomationId="ToggleSidebarButton"/>
     <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="10,0,12,0">
-     <Border Width="34" Height="34" CornerRadius="9" Background="{DynamicResource AccentSurfaceBrush}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1" Margin="0,0,9,0">
+     <Border Width="36" Height="36" CornerRadius="10" Margin="0,0,10,0">
+      <Border.Background>
+       <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#8CF4C4" Offset="0"/>
+        <GradientStop Color="#39A2EE" Offset="1"/>
+       </LinearGradientBrush>
+      </Border.Background>
       <Image Source="pack://application:,,,/HyperBoostX;component/Assets/HyperBoostX.ico" Width="26" Height="26" RenderOptions.BitmapScalingMode="HighQuality" HorizontalAlignment="Center" VerticalAlignment="Center"/>
      </Border>
      <StackPanel VerticalAlignment="Center">
-      <TextBlock FontWeight="SemiBold"><Run Text="HyperBoost"/><Run Text="X" Foreground="{DynamicResource AccentBrush}"/><Run Text=" V3" FontSize="10" Foreground="{DynamicResource MutedBrush}"/></TextBlock>
-      <TextBlock Text="by NEXORAID" Foreground="{DynamicResource MutedBrush}" FontSize="9" FontWeight="Bold"/>
+      <TextBlock FontWeight="Bold" FontSize="15"><Run Text="HyperBoost"/><Run Text="X" Foreground="{DynamicResource AccentBrush}"/><Run Text=" V3" FontSize="10" Foreground="{DynamicResource MutedBrush}"/></TextBlock>
+      <TextBlock Text="{Binding Localization[ProtoEditionTagline]}" Foreground="{DynamicResource MutedBrush}" FontSize="7.5" FontWeight="Bold"/>
      </StackPanel>
     </StackPanel>
     <Grid Grid.Column="2" Margin="8,0,12,0" VerticalAlignment="Center">
-     <TextBox x:Name="SearchBox" Text="{Binding Search,UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding Busy,Converter={StaticResource InverseBool}}" Height="38" Padding="12,7,62,7" ToolTip="{Binding Localization[Search]}" AutomationProperties.Name="{Binding Localization[Search]}" AutomationProperties.AutomationId="SearchFeatures"/>
-     <Button Content="{StaticResource ShortcutCtrlK}" Command="{Binding OpenCommandPaletteCommand}" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,6,0" Padding="7,2" MinHeight="24" FontSize="10" AutomationProperties.Name="{Binding Localization[CommandPalette]}" AutomationProperties.AutomationId="OpenCommandPaletteButton"/>
+     <TextBox x:Name="SearchBox" Text="{Binding Search,UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding Busy,Converter={StaticResource InverseBool}}" Height="36" Padding="12,6,62,6" ToolTip="{Binding Localization[Search]}" AutomationProperties.Name="{Binding Localization[Search]}" AutomationProperties.AutomationId="SearchFeatures"/>
+     <Button Content="{StaticResource ShortcutCtrlK}" Command="{Binding OpenCommandPaletteCommand}" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,6,0" Padding="7,2" MinHeight="22" FontSize="9.5" AutomationProperties.Name="{Binding Localization[CommandPalette]}" AutomationProperties.AutomationId="OpenCommandPaletteButton"/>
     </Grid>
-    <ComboBox x:Name="LanguageSelector" Grid.Column="3" ItemsSource="{Binding LanguageOptions}" SelectedValuePath="Code" DisplayMemberPath="DisplayName" SelectedValue="{Binding Language,UpdateSourceTrigger=PropertyChanged}" Width="148" MinHeight="34" Margin="0,0,6,0" AutomationProperties.Name="{Binding Localization[Language]}" AutomationProperties.AutomationId="LanguageSelection"/>
-    <ComboBox Grid.Column="4" ItemsSource="{Binding Modes}" SelectedItem="{Binding Mode}" Width="104" MinHeight="34" Margin="0,0,6,0" AutomationProperties.Name="{Binding Localization[UserMode]}"/>
-    <ComboBox Grid.Column="5" ItemsSource="{Binding Themes}" SelectedItem="{Binding Theme}" Width="84" MinHeight="34" Margin="0,0,6,0" AutomationProperties.Name="{Binding Localization[Theme]}" AutomationProperties.AutomationId="ThemeSelection"/>
+    <ComboBox x:Name="LanguageSelector" Grid.Column="3" ItemsSource="{Binding LanguageOptions}" SelectedValuePath="Code" DisplayMemberPath="DisplayName" SelectedValue="{Binding Language,UpdateSourceTrigger=PropertyChanged}" Width="146" MinHeight="34" Margin="0,0,6,0" AutomationProperties.Name="{Binding Localization[Language]}" AutomationProperties.AutomationId="LanguageSelection"/>
+    <ComboBox Grid.Column="4" ItemsSource="{Binding Modes}" SelectedItem="{Binding Mode}" Width="102" MinHeight="34" Margin="0,0,6,0" AutomationProperties.Name="{Binding Localization[UserMode]}"/>
+    <ComboBox Grid.Column="5" ItemsSource="{Binding Themes}" SelectedItem="{Binding Theme}" Width="82" MinHeight="34" Margin="0,0,6,0" AutomationProperties.Name="{Binding Localization[Theme]}" AutomationProperties.AutomationId="ThemeSelection"/>
     <Button Grid.Column="6" Content="{StaticResource GlyphSnapshot}" Command="{Binding OpenSnapshotsCommand}" Padding="9,5" MinHeight="34" Margin="0,0,5,0" ToolTip="{Binding Localization[OpenSnapshotsTooltip]}" AutomationProperties.Name="{Binding Localization[OpenSnapshotsTooltip]}" AutomationProperties.AutomationId="TopbarSnapshotsButton"/>
     <Button Grid.Column="7" Content="◉" Command="{Binding NotificationsCommand}" Padding="9,5" MinHeight="34" Margin="0,0,5,0" ToolTip="{Binding Localization[Notifications]}" AutomationProperties.Name="{Binding Localization[Notifications]}"/>
     <Button Grid.Column="8" Content="{StaticResource GlyphSettings}" Command="{Binding OpenSettingsCommand}" Padding="9,5" MinHeight="34" Margin="0,0,5,0" ToolTip="{Binding Localization[OpenSettingsTooltip]}" AutomationProperties.Name="{Binding Localization[OpenSettingsTooltip]}" AutomationProperties.AutomationId="TopbarSettingsButton"/>
     <Button Grid.Column="9" Content="?" Command="{Binding HelpCommand}" Padding="9,5" MinHeight="34" Margin="0,0,5,0" ToolTip="{Binding Localization[Help]}" AutomationProperties.Name="{Binding Localization[Help]}"/>
-    <Button Grid.Column="10" Content="{Binding Localization[About]}" Command="{Binding AboutCommand}" Padding="10,5" MinHeight="34" Margin="0" ToolTip="{Binding Localization[About]}" AutomationProperties.Name="{Binding Localization[About]}"/>
+    <Button Grid.Column="10" Content="{Binding Localization[About]}" Command="{Binding AboutCommand}" Padding="10,5" MinHeight="34" Margin="0,0,8,0" ToolTip="{Binding Localization[About]}" AutomationProperties.Name="{Binding Localization[About]}"/>
+    <Border Grid.Column="11" Width="32" Height="32" CornerRadius="16" BorderBrush="{DynamicResource CyanBrush}" BorderThickness="1" VerticalAlignment="Center" ToolTip="NEXORAID">
+     <Border.Background>
+      <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+       <GradientStop Color="#153B48" Offset="0"/>
+       <GradientStop Color="#1D3752" Offset="1"/>
+      </LinearGradientBrush>
+     </Border.Background>
+     <TextBlock Text="{StaticResource GlyphAvatarNx}" Foreground="#95DEF9" FontSize="10" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+    </Border>
    </Grid>
   </Border>
   <Border Grid.Row="1" Grid.Column="0" Background="{DynamicResource SidebarBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,1,0">
    <DockPanel Margin="10,12,10,10">
-    <Button DockPanel.Dock="Top" Content="{Binding SidebarModeLabel}" Command="{Binding ToggleAllFeaturesCommand}" FontSize="11" Padding="8,6" MinHeight="32" Margin="0,0,0,8" AutomationProperties.AutomationId="ToggleWorkspaceModeButton">
+    <Button DockPanel.Dock="Top" Content="{Binding SidebarModeLabel}" Command="{Binding ToggleAllFeaturesCommand}" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource Border2Brush}" FontSize="10.5" FontWeight="SemiBold" Padding="9,6" MinHeight="32" Margin="0,0,0,10" AutomationProperties.AutomationId="ToggleWorkspaceModeButton">
      <Button.Style>
       <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
        <Style.Triggers>
@@ -964,7 +1097,7 @@
      </Button.Style>
     </Button>
     <StackPanel DockPanel.Dock="Top" Margin="0,0,0,8" Visibility="{Binding HasFavoriteRoutes,Converter={StaticResource BoolVisibility}}">
-     <TextBlock Text="{Binding Localization[FavoritesHeading]}" Foreground="{DynamicResource MutedBrush}" FontSize="10" FontWeight="Bold" Margin="6,2,2,4">
+     <TextBlock Text="{Binding Localization[FavoritesHeading]}" Foreground="{DynamicResource MutedBrush}" FontSize="9.5" FontWeight="Bold" Margin="6,2,2,4">
       <TextBlock.Style><Style TargetType="TextBlock"><Style.Triggers><DataTrigger Binding="{Binding DataContext.SidebarCollapsed,RelativeSource={RelativeSource AncestorType=Window}}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers></Style></TextBlock.Style>
      </TextBlock>
      <ListBox ItemsSource="{Binding FavoriteRoutes}" SelectedItem="{Binding Selected}" Background="Transparent" BorderThickness="0" MaxHeight="140" AutomationProperties.Name="{Binding Localization[FavoritesHeading]}" AutomationProperties.AutomationId="FavoriteRoutesList">
@@ -972,31 +1105,55 @@
        <DataTemplate>
         <StackPanel Orientation="Horizontal" Margin="4,2">
          <TextBlock Text="{StaticResource GlyphStar}" Foreground="{DynamicResource AccentBrush}" FontSize="11" Margin="0,0,6,0" VerticalAlignment="Center"/>
-         <TextBlock Text="{Binding Name,Converter={StaticResource RouteTitleConverter}}" Foreground="{DynamicResource TextBrush}" FontSize="12" VerticalAlignment="Center"/>
+         <TextBlock Text="{Binding Name,Converter={StaticResource RouteTitleConverter}}" Foreground="{DynamicResource TextBrush}" FontSize="11.5" VerticalAlignment="Center"/>
         </StackPanel>
        </DataTemplate>
       </ListBox.ItemTemplate>
      </ListBox>
     </StackPanel>
-    <StackPanel DockPanel.Dock="Bottom" Margin="5,10,5,0">
+    <StackPanel DockPanel.Dock="Bottom" Margin="2,10,2,0">
      <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0" Padding="0,10,0,0">
       <StackPanel>
-       <TextBlock Text="{Binding SafetyStatus}" Foreground="{DynamicResource AccentBrush}" FontSize="10" FontWeight="Bold" ToolTip="{Binding SafetyDetail}">
+       <Button Command="{Binding ToggleAllFeaturesCommand}" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" Padding="9,8" Margin="0,0,0,8" MinHeight="42" HorizontalContentAlignment="Stretch" AutomationProperties.Name="{Binding Localization[ProtoCompleteProductCard]}">
+        <Button.Style>
+         <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+          <Style.Triggers>
+           <DataTrigger Binding="{Binding DataContext.SidebarCollapsed,RelativeSource={RelativeSource AncestorType=Window}}" Value="True">
+            <Setter Property="Visibility" Value="Collapsed"/>
+           </DataTrigger>
+          </Style.Triggers>
+         </Style>
+        </Button.Style>
+        <DockPanel>
+         <TextBlock DockPanel.Dock="Right" Text="{StaticResource GlyphArrowUpRight}" Foreground="{DynamicResource MutedBrush}" FontSize="11" VerticalAlignment="Center" Margin="6,0,0,0"/>
+         <Border DockPanel.Dock="Left" Width="26" Height="26" CornerRadius="7" Background="{DynamicResource AccentSoftBrush}" Margin="0,0,8,0" VerticalAlignment="Center">
+          <TextBlock Text="{StaticResource GlyphSparkle}" Foreground="{DynamicResource AccentBrush}" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+         </Border>
+         <StackPanel VerticalAlignment="Center">
+          <TextBlock Text="{Binding Localization[ProtoCompleteProductTitle]}" FontSize="10.5" FontWeight="Bold"/>
+          <TextBlock Text="{StaticResource GlyphCompleteCount}" Foreground="{DynamicResource MutedBrush}" FontSize="9"/>
+         </StackPanel>
+        </DockPanel>
+       </Button>
+       <StackPanel Orientation="Horizontal" Margin="3,0,0,0">
+        <Ellipse Width="7" Height="7" Fill="{DynamicResource AccentBrush}" VerticalAlignment="Center" Margin="0,0,7,0"/>
+        <TextBlock Text="{Binding SafetyStatus}" Foreground="{DynamicResource AccentBrush}" FontSize="9.5" FontWeight="Bold" ToolTip="{Binding SafetyDetail}">
+         <TextBlock.Style><Style TargetType="TextBlock"><Style.Triggers><DataTrigger Binding="{Binding DataContext.SidebarCollapsed,RelativeSource={RelativeSource AncestorType=Window}}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers></Style></TextBlock.Style>
+        </TextBlock>
+        <TextBlock Text="{Binding Localization[Safe]}" Foreground="{DynamicResource AccentBrush}" FontSize="9.5" FontWeight="Bold" ToolTip="{Binding SafetyDetail}">
+         <TextBlock.Style><Style TargetType="TextBlock"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding DataContext.SidebarCollapsed,RelativeSource={RelativeSource AncestorType=Window}}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></TextBlock.Style>
+        </TextBlock>
+       </StackPanel>
+       <TextBlock Text="NEXORAID / SYSTEM LAB" Foreground="{DynamicResource SubTextBrush}" FontSize="9" FontWeight="Bold" Margin="3,6,0,0">
         <TextBlock.Style><Style TargetType="TextBlock"><Style.Triggers><DataTrigger Binding="{Binding DataContext.SidebarCollapsed,RelativeSource={RelativeSource AncestorType=Window}}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers></Style></TextBlock.Style>
        </TextBlock>
-       <TextBlock Text="{Binding Localization[Safe]}" Foreground="{DynamicResource AccentBrush}" FontSize="10" FontWeight="Bold" ToolTip="{Binding SafetyDetail}">
-        <TextBlock.Style><Style TargetType="TextBlock"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding DataContext.SidebarCollapsed,RelativeSource={RelativeSource AncestorType=Window}}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></TextBlock.Style>
-       </TextBlock>
-       <TextBlock Text="NEXORAID / SYSTEM LAB" Foreground="{DynamicResource TextBrush}" FontSize="10" FontWeight="Bold" Margin="0,8,0,0">
-        <TextBlock.Style><Style TargetType="TextBlock"><Style.Triggers><DataTrigger Binding="{Binding DataContext.SidebarCollapsed,RelativeSource={RelativeSource AncestorType=Window}}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers></Style></TextBlock.Style>
-       </TextBlock>
-       <TextBlock Text="{Binding Localization[DeveloperEditionFooter]}" Foreground="{DynamicResource MutedBrush}" FontSize="9" Margin="0,3,0,0">
+       <TextBlock Text="{Binding Localization[DeveloperEditionFooter]}" Foreground="{DynamicResource MutedBrush}" FontSize="8.5" Margin="3,2,0,0">
         <TextBlock.Style><Style TargetType="TextBlock"><Style.Triggers><DataTrigger Binding="{Binding DataContext.SidebarCollapsed,RelativeSource={RelativeSource AncestorType=Window}}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers></Style></TextBlock.Style>
        </TextBlock>
       </StackPanel>
      </Border>
     </StackPanel>
-    <ListBox ItemsSource="{Binding SidebarNavigationView}" SelectedItem="{Binding Selected}" Background="Transparent" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.VerticalScrollBarVisibility="Auto" AutomationProperties.Name="{Binding Localization[FeatureNavigation]}" IsEnabled="{Binding Busy,Converter={StaticResource InverseBool}}">
+    <ListBox ItemsSource="{Binding SidebarNavigationView}" SelectedItem="{Binding SidebarSelectedRoute,Mode=TwoWay}" Background="Transparent" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.VerticalScrollBarVisibility="Auto" AutomationProperties.Name="{Binding Localization[FeatureNavigation]}" IsEnabled="{Binding Busy,Converter={StaticResource InverseBool}}">
      <ListBox.GroupStyle>
       <GroupStyle>
        <GroupStyle.ContainerStyle>
@@ -1028,8 +1185,8 @@
      </ListBox.GroupStyle>
      <ListBox.ItemContainerStyle>
       <Style TargetType="ListBoxItem">
-       <Setter Property="Foreground" Value="{DynamicResource MutedBrush}"/>
-       <Setter Property="Padding" Value="10,8"/>
+       <Setter Property="Foreground" Value="{DynamicResource SubTextBrush}"/>
+       <Setter Property="Padding" Value="10,7"/>
        <Setter Property="Margin" Value="0,1"/>
        <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
        <Setter Property="AutomationProperties.Name" Value="{Binding Name}"/>
@@ -1037,13 +1194,25 @@
        <Setter Property="Template">
         <Setter.Value>
          <ControlTemplate TargetType="ListBoxItem">
-          <Border x:Name="NavBorder" Background="Transparent" BorderBrush="Transparent" BorderThickness="3,0,0,0" CornerRadius="6" Padding="{TemplateBinding Padding}">
+          <Border x:Name="NavBorder" Background="Transparent" BorderBrush="Transparent" BorderThickness="3,0,0,0" CornerRadius="7" Padding="{TemplateBinding Padding}">
            <ContentPresenter/>
           </Border>
           <ControlTemplate.Triggers>
-           <Trigger Property="IsSelected" Value="True"><Setter TargetName="NavBorder" Property="Background" Value="{DynamicResource AccentSurfaceBrush}"/><Setter TargetName="NavBorder" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/><Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/></Trigger>
+           <Trigger Property="IsSelected" Value="True">
+            <Setter TargetName="NavBorder" Property="Background">
+             <Setter.Value>
+              <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+               <GradientStop Color="#2269E3B0" Offset="0"/>
+               <GradientStop Color="#0469E3B0" Offset="1"/>
+              </LinearGradientBrush>
+             </Setter.Value>
+            </Setter>
+            <Setter TargetName="NavBorder" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+           </Trigger>
            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="NavBorder" Property="Background" Value="{DynamicResource PanelBrush}"/></Trigger>
-           <DataTrigger Binding="{Binding DataContext.SidebarCollapsed,RelativeSource={RelativeSource AncestorType=Window}}" Value="True"><Setter Property="Padding" Value="8,9"/></DataTrigger>
+           <DataTrigger Binding="{Binding DataContext.SidebarCollapsed,RelativeSource={RelativeSource AncestorType=Window}}" Value="True"><Setter Property="Padding" Value="8,8"/></DataTrigger>
           </ControlTemplate.Triggers>
          </ControlTemplate>
         </Setter.Value>
@@ -1052,12 +1221,16 @@
         <Setter.Value>
          <DataTemplate>
           <Grid>
-           <Grid.ColumnDefinitions><ColumnDefinition Width="22"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-           <TextBlock Text="{Binding Icon}" Foreground="{DynamicResource BlueBrush}" FontSize="15" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-           <TextBlock x:Name="NavigationLabel" Grid.Column="1" Text="{Binding Name,Converter={StaticResource RouteTitleConverter}}" Foreground="{Binding Foreground,RelativeSource={RelativeSource AncestorType=ListBoxItem}}" FontSize="12" VerticalAlignment="Center" Margin="8,0,0,0"/>
+           <Grid.ColumnDefinitions><ColumnDefinition Width="22"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+           <TextBlock Text="{Binding Icon}" Foreground="{DynamicResource BlueBrush}" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+           <TextBlock x:Name="NavigationLabel" Grid.Column="1" Text="{Binding Name,Converter={StaticResource RouteTitleConverter}}" Foreground="{Binding Foreground,RelativeSource={RelativeSource AncestorType=ListBoxItem}}" FontSize="11.5" VerticalAlignment="Center" Margin="8,0,4,0" TextTrimming="CharacterEllipsis"/>
+           <Ellipse x:Name="NavStatusDot" Grid.Column="2" Width="6" Height="6" Fill="{DynamicResource AccentBrush}" VerticalAlignment="Center" Margin="2,0,2,0" Opacity="0.85"/>
           </Grid>
           <DataTemplate.Triggers>
-           <DataTrigger Binding="{Binding DataContext.SidebarCollapsed,RelativeSource={RelativeSource AncestorType=Window}}" Value="True"><Setter TargetName="NavigationLabel" Property="Visibility" Value="Collapsed"/></DataTrigger>
+           <DataTrigger Binding="{Binding DataContext.SidebarCollapsed,RelativeSource={RelativeSource AncestorType=Window}}" Value="True">
+            <Setter TargetName="NavigationLabel" Property="Visibility" Value="Collapsed"/>
+            <Setter TargetName="NavStatusDot" Property="Visibility" Value="Collapsed"/>
+           </DataTrigger>
           </DataTemplate.Triggers>
          </DataTemplate>
         </Setter.Value>
@@ -1067,37 +1240,40 @@
     </ListBox>
    </DockPanel>
   </Border>
-  <Grid Grid.Row="1" Grid.Column="1" Margin="24,16,24,10">
+  <Grid Grid.Row="1" Grid.Column="1" Margin="28,18,28,10">
    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
-   <TextBlock Grid.Row="0" Text="{Binding LocalizedBreadcrumb}" Foreground="{DynamicResource MutedBrush}" FontSize="10" FontWeight="Bold" Margin="0,0,0,6"/>
+   <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,6">
+    <Border Width="16" Height="2" Background="{DynamicResource AccentBrush}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+    <TextBlock Text="{Binding CurrentRouteGroupEyebrow}" Foreground="{DynamicResource AccentBrush}" FontSize="9.5" FontWeight="Bold" VerticalAlignment="Center"/>
+   </StackPanel>
    <Grid Grid.Row="1" Margin="0,0,0,10">
     <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
     <StackPanel>
-     <WrapPanel VerticalAlignment="Center">
-      <TextBlock Text="{Binding LocalizedTitle}" FontSize="28" FontWeight="SemiBold" AutomationProperties.Name="{Binding Title}" AutomationProperties.AutomationId="CurrentPageTitle"/>
-      <Border Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1" CornerRadius="6" Padding="8,2" Margin="10,5,0,0" VerticalAlignment="Center">
-       <TextBlock Text="{Binding RouteBehaviorBadge}" Foreground="{DynamicResource AccentBrush}" FontSize="10" FontWeight="SemiBold" AutomationProperties.AutomationId="RouteBehaviorBadge"/>
+     <TextBlock Text="{Binding LocalizedTitle}" FontSize="26" FontWeight="Bold" AutomationProperties.Name="{Binding Title}" AutomationProperties.AutomationId="CurrentPageTitle"/>
+     <TextBlock Text="{Binding LocalizedSubtitle}" Foreground="{DynamicResource SubTextBrush}" MaxWidth="760" HorizontalAlignment="Left" Margin="0,4,10,0" FontSize="12"/>
+     <WrapPanel Margin="0,10,0,0" VerticalAlignment="Center">
+      <Border Style="{StaticResource PrototypePillBorderStyle}" Background="{DynamicResource AccentSoftBrush}" BorderBrush="{DynamicResource HeroBorderBrush}" Margin="0,0,6,4">
+       <TextBlock Text="{Binding RouteBehaviorBadge}" Foreground="{DynamicResource AccentBrush}" FontSize="9.5" FontWeight="Bold" AutomationProperties.AutomationId="RouteBehaviorBadge"/>
       </Border>
-      <Border Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="8,2" Margin="6,5,0,0" VerticalAlignment="Center">
-       <TextBlock Text="{Binding HostCapabilityBadge}" Foreground="{DynamicResource GoodBrush}" FontSize="10" FontWeight="SemiBold" AutomationProperties.AutomationId="HostCapabilityBadge"/>
+      <Border Style="{StaticResource PrototypePillBorderStyle}" Margin="0,0,6,4">
+       <TextBlock Text="{Binding HostCapabilityBadge}" Foreground="{DynamicResource GoodBrush}" FontSize="9.5" FontWeight="Bold" AutomationProperties.AutomationId="HostCapabilityBadge"/>
       </Border>
-      <Border Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="8,2" Margin="6,5,0,0" VerticalAlignment="Center">
-       <TextBlock Text="{Binding WorkflowStateBadge}" Foreground="{DynamicResource BlueBrush}" FontSize="10" FontWeight="SemiBold" AutomationProperties.AutomationId="WorkflowStateBadge"/>
+      <Border Style="{StaticResource PrototypePillBorderStyle}" Margin="0,0,6,4">
+       <TextBlock Text="{Binding WorkflowStateBadge}" Foreground="{DynamicResource BlueBrush}" FontSize="9.5" FontWeight="Bold" AutomationProperties.AutomationId="WorkflowStateBadge"/>
       </Border>
-      <Border Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1" CornerRadius="6" Padding="8,2" Margin="6,5,0,0" VerticalAlignment="Center">
-       <TextBlock Text="{Binding ActiveWorkflowClassBadge}" Foreground="{DynamicResource AccentBrush}" FontSize="10" FontWeight="SemiBold" AutomationProperties.AutomationId="ActiveWorkflowClassBadge"/>
+      <Border Style="{StaticResource PrototypePillBorderStyle}" BorderBrush="{DynamicResource HeroBorderBrush}" Margin="0,0,8,4">
+       <TextBlock Text="{Binding ActiveWorkflowClassBadge}" Foreground="{DynamicResource AccentBrush}" FontSize="9.5" FontWeight="Bold" AutomationProperties.AutomationId="ActiveWorkflowClassBadge"/>
       </Border>
+      <TextBlock Text="{Binding RouteSubfeatureBreakdown}" Foreground="{DynamicResource MutedBrush}" FontSize="10" VerticalAlignment="Center" Margin="0,0,0,4" AutomationProperties.AutomationId="RouteSubfeatureBreakdown"/>
      </WrapPanel>
-     <TextBlock Text="{Binding RouteSubfeatureBreakdown}" Foreground="{DynamicResource MutedBrush}" FontSize="10" Margin="0,2,0,0" AutomationProperties.AutomationId="RouteSubfeatureBreakdown"/>
-     <TextBlock Text="{Binding LocalizedSubtitle}" Foreground="{DynamicResource MutedBrush}" MaxWidth="760" HorizontalAlignment="Left" Margin="0,3,10,0" FontSize="12"/>
     </StackPanel>
-    <WrapPanel Grid.Column="1" VerticalAlignment="Top" Margin="10,2,0,0">
+    <WrapPanel Grid.Column="1" VerticalAlignment="Top" Margin="12,2,0,0">
      <Button Content="{Binding FavoriteGlyph}" Command="{Binding ToggleFavoriteRouteCommand}" Padding="10,5" MinHeight="34" Margin="0,0,6,0" ToolTip="{Binding Localization[ToggleFavoriteTooltip]}" AutomationProperties.Name="{Binding Localization[ToggleFavoriteTooltip]}" AutomationProperties.AutomationId="FavoriteRouteButton"/>
-     <Button Content="{Binding Localization[ExportEvidence]}" Command="{Binding ExportCurrentRouteEvidenceCommand}" Padding="11,5" MinHeight="34" Margin="0,0,6,0" AutomationProperties.AutomationId="ExportRouteEvidenceButton"/>
-     <Button Content="{Binding Localization[ScanRefresh]}" Command="{Binding ScanCommand}" Background="{DynamicResource AccentBrush}" Foreground="{DynamicResource AccentForegroundBrush}" BorderBrush="{DynamicResource AccentBrush}" FontWeight="SemiBold" Padding="12,5" MinHeight="34" Margin="0" Visibility="{Binding IsDiagnostic,Converter={StaticResource BoolVisibility}}" AutomationProperties.AutomationId="ScanButton"/>
+     <Button Content="{Binding Localization[ExportEvidence]}" Command="{Binding ExportCurrentRouteEvidenceCommand}" Padding="12,5" MinHeight="34" Margin="0,0,6,0" FontSize="11.5" AutomationProperties.AutomationId="ExportRouteEvidenceButton"/>
+     <Button Content="{Binding Localization[ScanRefresh]}" Command="{Binding ScanCommand}" Background="{DynamicResource AccentBrush}" Foreground="{DynamicResource AccentForegroundBrush}" BorderBrush="{DynamicResource AccentBrush}" FontWeight="SemiBold" Padding="13,5" MinHeight="34" FontSize="11.5" Margin="0" Visibility="{Binding IsDiagnostic,Converter={StaticResource BoolVisibility}}" AutomationProperties.AutomationId="ScanButton"/>
     </WrapPanel>
    </Grid>
-   <StackPanel Grid.Row="2" Margin="0,0,0,10">
+   <StackPanel Grid.Row="2" Margin="0,0,0,12">
     <Border Visibility="{Binding HasPrerequisiteResolution,Converter={StaticResource BoolVisibility}}" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource WarningBrush}" BorderThickness="3,1,1,1" CornerRadius="8" Padding="11,8" Margin="0,0,0,8">
      <DockPanel>
       <Button DockPanel.Dock="Right" Content="{Binding Localization[CapResolvePrerequisite]}" Command="{Binding ResolveCapabilityPrerequisiteCommand}" Padding="10,4" MinHeight="28" FontSize="11" Margin="10,0,0,0" AutomationProperties.AutomationId="ResolveCapabilityPrerequisiteButton"/>
@@ -1107,23 +1283,25 @@
       </StackPanel>
      </DockPanel>
     </Border>
-    <WrapPanel Margin="0,0,0,2">
-     <Button Content="{Binding Localization[TabWorkspace]}" Command="{Binding ShowWorkspaceTabCommand}" Padding="14,5" MinHeight="30" FontSize="12" Margin="0,0,6,0" AutomationProperties.AutomationId="TabWorkspaceButton">
-      <Button.Style><Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}"><Style.Triggers><DataTrigger Binding="{Binding IsWorkspaceTab}" Value="True"><Setter Property="Background" Value="{DynamicResource AccentSurfaceBrush}"/><Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/><Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/><Setter Property="FontWeight" Value="SemiBold"/></DataTrigger></Style.Triggers></Style></Button.Style>
-     </Button>
-     <Button Content="{Binding Localization[TabEvidence]}" Command="{Binding ShowEvidenceTabCommand}" Padding="14,5" MinHeight="30" FontSize="12" Margin="0,0,6,0" AutomationProperties.AutomationId="TabEvidenceButton">
-      <Button.Style><Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}"><Style.Triggers><DataTrigger Binding="{Binding IsEvidenceTab}" Value="True"><Setter Property="Background" Value="{DynamicResource AccentSurfaceBrush}"/><Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/><Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/><Setter Property="FontWeight" Value="SemiBold"/></DataTrigger></Style.Triggers></Style></Button.Style>
-     </Button>
-     <Button Content="{Binding Localization[TabHistory]}" Command="{Binding ShowHistoryTabCommand}" Padding="14,5" MinHeight="30" FontSize="12" Margin="0,0,6,0" AutomationProperties.AutomationId="TabHistoryButton">
-      <Button.Style><Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}"><Style.Triggers><DataTrigger Binding="{Binding IsHistoryTab}" Value="True"><Setter Property="Background" Value="{DynamicResource AccentSurfaceBrush}"/><Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/><Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/><Setter Property="FontWeight" Value="SemiBold"/></DataTrigger></Style.Triggers></Style></Button.Style>
-     </Button>
-     <Button Content="{Binding Localization[TabHelp]}" Command="{Binding ShowHelpTabCommand}" Padding="14,5" MinHeight="30" FontSize="12" Margin="0,0,6,0" AutomationProperties.AutomationId="TabHelpButton">
-      <Button.Style><Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}"><Style.Triggers><DataTrigger Binding="{Binding IsHelpTab}" Value="True"><Setter Property="Background" Value="{DynamicResource AccentSurfaceBrush}"/><Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/><Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/><Setter Property="FontWeight" Value="SemiBold"/></DataTrigger></Style.Triggers></Style></Button.Style>
-     </Button>
-     <Button Content="{Binding Localization[TabTechnical]}" Command="{Binding ShowTechnicalTabCommand}" Visibility="{Binding Expert,Converter={StaticResource BoolVisibility}}" Padding="14,5" MinHeight="30" FontSize="12" Margin="0" AutomationProperties.AutomationId="TabTechnicalButton">
-      <Button.Style><Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}"><Style.Triggers><DataTrigger Binding="{Binding IsTechnicalTab}" Value="True"><Setter Property="Background" Value="{DynamicResource AccentSurfaceBrush}"/><Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/><Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/><Setter Property="FontWeight" Value="SemiBold"/></DataTrigger></Style.Triggers></Style></Button.Style>
-     </Button>
-    </WrapPanel>
+    <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1">
+     <WrapPanel>
+      <Button Content="{Binding Localization[TabWorkspace]}" Command="{Binding ShowWorkspaceTabCommand}" AutomationProperties.AutomationId="TabWorkspaceButton">
+       <Button.Style><Style TargetType="Button" BasedOn="{StaticResource PrototypeTabButtonStyle}"><Style.Triggers><DataTrigger Binding="{Binding IsWorkspaceTab}" Value="True"><Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/><Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/></DataTrigger></Style.Triggers></Style></Button.Style>
+      </Button>
+      <Button Content="{Binding Localization[TabEvidence]}" Command="{Binding ShowEvidenceTabCommand}" AutomationProperties.AutomationId="TabEvidenceButton">
+       <Button.Style><Style TargetType="Button" BasedOn="{StaticResource PrototypeTabButtonStyle}"><Style.Triggers><DataTrigger Binding="{Binding IsEvidenceTab}" Value="True"><Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/><Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/></DataTrigger></Style.Triggers></Style></Button.Style>
+      </Button>
+      <Button Content="{Binding Localization[TabHistory]}" Command="{Binding ShowHistoryTabCommand}" AutomationProperties.AutomationId="TabHistoryButton">
+       <Button.Style><Style TargetType="Button" BasedOn="{StaticResource PrototypeTabButtonStyle}"><Style.Triggers><DataTrigger Binding="{Binding IsHistoryTab}" Value="True"><Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/><Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/></DataTrigger></Style.Triggers></Style></Button.Style>
+      </Button>
+      <Button Content="{Binding Localization[TabHelp]}" Command="{Binding ShowHelpTabCommand}" AutomationProperties.AutomationId="TabHelpButton">
+       <Button.Style><Style TargetType="Button" BasedOn="{StaticResource PrototypeTabButtonStyle}"><Style.Triggers><DataTrigger Binding="{Binding IsHelpTab}" Value="True"><Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/><Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/></DataTrigger></Style.Triggers></Style></Button.Style>
+      </Button>
+      <Button Content="{Binding Localization[TabTechnical]}" Command="{Binding ShowTechnicalTabCommand}" Visibility="{Binding Expert,Converter={StaticResource BoolVisibility}}" AutomationProperties.AutomationId="TabTechnicalButton">
+       <Button.Style><Style TargetType="Button" BasedOn="{StaticResource PrototypeTabButtonStyle}"><Style.Triggers><DataTrigger Binding="{Binding IsTechnicalTab}" Value="True"><Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/><Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/></DataTrigger></Style.Triggers></Style></Button.Style>
+      </Button>
+     </WrapPanel>
+    </Border>
    </StackPanel>
    <ScrollViewer Grid.Row="3" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
     <StackPanel>
@@ -1131,161 +1309,290 @@
      <ContentControl Content="{Binding}" Focusable="False"><ContentControl.Style><Style TargetType="ContentControl"><Setter Property="Visibility" Value="Collapsed"/><Setter Property="ContentTemplate" Value="{x:Null}"/><Style.Triggers><DataTrigger Binding="{Binding IsHistoryTab}" Value="True"><Setter Property="Visibility" Value="Visible"/><Setter Property="ContentTemplate" Value="{StaticResource LazyTab_History}"/></DataTrigger></Style.Triggers></Style></ContentControl.Style></ContentControl>
      <ContentControl Content="{Binding}" Focusable="False"><ContentControl.Style><Style TargetType="ContentControl"><Setter Property="Visibility" Value="Collapsed"/><Setter Property="ContentTemplate" Value="{x:Null}"/><Style.Triggers><DataTrigger Binding="{Binding IsHelpTab}" Value="True"><Setter Property="Visibility" Value="Visible"/><Setter Property="ContentTemplate" Value="{StaticResource LazyTab_Help}"/></DataTrigger></Style.Triggers></Style></ContentControl.Style></ContentControl>
      <ContentControl Content="{Binding}" Focusable="False"><ContentControl.Style><Style TargetType="ContentControl"><Setter Property="Visibility" Value="Collapsed"/><Setter Property="ContentTemplate" Value="{x:Null}"/><Style.Triggers><DataTrigger Binding="{Binding IsTechnicalTab}" Value="True"><Setter Property="Visibility" Value="Visible"/><Setter Property="ContentTemplate" Value="{StaticResource LazyTab_Technical}"/></DataTrigger></Style.Triggers></Style></ContentControl.Style></ContentControl>
-     <StackPanel Visibility="{Binding IsWorkspaceTab,Converter={StaticResource BoolVisibility}}">
-      <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="9" Padding="12" Margin="0,0,0,12">
-       <StackPanel>
-        <DockPanel>
-         <WrapPanel DockPanel.Dock="Right" VerticalAlignment="Center">
-          <Button Content="{Binding Localization[PrimaryPreview]}" Command="{Binding PreviewPrimaryActionCommand}" Padding="10,6" MinHeight="32" Margin="0,0,4,0" AutomationProperties.AutomationId="PrimaryPreviewButton"/>
-          <Button Content="{Binding Localization[PrimaryApply]}" Command="{Binding ApplyPrimaryActionCommand}" Background="{DynamicResource AccentBrush}" Foreground="{DynamicResource AccentForegroundBrush}" BorderBrush="{DynamicResource AccentBrush}" FontWeight="SemiBold" Padding="12,6" MinHeight="32" AutomationProperties.AutomationId="PrimaryActionButton"/>
-          <Button Content="{Binding Localization[PrimaryVerify]}" Command="{Binding VerifyPrimaryActionCommand}" Padding="10,6" MinHeight="32" Margin="4,0,0,0" AutomationProperties.AutomationId="VerifyPrimaryActionButton"/>
-          <Button Content="{Binding Localization[PrimaryRollback]}" Command="{Binding RollbackPrimaryActionCommand}" Padding="10,6" MinHeight="32" Margin="4,0,0,0" AutomationProperties.AutomationId="RollbackPrimaryActionButton"/>
-          <Button Content="{Binding Localization[RestoreHistory]}" Command="{Binding RestoreCommand}" Padding="10,6" MinHeight="32" Margin="4,0,0,0"/>
-         </WrapPanel>
-         <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
-          <TextBlock Text="{Binding RouteActionMetaSummary}" Foreground="{DynamicResource AccentBrush}" FontSize="11" FontWeight="SemiBold" AutomationProperties.AutomationId="RouteActionMetaSummary"/>
-          <ComboBox ItemsSource="{Binding WorkspaceSubRoutes}" SelectedItem="{Binding Selected}" Width="280" MinHeight="30" Padding="8,4" Margin="0,6,0,0" HorizontalAlignment="Left" AutomationProperties.Name="{Binding Localization[WorkspaceModulesLabel]}" AutomationProperties.AutomationId="WorkspaceModuleSwitcher">
-           <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Name,Converter={StaticResource RouteTitleConverter}}"/></DataTemplate></ComboBox.ItemTemplate>
-          </ComboBox>
-         </StackPanel>
-        </DockPanel>
-        <TextBlock Text="{Binding PrimaryPreviewSummary}" Foreground="{DynamicResource WarningBrush}" FontSize="11" TextWrapping="Wrap" Margin="0,6,0,0" Visibility="{Binding HasPrimaryPreview,Converter={StaticResource BoolVisibility}}" AutomationProperties.AutomationId="PrimaryPreviewSummary"/>
-        <TextBlock Text="{Binding RouteWorkflowStatus}" Foreground="{DynamicResource MutedBrush}" FontSize="11" TextWrapping="Wrap" Margin="0,4,0,0" AutomationProperties.AutomationId="RouteWorkflowStatus"/>
-        <WrapPanel Margin="0,8,0,0" Visibility="{Binding HasRouteScripts,Converter={StaticResource BoolVisibility}}">
-         <TextBlock Text="{Binding Localization[ScriptAdapterLabel]}" Foreground="{DynamicResource MutedBrush}" FontSize="11" VerticalAlignment="Center" Margin="0,0,8,0"/>
-         <ComboBox ItemsSource="{Binding RouteScripts}" SelectedItem="{Binding SelectedRouteScript}" DisplayMemberPath="ActionId" Width="260" MinHeight="28" AutomationProperties.Name="{Binding Localization[ScriptAdapterLabel]}" AutomationProperties.AutomationId="RouteScriptSelector"/>
-         <Button Content="{Binding Localization[ScriptPreview]}" Command="{Binding PreviewRouteScriptCommand}" Padding="8,4" MinHeight="28" Margin="6,0,0,0" AutomationProperties.AutomationId="PreviewRouteScriptButton"/>
-         <Button Content="{Binding Localization[ScriptRun]}" Command="{Binding RunRouteScriptCommand}" Padding="8,4" MinHeight="28" Margin="4,0,0,0" AutomationProperties.AutomationId="RunRouteScriptButton"/>
-         <Button Content="{Binding Localization[ScriptRollback]}" Command="{Binding RollbackRouteScriptCommand}" Padding="8,4" MinHeight="28" Margin="4,0,0,0" AutomationProperties.AutomationId="RollbackRouteScriptButton"/>
-        </WrapPanel>
-       </StackPanel>
-      </Border>
-      <Border Visibility="{Binding IsRouteLimited,Converter={StaticResource BoolVisibility}}" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource WarningBrush}" BorderThickness="1" CornerRadius="9" Padding="14" Margin="0,0,0,14">
-       <StackPanel>
-        <DockPanel>
-         <TextBlock DockPanel.Dock="Right" Text="{Binding FeatureId}" Foreground="{DynamicResource MutedBrush}" FontSize="10" VerticalAlignment="Center" AutomationProperties.Name="{Binding Localization[StableFeatureIdentifier]}"/>
-         <TextBlock Text="{Binding RouteStatus}" Foreground="{DynamicResource WarningBrush}" FontSize="11" FontWeight="Bold" AutomationProperties.AutomationId="RouteImplementationStatus"/>
-        </DockPanel>
-        <TextBlock Text="{Binding LocalizedRouteDetail}" Foreground="{DynamicResource MutedBrush}" Margin="0,5,0,0"/>
-        <ItemsControl ItemsSource="{Binding LocalizedRouteFeatures}" Margin="0,8,0,0">
-         <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
-         <ItemsControl.ItemTemplate><DataTemplate><Border Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="5" Padding="7,3" Margin="0,0,6,5"><TextBlock Text="{Binding}" Foreground="{DynamicResource MutedBrush}" FontSize="10"/></Border></DataTemplate></ItemsControl.ItemTemplate>
-        </ItemsControl>
-       </StackPanel>
-      </Border>
-     <StackPanel Visibility="{Binding IsDashboard,Converter={StaticResource BoolVisibility}}" Margin="0,0,0,16">
-      <Border Background="{DynamicResource AccentSurfaceBrush}" BorderBrush="{DynamicResource HeroBorderBrush}" BorderThickness="1" CornerRadius="14" Padding="24" Margin="0,0,0,14">
+     <Grid Visibility="{Binding IsWorkspaceTab,Converter={StaticResource BoolVisibility}}">
+      <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+      <Grid.ColumnDefinitions>
+       <ColumnDefinition Width="*"/>
+       <ColumnDefinition>
+        <ColumnDefinition.Style>
+         <Style TargetType="ColumnDefinition">
+          <Setter Property="Width" Value="0"/>
+          <Style.Triggers>
+           <DataTrigger Binding="{Binding ShowRightContextRail}" Value="True">
+            <Setter Property="Width" Value="312"/>
+           </DataTrigger>
+          </Style.Triggers>
+         </Style>
+        </ColumnDefinition.Style>
+       </ColumnDefinition>
+      </Grid.ColumnDefinitions>
+      <Border Grid.Row="0" Grid.ColumnSpan="2" Visibility="{Binding IsDashboard,Converter={StaticResource BoolVisibility}}" Background="{DynamicResource HeroBackgroundBrush}" BorderBrush="{DynamicResource HeroBorderBrush}" BorderThickness="1" CornerRadius="16" Padding="26" Margin="0,0,0,16">
        <Grid>
         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-        <StackPanel>
-         <TextBlock Text="{Binding Localization[NexoraidPerformanceSystem]}" Foreground="{DynamicResource AccentBrush}" FontSize="10" FontWeight="Bold"/>
-         <TextBlock Text="{Binding Localization[MakeResourcesCount]}" FontSize="26" FontWeight="SemiBold" Margin="0,6,0,5"/>
-         <TextBlock Text="{Binding Localization[ReadActualState]}" Foreground="{DynamicResource MutedBrush}" MaxWidth="620" FontSize="13"/>
-         <WrapPanel Margin="0,16,0,0">
-          <Button Content="{Binding Localization[RunSmartScan]}" Command="{Binding SmartScanCommand}" Background="{DynamicResource AccentBrush}" Foreground="{DynamicResource AccentForegroundBrush}" BorderBrush="{DynamicResource AccentBrush}" FontWeight="SemiBold"/>
-          <Button Content="{Binding Localization[ReviewOptimizations]}" Command="{Binding OptimizeCommand}"/>
-          <Button Content="{Binding Localization[OpenMiniMonitor]}" Command="{Binding ToggleMiniMonitorCommand}" AutomationProperties.AutomationId="ToggleMiniMonitorButton"/>
-          <Button Content="{Binding Localization[CreateDashboardSnapshot]}" Command="{Binding CreateDashboardSnapshotCommand}" AutomationProperties.AutomationId="CreateDashboardSnapshotButton"/>
+        <StackPanel VerticalAlignment="Center">
+         <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+          <Border Width="16" Height="2" Background="{DynamicResource AccentBrush}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+          <TextBlock Text="{Binding Localization[NexoraidPerformanceSystem]}" Foreground="{DynamicResource AccentBrush}" FontSize="9.5" FontWeight="Bold"/>
+         </StackPanel>
+         <TextBlock Text="{Binding Localization[MakeResourcesCount]}" FontSize="30" FontWeight="Bold" Margin="0,0,0,8"/>
+         <TextBlock Text="{Binding Localization[ReadActualState]}" Foreground="{DynamicResource SubTextBrush}" MaxWidth="600" FontSize="13"/>
+         <WrapPanel Margin="0,18,0,0">
+          <Button Content="{Binding Localization[RunSmartScan]}" Command="{Binding SmartScanCommand}" Background="{DynamicResource AccentBrush}" Foreground="{DynamicResource AccentForegroundBrush}" BorderBrush="{DynamicResource AccentBrush}" FontWeight="SemiBold" Margin="0,0,8,6"/>
+          <Button Content="{Binding Localization[ReviewOptimizations]}" Command="{Binding OptimizeCommand}" Margin="0,0,8,6"/>
+          <Button Content="{Binding Localization[OpenMiniMonitor]}" Command="{Binding ToggleMiniMonitorCommand}" Margin="0,0,8,6" AutomationProperties.AutomationId="ToggleMiniMonitorButton"/>
+          <Button Content="{Binding Localization[CreateDashboardSnapshot]}" Command="{Binding CreateDashboardSnapshotCommand}" Margin="0,0,0,6" AutomationProperties.AutomationId="CreateDashboardSnapshotButton"/>
          </WrapPanel>
         </StackPanel>
-        <Border Grid.Column="1" Width="116" Height="116" CornerRadius="58" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="5" Background="{DynamicResource SurfaceBrush}" VerticalAlignment="Center" Margin="18,0,0,0">
-         <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
-          <TextBlock Text="{Binding LiveScoreDisplay}" FontSize="23" FontWeight="SemiBold" HorizontalAlignment="Center" AutomationProperties.AutomationId="DashboardScoreValue"/>
-          <TextBlock Text="{Binding Localization[Readiness]}" Foreground="{DynamicResource MutedBrush}" FontSize="8" FontWeight="Bold" HorizontalAlignment="Center"/>
-          <TextBlock Text="{Binding LiveScoreSubtitle}" Foreground="{DynamicResource WarningBrush}" FontSize="8" HorizontalAlignment="Center"/>
-         </StackPanel>
-        </Border>
+        <Grid Grid.Column="1" Width="178" Height="178" VerticalAlignment="Center" Margin="20,0,0,0">
+         <Ellipse Width="174" Height="174" Stroke="{DynamicResource HeroBorderBrush}" StrokeThickness="1" Opacity="0.35"/>
+         <Ellipse Width="148" Height="148" Stroke="{DynamicResource AccentBrush}" StrokeThickness="1" Opacity="0.22"/>
+         <Border Width="122" Height="122" CornerRadius="61" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="4" Background="{DynamicResource SurfaceBrush}" HorizontalAlignment="Center" VerticalAlignment="Center">
+          <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+           <TextBlock Text="{Binding LiveScoreDisplay}" FontSize="26" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center" AutomationProperties.AutomationId="DashboardScoreValue"/>
+           <TextBlock Text="{Binding Localization[Readiness]}" Foreground="{DynamicResource SubTextBrush}" FontSize="8" FontWeight="Bold" HorizontalAlignment="Center"/>
+           <TextBlock Text="{Binding LiveScoreSubtitle}" Foreground="{DynamicResource WarningBrush}" FontSize="8" HorizontalAlignment="Center"/>
+          </StackPanel>
+         </Border>
+        </Grid>
        </Grid>
       </Border>
-      <UniformGrid Columns="4" Margin="0,0,-10,4">
-       <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="14" Margin="0,0,10,10">
-        <StackPanel><TextBlock Text="{Binding Localization[KpiCpuLoad]}" Foreground="{DynamicResource MutedBrush}" FontSize="10" FontWeight="Bold"/><TextBlock Text="{Binding LiveCpu}" FontSize="22" FontWeight="SemiBold" Margin="0,6,0,4" AutomationProperties.AutomationId="KpiCpuValue"/><TextBlock Text="{Binding Localization[TwoSecondSystemSample]}" Foreground="{DynamicResource MutedBrush}" FontSize="9" Margin="0,0,0,6"/><ProgressBar Minimum="0" Maximum="100" Value="{Binding CpuLoadPercent,Mode=OneWay}"/></StackPanel>
-       </Border>
-       <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="14" Margin="0,0,10,10">
-        <StackPanel><TextBlock Text="{Binding Localization[KpiGpuLoad]}" Foreground="{DynamicResource MutedBrush}" FontSize="10" FontWeight="Bold"/><TextBlock Text="{Binding LiveGpuValue}" FontSize="22" FontWeight="SemiBold" Margin="0,6,0,4" AutomationProperties.AutomationId="KpiGpuValue"/><TextBlock Text="{Binding LiveGpuDetail}" Foreground="{DynamicResource MutedBrush}" FontSize="9" Margin="0,0,0,6" TextTrimming="CharacterEllipsis"/><ProgressBar Minimum="0" Maximum="100" Value="{Binding GpuLoadPercent,Mode=OneWay}"/></StackPanel>
-       </Border>
-       <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="14" Margin="0,0,10,10">
-        <StackPanel><TextBlock Text="{Binding Localization[KpiRam]}" Foreground="{DynamicResource MutedBrush}" FontSize="10" FontWeight="Bold"/><TextBlock Text="{Binding LiveMemory}" FontSize="15" FontWeight="SemiBold" Margin="0,10,0,6" AutomationProperties.AutomationId="KpiRamValue"/><TextBlock Text="GlobalMemoryStatusEx" Foreground="{DynamicResource MutedBrush}" FontSize="9" Margin="0,0,0,6"/><ProgressBar Minimum="0" Maximum="100" Value="{Binding RamLoadPercent,Mode=OneWay}"/></StackPanel>
-       </Border>
-       <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="14" Margin="0,0,10,10">
-        <StackPanel><TextBlock Text="{Binding Localization[KpiVram]}" Foreground="{DynamicResource MutedBrush}" FontSize="10" FontWeight="Bold"/><TextBlock Text="{Binding LiveVramDisplay}" FontSize="19" FontWeight="SemiBold" Margin="0,8,0,5" AutomationProperties.AutomationId="KpiVramValue"/><TextBlock Text="{Binding LiveVramCaption}" Foreground="{DynamicResource MutedBrush}" FontSize="9" Margin="0,0,0,6" TextTrimming="CharacterEllipsis" AutomationProperties.AutomationId="KpiVramCaption"/><ProgressBar Minimum="0" Maximum="100" Value="{Binding VramLoadPercent,Mode=OneWay}"/></StackPanel>
-       </Border>
-       <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="14" Margin="0,0,10,10">
-        <StackPanel><TextBlock Text="{Binding Localization[KpiCpuTemp]}" Foreground="{DynamicResource MutedBrush}" FontSize="10" FontWeight="Bold"/><TextBlock Text="{Binding LiveCpuTempDisplay}" FontSize="22" FontWeight="SemiBold" Margin="0,6,0,4" AutomationProperties.AutomationId="KpiCpuTempValue"/><TextBlock Text="{Binding LiveCpuTempCaption}" Foreground="{DynamicResource MutedBrush}" FontSize="9" Margin="0,0,0,6" TextTrimming="CharacterEllipsis" AutomationProperties.AutomationId="KpiCpuTempCaption"/><ProgressBar Minimum="0" Maximum="100" Value="{Binding CpuTempPercent,Mode=OneWay}"/></StackPanel>
-       </Border>
-       <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="14" Margin="0,0,10,10">
-        <StackPanel><TextBlock Text="{Binding Localization[KpiGpuTemp]}" Foreground="{DynamicResource MutedBrush}" FontSize="10" FontWeight="Bold"/><TextBlock Text="{Binding LiveGpuTempDisplay}" FontSize="22" FontWeight="SemiBold" Margin="0,6,0,4" AutomationProperties.AutomationId="KpiGpuTempValue"/><TextBlock Text="{Binding LiveGpuTempCaption}" Foreground="{DynamicResource MutedBrush}" FontSize="9" Margin="0,0,0,6" TextTrimming="CharacterEllipsis" AutomationProperties.AutomationId="KpiGpuTempCaption"/><ProgressBar Minimum="0" Maximum="100" Value="{Binding GpuTempPercent,Mode=OneWay}"/></StackPanel>
-       </Border>
-       <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="14" Margin="0,0,10,10">
-        <StackPanel><TextBlock Text="{Binding Localization[KpiStorage]}" Foreground="{DynamicResource MutedBrush}" FontSize="10" FontWeight="Bold"/><TextBlock Text="{Binding LiveStorageUsedDisplay}" FontSize="22" FontWeight="SemiBold" Margin="0,6,0,4" AutomationProperties.AutomationId="KpiStorageValue"/><TextBlock Text="{Binding Localization[ProviderCaptionDriveInfo]}" Foreground="{DynamicResource MutedBrush}" FontSize="9" Margin="0,0,0,6"/><ProgressBar Minimum="0" Maximum="100" Value="{Binding StorageUsedPercent,Mode=OneWay}"/></StackPanel>
-       </Border>
-       <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="14" Margin="0,0,10,10">
-        <StackPanel><TextBlock Text="{Binding Localization[KpiNetwork]}" Foreground="{DynamicResource MutedBrush}" FontSize="10" FontWeight="Bold"/><TextBlock Text="{Binding LiveNetwork}" FontSize="13" FontWeight="SemiBold" Margin="0,11,0,7" AutomationProperties.AutomationId="KpiNetworkValue"/><TextBlock Text="{Binding LiveLatencyDisplay}" Foreground="{DynamicResource MutedBrush}" FontSize="9" Margin="0,0,0,6"/><ProgressBar Minimum="0" Maximum="100" Value="{Binding NetworkActivityPercent,Mode=OneWay}"/></StackPanel>
-       </Border>
-      </UniformGrid>
-      <TextBlock Text="{Binding Localization[PerformanceTimelineTitle]}" FontSize="15" FontWeight="SemiBold" Margin="0,4,0,8"/>
-      <Grid Margin="0,0,0,14">
-       <Grid.ColumnDefinitions><ColumnDefinition Width="2*"/><ColumnDefinition Width="12"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-       <Border Grid.Column="0" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="16">
-        <Grid>
-         <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-         <DockPanel>
-          <TextBlock DockPanel.Dock="Right" Text="{Binding TelemetryStatus}" Foreground="{DynamicResource MutedBrush}" FontSize="10" VerticalAlignment="Center"/>
-          <TextBlock Text="{Binding Localization[SystemTelemetryCpu]}" FontSize="11" Foreground="{DynamicResource MutedBrush}" FontWeight="Bold"/>
-         </DockPanel>
-         <Grid Grid.Row="1" Height="118" Margin="0,8">
-          <Viewbox Stretch="Fill"><Canvas Width="300" Height="100"><Polyline Points="{Binding CpuChart}" Stroke="{DynamicResource AccentBrush}" StrokeThickness="2"/><Polyline Points="{Binding GpuChart}" Stroke="{DynamicResource BlueBrush}" StrokeThickness="2"/></Canvas></Viewbox>
-          <TextBlock Text="{Binding Localization[CollectingCpuSample]}" Foreground="{DynamicResource MutedBrush}" HorizontalAlignment="Center" VerticalAlignment="Center">
-           <TextBlock.Style><Style TargetType="TextBlock"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding HasCpuSamples}" Value="False"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></TextBlock.Style>
-          </TextBlock>
-         </Grid>
-         <DockPanel Grid.Row="2" Margin="0,2,0,0">
-          <WrapPanel DockPanel.Dock="Right" VerticalAlignment="Center">
-           <CheckBox Content="{Binding Localization[LiveMonitor5s]}" IsChecked="{Binding LivePollingEnabled}" Foreground="{DynamicResource TextBrush}" FontSize="11" VerticalAlignment="Center" Margin="0,0,8,0" AutomationProperties.AutomationId="LivePollingToggle"/>
-           <Button Content="{Binding Localization[SampleNow]}" Command="{Binding SampleTelemetryNowCommand}" Padding="8,2" MinHeight="26" FontSize="11" Margin="0,0,8,0" AutomationProperties.AutomationId="SampleTelemetryNowButton"/>
-           <CheckBox Content="{Binding Localization[MemoryGuard]}" IsChecked="{Binding MemoryGuardEnabled}" Foreground="{DynamicResource TextBrush}" FontSize="10" VerticalAlignment="Center"/>
-           <TextBlock Text="%" Foreground="{DynamicResource MutedBrush}" FontSize="10" VerticalAlignment="Center" Margin="4,0,2,0"/>
-           <TextBox Text="{Binding MemoryGuardThreshold,UpdateSourceTrigger=PropertyChanged}" Width="42" MinHeight="26" FontSize="11" Padding="4,2" AutomationProperties.Name="{Binding Localization[MemoryGuardThresholdLabel]}" AutomationProperties.AutomationId="MemoryGuardThreshold"/>
-          </WrapPanel>
-          <TextBlock Text="{Binding UptimeText}" Foreground="{DynamicResource MutedBrush}" FontSize="10" VerticalAlignment="Center"/>
-         </DockPanel>
-        </Grid>
-       </Border>
-       <Border Grid.Column="2" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="16">
+      <StackPanel Grid.Row="1" Grid.Column="0">
+       <Border Visibility="{Binding IsNotDashboard,Converter={StaticResource BoolVisibility}}" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="12" Padding="18" Margin="0,0,0,14">
         <StackPanel>
-         <TextBlock Text="{Binding Localization[SystemStatusCardTitle]}" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,10"/>
-         <DockPanel Margin="0,0,0,8"><Border DockPanel.Dock="Right" Background="{DynamicResource AccentSurfaceBrush}" CornerRadius="5" Padding="7,2"><TextBlock Text="{Binding Localization[StatusRuntimeConnected]}" Foreground="{DynamicResource GoodBrush}" FontSize="10" FontWeight="SemiBold"/></Border><StackPanel><TextBlock Text="{Binding Localization[StatusRuntimeLabel]}" FontSize="12" FontWeight="SemiBold"/><TextBlock Text="{Binding Localization[LiveDriverReadOnly]}" Foreground="{DynamicResource MutedBrush}" FontSize="10"/></StackPanel></DockPanel>
-         <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0" Margin="0,0,0,8"/>
-         <DockPanel Margin="0,0,0,8"><Border DockPanel.Dock="Right" Background="{DynamicResource PanelBrush}" CornerRadius="5" Padding="7,2"><TextBlock Text="{Binding Localization[Safe]}" Foreground="{DynamicResource AccentBrush}" FontSize="10" FontWeight="SemiBold"/></Border><StackPanel><TextBlock Text="{Binding Localization[StatusSafetyGuardLabel]}" FontSize="12" FontWeight="SemiBold"/><TextBlock Text="{Binding SafetyStatus}" Foreground="{DynamicResource MutedBrush}" FontSize="10"/></StackPanel></DockPanel>
-         <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0" Margin="0,0,0,8"/>
-         <DockPanel Margin="0,0,0,8"><Border DockPanel.Dock="Right" Background="{DynamicResource PanelBrush}" CornerRadius="5" Padding="7,2"><TextBlock Text="{Binding Localization[TabHistory]}" Foreground="{DynamicResource MutedBrush}" FontSize="10"/></Border><StackPanel><TextBlock Text="{Binding Localization[StatusSnapshotLabel]}" FontSize="12" FontWeight="SemiBold"/><TextBlock Text="{Binding Localization[OpenSnapshotsTooltip]}" Foreground="{DynamicResource MutedBrush}" FontSize="10"/></StackPanel></DockPanel>
-         <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0" Margin="0,0,0,8"/>
-         <DockPanel><Border DockPanel.Dock="Right" Background="{DynamicResource PanelBrush}" CornerRadius="5" Padding="7,2"><TextBlock Text="{Binding Localization[LocalOnlyConfigured]}" Foreground="{DynamicResource BlueBrush}" FontSize="9"/></Border><StackPanel><TextBlock Text="{Binding Localization[StatusAiProviderLabel]}" FontSize="12" FontWeight="SemiBold"/><TextBlock Text="{Binding Localization[QuickAiDesc]}" Foreground="{DynamicResource MutedBrush}" FontSize="10" TextTrimming="CharacterEllipsis"/></StackPanel></DockPanel>
+         <DockPanel Margin="0,0,0,12">
+          <TextBlock DockPanel.Dock="Right" Text="{Binding RouteActionMetaSummary}" Foreground="{DynamicResource MutedBrush}" FontSize="10" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="340"/>
+          <TextBlock Text="{Binding Localization[ProtoCapabilityWorkspaceTitle]}" FontSize="14" FontWeight="Bold" VerticalAlignment="Center"/>
+         </DockPanel>
+         <UniformGrid Columns="3" Margin="0,0,-8,14">
+          <Border Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="11" Margin="0,0,8,0">
+           <StackPanel>
+            <TextBlock Text="{Binding Localization[ProtoProductSurfaceLabel]}" Foreground="{DynamicResource MutedBrush}" FontSize="8.5" FontWeight="Bold"/>
+            <TextBlock Text="{Binding RouteBehaviorBadge}" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" Margin="0,4,0,0" TextTrimming="CharacterEllipsis"/>
+           </StackPanel>
+          </Border>
+          <Border Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="11" Margin="0,0,8,0">
+           <StackPanel>
+            <TextBlock Text="{Binding Localization[ProtoCapabilitiesLabel]}" Foreground="{DynamicResource MutedBrush}" FontSize="8.5" FontWeight="Bold"/>
+            <TextBlock Text="{Binding CurrentRouteCapabilityCount}" FontSize="13" FontWeight="Bold" Margin="0,2,0,0"/>
+           </StackPanel>
+          </Border>
+          <Border Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="11" Margin="0,0,8,0">
+           <StackPanel>
+            <TextBlock Text="{Binding Localization[ProtoRecoveryLabel]}" Foreground="{DynamicResource MutedBrush}" FontSize="8.5" FontWeight="Bold"/>
+            <TextBlock Text="{Binding CurrentRouteRollbackDisplay}" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource GoodBrush}" Margin="0,4,0,0" TextTrimming="CharacterEllipsis"/>
+           </StackPanel>
+          </Border>
+         </UniformGrid>
+         <ItemsControl ItemsSource="{Binding RouteCapabilityCards}">
+          <ItemsControl.ItemsPanel>
+           <ItemsPanelTemplate>
+            <UniformGrid Margin="0,0,-10,-10">
+             <UniformGrid.Style>
+              <Style TargetType="UniformGrid">
+               <Setter Property="Columns" Value="2"/>
+               <Style.Triggers>
+                <DataTrigger Binding="{Binding DataContext.IsNarrowLayout,RelativeSource={RelativeSource AncestorType=Window}}" Value="True">
+                 <Setter Property="Columns" Value="1"/>
+                </DataTrigger>
+               </Style.Triggers>
+              </Style>
+             </UniformGrid.Style>
+            </UniformGrid>
+           </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+           <DataTemplate>
+            <Button Style="{StaticResource PrototypeFeatureCardButtonStyle}" Margin="0,0,10,10" Command="{Binding DataContext.InvokeCapabilityCardCommand,RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}" AutomationProperties.Name="{Binding Title}">
+             <StackPanel>
+              <DockPanel Margin="0,0,0,7">
+               <TextBlock DockPanel.Dock="Right" Text="{StaticResource GlyphArrowUpRight}" Foreground="{DynamicResource MutedBrush}" FontSize="13" VerticalAlignment="Center"/>
+               <Border Width="26" Height="26" CornerRadius="7" Background="{DynamicResource AccentSoftBrush}" HorizontalAlignment="Left">
+                <TextBlock Text="{Binding IconGlyph}" Foreground="{DynamicResource AccentBrush}" FontSize="12.5" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+               </Border>
+              </DockPanel>
+              <TextBlock Text="{Binding Title}" FontSize="11.5" FontWeight="Bold" TextTrimming="CharacterEllipsis"/>
+              <TextBlock Foreground="{DynamicResource MutedBrush}" FontSize="9.5" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"><Run Text="{Binding BadgeText,Mode=OneWay}" Foreground="{DynamicResource AccentBrush}"/><Run Text="{StaticResource GlyphMiddleDot}"/><Run Text="{Binding LifecycleHint,Mode=OneWay}"/></TextBlock>
+             </StackPanel>
+            </Button>
+           </DataTemplate>
+          </ItemsControl.ItemTemplate>
+         </ItemsControl>
         </StackPanel>
        </Border>
-      </Grid>
-      <TextBlock Text="{Binding Localization[QuickAccessTitle]}" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,8"/>
-      <UniformGrid Columns="3" Margin="0,0,-10,0">
-       <Button Command="{Binding OpenQuickGameBoostCommand}" HorizontalContentAlignment="Left" Margin="0,0,10,10" Padding="14" Background="{DynamicResource SurfaceBrush}" AutomationProperties.AutomationId="QuickGameBoostTile">
-        <StackPanel><TextBlock Text="{StaticResource GlyphGaming}" Foreground="{DynamicResource AccentBrush}" FontSize="16" Margin="0,0,0,6"/><TextBlock Text="{Binding Localization[QuickTitleGameBoost]}" FontWeight="SemiBold" FontSize="13"/><TextBlock Text="{Binding Localization[QuickGameBoostDesc]}" Foreground="{DynamicResource MutedBrush}" FontSize="10" Margin="0,2,0,0"/></StackPanel>
-       </Button>
-       <Button Command="{Binding OpenQuickSafeTweaksCommand}" HorizontalContentAlignment="Left" Margin="0,0,10,10" Padding="14" Background="{DynamicResource SurfaceBrush}" AutomationProperties.AutomationId="QuickSafeTweaksTile">
-        <StackPanel><TextBlock Text="{StaticResource GlyphOpt}" Foreground="{DynamicResource WarningBrush}" FontSize="16" Margin="0,0,0,6"/><TextBlock Text="{Binding Localization[QuickTitleSafeTweaks]}" FontWeight="SemiBold" FontSize="13"/><TextBlock Text="{Binding Localization[QuickSafeTweaksDesc]}" Foreground="{DynamicResource MutedBrush}" FontSize="10" Margin="0,2,0,0"/></StackPanel>
-       </Button>
-       <Button Command="{Binding OpenQuickAiCommand}" HorizontalContentAlignment="Left" Margin="0,0,10,10" Padding="14" Background="{DynamicResource SurfaceBrush}" AutomationProperties.AutomationId="QuickAiTile">
-        <StackPanel><TextBlock Text="{StaticResource GlyphAi}" Foreground="{DynamicResource BlueBrush}" FontSize="16" Margin="0,0,0,6"/><TextBlock Text="{Binding Localization[QuickTitleAi]}" FontWeight="SemiBold" FontSize="13"/><TextBlock Text="{Binding Localization[QuickAiDesc]}" Foreground="{DynamicResource MutedBrush}" FontSize="10" Margin="0,2,0,0"/></StackPanel>
-       </Button>
-       <Button Command="{Binding OpenQuickBenchmarkCommand}" HorizontalContentAlignment="Left" Margin="0,0,10,10" Padding="14" Background="{DynamicResource SurfaceBrush}" AutomationProperties.AutomationId="QuickBenchmarkTile">
-        <StackPanel><TextBlock Text="{StaticResource GlyphBench}" Foreground="{DynamicResource AccentBrush}" FontSize="16" Margin="0,0,0,6"/><TextBlock Text="{Binding Localization[QuickTitleBenchmark]}" FontWeight="SemiBold" FontSize="13"/><TextBlock Text="{Binding Localization[QuickBenchmarkDesc]}" Foreground="{DynamicResource MutedBrush}" FontSize="10" Margin="0,2,0,0"/></StackPanel>
-       </Button>
-       <Button Command="{Binding OpenSnapshotsCommand}" HorizontalContentAlignment="Left" Margin="0,0,10,10" Padding="14" Background="{DynamicResource SurfaceBrush}" AutomationProperties.AutomationId="QuickSnapshotsTile">
-        <StackPanel><TextBlock Text="{StaticResource GlyphSnapshot}" Foreground="{DynamicResource GoodBrush}" FontSize="16" Margin="0,0,0,6"/><TextBlock Text="{Binding Localization[QuickTitleSnapshots]}" FontWeight="SemiBold" FontSize="13"/><TextBlock Text="{Binding Localization[QuickSnapshotsDesc]}" Foreground="{DynamicResource MutedBrush}" FontSize="10" Margin="0,2,0,0"/></StackPanel>
-       </Button>
-       <Button Command="{Binding OpenQuickTestCenterCommand}" HorizontalContentAlignment="Left" Margin="0,0,10,10" Padding="14" Background="{DynamicResource SurfaceBrush}" AutomationProperties.AutomationId="QuickTestCenterTile">
-        <StackPanel><TextBlock Text="{StaticResource GlyphTest}" Foreground="{DynamicResource BlueBrush}" FontSize="16" Margin="0,0,0,6"/><TextBlock Text="{Binding Localization[QuickTitleTestCenter]}" FontWeight="SemiBold" FontSize="13"/><TextBlock Text="{Binding Localization[QuickTestCenterDesc]}" Foreground="{DynamicResource MutedBrush}" FontSize="10" Margin="0,2,0,0"/></StackPanel>
-       </Button>
-      </UniformGrid>
-     </StackPanel>
+       <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="14" Margin="0,0,0,14">
+        <StackPanel>
+         <TextBlock Text="{Binding RouteActionMetaSummary}" Foreground="{DynamicResource AccentBrush}" FontSize="10.5" FontWeight="SemiBold" Margin="0,0,0,8" AutomationProperties.AutomationId="RouteActionMetaSummary"/>
+         <DockPanel>
+          <WrapPanel DockPanel.Dock="Right" VerticalAlignment="Center" Margin="8,0,0,0">
+           <Button Content="{Binding Localization[PrimaryPreview]}" Command="{Binding PreviewPrimaryActionCommand}" Padding="10,6" MinHeight="32" Margin="0,0,4,0" FontSize="11" AutomationProperties.AutomationId="PrimaryPreviewButton"/>
+           <Button Content="{Binding Localization[PrimaryApply]}" Command="{Binding ApplyPrimaryActionCommand}" Background="{DynamicResource AccentBrush}" Foreground="{DynamicResource AccentForegroundBrush}" BorderBrush="{DynamicResource AccentBrush}" FontWeight="SemiBold" Padding="12,6" MinHeight="32" FontSize="11" AutomationProperties.AutomationId="PrimaryActionButton"/>
+           <Button Content="{Binding Localization[PrimaryVerify]}" Command="{Binding VerifyPrimaryActionCommand}" Padding="10,6" MinHeight="32" Margin="4,0,0,0" FontSize="11" AutomationProperties.AutomationId="VerifyPrimaryActionButton"/>
+           <Button Content="{Binding Localization[PrimaryRollback]}" Command="{Binding RollbackPrimaryActionCommand}" Padding="10,6" MinHeight="32" Margin="4,0,0,0" FontSize="11" AutomationProperties.AutomationId="RollbackPrimaryActionButton"/>
+           <Button Content="{Binding Localization[RestoreHistory]}" Command="{Binding RestoreCommand}" Padding="10,6" MinHeight="32" Margin="4,0,0,0" FontSize="11"/>
+          </WrapPanel>
+          <ComboBox ItemsSource="{Binding WorkspaceSubRoutes}" SelectedItem="{Binding SelectedWorkspaceSubRoute,Mode=TwoWay}" MinWidth="170" MaxWidth="280" MinHeight="32" Padding="8,4" HorizontalAlignment="Left" AutomationProperties.Name="{Binding Localization[WorkspaceModulesLabel]}" AutomationProperties.AutomationId="WorkspaceModuleSwitcher">
+           <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Name,Converter={StaticResource RouteTitleConverter}}"/></DataTemplate></ComboBox.ItemTemplate>
+          </ComboBox>
+         </DockPanel>
+         <TextBlock Text="{Binding PrimaryPreviewSummary}" Foreground="{DynamicResource WarningBrush}" FontSize="11" TextWrapping="Wrap" Margin="0,6,0,0" Visibility="{Binding HasPrimaryPreview,Converter={StaticResource BoolVisibility}}" AutomationProperties.AutomationId="PrimaryPreviewSummary"/>
+         <TextBlock Text="{Binding RouteWorkflowStatus}" Foreground="{DynamicResource MutedBrush}" FontSize="10.5" TextWrapping="Wrap" Margin="0,5,0,0" AutomationProperties.AutomationId="RouteWorkflowStatus"/>
+         <WrapPanel Margin="0,8,0,0" Visibility="{Binding HasRouteScripts,Converter={StaticResource BoolVisibility}}">
+          <TextBlock Text="{Binding Localization[ScriptAdapterLabel]}" Foreground="{DynamicResource MutedBrush}" FontSize="11" VerticalAlignment="Center" Margin="0,0,8,0"/>
+          <ComboBox ItemsSource="{Binding RouteScripts}" SelectedItem="{Binding SelectedRouteScript}" DisplayMemberPath="ActionId" Width="240" MinHeight="28" AutomationProperties.Name="{Binding Localization[ScriptAdapterLabel]}" AutomationProperties.AutomationId="RouteScriptSelector"/>
+          <Button Content="{Binding Localization[ScriptPreview]}" Command="{Binding PreviewRouteScriptCommand}" Padding="8,4" MinHeight="28" Margin="6,0,0,0" FontSize="11" AutomationProperties.AutomationId="PreviewRouteScriptButton"/>
+          <Button Content="{Binding Localization[ScriptRun]}" Command="{Binding RunRouteScriptCommand}" Padding="8,4" MinHeight="28" Margin="4,0,0,0" FontSize="11" AutomationProperties.AutomationId="RunRouteScriptButton"/>
+          <Button Content="{Binding Localization[ScriptRollback]}" Command="{Binding RollbackRouteScriptCommand}" Padding="8,4" MinHeight="28" Margin="4,0,0,0" FontSize="11" AutomationProperties.AutomationId="RollbackRouteScriptButton"/>
+         </WrapPanel>
+        </StackPanel>
+       </Border>
+       <Border Visibility="{Binding IsRouteLimited,Converter={StaticResource BoolVisibility}}" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource WarningBrush}" BorderThickness="1" CornerRadius="10" Padding="14" Margin="0,0,0,14">
+        <StackPanel>
+         <DockPanel>
+          <TextBlock DockPanel.Dock="Right" Text="{Binding FeatureId}" Foreground="{DynamicResource MutedBrush}" FontSize="10" VerticalAlignment="Center" AutomationProperties.Name="{Binding Localization[StableFeatureIdentifier]}"/>
+          <TextBlock Text="{Binding RouteStatus}" Foreground="{DynamicResource WarningBrush}" FontSize="11" FontWeight="Bold" AutomationProperties.AutomationId="RouteImplementationStatus"/>
+         </DockPanel>
+         <TextBlock Text="{Binding LocalizedRouteDetail}" Foreground="{DynamicResource MutedBrush}" Margin="0,5,0,0"/>
+         <ItemsControl ItemsSource="{Binding LocalizedRouteFeatures}" Margin="0,8,0,0">
+          <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate><DataTemplate><Border Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="5" Padding="7,3" Margin="0,0,6,5"><TextBlock Text="{Binding}" Foreground="{DynamicResource MutedBrush}" FontSize="10"/></Border></DataTemplate></ItemsControl.ItemTemplate>
+         </ItemsControl>
+        </StackPanel>
+       </Border>
+       <StackPanel Visibility="{Binding IsDashboard,Converter={StaticResource BoolVisibility}}" Margin="0,0,0,16">
+        <UniformGrid Columns="4" Margin="0,0,-10,6">
+         <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="12" Padding="15" Margin="0,0,10,10">
+          <StackPanel><DockPanel><Ellipse DockPanel.Dock="Right" Width="7" Height="7" Fill="{DynamicResource AccentBrush}" VerticalAlignment="Center"/><TextBlock Text="{Binding Localization[KpiCpuLoad]}" Foreground="{DynamicResource SubTextBrush}" FontSize="10" FontWeight="Bold"/></DockPanel><TextBlock Text="{Binding LiveCpu}" FontSize="22" FontWeight="Bold" Margin="0,7,0,3" AutomationProperties.AutomationId="KpiCpuValue"/><TextBlock Text="{Binding Localization[TwoSecondSystemSample]}" Foreground="{DynamicResource MutedBrush}" FontSize="9" Margin="0,0,0,7"/><ProgressBar Minimum="0" Maximum="100" Value="{Binding CpuLoadPercent,Mode=OneWay}"/></StackPanel>
+         </Border>
+         <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="12" Padding="15" Margin="0,0,10,10">
+          <StackPanel><DockPanel><Ellipse DockPanel.Dock="Right" Width="7" Height="7" Fill="{DynamicResource BlueBrush}" VerticalAlignment="Center"/><TextBlock Text="{Binding Localization[KpiGpuLoad]}" Foreground="{DynamicResource SubTextBrush}" FontSize="10" FontWeight="Bold"/></DockPanel><TextBlock Text="{Binding LiveGpuValue}" FontSize="22" FontWeight="Bold" Margin="0,7,0,3" AutomationProperties.AutomationId="KpiGpuValue"/><TextBlock Text="{Binding LiveGpuDetail}" Foreground="{DynamicResource MutedBrush}" FontSize="9" Margin="0,0,0,7" TextTrimming="CharacterEllipsis"/><ProgressBar Minimum="0" Maximum="100" Value="{Binding GpuLoadPercent,Mode=OneWay}"/></StackPanel>
+         </Border>
+         <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="12" Padding="15" Margin="0,0,10,10">
+          <StackPanel><DockPanel><Ellipse DockPanel.Dock="Right" Width="7" Height="7" Fill="{DynamicResource AccentBrush}" VerticalAlignment="Center"/><TextBlock Text="{Binding Localization[KpiRam]}" Foreground="{DynamicResource SubTextBrush}" FontSize="10" FontWeight="Bold"/></DockPanel><TextBlock Text="{Binding LiveMemory}" FontSize="15" FontWeight="Bold" Margin="0,11,0,5" AutomationProperties.AutomationId="KpiRamValue"/><TextBlock Text="GlobalMemoryStatusEx" Foreground="{DynamicResource MutedBrush}" FontSize="9" Margin="0,0,0,7"/><ProgressBar Minimum="0" Maximum="100" Value="{Binding RamLoadPercent,Mode=OneWay}"/></StackPanel>
+         </Border>
+         <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="12" Padding="15" Margin="0,0,10,10">
+          <StackPanel><DockPanel><Ellipse DockPanel.Dock="Right" Width="7" Height="7" Fill="{DynamicResource CyanBrush}" VerticalAlignment="Center"/><TextBlock Text="{Binding Localization[KpiVram]}" Foreground="{DynamicResource SubTextBrush}" FontSize="10" FontWeight="Bold"/></DockPanel><TextBlock Text="{Binding LiveVramDisplay}" FontSize="18" FontWeight="Bold" Margin="0,9,0,5" AutomationProperties.AutomationId="KpiVramValue"/><TextBlock Text="{Binding LiveVramCaption}" Foreground="{DynamicResource MutedBrush}" FontSize="9" Margin="0,0,0,7" TextTrimming="CharacterEllipsis" AutomationProperties.AutomationId="KpiVramCaption"/><ProgressBar Minimum="0" Maximum="100" Value="{Binding VramLoadPercent,Mode=OneWay}"/></StackPanel>
+         </Border>
+         <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="12" Padding="15" Margin="0,0,10,10">
+          <StackPanel><DockPanel><Ellipse DockPanel.Dock="Right" Width="7" Height="7" Fill="{DynamicResource WarningBrush}" VerticalAlignment="Center"/><TextBlock Text="{Binding Localization[KpiCpuTemp]}" Foreground="{DynamicResource SubTextBrush}" FontSize="10" FontWeight="Bold"/></DockPanel><TextBlock Text="{Binding LiveCpuTempDisplay}" FontSize="22" FontWeight="Bold" Margin="0,7,0,3" AutomationProperties.AutomationId="KpiCpuTempValue"/><TextBlock Text="{Binding LiveCpuTempCaption}" Foreground="{DynamicResource MutedBrush}" FontSize="9" Margin="0,0,0,7" TextTrimming="CharacterEllipsis" AutomationProperties.AutomationId="KpiCpuTempCaption"/><ProgressBar Minimum="0" Maximum="100" Value="{Binding CpuTempPercent,Mode=OneWay}"/></StackPanel>
+         </Border>
+         <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="12" Padding="15" Margin="0,0,10,10">
+          <StackPanel><DockPanel><Ellipse DockPanel.Dock="Right" Width="7" Height="7" Fill="{DynamicResource WarningBrush}" VerticalAlignment="Center"/><TextBlock Text="{Binding Localization[KpiGpuTemp]}" Foreground="{DynamicResource SubTextBrush}" FontSize="10" FontWeight="Bold"/></DockPanel><TextBlock Text="{Binding LiveGpuTempDisplay}" FontSize="22" FontWeight="Bold" Margin="0,7,0,3" AutomationProperties.AutomationId="KpiGpuTempValue"/><TextBlock Text="{Binding LiveGpuTempCaption}" Foreground="{DynamicResource MutedBrush}" FontSize="9" Margin="0,0,0,7" TextTrimming="CharacterEllipsis" AutomationProperties.AutomationId="KpiGpuTempCaption"/><ProgressBar Minimum="0" Maximum="100" Value="{Binding GpuTempPercent,Mode=OneWay}"/></StackPanel>
+         </Border>
+         <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="12" Padding="15" Margin="0,0,10,10">
+          <StackPanel><DockPanel><Ellipse DockPanel.Dock="Right" Width="7" Height="7" Fill="{DynamicResource AccentBrush}" VerticalAlignment="Center"/><TextBlock Text="{Binding Localization[KpiStorage]}" Foreground="{DynamicResource SubTextBrush}" FontSize="10" FontWeight="Bold"/></DockPanel><TextBlock Text="{Binding LiveStorageUsedDisplay}" FontSize="22" FontWeight="Bold" Margin="0,7,0,3" AutomationProperties.AutomationId="KpiStorageValue"/><TextBlock Text="{Binding Localization[ProviderCaptionDriveInfo]}" Foreground="{DynamicResource MutedBrush}" FontSize="9" Margin="0,0,0,7"/><ProgressBar Minimum="0" Maximum="100" Value="{Binding StorageUsedPercent,Mode=OneWay}"/></StackPanel>
+         </Border>
+         <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="12" Padding="15" Margin="0,0,10,10">
+          <StackPanel><DockPanel><Ellipse DockPanel.Dock="Right" Width="7" Height="7" Fill="{DynamicResource BlueBrush}" VerticalAlignment="Center"/><TextBlock Text="{Binding Localization[KpiNetwork]}" Foreground="{DynamicResource SubTextBrush}" FontSize="10" FontWeight="Bold"/></DockPanel><TextBlock Text="{Binding LiveNetwork}" FontSize="13" FontWeight="Bold" Margin="0,12,0,6" AutomationProperties.AutomationId="KpiNetworkValue"/><TextBlock Text="{Binding LiveLatencyDisplay}" Foreground="{DynamicResource MutedBrush}" FontSize="9" Margin="0,0,0,7"/><ProgressBar Minimum="0" Maximum="100" Value="{Binding NetworkActivityPercent,Mode=OneWay}"/></StackPanel>
+         </Border>
+        </UniformGrid>
+        <TextBlock Text="{Binding Localization[PerformanceTimelineTitle]}" FontSize="14.5" FontWeight="Bold" Margin="0,8,0,10"/>
+        <Grid Margin="0,0,0,16">
+         <Grid.ColumnDefinitions><ColumnDefinition Width="1.65*"/><ColumnDefinition Width="14"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+         <Border Grid.Column="0" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="12" Padding="18">
+          <Grid>
+           <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+           <DockPanel>
+            <TextBlock DockPanel.Dock="Right" Text="{Binding TelemetryStatus}" Foreground="{DynamicResource MutedBrush}" FontSize="10" VerticalAlignment="Center"/>
+            <TextBlock Text="{Binding Localization[SystemTelemetryCpu]}" FontSize="11" Foreground="{DynamicResource SubTextBrush}" FontWeight="Bold"/>
+           </DockPanel>
+           <Grid Grid.Row="1" Height="130" Margin="0,10">
+            <Viewbox Stretch="Fill">
+             <Canvas Width="300" Height="100">
+              <Line X1="0" Y1="20" X2="300" Y2="20" Stroke="{DynamicResource BorderBrush}" StrokeThickness="0.7" StrokeDashArray="3 4"/>
+              <Line X1="0" Y1="50" X2="300" Y2="50" Stroke="{DynamicResource BorderBrush}" StrokeThickness="0.7" StrokeDashArray="3 4"/>
+              <Line X1="0" Y1="80" X2="300" Y2="80" Stroke="{DynamicResource BorderBrush}" StrokeThickness="0.7" StrokeDashArray="3 4"/>
+              <Polyline Points="{Binding CpuChart}" Stroke="{DynamicResource AccentBrush}" StrokeThickness="2.2"/>
+              <Polyline Points="{Binding GpuChart}" Stroke="{DynamicResource BlueBrush}" StrokeThickness="2"/>
+             </Canvas>
+            </Viewbox>
+            <TextBlock Text="{Binding Localization[CollectingCpuSample]}" Foreground="{DynamicResource MutedBrush}" HorizontalAlignment="Center" VerticalAlignment="Center">
+             <TextBlock.Style><Style TargetType="TextBlock"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding HasCpuSamples}" Value="False"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></TextBlock.Style>
+            </TextBlock>
+           </Grid>
+           <DockPanel Grid.Row="2" Margin="0,2,0,0">
+            <WrapPanel DockPanel.Dock="Right" VerticalAlignment="Center">
+             <CheckBox Content="{Binding Localization[LiveMonitor5s]}" IsChecked="{Binding LivePollingEnabled}" Foreground="{DynamicResource TextBrush}" FontSize="10.5" VerticalAlignment="Center" Margin="0,0,8,0" AutomationProperties.AutomationId="LivePollingToggle"/>
+             <Button Content="{Binding Localization[SampleNow]}" Command="{Binding SampleTelemetryNowCommand}" Padding="9,3" MinHeight="26" FontSize="10.5" Margin="0,0,8,0" AutomationProperties.AutomationId="SampleTelemetryNowButton"/>
+             <CheckBox Content="{Binding Localization[MemoryGuard]}" IsChecked="{Binding MemoryGuardEnabled}" Foreground="{DynamicResource TextBrush}" FontSize="10" VerticalAlignment="Center"/>
+             <TextBlock Text="%" Foreground="{DynamicResource MutedBrush}" FontSize="10" VerticalAlignment="Center" Margin="4,0,2,0"/>
+             <TextBox Text="{Binding MemoryGuardThreshold,UpdateSourceTrigger=PropertyChanged}" Width="42" MinHeight="26" FontSize="11" Padding="4,2" AutomationProperties.Name="{Binding Localization[MemoryGuardThresholdLabel]}" AutomationProperties.AutomationId="MemoryGuardThreshold"/>
+            </WrapPanel>
+            <TextBlock Text="{Binding UptimeText}" Foreground="{DynamicResource MutedBrush}" FontSize="10" VerticalAlignment="Center"/>
+           </DockPanel>
+          </Grid>
+         </Border>
+         <Border Grid.Column="2" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="12" Padding="18">
+          <StackPanel>
+           <DockPanel Margin="0,0,0,12">
+            <Button DockPanel.Dock="Right" Content="{Binding Localization[ProtoViewAllActivity]}" Command="{Binding NotificationsCommand}" Padding="8,3" MinHeight="24" FontSize="9.5" Margin="0" AutomationProperties.Name="{Binding Localization[ProtoViewAllActivity]}"/>
+            <TextBlock Text="{Binding Localization[SystemStatusCardTitle]}" FontSize="14" FontWeight="Bold" VerticalAlignment="Center"/>
+           </DockPanel>
+           <DockPanel Margin="0,0,0,8"><Border DockPanel.Dock="Right" Background="{DynamicResource AccentSoftBrush}" CornerRadius="5" Padding="7,2"><TextBlock Text="{Binding Localization[StatusRuntimeConnected]}" Foreground="{DynamicResource GoodBrush}" FontSize="9.5" FontWeight="Bold"/></Border><StackPanel><TextBlock Text="{Binding Localization[StatusRuntimeLabel]}" FontSize="11.5" FontWeight="SemiBold"/><TextBlock Text="{Binding Localization[LiveDriverReadOnly]}" Foreground="{DynamicResource MutedBrush}" FontSize="9.5"/></StackPanel></DockPanel>
+           <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0" Margin="0,0,0,8"/>
+           <DockPanel Margin="0,0,0,8"><Border DockPanel.Dock="Right" Background="{DynamicResource PanelBrush}" CornerRadius="5" Padding="7,2"><TextBlock Text="{Binding Localization[Safe]}" Foreground="{DynamicResource AccentBrush}" FontSize="9.5" FontWeight="Bold"/></Border><StackPanel><TextBlock Text="{Binding Localization[StatusSafetyGuardLabel]}" FontSize="11.5" FontWeight="SemiBold"/><TextBlock Text="{Binding SafetyStatus}" Foreground="{DynamicResource MutedBrush}" FontSize="9.5"/></StackPanel></DockPanel>
+           <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0" Margin="0,0,0,8"/>
+           <DockPanel Margin="0,0,0,8"><Border DockPanel.Dock="Right" Background="{DynamicResource PanelBrush}" CornerRadius="5" Padding="7,2"><TextBlock Text="{Binding Localization[TabHistory]}" Foreground="{DynamicResource MutedBrush}" FontSize="9.5"/></Border><StackPanel><TextBlock Text="{Binding Localization[StatusSnapshotLabel]}" FontSize="11.5" FontWeight="SemiBold"/><TextBlock Text="{Binding Localization[OpenSnapshotsTooltip]}" Foreground="{DynamicResource MutedBrush}" FontSize="9.5"/></StackPanel></DockPanel>
+           <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0" Margin="0,0,0,8"/>
+           <DockPanel><Border DockPanel.Dock="Right" Background="{DynamicResource PanelBrush}" CornerRadius="5" Padding="7,2"><TextBlock Text="{Binding Localization[LocalOnlyConfigured]}" Foreground="{DynamicResource BlueBrush}" FontSize="9"/></Border><StackPanel><TextBlock Text="{Binding Localization[StatusAiProviderLabel]}" FontSize="11.5" FontWeight="SemiBold"/><TextBlock Text="{Binding Localization[QuickAiDesc]}" Foreground="{DynamicResource MutedBrush}" FontSize="9.5" TextTrimming="CharacterEllipsis"/></StackPanel></DockPanel>
+          </StackPanel>
+         </Border>
+        </Grid>
+        <TextBlock Text="{Binding Localization[QuickAccessTitle]}" FontSize="14.5" FontWeight="Bold" Margin="0,2,0,10"/>
+        <UniformGrid Columns="3" Margin="0,0,-10,6">
+         <Button Style="{StaticResource PrototypeFeatureCardButtonStyle}" Command="{Binding OpenQuickGameBoostCommand}" Margin="0,0,10,10" AutomationProperties.Name="{Binding Localization[QuickTitleGameBoost]}" AutomationProperties.AutomationId="QuickGameBoostTile">
+          <StackPanel><Border Width="30" Height="30" CornerRadius="8" Background="{DynamicResource AccentSoftBrush}" HorizontalAlignment="Left" Margin="0,0,0,9"><TextBlock Text="{StaticResource GlyphGaming}" Foreground="{DynamicResource AccentBrush}" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border><TextBlock Text="{Binding Localization[QuickTitleGameBoost]}" FontWeight="Bold" FontSize="12"/><TextBlock Text="{Binding Localization[QuickGameBoostDesc]}" Foreground="{DynamicResource MutedBrush}" FontSize="10" Margin="0,3,0,6"/><TextBlock Text="{Binding Localization[ProtoFullWorkflowTag]}" Foreground="{DynamicResource AccentBrush}" FontSize="8" FontWeight="Bold"/></StackPanel>
+         </Button>
+         <Button Style="{StaticResource PrototypeFeatureCardButtonStyle}" Command="{Binding OpenQuickSafeTweaksCommand}" Margin="0,0,10,10" AutomationProperties.Name="{Binding Localization[QuickTitleSafeTweaks]}" AutomationProperties.AutomationId="QuickSafeTweaksTile">
+          <StackPanel><Border Width="30" Height="30" CornerRadius="8" Background="{DynamicResource AccentSoftBrush}" HorizontalAlignment="Left" Margin="0,0,0,9"><TextBlock Text="{StaticResource GlyphOpt}" Foreground="{DynamicResource WarningBrush}" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border><TextBlock Text="{Binding Localization[QuickTitleSafeTweaks]}" FontWeight="Bold" FontSize="12"/><TextBlock Text="{Binding Localization[QuickSafeTweaksDesc]}" Foreground="{DynamicResource MutedBrush}" FontSize="10" Margin="0,3,0,6"/><TextBlock Text="{Binding Localization[ProtoFullWorkflowTag]}" Foreground="{DynamicResource AccentBrush}" FontSize="8" FontWeight="Bold"/></StackPanel>
+         </Button>
+         <Button Style="{StaticResource PrototypeFeatureCardButtonStyle}" Command="{Binding OpenQuickAiCommand}" Margin="0,0,10,10" AutomationProperties.Name="{Binding Localization[QuickTitleAi]}" AutomationProperties.AutomationId="QuickAiTile">
+          <StackPanel><Border Width="30" Height="30" CornerRadius="8" Background="{DynamicResource AccentSoftBrush}" HorizontalAlignment="Left" Margin="0,0,0,9"><TextBlock Text="{StaticResource GlyphAi}" Foreground="{DynamicResource BlueBrush}" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border><TextBlock Text="{Binding Localization[QuickTitleAi]}" FontWeight="Bold" FontSize="12"/><TextBlock Text="{Binding Localization[QuickAiDesc]}" Foreground="{DynamicResource MutedBrush}" FontSize="10" Margin="0,3,0,6"/><TextBlock Text="{Binding Localization[ProtoFullWorkflowTag]}" Foreground="{DynamicResource AccentBrush}" FontSize="8" FontWeight="Bold"/></StackPanel>
+         </Button>
+         <Button Style="{StaticResource PrototypeFeatureCardButtonStyle}" Command="{Binding OpenQuickBenchmarkCommand}" Margin="0,0,10,10" AutomationProperties.Name="{Binding Localization[QuickTitleBenchmark]}" AutomationProperties.AutomationId="QuickBenchmarkTile">
+          <StackPanel><Border Width="30" Height="30" CornerRadius="8" Background="{DynamicResource AccentSoftBrush}" HorizontalAlignment="Left" Margin="0,0,0,9"><TextBlock Text="{StaticResource GlyphBench}" Foreground="{DynamicResource AccentBrush}" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border><TextBlock Text="{Binding Localization[QuickTitleBenchmark]}" FontWeight="Bold" FontSize="12"/><TextBlock Text="{Binding Localization[QuickBenchmarkDesc]}" Foreground="{DynamicResource MutedBrush}" FontSize="10" Margin="0,3,0,6"/><TextBlock Text="{Binding Localization[ProtoFullWorkflowTag]}" Foreground="{DynamicResource AccentBrush}" FontSize="8" FontWeight="Bold"/></StackPanel>
+         </Button>
+         <Button Style="{StaticResource PrototypeFeatureCardButtonStyle}" Command="{Binding OpenSnapshotsCommand}" Margin="0,0,10,10" AutomationProperties.Name="{Binding Localization[QuickTitleSnapshots]}" AutomationProperties.AutomationId="QuickSnapshotsTile">
+          <StackPanel><Border Width="30" Height="30" CornerRadius="8" Background="{DynamicResource AccentSoftBrush}" HorizontalAlignment="Left" Margin="0,0,0,9"><TextBlock Text="{StaticResource GlyphSnapshot}" Foreground="{DynamicResource GoodBrush}" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border><TextBlock Text="{Binding Localization[QuickTitleSnapshots]}" FontWeight="Bold" FontSize="12"/><TextBlock Text="{Binding Localization[QuickSnapshotsDesc]}" Foreground="{DynamicResource MutedBrush}" FontSize="10" Margin="0,3,0,6"/><TextBlock Text="{Binding Localization[ProtoFullWorkflowTag]}" Foreground="{DynamicResource AccentBrush}" FontSize="8" FontWeight="Bold"/></StackPanel>
+         </Button>
+         <Button Style="{StaticResource PrototypeFeatureCardButtonStyle}" Command="{Binding OpenQuickTestCenterCommand}" Margin="0,0,10,10" AutomationProperties.Name="{Binding Localization[QuickTitleTestCenter]}" AutomationProperties.AutomationId="QuickTestCenterTile">
+          <StackPanel><Border Width="30" Height="30" CornerRadius="8" Background="{DynamicResource AccentSoftBrush}" HorizontalAlignment="Left" Margin="0,0,0,9"><TextBlock Text="{StaticResource GlyphTest}" Foreground="{DynamicResource BlueBrush}" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border><TextBlock Text="{Binding Localization[QuickTitleTestCenter]}" FontWeight="Bold" FontSize="12"/><TextBlock Text="{Binding Localization[QuickTestCenterDesc]}" Foreground="{DynamicResource MutedBrush}" FontSize="10" Margin="0,3,0,6"/><TextBlock Text="{Binding Localization[ProtoFullWorkflowTag]}" Foreground="{DynamicResource AccentBrush}" FontSize="8" FontWeight="Bold"/></StackPanel>
+         </Button>
+        </UniformGrid>
+        <TextBlock Text="{Binding Localization[ProtoProductArchTitle]}" FontSize="14.5" FontWeight="Bold" Margin="0,8,0,10"/>
+        <Grid Margin="0,0,0,16">
+         <Grid.ColumnDefinitions><ColumnDefinition Width="1.65*"/><ColumnDefinition Width="14"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+         <Border Grid.Column="0" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="12" Padding="18">
+          <StackPanel>
+           <Border Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="10,8" Margin="0,0,0,7"><DockPanel><Ellipse DockPanel.Dock="Right" Width="6" Height="6" Fill="{DynamicResource AccentBrush}" VerticalAlignment="Center"/><TextBlock DockPanel.Dock="Left" Text="{StaticResource GlyphStep01}" Foreground="{DynamicResource AccentBrush}" FontSize="10" FontWeight="Bold" Width="26"/><TextBlock FontSize="11"><Run Text="{Binding Localization[ProtoArch01Title],Mode=OneWay}" FontWeight="Bold"/><Run Text="{Binding Localization[ProtoArch01Desc],Mode=OneWay}" Foreground="{DynamicResource MutedBrush}"/></TextBlock></DockPanel></Border>
+           <Border Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="10,8" Margin="0,0,0,7"><DockPanel><Ellipse DockPanel.Dock="Right" Width="6" Height="6" Fill="{DynamicResource AccentBrush}" VerticalAlignment="Center"/><TextBlock DockPanel.Dock="Left" Text="{StaticResource GlyphStep02}" Foreground="{DynamicResource AccentBrush}" FontSize="10" FontWeight="Bold" Width="26"/><TextBlock FontSize="11"><Run Text="{Binding Localization[ProtoArch02Title],Mode=OneWay}" FontWeight="Bold"/><Run Text="{Binding Localization[ProtoArch02Desc],Mode=OneWay}" Foreground="{DynamicResource MutedBrush}"/></TextBlock></DockPanel></Border>
+           <Border Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="10,8" Margin="0,0,0,7"><DockPanel><Ellipse DockPanel.Dock="Right" Width="6" Height="6" Fill="{DynamicResource AccentBrush}" VerticalAlignment="Center"/><TextBlock DockPanel.Dock="Left" Text="{StaticResource GlyphStep03}" Foreground="{DynamicResource AccentBrush}" FontSize="10" FontWeight="Bold" Width="26"/><TextBlock FontSize="11"><Run Text="{Binding Localization[ProtoArch03Title],Mode=OneWay}" FontWeight="Bold"/><Run Text="{Binding Localization[ProtoArch03Desc],Mode=OneWay}" Foreground="{DynamicResource MutedBrush}"/></TextBlock></DockPanel></Border>
+           <Border Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="10,8" Margin="0,0,0,7"><DockPanel><Ellipse DockPanel.Dock="Right" Width="6" Height="6" Fill="{DynamicResource AccentBrush}" VerticalAlignment="Center"/><TextBlock DockPanel.Dock="Left" Text="{StaticResource GlyphStep04}" Foreground="{DynamicResource AccentBrush}" FontSize="10" FontWeight="Bold" Width="26"/><TextBlock FontSize="11"><Run Text="{Binding Localization[ProtoArch04Title],Mode=OneWay}" FontWeight="Bold"/><Run Text="{Binding Localization[ProtoArch04Desc],Mode=OneWay}" Foreground="{DynamicResource MutedBrush}"/></TextBlock></DockPanel></Border>
+           <Border Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="10,8"><DockPanel><Ellipse DockPanel.Dock="Right" Width="6" Height="6" Fill="{DynamicResource AccentBrush}" VerticalAlignment="Center"/><TextBlock DockPanel.Dock="Left" Text="{StaticResource GlyphStep05}" Foreground="{DynamicResource AccentBrush}" FontSize="10" FontWeight="Bold" Width="26"/><TextBlock FontSize="11"><Run Text="{Binding Localization[ProtoArch05Title],Mode=OneWay}" FontWeight="Bold"/><Run Text="{Binding Localization[ProtoArch05Desc],Mode=OneWay}" Foreground="{DynamicResource MutedBrush}"/></TextBlock></DockPanel></Border>
+          </StackPanel>
+         </Border>
+         <Border Grid.Column="2" Background="{DynamicResource SafetyCardBackgroundBrush}" BorderBrush="{DynamicResource SafetyCardBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="18">
+          <StackPanel>
+           <DockPanel Margin="0,0,0,10">
+            <Border DockPanel.Dock="Right" Background="{DynamicResource AccentSoftBrush}" BorderBrush="{DynamicResource HeroBorderBrush}" BorderThickness="1" CornerRadius="5" Padding="8,3">
+             <TextBlock Text="{Binding Localization[ProtoAlwaysOn]}" Foreground="{DynamicResource AccentBrush}" FontSize="9" FontWeight="Bold"/>
+            </Border>
+            <TextBlock Text="{Binding Localization[ProtoSafetyGuardTitle]}" FontSize="13.5" FontWeight="Bold" VerticalAlignment="Center"/>
+           </DockPanel>
+           <DockPanel Margin="0,0,0,6"><Ellipse Width="5" Height="5" Fill="{DynamicResource AccentBrush}" Margin="0,6,8,0" VerticalAlignment="Top"/><TextBlock Text="{Binding Localization[ProtoSafetyBullet1]}" Foreground="{DynamicResource SubTextBrush}" FontSize="10.5"/></DockPanel>
+           <DockPanel Margin="0,0,0,6"><Ellipse Width="5" Height="5" Fill="{DynamicResource AccentBrush}" Margin="0,6,8,0" VerticalAlignment="Top"/><TextBlock Text="{Binding Localization[ProtoSafetyBullet2]}" Foreground="{DynamicResource SubTextBrush}" FontSize="10.5"/></DockPanel>
+           <DockPanel Margin="0,0,0,6"><Ellipse Width="5" Height="5" Fill="{DynamicResource AccentBrush}" Margin="0,6,8,0" VerticalAlignment="Top"/><TextBlock Text="{Binding Localization[ProtoSafetyBullet3]}" Foreground="{DynamicResource SubTextBrush}" FontSize="10.5"/></DockPanel>
+           <DockPanel><Ellipse Width="5" Height="5" Fill="{DynamicResource AccentBrush}" Margin="0,6,8,0" VerticalAlignment="Top"/><TextBlock Text="{Binding Localization[ProtoSafetyBullet4]}" Foreground="{DynamicResource SubTextBrush}" FontSize="10.5"/></DockPanel>
+          </StackPanel>
+         </Border>
+        </Grid>
+        <TextBlock Text="{Binding Localization[ProtoFeatureMapTitle]}" FontSize="14.5" FontWeight="Bold" Margin="0,2,0,10"/>
+        <UniformGrid Columns="4" Margin="0,0,-10,0">
+         <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="14" Margin="0,0,10,0"><StackPanel><TextBlock Text="{Binding Localization[ProtoMapModulesLabel]}" Foreground="{DynamicResource MutedBrush}" FontSize="8.5" FontWeight="Bold"/><TextBlock Text="{StaticResource GlyphCount73}" FontSize="22" FontWeight="Bold" Margin="0,5,0,2"/><TextBlock Text="{Binding Localization[ProtoMapModulesDesc]}" Foreground="{DynamicResource MutedBrush}" FontSize="9.5"/></StackPanel></Border>
+         <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="14" Margin="0,0,10,0"><StackPanel><TextBlock Text="{Binding Localization[ProtoMapCapsLabel]}" Foreground="{DynamicResource MutedBrush}" FontSize="8.5" FontWeight="Bold"/><TextBlock Text="{StaticResource GlyphCount371}" FontSize="22" FontWeight="Bold" Margin="0,5,0,2"/><TextBlock Text="{Binding Localization[ProtoMapCapsDesc]}" Foreground="{DynamicResource MutedBrush}" FontSize="9.5"/></StackPanel></Border>
+         <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="14" Margin="0,0,10,0"><StackPanel><TextBlock Text="{Binding Localization[ProtoMapActionsLabel]}" Foreground="{DynamicResource MutedBrush}" FontSize="8.5" FontWeight="Bold"/><TextBlock Text="{StaticResource GlyphCount95}" FontSize="22" FontWeight="Bold" Margin="0,5,0,2"/><TextBlock Text="{Binding Localization[ProtoMapActionsDesc]}" Foreground="{DynamicResource MutedBrush}" FontSize="9.5"/></StackPanel></Border>
+         <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="14" Margin="0,0,10,0"><StackPanel><TextBlock Text="{Binding Localization[ProtoMapRecoveryLabel]}" Foreground="{DynamicResource MutedBrush}" FontSize="8.5" FontWeight="Bold"/><TextBlock Text="{StaticResource GlyphCount100Pct}" FontSize="22" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" Margin="0,5,0,2"/><TextBlock Text="{Binding Localization[ProtoMapRecoveryDesc]}" Foreground="{DynamicResource MutedBrush}" FontSize="9.5"/></StackPanel></Border>
+        </UniformGrid>
+       </StackPanel>
      <ContentControl Content="{Binding}" Focusable="False">
       <ContentControl.Style>
        <Style TargetType="ContentControl">
@@ -1958,7 +2265,10 @@
        </Style>
       </ContentControl.Style>
      </ContentControl>
-     </StackPanel>
+      </StackPanel>
+      <ContentControl Grid.Row="1" Grid.Column="1" Content="{Binding}" ContentTemplate="{StaticResource PrototypeContextRailTemplate}" Visibility="{Binding ShowRightContextRail,Converter={StaticResource BoolVisibility}}" Margin="16,0,0,0" VerticalAlignment="Top" Focusable="False"/>
+      <ContentControl Grid.Row="2" Grid.Column="0" Content="{Binding}" ContentTemplate="{StaticResource PrototypeContextRailTemplate}" Visibility="{Binding ShowBottomContextRail,Converter={StaticResource BoolVisibility}}" Margin="0,12,0,0" Focusable="False"/>
+     </Grid>
     </StackPanel>
    </ScrollViewer>
   </Grid>

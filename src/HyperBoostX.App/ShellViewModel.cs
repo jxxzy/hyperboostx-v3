@@ -19,6 +19,12 @@ public sealed class Command(Action execute,Func<bool>? can=null):ICommand
     public void Execute(object? parameter)=>execute();
     public event EventHandler? CanExecuteChanged{add{CommandManager.RequerySuggested+=value;}remove{CommandManager.RequerySuggested-=value;}}
 }
+public sealed class ParameterCommand<T>(Action<T?> execute,Func<T?,bool>? can=null):ICommand
+{
+    public bool CanExecute(object? parameter)=>can?.Invoke(parameter is T typed?typed:default)??true;
+    public void Execute(object? parameter)=>execute(parameter is T typed?typed:default);
+    public event EventHandler? CanExecuteChanged{add{CommandManager.RequerySuggested+=value;}remove{CommandManager.RequerySuggested-=value;}}
+}
 public sealed partial class ShellViewModel:INotifyPropertyChanged
 {
     public Runtime Runtime {get;}
@@ -75,7 +81,26 @@ public sealed partial class ShellViewModel:INotifyPropertyChanged
     public ObservableCollection<Navigation> SidebarNavigation {get;}=new(FeatureContractRegistry.PrimaryWorkspaceRoutes.Select(name=>AllNavigation.First(n=>n.Name==name)));
     public ICollectionView NavigationView {get;}
     public ICollectionView SidebarNavigationView {get;}
-    public ObservableCollection<Navigation> WorkspaceSubRoutes {get;}=[];
+    public IReadOnlyList<Navigation> WorkspaceSubRoutes {get;private set;}=[];
+    private Navigation? _selectedWorkspaceSubRoute;
+    public Navigation? SelectedWorkspaceSubRoute
+    {
+        get=>_selectedWorkspaceSubRoute;
+        set{if(value!=null&&value!=Selected)Selected=value;}
+    }
+    public Navigation? SidebarSelectedRoute
+    {
+        get
+        {
+            if(Selected is not null&&SidebarNavigation.Contains(Selected))return Selected;
+            if(_search.Trim().Length>0)return null;
+            var matched=SidebarNavigation.FirstOrDefault(n=>string.Equals(FeatureContractRegistry.WorkspaceFor(n.Name),ActiveWorkspace,StringComparison.Ordinal));
+            if(matched is not null)return matched;
+            if(ActiveWorkspace=="Optimize")return SidebarNavigation.FirstOrDefault(n=>n.Name=="One Click Boost");
+            return SidebarNavigation.FirstOrDefault();
+        }
+        set{if(value!=null&&value!=Selected)Selected=value;}
+    }
     public bool ShowAllFeatures
     {
         get=>_showAllFeatures;
@@ -132,7 +157,7 @@ public sealed partial class ShellViewModel:INotifyPropertyChanged
     public string Goal{get=>_goal;set{_goal=value;Runtime.Journal.SetSetting("goal",value);Notify();}}
     public string Mode{get=>_mode;set{_mode=value;Runtime.Journal.SetSetting("mode",value);if(value!="Expert"&&_activeRouteTab=="Technical")ActiveRouteTab="Workspace";Notify();Notify(nameof(Expert));}}
     public bool ReducedMotion{get=>_reducedMotion;set{if(_reducedMotion==value)return;_reducedMotion=value;Runtime.Journal.SetSetting("reduced-motion",value.ToString());Notify();}}
-    public bool IsNarrowLayout{get=>_isNarrowLayout;private set{if(_isNarrowLayout==value)return;_isNarrowLayout=value;Notify();}}
+    public bool IsNarrowLayout{get=>_isNarrowLayout;private set{if(_isNarrowLayout==value)return;_isNarrowLayout=value;Notify();Notify(nameof(ShowRightContextRail));Notify(nameof(ShowBottomContextRail));}}
     public bool IsCompactTopbar{get=>_isCompactTopbar;private set{if(_isCompactTopbar==value)return;_isCompactTopbar=value;Notify();}}
     public string Language
     {
@@ -146,9 +171,10 @@ public sealed partial class ShellViewModel:INotifyPropertyChanged
             Notify();
             if(wasReady)Status=Localization["ReadyStatus"];
             RefreshIdleRouteWorkflowStatus();
+            RefreshPrototypeRouteCards();
             SidebarNavigationView.Refresh();
             NavigationView.Refresh();
-            foreach(var name in new[]{nameof(RouteStatus),nameof(LocalizedTitle),nameof(LocalizedSubtitle),nameof(LocalizedRouteDetail),nameof(LocalizedRouteFeatures),nameof(LocalizedBreadcrumb),nameof(SafeRecoveryModeLabel),nameof(SelectedRouteExternalToolFormatsSummary),nameof(SidebarModeLabel),nameof(RouteBehaviorBadge),nameof(RouteSubfeatureBreakdown),nameof(RouteActionMetaSummary),nameof(RouteWorkflowStatus),nameof(HostCapabilityBadge),nameof(WorkflowStateBadge),nameof(ActiveWorkflowClassBadge),nameof(SafetyStatus),nameof(SafetyDetail),nameof(ActionDescription),nameof(ObservationSummary),nameof(FactDetails),nameof(LiveCpu),nameof(LiveMemory),nameof(LiveGpuValue),nameof(LiveGpuDetail),nameof(LiveVramCaption),nameof(LiveGpuTempCaption),nameof(LiveCpuTempCaption),nameof(LiveNetwork),nameof(LiveUptime),nameof(UptimeText),nameof(TelemetryStatus)})Notify(name);
+            foreach(var name in new[]{nameof(RouteStatus),nameof(LocalizedTitle),nameof(LocalizedSubtitle),nameof(LocalizedRouteDetail),nameof(LocalizedRouteFeatures),nameof(LocalizedBreadcrumb),nameof(SafeRecoveryModeLabel),nameof(SelectedRouteExternalToolFormatsSummary),nameof(SidebarModeLabel),nameof(RouteBehaviorBadge),nameof(RouteSubfeatureBreakdown),nameof(RouteActionMetaSummary),nameof(RouteWorkflowStatus),nameof(HostCapabilityBadge),nameof(WorkflowStateBadge),nameof(ActiveWorkflowClassBadge),nameof(SafetyStatus),nameof(SafetyDetail),nameof(ActionDescription),nameof(ObservationSummary),nameof(FactDetails),nameof(LiveCpu),nameof(LiveMemory),nameof(LiveGpuValue),nameof(LiveGpuDetail),nameof(LiveVramCaption),nameof(LiveGpuTempCaption),nameof(LiveCpuTempCaption),nameof(LiveNetwork),nameof(LiveUptime),nameof(UptimeText),nameof(TelemetryStatus),nameof(CurrentRouteGroupEyebrow),nameof(CurrentRouteCapabilityCount),nameof(CurrentRouteProviderDisplay),nameof(CurrentRoutePrimaryActionIdDisplay),nameof(CurrentRouteRollbackDisplay)})Notify(name);
         }
     }
     public bool Expert=>Mode=="Expert";
@@ -157,7 +183,7 @@ public sealed partial class ShellViewModel:INotifyPropertyChanged
     public string Status{get=>_status;set{_status=value;Notify();}}
     public string Detail{get=>_detail;set{_detail=value;Notify();Notify(nameof(HasDetail));}}
     public bool SidebarCollapsed{get=>_sidebarCollapsed;private set{if(_sidebarCollapsed==value)return;_sidebarCollapsed=value;Runtime.Journal.SetSetting("sidebar-collapsed",value.ToString());Notify();Notify(nameof(SidebarWidth));}}
-    public GridLength SidebarWidth=>new(SidebarCollapsed?64:248);
+    public GridLength SidebarWidth=>new(SidebarCollapsed?64:256);
     public string SurfaceTitle=>FeatureRouteCatalog.BindingFor(Title).Surface;
     public NativeRouteBinding RouteBinding=>FeatureRouteCatalog.BindingFor(Title);
     public string RouteStatus=>Localization[RouteBinding.Support switch{RouteSupport.Implemented=>"ImplementedStatus",RouteSupport.Limited=>"LimitedStatus",_=>"UnavailableStatus"}];
@@ -287,6 +313,7 @@ public sealed partial class ShellViewModel:INotifyPropertyChanged
         else
             items=FeatureContractRegistry.PrimaryWorkspaceRoutes.Select(name=>AllNavigation.First(n=>n.Name==name));
         foreach(var n in items)SidebarNavigation.Add(n);
+        Notify(nameof(SidebarSelectedRoute));
     }
     public Navigation? Selected{get=>_selected;set{if(value==null||value==_selected||Busy)return;_selected=value;Runtime.Journal.SetSetting("last-page",value.Name);Runtime.Journal.SetSetting("last-feature",value.FeatureId);Notify();LoadPage();}}
     public ActionInfo? SelectedAction{get=>_selectedAction;set{_selectedAction=value;Notify();Notify(nameof(ActionDescription));CommandManager.InvalidateRequerySuggested();}}
@@ -299,7 +326,10 @@ public sealed partial class ShellViewModel:INotifyPropertyChanged
     public string Subtitle=>Selected?.Description??"";
     public string LocalizedSubtitle=>Localization.RouteDescription(Title,Subtitle);
     public string ActionDescription=>SelectedAction==null?Localization["SelectChangeToReview"]:$"{SelectedAction.Description}\n{Localization["Scope"]}: {SelectedAction.Scope} · {Localization["Risk"]}: {SelectedAction.Risk} · {Localization["Restart"]}: {SelectedAction.Restart}";
-    public bool IsDashboard=>SurfaceTitle=="Dashboard";
+    public bool IsDashboard=>Title=="Dashboard";
+    public bool IsNotDashboard=>!IsDashboard;
+    public bool ShowRightContextRail=>IsNotDashboard&&!IsNarrowLayout;
+    public bool ShowBottomContextRail=>IsNotDashboard&&IsNarrowLayout;
     public bool HasActions=>Actions.Count>0;
     public bool HasTools=>Tools.Count>0;
     public bool IsPower=>SurfaceTitle=="Power";
@@ -527,13 +557,18 @@ public sealed partial class ShellViewModel:INotifyPropertyChanged
         LoadRouteWorkflowState();
         LoadPrototypeUxPage();
         LoadActiveRoutesWorkflowPage();
-        WorkspaceSubRoutes.Clear();
-        foreach(var subRoute in FeatureContractRegistry.RoutesInWorkspace(ActiveWorkspace))WorkspaceSubRoutes.Add(subRoute);
+        WorkspaceSubRoutes=FeatureContractRegistry.RoutesInWorkspace(ActiveWorkspace).ToArray();
+        _selectedWorkspaceSubRoute=null;
+        Notify(nameof(WorkspaceSubRoutes));
+        Notify(nameof(SelectedWorkspaceSubRoute));
+        _selectedWorkspaceSubRoute=Selected;
+        Notify(nameof(SelectedWorkspaceSubRoute));
+        Notify(nameof(SidebarSelectedRoute));
         Notify(nameof(Selected));
         if(_routeReportCache.TryGetValue(Title,out var cached)&&surface is not ("Knowledge Base" or "Repair" or "Reports"))
             Show(cached);
         Notify(nameof(ObservationSummary));
-        foreach(var name in new[]{nameof(Title),nameof(LocalizedTitle),nameof(Subtitle),nameof(LocalizedSubtitle),nameof(Breadcrumb),nameof(LocalizedBreadcrumb),nameof(SurfaceTitle),nameof(ActiveWorkspace),nameof(CurrentRouteActionMeta),nameof(PrimaryActionLabel),nameof(RouteActionMetaSummary),nameof(RouteBinding),nameof(RouteStatus),nameof(RouteBehaviorBadge),nameof(RouteSubfeatureBreakdown),nameof(RouteDetail),nameof(LocalizedRouteDetail),nameof(FeatureId),nameof(RouteFeatures),nameof(LocalizedRouteFeatures),nameof(SelectedRouteExternalToolFormatsSummary),nameof(SafeRecoveryModeLabel),nameof(IsRouteLimited),nameof(IsDashboard),nameof(IsSmartMemoryGuard),nameof(IsSmartScan),nameof(IsRepair),nameof(IsFrameTime),nameof(IsBenchmark),nameof(IsStutterAnalyzer),nameof(IsResearchMode),nameof(IsExternalToolsSurface),nameof(IsStreamingCenter),nameof(IsStorageCenter),nameof(HasActions),nameof(HasTools),nameof(IsPower),nameof(IsStartup),nameof(IsNetwork),nameof(IsRestore),nameof(IsSettings),nameof(IsReports),nameof(IsTestCenter),nameof(IsFileAnalysis),nameof(IsAppLoadOptimizer),nameof(IsLcdGuard),nameof(IsNetworkProfiles),nameof(IsAutomation),nameof(IsUpdateCenter),nameof(IsPluginManager),nameof(IsDiagnostic),nameof(HasFindings)})Notify(name);
+        foreach(var name in new[]{nameof(Title),nameof(LocalizedTitle),nameof(Subtitle),nameof(LocalizedSubtitle),nameof(Breadcrumb),nameof(LocalizedBreadcrumb),nameof(SurfaceTitle),nameof(ActiveWorkspace),nameof(CurrentRouteActionMeta),nameof(PrimaryActionLabel),nameof(RouteActionMetaSummary),nameof(RouteBinding),nameof(RouteStatus),nameof(RouteBehaviorBadge),nameof(RouteSubfeatureBreakdown),nameof(RouteDetail),nameof(LocalizedRouteDetail),nameof(FeatureId),nameof(RouteFeatures),nameof(LocalizedRouteFeatures),nameof(SelectedRouteExternalToolFormatsSummary),nameof(SafeRecoveryModeLabel),nameof(IsRouteLimited),nameof(IsDashboard),nameof(IsNotDashboard),nameof(ShowRightContextRail),nameof(ShowBottomContextRail),nameof(IsSmartMemoryGuard),nameof(IsSmartScan),nameof(IsRepair),nameof(IsFrameTime),nameof(IsBenchmark),nameof(IsStutterAnalyzer),nameof(IsResearchMode),nameof(IsExternalToolsSurface),nameof(IsStreamingCenter),nameof(IsStorageCenter),nameof(HasActions),nameof(HasTools),nameof(IsPower),nameof(IsStartup),nameof(IsNetwork),nameof(IsRestore),nameof(IsSettings),nameof(IsReports),nameof(IsTestCenter),nameof(IsFileAnalysis),nameof(IsAppLoadOptimizer),nameof(IsLcdGuard),nameof(IsNetworkProfiles),nameof(IsAutomation),nameof(IsUpdateCenter),nameof(IsPluginManager),nameof(IsDiagnostic),nameof(HasFindings),nameof(CurrentRouteGroupEyebrow),nameof(CurrentRouteCapabilityCount),nameof(CurrentRouteProviderDisplay),nameof(CurrentRoutePrimaryActionIdDisplay),nameof(CurrentRouteRollbackDisplay)})Notify(name);
         CommandManager.InvalidateRequerySuggested();
     }
     private void ExportCurrentRouteEvidence()

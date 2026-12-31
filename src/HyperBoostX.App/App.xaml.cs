@@ -149,19 +149,43 @@ public partial class App:System.Windows.Application
         var r=Current.Resources;
         if(SystemParameters.HighContrast)
         {
-            r["BackgroundBrush"]=SystemColors.WindowBrush;r["SidebarBrush"]=SystemColors.WindowBrush;r["SurfaceBrush"]=SystemColors.WindowBrush;r["PanelBrush"]=SystemColors.WindowBrush;
-            r["TextBrush"]=SystemColors.WindowTextBrush;r["MutedBrush"]=SystemColors.WindowTextBrush;r["BorderBrush"]=SystemColors.WindowTextBrush;
-            r["AccentBrush"]=SystemColors.HighlightBrush;r["AccentForegroundBrush"]=SystemColors.HighlightTextBrush;
-            r["AccentSurfaceBrush"]=SystemColors.HighlightBrush;r["HeroBorderBrush"]=SystemColors.HighlightBrush;r["BlueBrush"]=SystemColors.HighlightBrush;
-            r["GoodBrush"]=SystemColors.WindowTextBrush;r["WarningBrush"]=SystemColors.WindowTextBrush;r["DangerBrush"]=SystemColors.WindowTextBrush;return;
+            r["BackgroundBrush"]=SystemColors.WindowBrush;r["Background2Brush"]=SystemColors.WindowBrush;r["SidebarBrush"]=SystemColors.WindowBrush;r["SurfaceBrush"]=SystemColors.WindowBrush;r["PanelBrush"]=SystemColors.WindowBrush;r["Surface3Brush"]=SystemColors.WindowBrush;
+            r["TextBrush"]=SystemColors.WindowTextBrush;r["SubTextBrush"]=SystemColors.WindowTextBrush;r["MutedBrush"]=SystemColors.WindowTextBrush;r["BorderBrush"]=SystemColors.WindowTextBrush;r["Border2Brush"]=SystemColors.WindowTextBrush;
+            r["AccentBrush"]=SystemColors.HighlightBrush;r["AccentForegroundBrush"]=SystemColors.HighlightTextBrush;r["AccentSurfaceBrush"]=SystemColors.HighlightBrush;r["AccentSoftBrush"]=SystemColors.HighlightBrush;
+            r["HeroBorderBrush"]=SystemColors.HighlightBrush;r["BlueBrush"]=SystemColors.HighlightBrush;r["CyanBrush"]=SystemColors.HighlightBrush;
+            r["GoodBrush"]=SystemColors.WindowTextBrush;r["WarningBrush"]=SystemColors.WindowTextBrush;r["DangerBrush"]=SystemColors.WindowTextBrush;
+            r["SafetyCardBackgroundBrush"]=SystemColors.WindowBrush;r["SafetyCardBorderBrush"]=SystemColors.HighlightBrush;r["HeroBackgroundBrush"]=SystemColors.WindowBrush;return;
         }
         var light=theme=="Light";
         void Set(string key,string color)=>r[key]=new SolidColorBrush((Color)ColorConverter.ConvertFromString(color));
-        Set("BackgroundBrush",light?"#EEF3F8":"#080E16");Set("SidebarBrush",light?"#FFFFFF":"#0D1520");Set("SurfaceBrush",light?"#FFFFFF":"#111C29");Set("PanelBrush",light?"#F4F7FA":"#172433");
-        Set("TextBrush",light?"#18283A":"#EAF2FA");Set("MutedBrush",light?"#53697D":"#9BAEC0");Set("BorderBrush",light?"#DCE5EE":"#26374A");
-        Set("AccentBrush",light?"#087E71":"#61EBD5");Set("AccentForegroundBrush",light?"#FFFFFF":"#082923");Set("AccentSurfaceBrush",light?"#D6F4EB":"#143C3A");
-        Set("HeroBorderBrush",light?"#6AB8AC":"#34716E");Set("BlueBrush",light?"#275CB5":"#78AAFF");Set("GoodBrush",light?"#176B40":"#79E1A4");
-        Set("WarningBrush",light?"#915506":"#F5C27B");Set("DangerBrush",light?"#B82D48":"#FA8794");
+        Set("BackgroundBrush",light?"#F3F6FB":"#07101D");
+        Set("Background2Brush",light?"#E8EFF8":"#0B1524");
+        Set("SidebarBrush",light?"#FFFFFF":"#091322");
+        Set("SurfaceBrush",light?"#FFFFFF":"#0E1929");
+        Set("PanelBrush",light?"#F5F8FC":"#111F31");
+        Set("Surface3Brush",light?"#EAF0F7":"#17273B");
+        Set("BorderBrush",light?"#DCE4EF":"#223249");
+        Set("Border2Brush",light?"#CBD7E6":"#263A51");
+        Set("TextBrush",light?"#14243B":"#EEF5FF");
+        Set("SubTextBrush",light?"#556983":"#A2B2C9");
+        Set("MutedBrush",light?"#71849B":"#70859D");
+        Set("AccentBrush",light?"#168F6E":"#69E3B0");
+        Set("AccentForegroundBrush",light?"#FFFFFF":"#062920");
+        Set("AccentSurfaceBrush",light?"#E3F5EE":"#112B2D");
+        Set("AccentSoftBrush",light?"#140F8F69":"#1C69E3B0");
+        Set("HeroBorderBrush",light?"#9FD5C5":"#2A5A5C");
+        Set("BlueBrush",light?"#1674D3":"#46A6FF");
+        Set("CyanBrush",light?"#1388B6":"#65C9F1");
+        Set("GoodBrush",light?"#168F6E":"#69E3B0");
+        Set("WarningBrush",light?"#B76E24":"#FFB976");
+        Set("DangerBrush",light?"#CF4465":"#FF718D");
+        Set("SafetyCardBackgroundBrush",light?"#EBF8F3":"#10242A");
+        Set("SafetyCardBorderBrush",light?"#9FD5C5":"#2B5E53");
+        var heroBrush=new LinearGradientBrush{StartPoint=new Point(0,0),EndPoint=new Point(1,1)};
+        heroBrush.GradientStops.Add(new GradientStop((Color)ColorConverter.ConvertFromString(light?"#E4F6EF":"#11262D"),0));
+        heroBrush.GradientStops.Add(new GradientStop((Color)ColorConverter.ConvertFromString(light?"#EFF5FB":"#0D1929"),0.58));
+        heroBrush.GradientStops.Add(new GradientStop((Color)ColorConverter.ConvertFromString(light?"#F8FBFF":"#0B1524"),1));
+        r["HeroBackgroundBrush"]=heroBrush;
     }
     public static bool CrashLogFallbackUsed { get; private set; }
     public static string? LastCrashLogError { get; private set; }

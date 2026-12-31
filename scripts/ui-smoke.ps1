@@ -151,31 +151,57 @@ function Get-SettingsFileDialog([string]$AutomationId){
 function Set-SettingsFileDialogPath([string]$AutomationId,[string]$Path){
  Invoke-ControlById $AutomationId
  $dialog=Get-SettingsFileDialog $AutomationId
- [HbxDialogNative]::SetForegroundWindow([IntPtr]$dialog.Current.NativeWindowHandle) | Out-Null
+ $dialogHandle=[IntPtr]$dialog.Current.NativeWindowHandle
+ [HbxDialogNative]::SetForegroundWindow($dialogHandle) | Out-Null
  Start-Sleep -Milliseconds 150
  $fileNameCondition=New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::AutomationIdProperty,'1148')
- $fileName=$dialog.FindFirst([System.Windows.Automation.TreeScope]::Descendants,$fileNameCondition)
- $value=$null
- if($fileName -and $fileName.TryGetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern,[ref]$value)){
-  $value.SetValue($Path)
-  $buttonCondition=New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ControlTypeProperty,[System.Windows.Automation.ControlType]::Button)
-  $buttons=$dialog.FindAll([System.Windows.Automation.TreeScope]::Descendants,$buttonCondition)
-  foreach($button in $buttons){
-   if($button.Current.AutomationId -ne '1' -and $button.Current.Name -notmatch '^(?i:open|buka|save|simpan)$'){continue}
-   $invoke=$null
-   if($button.TryGetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern,[ref]$invoke)){
-    $invoke.Invoke()
-    Start-Sleep -Milliseconds 300
-    return
+ $windowCondition=New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ControlTypeProperty,[System.Windows.Automation.ControlType]::Window)
+ $buttonCondition=New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ControlTypeProperty,[System.Windows.Automation.ControlType]::Button)
+ $closeDeadline=[DateTime]::UtcNow.AddSeconds(5)
+ $attempt=0
+ while([DateTime]::UtcNow -lt $closeDeadline){
+  $attempt++
+  $stillOpen=$false
+  foreach($cand in $window.FindAll([System.Windows.Automation.TreeScope]::Descendants,$windowCondition)){
+   if([IntPtr]$cand.Current.NativeWindowHandle -eq $dialogHandle){$stillOpen=$true;$dialog=$cand;break}
+  }
+  if(-not $stillOpen){return}
+  if($attempt -eq 1 -or $attempt -eq 3){
+   [HbxDialogNative]::SetForegroundWindow($dialogHandle) | Out-Null
+   Start-Sleep -Milliseconds 100
+   $fileName=$dialog.FindFirst([System.Windows.Automation.TreeScope]::Descendants,$fileNameCondition)
+   $value=$null
+   if($fileName -and $fileName.TryGetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern,[ref]$value)){
+    $value.SetValue($Path)
+    $buttons=$dialog.FindAll([System.Windows.Automation.TreeScope]::Descendants,$buttonCondition)
+    $invoked=$false
+    foreach($button in $buttons){
+     if($button.Current.AutomationId -ne '1' -and $button.Current.Name -notmatch '^(?i:open|buka|save|simpan)$'){continue}
+     $invoke=$null
+     if($button.TryGetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern,[ref]$invoke)){
+      $invoke.Invoke();$invoked=$true;break
+     }
+    }
+    if(-not $invoked){
+     [System.Windows.Forms.SendKeys]::SendWait('{ENTER}')
+    }
+   }else{
+    [System.Windows.Forms.SendKeys]::SendWait('%n')
+    [System.Windows.Forms.SendKeys]::SendWait('^a')
+    [System.Windows.Forms.SendKeys]::SendWait($Path)
+    [System.Windows.Forms.SendKeys]::SendWait('{ENTER}')
    }
+  }elseif($attempt -eq 5){
+   [HbxDialogNative]::SetForegroundWindow($dialogHandle) | Out-Null
+   [System.Windows.Forms.SendKeys]::SendWait('{ENTER}')
+  }
+  Start-Sleep -Milliseconds 400
+ }
+ foreach($cand in $window.FindAll([System.Windows.Automation.TreeScope]::Descendants,$windowCondition)){
+  if([IntPtr]$cand.Current.NativeWindowHandle -eq $dialogHandle){
+   throw "File dialog did not close after accepting path '$Path' for $AutomationId."
   }
  }
- # Fallback for a shell dialog variant that does not expose the standard
- # filename edit (AutomationId 1148) and accept button (AutomationId 1).
- [System.Windows.Forms.SendKeys]::SendWait('%n')
- [System.Windows.Forms.SendKeys]::SendWait('^a')
- [System.Windows.Forms.SendKeys]::SendWait($Path)
- [System.Windows.Forms.SendKeys]::SendWait('{ENTER}')
 }
 function Cancel-SettingsFileDialog([string]$AutomationId){
  Invoke-ControlById $AutomationId

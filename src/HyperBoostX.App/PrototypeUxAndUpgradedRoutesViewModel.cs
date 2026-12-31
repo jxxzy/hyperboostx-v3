@@ -9,6 +9,25 @@ using Microsoft.Win32;
 
 namespace HyperBoostX.App;
 
+public sealed record RouteCapabilityCard(
+    string Id,
+    string Title,
+    string RawName,
+    string BadgeText,
+    string LifecycleHint,
+    string Provider,
+    string CommandName,
+    string? ActionId,
+    string Recovery,
+    bool IsReversible,
+    string IconGlyph);
+
+public sealed record RecentRouteEventItem(
+    string Title,
+    string Detail,
+    string TimeDisplay,
+    string Glyph);
+
 public sealed partial class ShellViewModel
 {
     private string _activeRouteTab = "Workspace";
@@ -165,8 +184,23 @@ public sealed partial class ShellViewModel
     public string RepairConsoleOutput { get => _repairConsoleOutput; private set { _repairConsoleOutput = value; Notify(); } }
 
     public ObservableCollection<TrustMatrixRow> TrustMatrixRows { get; } = [];
+    public ObservableCollection<RouteCapabilityCard> RouteCapabilityCards { get; } = [];
+    public ObservableCollection<RecentRouteEventItem> RecentRouteEvents { get; } = [];
+
+    public string CurrentRouteGroupEyebrow => Selected is {} pg
+        ? Localization.GroupName(pg.Group).ToUpperInvariant()
+        : Localization.GroupName("COMMAND CENTER").ToUpperInvariant();
+    public string CurrentRouteCapabilityCount => FeatureContractRegistry.For(Title).Subfeatures.Count.ToString(CultureInfo.InvariantCulture);
+    public string CurrentRouteProviderDisplay => string.IsNullOrWhiteSpace(CurrentRouteActionMeta.ProviderId)
+        ? CurrentRouteActionMeta.Provider
+        : CurrentRouteActionMeta.ProviderId;
+    public string CurrentRoutePrimaryActionIdDisplay => CurrentRouteActionMeta.PrimaryActionId ?? "diagnostic-only";
+    public string CurrentRouteRollbackDisplay => CurrentRouteActionMeta.SupportsRollback
+        ? Localization["PrimaryRollback"]
+        : (CurrentRouteActionMeta.SupportsVerification ? Localization["PrimaryVerify"] : Localization["MetaReadOnlyDiagnostic"]);
 
     // Prototype UX & Upgraded Route Commands
+    public ICommand InvokeCapabilityCardCommand { get; private set; } = null!;
     public ICommand ToggleFavoriteRouteCommand { get; private set; } = null!;
     public ICommand ToggleMiniMonitorCommand { get; private set; } = null!;
     public ICommand ShowWorkspaceTabCommand { get; private set; } = null!;
@@ -226,6 +260,8 @@ public sealed partial class ShellViewModel
             Notify(nameof(FavoriteGlyph));
             Status = IsCurrentRouteFavorite ? $"Added '{Title}' to Favorites." : $"Removed '{Title}' from Favorites.";
         });
+
+        InvokeCapabilityCardCommand = new ParameterCommand<RouteCapabilityCard>(InvokeCapabilityCard, _ => !Busy);
 
         ToggleMiniMonitorCommand = new Command(() => IsMiniMonitorVisible = !IsMiniMonitorVisible);
         ShowWorkspaceTabCommand = new Command(() => ActiveRouteTab = "Workspace");
@@ -491,13 +527,89 @@ public sealed partial class ShellViewModel
             catch { }
         }
         if (IsDashboard) UpdateSystemDriveSnapshot();
+        RefreshPrototypeRouteCards();
         foreach (var n in new[]
         {
             nameof(IsCurrentRouteFavorite), nameof(FavoriteGlyph), nameof(HasFavoriteRoutes),
             nameof(ActiveRouteTab), nameof(IsWorkspaceTab), nameof(IsEvidenceTab), nameof(IsHistoryTab),
             nameof(IsHelpTab), nameof(IsTechnicalTab), nameof(RouteTechnicalSummary), nameof(RouteEvidenceSummary),
-            nameof(IsAdvancedTweaks), nameof(IsHardwareTuner), nameof(SelectedAppImpactPreview)
+            nameof(IsAdvancedTweaks), nameof(IsHardwareTuner), nameof(SelectedAppImpactPreview),
+            nameof(CurrentRouteGroupEyebrow), nameof(CurrentRouteCapabilityCount), nameof(CurrentRouteProviderDisplay),
+            nameof(CurrentRoutePrimaryActionIdDisplay), nameof(CurrentRouteRollbackDisplay)
         }) Notify(n);
+    }
+
+    private void InvokeCapabilityCard(RouteCapabilityCard? card)
+    {
+        if (card is null || Busy) return;
+        if (!string.IsNullOrWhiteSpace(card.CommandName) &&
+            card.CommandName is not ("AboutCommand" or "HelpCommand"))
+        {
+            var prop = GetType().GetProperty(card.CommandName);
+            if (prop?.GetValue(this) is ICommand cmd && cmd.CanExecute(null))
+            {
+                cmd.Execute(null);
+                Status = $"{card.Title} — {card.Provider}";
+                return;
+            }
+        }
+        ActiveRouteTab = "Workspace";
+        if (PreviewPrimaryActionCommand?.CanExecute(null) == true)
+        {
+            PreviewPrimaryActionCommand.Execute(null);
+            Status = $"{card.Title} — {Localization["PrimaryPreview"]}";
+        }
+        else if (ScanCommand.CanExecute(null))
+        {
+            ScanCommand.Execute(null);
+            Status = $"{card.Title} — {Localization["ScanRefresh"]}";
+        }
+        else
+        {
+            Status = $"{card.Title} ({card.BadgeText}) — {card.Provider}";
+        }
+    }
+
+    private void RefreshPrototypeRouteCards()
+    {
+        RouteCapabilityCards.Clear();
+        var contract = FeatureContractRegistry.For(Title);
+        var icon = Selected?.Icon ?? "✦";
+        foreach (var s in contract.Subfeatures)
+        {
+            var localized = Localization.FeatureChip(s.Name);
+            var badgeText = FormatHonestBadge(s.HonestStatus);
+            var isReversible = s.HonestStatus is HonestFeatureStatus.REVERSIBLE_WORKFLOW or HonestFeatureStatus.COMPLETE_WORKFLOW
+                               || !string.IsNullOrWhiteSpace(s.ActionId);
+            var hint = isReversible
+                ? $"{Localization["PrimaryPreview"]} · {Localization["PrimaryVerify"]} · {Localization["PrimaryRollback"]}"
+                : $"{Localization["ScanRefresh"].TrimEnd(' ', '→')} · {Localization["ExportEvidence"]}";
+            RouteCapabilityCards.Add(new RouteCapabilityCard(
+                s.Id, localized, s.Name, badgeText, hint, s.Provider, s.Command, s.ActionId, s.Recovery, isReversible, icon));
+        }
+
+        RecentRouteEvents.Clear();
+        foreach (var c in Runtime.Journal.History(4))
+        {
+            RecentRouteEvents.Add(new RecentRouteEventItem(
+                c.ActionId,
+                string.IsNullOrWhiteSpace(c.Target) ? c.Status : $"{c.Status} · {c.Target}",
+                c.StartedAt.ToLocalTime().ToString("HH:mm", CultureInfo.InvariantCulture),
+                c.NeedsRecovery ? "!" : "✓"));
+        }
+        foreach (var n in NotificationHistory.Take(Math.Max(0, 4 - RecentRouteEvents.Count)))
+        {
+            RecentRouteEvents.Add(new RecentRouteEventItem(
+                n.Code,
+                string.IsNullOrWhiteSpace(n.Detail) ? n.Delivery : n.Detail,
+                n.CreatedAt.ToLocalTime().ToString("HH:mm", CultureInfo.InvariantCulture),
+                "◉"));
+        }
+        if (RecentRouteEvents.Count == 0)
+        {
+            RecentRouteEvents.Add(new RecentRouteEventItem(SafetyStatus, SafetyDetail, "LIVE", "✓"));
+            RecentRouteEvents.Add(new RecentRouteEventItem(CurrentRouteActionMeta.Workspace, Localization["ProtoClickToPreview"], "READY", "↗"));
+        }
     }
 
     private void RebuildFavoriteRoutes()
