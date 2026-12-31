@@ -62,26 +62,26 @@ All product features remain free. There are no Free/Pro/VIP tiers, paywalls, fab
 | Area | Current evidence |
 |---|---|
 | Product | HyperBoostX V3 — Complete Standalone Edition |
-| Latest source update | **main** — Per-Machine `Program Files` installer, 2-phase VM runner, `499×6` + `6` native route localization packs, lazy WPF startup (`1,098 ms` warm / `2,734 ms` cold, `63.86 MiB` idle Private RAM), canonical disposition ledger (`0` stale), and **24/24** product gates |
+| Latest source update | **main** — Full Standalone **73/73 Action-First Architecture**, `CapabilityRouter`, `AllowlistedCommandBroker`, Prototype-exact UI/UX parity, `LanguageOption` UIA fix, `650×6` + `6` route localization packs, lazy WPF startup (`1,186 ms`, `67.94 MiB` idle Private RAM), full automated UAT (`scripts/uat-full-suite.ps1`), and **34/34** product gates |
 | Target | Windows 10/11 x64 |
 | Runtime | .NET 10, <code>net10.0-windows</code>, SDK <code>10.0.405</code> |
-| Functional gate | **PASS — 24/24 strict automated checks** (incl. `PROD-PER-MACHINE-INSTALLER`, `PROD-VM-RUNNER-TWO-PHASE`, `PROD-TRACEABILITY-DISPOSITION`, `PROD-40-ROUTE-ACTION-SMOKE`, `PROD-SCRIPT-UI-MAPPING`, `PROD-NO-UNUSED-SCRIPTS`, `PROD-LIMITED-SUBFEATURE-CLOSURE`, `PROD-ROLLBACK-COVERAGE`, `PROD-LOCALIZATION-PARITY`, `PROD-LIGHTWEIGHT-PERFORMANCE` `< 3,000 ms`, `PROD-SECURITY`, `PROD-ICONS`, `PROD-LICENSES`, `PROD-SBOM`, `PROD-PACKAGE`, `PROD-BLOCKERS`) |
+| Functional gate | **PASS — 34/34 strict automated checks** (incl. `PROD-NO-DEAD-MENU`, `PROD-PRIMARY-ACTION-COVERAGE`, `PROD-PROVIDER-COVERAGE`, `PROD-WORKFLOW-LIFECYCLE`, `PROD-READBACK-VERIFICATION`, `PROD-SCRIPT-ALLOWLIST`, `PROD-NO-FAKE-TELEMETRY`, `PROD-UI-ACTIONABILITY`, `PROD-PROTOTYPE-UI-PARITY`, `PROD-FULL-UAT-SUITE`, `PROD-PER-MACHINE-INSTALLER`, `PROD-VM-RUNNER-TWO-PHASE`, `PROD-TRACEABILITY-DISPOSITION`, `PROD-40-ROUTE-ACTION-SMOKE`, `PROD-SCRIPT-UI-MAPPING`, `PROD-NO-UNUSED-SCRIPTS`, `PROD-LIMITED-SUBFEATURE-CLOSURE`, `PROD-ROLLBACK-COVERAGE`, `PROD-LOCALIZATION-PARITY`, `PROD-LIGHTWEIGHT-PERFORMANCE` `< 3,000 ms`, `PROD-SECURITY`, `PROD-ICONS`, `PROD-LICENSES`, `PROD-SBOM`, `PROD-PACKAGE`, `PROD-BLOCKERS`) |
 | Release build | **0 warnings, 0 errors** |
-| Automated tests | **353/353 passed**, 0 failed, 0 skipped (incl. Per-Machine installer, 2-phase VM runner, 6-pack route localization, reflection `TestId`, `SecurityHardeningTests`, `WorkflowMaturationTests`, `ScriptBackendTests`, & `StaticRiskRemediationTests`) |
+| Automated tests | **363/363 passed**, 0 failed, 0 skipped (incl. `FullStandaloneMaturationTests`, Per-Machine installer, 2-phase VM runner, 6-pack route localization, reflection `TestId`, `SecurityHardeningTests`, `WorkflowMaturationTests`, `ScriptBackendTests`, & `StaticRiskRemediationTests`) |
 | Package audit | **0 vulnerable NuGet packages** |
-| Workspace & route architecture | **8 Action-Only Primary Workspaces** by default (0 without action, 0 without rollback; toggleable `All 73 Features` + full search) · **444 items** (73 routes + 371 subfeatures) |
-| Honest route & rollback coverage | **42 actionable routes** (**42/42** with rollback: 37 `ActionEngine` + 5 `LocalStateUndo`, **0** zero-rollback routes) · **31 submodule/handoff/qualification routes** (`27 DIAGNOSTIC_SUBMODULE`, `1 OFFICIAL_HANDOFF`, `3 EXTERNAL_QUALIFICATION` — [route-action-coverage.json](docs/registry/route-action-coverage.json), [read-only-route-remediation.json](docs/registry/read-only-route-remediation.json), [action-rollback-coverage.json](docs/registry/action-rollback-coverage.json)) |
-| Route & subfeature maturity | **Routes:** 61 Implemented / 12 Limited / 0 Unsupported (UI displays honest behavioral badges + 4-step inline Primary Action Bar on every route) · **Subfeatures:** `55 REVERSIBLE_WORKFLOW`, `32 COMPLETE_WORKFLOW`, `222 REAL_ANALYSIS`, `31 REAL_READ_ONLY`, `21 EXTERNAL_QUALIFICATION_REQUIRED`, `5 OFFICIAL_HANDOFF_ONLY`, `4 IMPORTED_EVIDENCE_ONLY`, `1 NOT_IMPLEMENTED` · **62/62 Limited subfeatures closed** ([LIMITED_SUBFEATURE_CLOSURE.md](docs/LIMITED_SUBFEATURE_CLOSURE.md): `31 Diagnostic Submodule`, `16 External Qualification`, `9 Reversible Workflow`, `5 Official Handoff`, `1 NotImplemented_ByDesign_BYOKOnly`, 0 mislabeled Complete) |
-| Secure PowerShell backend | **61/61 allowlisted PowerShell 5.1 scripts** + `_common.ps1` SHA-256 verified (`hbx script verify` exit 0), **61/61 mapped to UI/command/button/test/evidence/rollback** ([SCRIPT_FEATURE_MATRIX.md](docs/SCRIPT_FEATURE_MATRIX.md)), full-hierarchy reparse-point check, strict admin-only NTFS ACL allowlist, `ExpectedPublisher` guard, isolated `PSModulePath`, `ArgumentList` only ([SCRIPT_BACKEND_SECURITY.md](docs/SCRIPT_BACKEND_SECURITY.md)) |
-| Lightweight footprint (measured) | **63.86 MiB idle Private RAM** (`130.72 MiB` WS), **0.0% idle CPU**, **`1,098 ms` warm / `2,734 ms` cold startup**, **0 background polling timers** at idle, `8` primary routes cycled in `1,739 ms` (`postCycleDeltaPrivateMiB=5.21`, `LivePollingEnabled=false` default, [lightweight-performance.json](docs/evidence/lightweight-performance.json)) |
-| UI smoke | **73/73 routes + 42/42 actionable route inline workflows passed** (**`38` full `Preview → Apply → Verify → Rollback`**, **`0` `AlreadyDesiredState`**, **`4` honest `ElevationBoundaryOnly`** [`Windows Services`, `Scheduled Tasks`, `DNS & Latency`, `Network Profiles`]) + **7/7 legacy UI checks** ([ui-action-coverage.json](docs/registry/ui-action-coverage.json)) |
-| Accessibility | **98/98 interactive controls named**, 0 unnamed, 125 keyboard-focusable controls |
-| Localization | **499 UI keys × 6 packs + 6 embedded route packs** (`14` groups, `73` routes, `60` limitation banners, `317` subfeature chips; **0** English description/detail fallback across all 5 non-English languages) |
-| Typed mutation surface | **70 registered ActionIds** (`IFeatureWorkflow`: 61 current-user reversible + 9 elevated-only Worker actions with pre-`runas` atomic ACL/Authenticode/SHA-256 guard) |
+| Workspace & route architecture | **8 Action-Only Primary Workspaces** by default (0 without action, 0 without rollback; toggleable `All 73 Features` + `Ctrl K` search + `FAVORITES` + floating Mini Monitor + sub-tabs `Workspace/Evidence/History/Help/Technical`) · **444 items** (73 routes + 371 subfeatures) |
+| Honest route & rollback coverage | **73/73 routes** declare non-null `PrimaryActionId`, concrete `ProviderId` (**277** unique providers), and `Preview → Apply → Verify` lifecycle + evidence · **45 actionable routes** (**45/45** with rollback: 39 `ActionEngine` + 6 `LocalStateUndo`, **0** zero-rollback routes) · **28 active diagnostic/handoff routes** (`27 DIAGNOSTIC_SUBMODULE`, `1 OFFICIAL_HANDOFF`, `0 EXTERNAL_QUALIFICATION` — [route-action-coverage.json](docs/registry/route-action-coverage.json), [read-only-route-remediation.json](docs/registry/read-only-route-remediation.json), [action-rollback-coverage.json](docs/registry/action-rollback-coverage.json)) |
+| Route & subfeature maturity | **Routes:** **73 Implemented / 0 Limited / 0 Unsupported** (UI displays honest behavioral badges + `CapabilityRouter` host state + 4-step inline Primary Action Bar on every route) · **Subfeatures:** `77 REVERSIBLE_WORKFLOW`, `33 COMPLETE_WORKFLOW`, `261 REAL_ANALYSIS` (`110 M6_CompleteWorkflow`, `0` routes with hidden Limited subfeatures; **62/62 baseline Limited subfeatures remediated** — [LIMITED_SUBFEATURE_CLOSURE.md](docs/LIMITED_SUBFEATURE_CLOSURE.md)) |
+| Secure PowerShell & broker backend | **61/61 allowlisted PowerShell 5.1 scripts** + `_common.ps1` SHA-256 verified (`hbx script verify` exit 0), **61/61 mapped to UI/command/button/test/evidence/rollback** ([SCRIPT_FEATURE_MATRIX.md](docs/SCRIPT_FEATURE_MATRIX.md)) + **10 closed `AllowlistedCommandBroker` ops** (fixed System32 paths, `ArgumentList` only, zero arbitrary shell, SHA-256, timeout/cancel, [SCRIPT_BACKEND_SECURITY.md](docs/SCRIPT_BACKEND_SECURITY.md)) |
+| Lightweight footprint (measured) | **67.94 MiB idle Private RAM** (`135.82 MiB` WS), **0% idle CPU**, **`1,186 ms` startup**, **536 handles / 16 threads**, **0 background polling timers** at idle, `8` primary routes cycled in `1,777 ms` (`postCycleDeltaPrivateMiB=2.19`, `LivePollingEnabled=false` default, [lightweight-performance.json](docs/evidence/lightweight-performance.json)) |
+| Full automated UAT & UI smoke | **`scripts/uat-full-suite.ps1` PASS**: **73/73 routes + 73/73 ALL route workflows (`deadMenuCount=0`) + 45/45 actionable route workflows** (`rollback=41`, `alreadyDesired=0`, `elevBoundary=4`) + **7/7 legacy UI checks** + **4/4 live language switches** (`id-ID -> en-US -> ja-JP -> id-ID`) + **10/10 `hbx.exe` CLI verbs** + **0 stubs / 0 bare `<Button>`s** ([ui-action-coverage.json](docs/registry/ui-action-coverage.json), [UAT_AUTOMATION_REPORT.md](docs/UAT_AUTOMATION_REPORT.md)) |
+| Accessibility | **98/98 interactive controls named**, 0 unnamed, 125 keyboard-focusable controls; `LanguageOption.ToString()` fixed for clean UIA/screen-reader names |
+| Localization | **650 UI keys × 6 packs + 6 embedded route packs** (`14` groups, `73` routes, `317` subfeature chips; **0** English description/detail fallback across all 5 non-English languages) |
+| Typed mutation surface | **82 registered ActionIds** (`IFeatureWorkflow`: **70** current-user reversible + **12** elevated-only Worker actions with pre-`runas` atomic ACL/Authenticode/SHA-256 guard) |
 | External evidence | **21/21 dedicated adapters**, 0 bundled tools (PresentMon PATH search removed; Program Files + signature + consent enforced) |
 | Technical sign-off | **365/365 assignments audited** (`213 RUNTIME_VERIFIED`, `92 IMPLEMENTED_CODE`, `60 LIMITED_WITH_GUARD`; 0 deleted) |
 | Brand assets | **10-size Windows .ico + 9 RGBA PNGs** embedded across binaries, installer, and shortcuts |
-| Current gate limitation | **5 physical/external blockers remain open** (`BLK-SIGN-001`, `BLK-ETW-002`, `BLK-VM-003`, `BLK-HW-004`, `BLK-SOAK-005`) gating **`276`** `EXTERNAL_QUALIFICATION_REQUIRED` traceability items ([TRACEABILITY_DISPOSITION_LEDGER.md](docs/TRACEABILITY_DISPOSITION_LEDGER.md); **0** stale `NOT_STARTED`/`UNSUPPORTED`/`SKIPPED`) |
+| Current gate limitation | **5 physical/external blockers remain open** (`BLK-SIGN-001`, `BLK-ETW-002`, `BLK-VM-003`, `BLK-HW-004`, `BLK-SOAK-005`) gating **`201`** `EXTERNAL_QUALIFICATION_REQUIRED` traceability items (`1,230 IMPLEMENTED_VERIFIED`, `2,549 DUPLICATE_SPECIFICATION`, `66 VERIFIED_SAFE_REPLACEMENT`, `5 UNSAFE_BY_POLICY`, `1 SOURCE_NOT_PROVIDED`; **0** stale — [TRACEABILITY_DISPOSITION_LEDGER.md](docs/TRACEABILITY_DISPOSITION_LEDGER.md)) |
 
 The authoritative status is maintained in [RELEASE_STATUS.md](RELEASE_STATUS.md), [DEVELOPMENT_PROGRESS.md](DEVELOPMENT_PROGRESS.md), and [docs/registry/release-blockers.json](docs/registry/release-blockers.json).
 
@@ -107,28 +107,15 @@ The complete navigation contract contains **14 groups, 73 routes, 371 subfeature
 | Tools & Settings | 7 | Settings, localization, integrations, support evidence |
 
 <details>
-<summary><strong>Route maturity rules and the 12 Limited routes</strong></summary>
+<summary><strong>Route maturity rules (73/73 Implemented, 0 Limited)</strong></summary>
 
 A route is marked <code>Implemented</code> only when concrete provider behavior, UI control, command/ActionId, capability state, behavioral coverage, evidence, and recovery behavior are present. A visible panel alone never promotes a route.
 
-The 12 current Limited routes are:
+All 12 formerly <code>Limited</code> routes (Activity &amp; Notifications, Advanced Tweaks, CPU Turbo Diagnostics, Hardware Tuner, FPS &amp; Frame Time, Debloat Center, Windows Update, Repair &amp; Troubleshooting, Trust Center, Hardware Vendor Center, Windows Services, and Scheduled Tasks) now execute real native Windows/COM/PDH/`AllowlistedCommandBroker` workflows with runtime <code>CapabilityRouter</code> state badges (`Ready`, `RequiresElevation`, `RequiresReboot`, `RequiresHardware`, `MissingOptionalProvider`, `UnsupportedByWindowsVersion`, `FailedWithRecovery`) and concrete prerequisite resolution actions. Hardware, elevation, signing, VM, and soak requirements are surfaced honestly per host rather than masked with fabricated telemetry.
 
-- Activity & Notifications
-- Advanced Tweaks
-- CPU Turbo Diagnostics
-- Hardware Tuner
-- FPS & Frame Time
-- Debloat Center
-- Windows Update
-- Repair & Troubleshooting
-- Trust Center
-- Hardware Vendor Center
-- Windows Services
-- Scheduled Tasks
+<code>Limited = 0</code> and <code>Unsupported = 0</code> reflect complete software workflow implementation across all 73 routes; physical/external qualification remains explicitly tracked by the 5 open blockers in [release-blockers.json](docs/registry/release-blockers.json).
 
-<code>Unsupported = 0</code> means no route is disguised as complete when it has no safe provider. Limitations are surfaced in the UI and reports instead of being replaced with fabricated telemetry or success.
-
-See [FEATURE_CATALOG.md](docs/FEATURE_CATALOG.md), [EMBEDDED_FEATURE_AUDIT.md](docs/EMBEDDED_FEATURE_AUDIT.md), and [FEATURE_ACCEPTANCE_MATRIX.md](docs/FEATURE_ACCEPTANCE_MATRIX.md).
+See [FEATURE_CATALOG.md](docs/FEATURE_CATALOG.md), [EMBEDDED_FEATURE_AUDIT.md](docs/EMBEDDED_FEATURE_AUDIT.md), [ROUTE_BEHAVIOR_MATRIX.md](docs/ROUTE_BEHAVIOR_MATRIX.md), and [FEATURE_ACCEPTANCE_MATRIX.md](docs/FEATURE_ACCEPTANCE_MATRIX.md).
 
 </details>
 
