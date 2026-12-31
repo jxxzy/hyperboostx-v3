@@ -754,5 +754,14 @@
   "ProtoMapActionsLabel": "ACTIONID BERTIPE",
   "ProtoMapActionsDesc": "81 pengguna · 14 admin",
   "ProtoMapRecoveryLabel": "PEMULIHAN",
-  "ProtoMapRecoveryDesc": "65/65 aksi dapat dipulihkan"
+  "ProtoMapRecoveryDesc": "65/65 aksi dapat dipulihkan",
+  "NavigateBackTooltip": "Kembali (Alt+Left)",
+  "NavigateForwardTooltip": "Maju (Alt+Right)",
+  "ClosingWhileBusyStatus": "Menunggu operasi berhenti pada batas aman. Tutup kembali setelah operasi selesai.",
+  "DeploymentModePortable": "Mode portabel — data terisolasi di .\\PortableData\\",
+  "DeploymentModeInstalled": "Mode terinstal — data lokal di %LOCALAPPDATA%\\HyperBoostX\\v3",
+  "LoadingInProgressLabel": "Memproses…",
+  "GameLibraryIntro": "Simpan executable game langsung. Profil hanya mengubah opsi yang Anda pilih, dengan backup dan verifikasi. Auto-restore berjalan selama HyperBoostX terbuka.",
+  "BenchmarkLocalNote": "Tes lokal mengukur throughput SHA-256 atau I/O file. Hasil tersimpan di Reports dan tidak dikonversi menjadi skor FPS.",
+  "BenchmarkUserReportedNote": "Catat hasil capture Anda atau impor CSV. Angka diberi label User Reported; aplikasi tidak mengarang FPS atau mengklaim pengukuran GPU otomatis."
 }

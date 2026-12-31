@@ -112,7 +112,7 @@ public sealed class PrototypeUiParityTests(WpfApplicationFixture wpf)
                 "AccentForegroundBrush", "AccentSurfaceBrush", "AccentSoftBrush",
                 "HeroBorderBrush", "BlueBrush", "CyanBrush", "GoodBrush",
                 "WarningBrush", "DangerBrush", "SafetyCardBackgroundBrush", "SafetyCardBorderBrush",
-                "HeroBackgroundBrush"
+                "HeroBackgroundBrush", "NavActiveBackgroundBrush"
             ];
 
             global::HyperBoostX.App.App.SetTheme(theme);

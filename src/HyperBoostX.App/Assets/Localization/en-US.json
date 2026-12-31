@@ -754,5 +754,14 @@
   "ProtoMapActionsLabel": "TYPED ACTIONIDS",
   "ProtoMapActionsDesc": "81 user · 14 elevated",
   "ProtoMapRecoveryLabel": "RECOVERY",
-  "ProtoMapRecoveryDesc": "65/65 actionable rollback"
+  "ProtoMapRecoveryDesc": "65/65 actionable rollback",
+  "NavigateBackTooltip": "Back (Alt+Left)",
+  "NavigateForwardTooltip": "Forward (Alt+Right)",
+  "ClosingWhileBusyStatus": "Waiting for the current operation to stop safely. Close again once finished.",
+  "DeploymentModePortable": "Portable mode — isolated data in .\\PortableData\\",
+  "DeploymentModeInstalled": "Installed mode — local data in %LOCALAPPDATA%\\HyperBoostX\\v3",
+  "LoadingInProgressLabel": "Working…",
+  "GameLibraryIntro": "Save game executables directly. Profiles change only the options you select, with backup and verification. Auto-restore runs while HyperBoostX is open.",
+  "BenchmarkLocalNote": "Local tests measure SHA-256 throughput or file I/O. Results are saved in Reports and are never converted into FPS scores.",
+  "BenchmarkUserReportedNote": "Record your own capture results or import a CSV. Values are labeled User Reported; the app never invents FPS or claims automatic GPU measurement."
 }

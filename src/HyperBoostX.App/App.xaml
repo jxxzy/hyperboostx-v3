@@ -28,6 +28,10 @@
    <GradientStop Color="#0D1929" Offset="0.58"/>
    <GradientStop Color="#0B1524" Offset="1"/>
   </LinearGradientBrush>
+  <LinearGradientBrush x:Key="NavActiveBackgroundBrush" StartPoint="0,0" EndPoint="1,0">
+   <GradientStop Color="#2269E3B0" Offset="0"/>
+   <GradientStop Color="#0469E3B0" Offset="1"/>
+  </LinearGradientBrush>
   <BooleanToVisibilityConverter x:Key="BoolVisibility"/>
   <local:InverseBoolConverter x:Key="InverseBool"/>
   <Style TargetType="Window">

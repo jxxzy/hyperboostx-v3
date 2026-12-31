@@ -1316,7 +1316,7 @@ public sealed partial class ShellViewModel
     {
         if (width <= 0) return;
         IsNarrowLayout = width < 920;
-        IsCompactTopbar = width < 820;
+        IsCompactTopbar = width < 980;
         var compact = width < 900;
         if (compact && !_sidebarCollapsed)
         {

@@ -14,8 +14,8 @@
    </StackPanel>
   </Border>
   <WrapPanel Margin="0,12"><Button Content="Run CPU benchmark · 3 seconds" Command="{Binding CpuBenchmarkCommand}"/><Button Content="Run memory benchmark · 2 seconds" Command="{Binding MemoryBenchmarkCommand}" AutomationProperties.AutomationId="MemoryBenchmarkButton"/><Button Content="Run storage benchmark · 64 MiB" Command="{Binding StorageBenchmarkCommand}"/><Button Content="Repeatable CPU (3x · P95/StdDev)" Command="{Binding RunRepeatableCpuBenchmarkCommand}" AutomationProperties.AutomationId="RepeatableCpuBenchmarkButton"/><Button Content="Repeatable Memory (3x · P95/StdDev)" Command="{Binding RunRepeatableMemoryBenchmarkCommand}" AutomationProperties.AutomationId="RepeatableMemoryBenchmarkButton"/><Button Content="RAM &amp; SHA-256 Stability" Command="{Binding RunNativeStabilityBenchmarkCommand}" AutomationProperties.AutomationId="NativeStabilityBenchmarkButton"/></WrapPanel>
-  <TextBlock Text="Tes lokal mengukur throughput SHA-256 atau I/O file. Hasil tersimpan di Reports dan tidak dikonversi menjadi skor FPS." Foreground="{DynamicResource MutedBrush}"/>
-  <TextBlock Text="Catat hasil capture Anda atau impor CSV. Angka diberi label User Reported; aplikasi tidak mengarang FPS atau mengklaim pengukuran GPU otomatis." Margin="0,10,0,15"/>
+  <TextBlock Text="{Binding Localization[BenchmarkLocalNote]}" Foreground="{DynamicResource MutedBrush}"/>
+  <TextBlock Text="{Binding Localization[BenchmarkUserReportedNote]}" Margin="0,10,0,15"/>
   <Grid IsEnabled="{Binding Busy,Converter={StaticResource InverseBool}}">
    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
    <StackPanel Margin="0,0,12,0"><TextBlock Text="Game / workload"/><TextBox Text="{Binding BenchmarkGame,UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Benchmark game" Margin="0,5,0,12"/><TextBlock Text="Average FPS"/><TextBox Text="{Binding BenchmarkAverage,UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Average FPS" Margin="0,5,0,12"/></StackPanel>

@@ -204,7 +204,15 @@ try {
   if($LASTEXITCODE -ne 0){throw "Release signing gate FAILED (-RequireSigned): hbx.exe verify-signed returned $LASTEXITCODE."}
  }
  $portablePath=Join-Path $root 'dist/HyperBoostX-v3-Portable-x64.zip'
- Compress-Archive -Path ($publish+'\*') -DestinationPath $portablePath -Force
+ $portableStage=Join-Path ([IO.Path]::GetTempPath()) ('HyperBoostX-portable-stage-'+[Guid]::NewGuid().ToString('N'))
+ try {
+  New-Item -ItemType Directory -Force -Path $portableStage | Out-Null
+  Copy-Item -Path ($publish+'\*') -Destination $portableStage -Recurse -Force
+  "HyperBoostX V3 Portable Mode`nData is isolated inside .\PortableData\ beside the executable.`n" | Set-Content -LiteralPath (Join-Path $portableStage 'portable.mode') -Encoding UTF8
+  Compress-Archive -Path ($portableStage+'\*') -DestinationPath $portablePath -Force
+ } finally {
+  if(Test-Path -LiteralPath $portableStage){Remove-Item -LiteralPath $portableStage -Recurse -Force -ErrorAction SilentlyContinue}
+ }
 
  $hashTargets=@($setupPath,$portablePath,$sbomPath)
  $hashes=Get-FileHash -LiteralPath $hashTargets -Algorithm SHA256
@@ -237,7 +245,7 @@ try {
   try {
    Expand-Archive -LiteralPath $portablePath -DestinationPath $smokeExtract -Force
    $requiredInZip=@(
-    'HyperBoostX.exe','HyperBoostX.Worker.exe','hbx.exe','worker-manifest.json',
+    'HyperBoostX.exe','HyperBoostX.Worker.exe','hbx.exe','worker-manifest.json','portable.mode',
     'scripts\backend\_common.ps1','docs\registry\script-backend-manifest.json',
     'docs\SBOM.cdx.json','docs\EXTERNAL_TOOLS.md','docs\LICENSE_MATRIX.md',
     'docs\SOURCE_PROVENANCE.md','docs\THIRD_PARTY_MODIFICATIONS.md','docs\FINAL_ACCEPTANCE.md',
@@ -248,8 +256,9 @@ try {
    foreach($rel in $requiredInZip){
     if(!(Test-Path -LiteralPath (Join-Path $smokeExtract $rel))){throw "Portable archive missing required file: $rel"}
    }
-   & (Join-Path $smokeExtract 'hbx.exe') self-check --data-dir $smokeData | Out-Null
+   & (Join-Path $smokeExtract 'hbx.exe') self-check | Out-Null
    if($LASTEXITCODE -ne 0){throw 'Portable CLI self-check failed.'}
+   if(!(Test-Path -LiteralPath (Join-Path $smokeExtract 'PortableData\hyperboostx.db'))){throw 'Portable mode did not create isolated PortableData\hyperboostx.db inside extracted folder.'}
    $portableSmokeStatus='PASS'
   } finally {
    if(Test-Path -LiteralPath $smokeRoot){Remove-Item -LiteralPath $smokeRoot -Recurse -Force -ErrorAction SilentlyContinue}

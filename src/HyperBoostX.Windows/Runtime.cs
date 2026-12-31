@@ -34,9 +34,17 @@ public sealed class Runtime
     private static readonly System.Net.Http.HttpClient ProviderHttp=BoundedHttp.CreateClient();
     public IAiProvider Ai {get;}=new NvidiaProvider(ProviderHttp);
     public Notifications Notifications {get;}
+    public static bool IsPortableDirectory(string baseDirectory)=>
+        !string.IsNullOrWhiteSpace(baseDirectory)&&File.Exists(Path.Combine(baseDirectory,"portable.mode"));
+    public static string ResolveDefaultDataRoot(string? explicitRoot,string baseDirectory)
+    {
+        if(!string.IsNullOrWhiteSpace(explicitRoot))return Path.GetFullPath(explicitRoot);
+        if(IsPortableDirectory(baseDirectory))return Path.GetFullPath(Path.Combine(baseDirectory,"PortableData"));
+        return Path.GetFullPath(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"HyperBoostX","v3"));
+    }
     public Runtime(string? dataRoot=null)
     {
-        Journal=new Journal(dataRoot??Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"HyperBoostX","v3"),new WindowsProtector());
+        Journal=new Journal(ResolveDefaultDataRoot(dataRoot,AppContext.BaseDirectory),new WindowsProtector());
         Journal.Reconcile();
         using var identity=WindowsIdentity.GetCurrent();
         using var machine=Registry.LocalMachine.OpenSubKey(@"SOFTWARE\Microsoft\Cryptography");

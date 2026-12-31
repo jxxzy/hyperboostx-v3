@@ -31,6 +31,7 @@ public sealed record RecentRouteEventItem(
 public sealed partial class ShellViewModel
 {
     private string _activeRouteTab = "Workspace";
+    private string _routeHistorySearch = "";
     private bool _isMiniMonitorVisible;
     private readonly HashSet<string> _favoriteRouteNames = new(StringComparer.Ordinal);
     private string _advancedTweakSearch = "";
@@ -87,6 +88,7 @@ public sealed partial class ShellViewModel
     public bool IsTechnicalTab => _activeRouteTab == "Technical";
     public bool IsMiniMonitorVisible { get => _isMiniMonitorVisible; set { _isMiniMonitorVisible = value; Notify(); } }
     public ObservableCollection<Change> RouteJournalHistory { get; } = [];
+    public string RouteHistorySearch { get => _routeHistorySearch; set { if (_routeHistorySearch == value) return; _routeHistorySearch = value ?? ""; Notify(); RefreshRouteJournalHistory(); } }
     public string RouteTechnicalSummary =>
         $"FeatureId: {FeatureId}\nWorkspace: {ActiveWorkspace}\nProviderId: {CurrentRouteActionMeta.ProviderId}\nPrimaryActionId: {CurrentRouteActionMeta.PrimaryActionId ?? "diagnostic-only"}\nPrimaryCommand: {CurrentRouteActionMeta.PrimaryCommand}\nWorkflowKind: {CurrentRouteActionMeta.WorkflowKind}\nUiPanel: {CurrentRouteActionMeta.UiPanel}\nSecurityPolicy: {CurrentRouteActionMeta.SecurityPolicy}\nElevationRequired: {CurrentRouteActionMeta.RequiresElevation}\nHardwareRequired: {CurrentRouteActionMeta.RequiresHardware}\nRebootMayBeRequired: {CurrentRouteActionMeta.RequiresReboot}";
     public string RouteEvidenceSummary => string.IsNullOrWhiteSpace(ActiveRouteTransactionId)
@@ -194,7 +196,9 @@ public sealed partial class ShellViewModel
     public string CurrentRouteProviderDisplay => string.IsNullOrWhiteSpace(CurrentRouteActionMeta.ProviderId)
         ? CurrentRouteActionMeta.Provider
         : CurrentRouteActionMeta.ProviderId;
-    public string CurrentRoutePrimaryActionIdDisplay => CurrentRouteActionMeta.PrimaryActionId ?? "diagnostic-only";
+    public string CurrentRoutePrimaryActionIdDisplay => Expert
+        ? (CurrentRouteActionMeta.PrimaryActionId ?? "diagnostic-only")
+        : PrimaryActionLabel;
     public string CurrentRouteRollbackDisplay => CurrentRouteActionMeta.SupportsRollback
         ? Localization["PrimaryRollback"]
         : (CurrentRouteActionMeta.SupportsVerification ? Localization["PrimaryVerify"] : Localization["MetaReadOnlyDiagnostic"]);
@@ -592,7 +596,7 @@ public sealed partial class ShellViewModel
         foreach (var c in Runtime.Journal.History(4))
         {
             RecentRouteEvents.Add(new RecentRouteEventItem(
-                c.ActionId,
+                FormatFriendlyActionName(c.ActionId),
                 string.IsNullOrWhiteSpace(c.Target) ? c.Status : $"{c.Status} · {c.Target}",
                 c.StartedAt.ToLocalTime().ToString("HH:mm", CultureInfo.InvariantCulture),
                 c.NeedsRecovery ? "!" : "✓"));
@@ -625,13 +629,22 @@ public sealed partial class ShellViewModel
     {
         RouteJournalHistory.Clear();
         var center = SurfaceTitle;
+        var q = _routeHistorySearch.Trim();
+        bool Matches(Change c) => q.Length == 0 ||
+            (c.ActionId + " " + FormatFriendlyActionName(c.ActionId) + " " + c.Status + " " + c.Target + " " + c.Message)
+            .Contains(q, StringComparison.OrdinalIgnoreCase);
+
         foreach (var c in Runtime.Journal.History(100)
-                     .Where(c => c.ActionId.Contains(FeatureRouteCatalog.Slug(Title).Replace('-', '.'), StringComparison.OrdinalIgnoreCase)
-                                 || c.ActionId.StartsWith(center.ToLowerInvariant() + ".", StringComparison.OrdinalIgnoreCase))
+                     .Where(c => (c.ActionId.Contains(FeatureRouteCatalog.Slug(Title).Replace('-', '.'), StringComparison.OrdinalIgnoreCase)
+                                  || c.ActionId.StartsWith(center.ToLowerInvariant() + ".", StringComparison.OrdinalIgnoreCase))
+                                 && Matches(c))
                      .Take(30))
             RouteJournalHistory.Add(c);
-        if (RouteJournalHistory.Count == 0)
+        if (RouteJournalHistory.Count == 0 && q.Length == 0)
             foreach (var c in Runtime.Journal.History(15))
+                RouteJournalHistory.Add(c);
+        else if (RouteJournalHistory.Count == 0)
+            foreach (var c in Runtime.Journal.History(100).Where(Matches).Take(30))
                 RouteJournalHistory.Add(c);
     }
 

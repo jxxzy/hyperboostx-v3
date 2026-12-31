@@ -81,7 +81,12 @@ public partial class App:System.Windows.Application
             if(e.Args[i]=="--data-dir"&&i+1<e.Args.Length){qaRoot=Path.GetFullPath(e.Args[++i]);}
             else if(e.Args[i]=="--safe-mode"){safeMode=true;}
         }
-        var instanceSuffix=qaRoot is null?"":".QA."+Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(qaRoot.ToUpperInvariant()))[..8]);
+        var resolvedRoot=Runtime.ResolveDefaultDataRoot(qaRoot,AppContext.BaseDirectory);
+        var instanceSuffix=qaRoot is not null
+            ?".QA."+Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(qaRoot.ToUpperInvariant()))[..8])
+            :Runtime.IsPortableDirectory(AppContext.BaseDirectory)
+                ?".PORTABLE."+Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(resolvedRoot.ToUpperInvariant()))[..8])
+                :"";
         var mutexName="Local\\HyperBoostX.v3.Desktop"+instanceSuffix;
         var activationName="Local\\HyperBoostX.v3.Activate"+instanceSuffix;
         _mutex=new Mutex(false,mutexName);
@@ -154,7 +159,7 @@ public partial class App:System.Windows.Application
             r["AccentBrush"]=SystemColors.HighlightBrush;r["AccentForegroundBrush"]=SystemColors.HighlightTextBrush;r["AccentSurfaceBrush"]=SystemColors.HighlightBrush;r["AccentSoftBrush"]=SystemColors.HighlightBrush;
             r["HeroBorderBrush"]=SystemColors.HighlightBrush;r["BlueBrush"]=SystemColors.HighlightBrush;r["CyanBrush"]=SystemColors.HighlightBrush;
             r["GoodBrush"]=SystemColors.WindowTextBrush;r["WarningBrush"]=SystemColors.WindowTextBrush;r["DangerBrush"]=SystemColors.WindowTextBrush;
-            r["SafetyCardBackgroundBrush"]=SystemColors.WindowBrush;r["SafetyCardBorderBrush"]=SystemColors.HighlightBrush;r["HeroBackgroundBrush"]=SystemColors.WindowBrush;return;
+            r["SafetyCardBackgroundBrush"]=SystemColors.WindowBrush;r["SafetyCardBorderBrush"]=SystemColors.HighlightBrush;r["HeroBackgroundBrush"]=SystemColors.WindowBrush;r["NavActiveBackgroundBrush"]=SystemColors.HighlightBrush;return;
         }
         var light=theme=="Light";
         void Set(string key,string color)=>r[key]=new SolidColorBrush((Color)ColorConverter.ConvertFromString(color));
@@ -186,6 +191,10 @@ public partial class App:System.Windows.Application
         heroBrush.GradientStops.Add(new GradientStop((Color)ColorConverter.ConvertFromString(light?"#EFF5FB":"#0D1929"),0.58));
         heroBrush.GradientStops.Add(new GradientStop((Color)ColorConverter.ConvertFromString(light?"#F8FBFF":"#0B1524"),1));
         r["HeroBackgroundBrush"]=heroBrush;
+        var navActiveBrush=new LinearGradientBrush{StartPoint=new Point(0,0),EndPoint=new Point(1,0)};
+        navActiveBrush.GradientStops.Add(new GradientStop((Color)ColorConverter.ConvertFromString(light?"#22168F6E":"#2269E3B0"),0));
+        navActiveBrush.GradientStops.Add(new GradientStop((Color)ColorConverter.ConvertFromString(light?"#06168F6E":"#0469E3B0"),1));
+        r["NavActiveBackgroundBrush"]=navActiveBrush;
     }
     public static bool CrashLogFallbackUsed { get; private set; }
     public static string? LastCrashLogError { get; private set; }

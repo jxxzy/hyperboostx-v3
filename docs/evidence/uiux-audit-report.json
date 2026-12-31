@@ -1,0 +1,73 @@
+{
+  "generatedUtc": "2026-12-31T12:25:15.7728176+00:00",
+  "executable": "G:\\BOOSTER BY MR.4NONY\\v3 stable final\\scripts\\..\\artifacts\\publish\\win-x64\\HyperBoostX.exe",
+  "portableZip": "G:\\BOOSTER BY MR.4NONY\\v3 stable final\\scripts\\..\\dist\\HyperBoostX-v3-Portable-x64.zip",
+  "totalChecks": 9,
+  "passedChecks": 9,
+  "failedChecks": 0,
+  "allPassed": true,
+  "screenshots": [
+    "G:\\BOOSTER BY MR.4NONY\\v3 stable final\\scripts\\..\\artifacts\\uiux-audit\\uiux-dark-dashboard.png",
+    "G:\\BOOSTER BY MR.4NONY\\v3 stable final\\scripts\\..\\artifacts\\uiux-audit\\uiux-light-dashboard.png",
+    "G:\\BOOSTER BY MR.4NONY\\v3 stable final\\scripts\\..\\artifacts\\uiux-audit\\uiux-dark-testcenter.png",
+    "G:\\BOOSTER BY MR.4NONY\\v3 stable final\\scripts\\..\\artifacts\\uiux-audit\\uiux-light-notifications.png",
+    "G:\\BOOSTER BY MR.4NONY\\v3 stable final\\scripts\\..\\artifacts\\uiux-audit\\uiux-dark-restore.png",
+    "G:\\BOOSTER BY MR.4NONY\\v3 stable final\\scripts\\..\\artifacts\\uiux-audit\\uiux-compact-width.png"
+  ],
+  "checks": [
+    {
+      "category": "Visual Design",
+      "name": "Dark/Light theme toggle live",
+      "passed": true,
+      "detail": "Switched Dark -> Light -> Dark and captured screenshots."
+    },
+    {
+      "category": "Usability",
+      "name": "Keyboard shortcuts Ctrl+K / Ctrl+P / Esc",
+      "passed": true,
+      "detail": "searchFocused=True, paletteOpen=True, paletteClosed=True"
+    },
+    {
+      "category": "Visual Design",
+      "name": "TestResultsGrid distinct localized headers",
+      "passed": true,
+      "detail": "Headers=[TestId, Outcome, Duration, Evidence], unique=4"
+    },
+    {
+      "category": "Visual Design",
+      "name": "Activity & Notification distinct headers",
+      "passed": true,
+      "detail": "Activity=[Time, Action, Status] (u=3) | Notifications=[Read, Time, Severity, Category, Code, Delivery] (u=6)"
+    },
+    {
+      "category": "Feedback",
+      "name": "Restore journal search & distinct headers",
+      "passed": true,
+      "detail": "HistorySearchBox=True, Headers=[Col1, Col2, Col3], unique=3"
+    },
+    {
+      "category": "Navigation",
+      "name": "Back/Forward navigation buttons",
+      "passed": true,
+      "detail": "afterBack='Activity & Notifications', afterFwd='Restore & Rollback'"
+    },
+    {
+      "category": "Windows Experience",
+      "name": "Minimize / Maximize / Restore",
+      "passed": true,
+      "detail": "max=True, min=True, restoredToMax=True, normal=True"
+    },
+    {
+      "category": "Windows Experience",
+      "name": "Window position & size memory across restart",
+      "passed": true,
+      "detail": "saved=(110,70,1240x740), restored=(110,70,1240x740)"
+    },
+    {
+      "category": "Portable vs Installed",
+      "name": "Portable ZIP isolates DB inside PortableData",
+      "passed": true,
+      "detail": "portable.mode=True, PortableData\\hyperboostx.db=True"
+    }
+  ]
+}

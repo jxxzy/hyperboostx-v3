@@ -754,5 +754,14 @@
   "ProtoMapActionsLabel": "型付き ActionId",
   "ProtoMapActionsDesc": "81 ユーザー · 14 管理者",
   "ProtoMapRecoveryLabel": "復元",
-  "ProtoMapRecoveryDesc": "65/65 実行可能ロールバック"
+  "ProtoMapRecoveryDesc": "65/65 実行可能ロールバック",
+  "NavigateBackTooltip": "戻る (Alt+左)",
+  "NavigateForwardTooltip": "進む (Alt+右)",
+  "ClosingWhileBusyStatus": "現在の操作が安全に停止するのを待っています。完了後にもう一度閉じてください。",
+  "DeploymentModePortable": "ポータブルモード — .\\PortableData\\ にデータを隔離",
+  "DeploymentModeInstalled": "インストールモード — %LOCALAPPDATA%\\HyperBoostX\\v3 に保存",
+  "LoadingInProgressLabel": "処理中…",
+  "GameLibraryIntro": "ゲームの実行ファイルを直接保存します。プロファイルは選択した設定のみをバックアップ・検証付きで変更します。自動復元は HyperBoostX の起動中に動作します。",
+  "BenchmarkLocalNote": "ローカルテストは SHA-256 スループットまたはファイル I/O を計測します。結果はレポートに保存され、FPS スコアには変換されません。",
+  "BenchmarkUserReportedNote": "自身のキャプチャ結果を記録するか CSV をインポートしてください。数値はユーザー報告として記録され、FPS を偽造したり自動 GPU 計測を主張したりしません。"
 }

@@ -14,6 +14,7 @@ public static partial class ReportExport
             text=text.Replace(profile.Replace("\\","\\\\"),"[USERPROFILE]",StringComparison.OrdinalIgnoreCase);
         }
         text=UserPath().Replace(text,"[USERPROFILE]");
+        text=DiscordWebhookUrl().Replace(text,"[DISCORD_WEBHOOK_REDACTED]");
         text=Authorization().Replace(text,"Authorization=[REDACTED]");
         text=Secrets().Replace(text,"$1=[REDACTED]");
         return Ipv4().Replace(text,"[IP]");
@@ -160,6 +161,7 @@ public static partial class ReportExport
         return new("Before / After Report", DateTimeOffset.UtcNow, facts, []);
     }
     [GeneratedRegex(@"[A-Za-z]:\\+(?:Users|Documents and Settings)\\+[^\\\s""/]+",RegexOptions.IgnoreCase)]private static partial Regex UserPath();
+    [GeneratedRegex(@"https?://(?:(?:ptb|canary)\.)?discord(?:app)?\.com/api/webhooks/\d+/[^\s,;""']+",RegexOptions.IgnoreCase)]private static partial Regex DiscordWebhookUrl();
     [GeneratedRegex(@"\b(api[_-]?key|token|password|secret|authorization|bearer|webhook)\s*[:= ]\s*[^\s,;]+",RegexOptions.IgnoreCase)]private static partial Regex Secrets();
     [GeneratedRegex(@"\bauthorization\s*[:=]\s*(?:Bearer|Basic)\s+[^\s,;]+",RegexOptions.IgnoreCase)]private static partial Regex Authorization();
     [GeneratedRegex(@"\b(?:\d{1,3}\.){3}\d{1,3}\b")]private static partial Regex Ipv4();

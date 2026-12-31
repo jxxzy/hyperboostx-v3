@@ -754,5 +754,14 @@
   "ProtoMapActionsLabel": "ACTIONID TIPADOS",
   "ProtoMapActionsDesc": "81 usuário · 14 elevado",
   "ProtoMapRecoveryLabel": "RECUPERAÇÃO",
-  "ProtoMapRecoveryDesc": "65/65 reversíveis"
+  "ProtoMapRecoveryDesc": "65/65 reversíveis",
+  "NavigateBackTooltip": "Voltar (Alt+Esquerda)",
+  "NavigateForwardTooltip": "Avançar (Alt+Direita)",
+  "ClosingWhileBusyStatus": "Aguardando a operação parar com segurança. Feche novamente ao concluir.",
+  "DeploymentModePortable": "Modo portátil — dados isolados em .\\PortableData\\",
+  "DeploymentModeInstalled": "Modo instalado — dados locais em %LOCALAPPDATA%\\HyperBoostX\\v3",
+  "LoadingInProgressLabel": "Processando…",
+  "GameLibraryIntro": "Salve executáveis de jogos diretamente. Os perfis alteram apenas as opções selecionadas, com backup e verificação. A restauração automática funciona enquanto o HyperBoostX estiver aberto.",
+  "BenchmarkLocalNote": "Os testes locais medem taxa de transferência SHA-256 ou E/S de arquivo. Os resultados são salvos em Relatórios e nunca são convertidos em FPS.",
+  "BenchmarkUserReportedNote": "Registre seus próprios resultados de captura ou importe um CSV. Os valores são rotulados como Informado pelo Usuário; o app nunca inventa FPS nem afirma medição automática de GPU."
 }

@@ -7,6 +7,7 @@ using System.Text;
 using System.Windows;
 using System.Windows.Data;
 using System.Windows.Input;
+using System.Windows.Shell;
 using HyperBoostX.Core;
 using HyperBoostX.Windows;
 using Microsoft.Win32;
@@ -69,6 +70,11 @@ public sealed partial class ShellViewModel:INotifyPropertyChanged
     private string _networkProfileMode="Balanced";
     private DnsAdapterOption? _selectedDnsAdapter;
     private string _selectedDnsPreset="automatic";
+    private readonly List<string> _backStack=[];
+    private readonly List<string> _forwardStack=[];
+    private bool _isHistoryNavigating;
+    private const int MaxNavHistory=50;
+    private string _historySearch="";
     private string _smartScanScope="Full";
     private string _actionFilter="";
     public IReadOnlyList<string> SmartScanScopes=>Diagnostics.SmartScanScopes;
@@ -139,6 +145,36 @@ public sealed partial class ShellViewModel:INotifyPropertyChanged
     public ObservableCollection<PowerPlan> Plans {get;}=[];
     public ObservableCollection<StartupEntry> StartupItems {get;}=[];
     public ObservableCollection<Change> History {get;}=[];
+    public ICollectionView HistoryView {get;}
+    public string HistorySearch{get=>_historySearch;set{if(_historySearch==value)return;_historySearch=value??"";Notify();HistoryView.Refresh();}}
+    public bool CanGoBack=>!Busy&&_backStack.Count>0;
+    public bool CanGoForward=>!Busy&&_forwardStack.Count>0;
+    public TaskbarItemProgressState TaskbarProgressState=>Busy?TaskbarItemProgressState.Indeterminate:TaskbarItemProgressState.None;
+    public bool LoadingProgressIndeterminate=>Busy&&!ReducedMotion;
+    public bool IsPortableMode=>Runtime.IsPortableDirectory(AppContext.BaseDirectory);
+    public string DeploymentModeLabel=>Localization[IsPortableMode?"DeploymentModePortable":"DeploymentModeInstalled"];
+    public string FormatFriendlyActionName(string actionId)
+    {
+        if(string.IsNullOrWhiteSpace(actionId))return "";
+        var found=Runtime.Engine.Actions.FirstOrDefault(a=>string.Equals(a.Id,actionId,StringComparison.OrdinalIgnoreCase));
+        if(found is not null)return Expert?$"{found.Name} ({actionId})":found.Name;
+        var humanized=HumanizeActionId(actionId);
+        return Expert&&!string.Equals(humanized,actionId,StringComparison.Ordinal)?$"{humanized} ({actionId})":humanized;
+    }
+    public static string HumanizeActionId(string actionId)
+    {
+        if(string.IsNullOrWhiteSpace(actionId))return "";
+        var parts=actionId.Replace('_','.').Split('.',StringSplitOptions.RemoveEmptyEntries|StringSplitOptions.TrimEntries);
+        if(parts.Length==0)return actionId;
+        return string.Join(" ",parts.Select(p=>char.ToUpperInvariant(p[0])+p[1..]));
+    }
+    private bool MatchesHistory(object item)
+    {
+        if(item is not Change c)return false;
+        var q=_historySearch.Trim();
+        if(q.Length==0)return true;
+        return (c.ActionId+" "+FormatFriendlyActionName(c.ActionId)+" "+c.Status+" "+c.Target+" "+c.Message).Contains(q,StringComparison.OrdinalIgnoreCase);
+    }
     public ObservableCollection<DiagnosticReport> Reports {get;}=[];
     public ObservableCollection<SafeTestRun> TestRuns {get;}=[];
     public ObservableCollection<SafeTestResult> TestResults {get;}=[];
@@ -155,8 +191,8 @@ public sealed partial class ShellViewModel:INotifyPropertyChanged
     public string[] Modes {get;}=["Beginner","Advanced","Expert"];
     public string Theme{get=>_theme;set{_theme=value;Runtime.Journal.SetSetting("theme",value);App.SetTheme(value);Notify();}}
     public string Goal{get=>_goal;set{_goal=value;Runtime.Journal.SetSetting("goal",value);Notify();}}
-    public string Mode{get=>_mode;set{_mode=value;Runtime.Journal.SetSetting("mode",value);if(value!="Expert"&&_activeRouteTab=="Technical")ActiveRouteTab="Workspace";Notify();Notify(nameof(Expert));}}
-    public bool ReducedMotion{get=>_reducedMotion;set{if(_reducedMotion==value)return;_reducedMotion=value;Runtime.Journal.SetSetting("reduced-motion",value.ToString());Notify();}}
+    public string Mode{get=>_mode;set{_mode=value;Runtime.Journal.SetSetting("mode",value);if(value!="Expert"&&_activeRouteTab=="Technical")ActiveRouteTab="Workspace";Notify();Notify(nameof(Expert));Notify(nameof(CurrentRoutePrimaryActionIdDisplay));HistoryView.Refresh();RefreshPrototypeRouteCards();}}
+    public bool ReducedMotion{get=>_reducedMotion;set{if(_reducedMotion==value)return;_reducedMotion=value;Runtime.Journal.SetSetting("reduced-motion",value.ToString());Notify();Notify(nameof(LoadingProgressIndeterminate));}}
     public bool IsNarrowLayout{get=>_isNarrowLayout;private set{if(_isNarrowLayout==value)return;_isNarrowLayout=value;Notify();Notify(nameof(ShowRightContextRail));Notify(nameof(ShowBottomContextRail));}}
     public bool IsCompactTopbar{get=>_isCompactTopbar;private set{if(_isCompactTopbar==value)return;_isCompactTopbar=value;Notify();}}
     public string Language
@@ -174,12 +210,19 @@ public sealed partial class ShellViewModel:INotifyPropertyChanged
             RefreshPrototypeRouteCards();
             SidebarNavigationView.Refresh();
             NavigationView.Refresh();
-            foreach(var name in new[]{nameof(RouteStatus),nameof(LocalizedTitle),nameof(LocalizedSubtitle),nameof(LocalizedRouteDetail),nameof(LocalizedRouteFeatures),nameof(LocalizedBreadcrumb),nameof(SafeRecoveryModeLabel),nameof(SelectedRouteExternalToolFormatsSummary),nameof(SidebarModeLabel),nameof(RouteBehaviorBadge),nameof(RouteSubfeatureBreakdown),nameof(RouteActionMetaSummary),nameof(RouteWorkflowStatus),nameof(HostCapabilityBadge),nameof(WorkflowStateBadge),nameof(ActiveWorkflowClassBadge),nameof(SafetyStatus),nameof(SafetyDetail),nameof(ActionDescription),nameof(ObservationSummary),nameof(FactDetails),nameof(LiveCpu),nameof(LiveMemory),nameof(LiveGpuValue),nameof(LiveGpuDetail),nameof(LiveVramCaption),nameof(LiveGpuTempCaption),nameof(LiveCpuTempCaption),nameof(LiveNetwork),nameof(LiveUptime),nameof(UptimeText),nameof(TelemetryStatus),nameof(CurrentRouteGroupEyebrow),nameof(CurrentRouteCapabilityCount),nameof(CurrentRouteProviderDisplay),nameof(CurrentRoutePrimaryActionIdDisplay),nameof(CurrentRouteRollbackDisplay)})Notify(name);
+            foreach(var name in new[]{nameof(RouteStatus),nameof(LocalizedTitle),nameof(LocalizedSubtitle),nameof(LocalizedRouteDetail),nameof(LocalizedRouteFeatures),nameof(LocalizedBreadcrumb),nameof(SafeRecoveryModeLabel),nameof(SelectedRouteExternalToolFormatsSummary),nameof(SidebarModeLabel),nameof(RouteBehaviorBadge),nameof(RouteSubfeatureBreakdown),nameof(RouteActionMetaSummary),nameof(RouteWorkflowStatus),nameof(HostCapabilityBadge),nameof(WorkflowStateBadge),nameof(ActiveWorkflowClassBadge),nameof(SafetyStatus),nameof(SafetyDetail),nameof(ActionDescription),nameof(ObservationSummary),nameof(FactDetails),nameof(LiveCpu),nameof(LiveMemory),nameof(LiveGpuValue),nameof(LiveGpuDetail),nameof(LiveVramCaption),nameof(LiveGpuTempCaption),nameof(LiveCpuTempCaption),nameof(LiveNetwork),nameof(LiveUptime),nameof(UptimeText),nameof(TelemetryStatus),nameof(LiveScoreSubtitle),nameof(CurrentRouteGroupEyebrow),nameof(CurrentRouteCapabilityCount),nameof(CurrentRouteProviderDisplay),nameof(CurrentRoutePrimaryActionIdDisplay),nameof(CurrentRouteRollbackDisplay),nameof(DeploymentModeLabel)})Notify(name);
+            WorkspaceSubRoutes=FeatureContractRegistry.RoutesInWorkspace(ActiveWorkspace).ToArray();
+            _selectedWorkspaceSubRoute=null;
+            Notify(nameof(WorkspaceSubRoutes));
+            Notify(nameof(SelectedWorkspaceSubRoute));
+            _selectedWorkspaceSubRoute=Selected;
+            Notify(nameof(SelectedWorkspaceSubRoute));
+            HistoryView.Refresh();
         }
     }
     public bool Expert=>Mode=="Expert";
     public string Host{get=>_host;set{_host=value;Notify();}}
-    public bool Busy{get=>_busy;private set{_busy=value;Notify();CommandManager.InvalidateRequerySuggested();}}
+    public bool Busy{get=>_busy;private set{_busy=value;Notify();Notify(nameof(TaskbarProgressState));Notify(nameof(LoadingProgressIndeterminate));Notify(nameof(CanGoBack));Notify(nameof(CanGoForward));CommandManager.InvalidateRequerySuggested();}}
     public string Status{get=>_status;set{_status=value;Notify();}}
     public string Detail{get=>_detail;set{_detail=value;Notify();Notify(nameof(HasDetail));}}
     public bool SidebarCollapsed{get=>_sidebarCollapsed;private set{if(_sidebarCollapsed==value)return;_sidebarCollapsed=value;Runtime.Journal.SetSetting("sidebar-collapsed",value.ToString());Notify();Notify(nameof(SidebarWidth));}}
@@ -315,7 +358,7 @@ public sealed partial class ShellViewModel:INotifyPropertyChanged
         foreach(var n in items)SidebarNavigation.Add(n);
         Notify(nameof(SidebarSelectedRoute));
     }
-    public Navigation? Selected{get=>_selected;set{if(value==null||value==_selected||Busy)return;_selected=value;Runtime.Journal.SetSetting("last-page",value.Name);Runtime.Journal.SetSetting("last-feature",value.FeatureId);Notify();LoadPage();}}
+    public Navigation? Selected{get=>_selected;set{if(value==null||value==_selected||Busy)return;if(_selected is not null&&!_isHistoryNavigating){_backStack.Add(_selected.Name);if(_backStack.Count>MaxNavHistory)_backStack.RemoveAt(0);_forwardStack.Clear();}_selected=value;Runtime.Journal.SetSetting("last-page",value.Name);Runtime.Journal.SetSetting("last-feature",value.FeatureId);Notify();Notify(nameof(CanGoBack));Notify(nameof(CanGoForward));LoadPage();}}
     public ActionInfo? SelectedAction{get=>_selectedAction;set{_selectedAction=value;Notify();Notify(nameof(ActionDescription));CommandManager.InvalidateRequerySuggested();}}
     public PowerPlan? SelectedPlan{get=>_selectedPlan;set{_selectedPlan=value;Notify();}}
     public StartupEntry? SelectedStartup{get=>_selectedStartup;set{_selectedStartup=value;Notify();}}
@@ -413,6 +456,8 @@ public sealed partial class ShellViewModel:INotifyPropertyChanged
     public ICommand ToggleAllFeaturesCommand{get;}
     public ICommand InvokePrimaryActionCommand{get;}
     public ICommand NavigateRouteCommand{get;}
+    public ICommand GoBackCommand{get;}
+    public ICommand GoForwardCommand{get;}
     public ShellViewModel(Runtime runtime)
     {
         Runtime=runtime;_theme=runtime.Journal.GetSetting("theme","Dark");_goal=runtime.Journal.GetSetting("goal","Everyday");_mode=runtime.Journal.GetSetting("mode","Beginner");
@@ -430,6 +475,7 @@ public sealed partial class ShellViewModel:INotifyPropertyChanged
         SidebarNavigationView=CollectionViewSource.GetDefaultView(SidebarNavigation);SidebarNavigationView.GroupDescriptions?.Add(new PropertyGroupDescription("Group"));
         FactsView=CollectionViewSource.GetDefaultView(Facts);FactsView.Filter=MatchesFact;
         ActionsView=CollectionViewSource.GetDefaultView(Actions);ActionsView.Filter=MatchesAction;
+        HistoryView=CollectionViewSource.GetDefaultView(History);HistoryView.Filter=MatchesHistory;
         Facts.CollectionChanged+=(_,_)=>Notify(nameof(HasFacts));
         ScanCommand=new Command(()=>Run(Scan),()=>!Busy&&IsDiagnostic&&RouteBinding.Support!=RouteSupport.Unsupported);
         CancelCommand=new Command(()=>_cts?.Cancel(),()=>Busy);
@@ -467,6 +513,8 @@ public sealed partial class ShellViewModel:INotifyPropertyChanged
         ToggleAllFeaturesCommand=new Command(()=>ShowAllFeatures=!ShowAllFeatures,()=>!Busy);
         InvokePrimaryActionCommand=new Command(InvokePrimaryAction,()=>!Busy);
         NavigateRouteCommand=new Command(()=>{if(Selected is {} cur)LoadPage();},()=>!Busy);
+        GoBackCommand=new Command(GoBack,()=>CanGoBack);
+        GoForwardCommand=new Command(GoForward,()=>CanGoForward);
         RebuildSidebarNavigation();
         InitializeLegacyFeatures();
         InitializeIntegrations();
@@ -520,6 +568,24 @@ public sealed partial class ShellViewModel:INotifyPropertyChanged
             "Benchmark Lab"=>"Benchmark Center",_=>name
         };
         Selected=AllNavigation.First(n=>n.Name==target);
+    }
+    private void GoBack()
+    {
+        if(!CanGoBack||_selected is null)return;
+        var prev=_backStack[^1];_backStack.RemoveAt(_backStack.Count-1);
+        _forwardStack.Add(_selected.Name);
+        if(_forwardStack.Count>MaxNavHistory)_forwardStack.RemoveAt(0);
+        _isHistoryNavigating=true;
+        try{Navigate(prev);}finally{_isHistoryNavigating=false;Notify(nameof(CanGoBack));Notify(nameof(CanGoForward));CommandManager.InvalidateRequerySuggested();}
+    }
+    private void GoForward()
+    {
+        if(!CanGoForward||_selected is null)return;
+        var next=_forwardStack[^1];_forwardStack.RemoveAt(_forwardStack.Count-1);
+        _backStack.Add(_selected.Name);
+        if(_backStack.Count>MaxNavHistory)_backStack.RemoveAt(0);
+        _isHistoryNavigating=true;
+        try{Navigate(next);}finally{_isHistoryNavigating=false;Notify(nameof(CanGoBack));Notify(nameof(CanGoForward));CommandManager.InvalidateRequerySuggested();}
     }
     private void LoadPage()
     {
@@ -815,7 +881,7 @@ public sealed partial class ShellViewModel:INotifyPropertyChanged
         if(SelectedChange is not {} c)return;var state=await Task.Run(()=>Runtime.Engine.VerifyAsync(c.Id,token),token);
         Detail=$"Action: {c.ActionId}\nOriginal: {c.Before}\nApplied: {c.Desired}\nCurrent: {state}\n\n"+(state==c.Desired?"Current state matches the applied value.":state==c.Before?"Current state matches the original value.":"External change detected. State preserved.");Status="Kondisi terkini dibaca. Tidak ada perubahan.";
     }
-    private void RefreshHistory(){var id=SelectedChange?.Id;History.Clear();foreach(var c in Runtime.Journal.History(10000))History.Add(c);SelectedChange=History.FirstOrDefault(c=>c.Id==id)??History.FirstOrDefault();}
+    private void RefreshHistory(){var id=SelectedChange?.Id;History.Clear();foreach(var c in Runtime.Journal.History(10000))History.Add(c);HistoryView.Refresh();SelectedChange=History.FirstOrDefault(c=>c.Id==id)??History.FirstOrDefault();}
     private void RefreshTargets()
     {
         if(IsCleanup){foreach(var item in CleanupItems.Where(i=>!File.Exists(i.Path)).ToArray())CleanupItems.Remove(item);SelectedCleanup=CleanupItems.FirstOrDefault();}

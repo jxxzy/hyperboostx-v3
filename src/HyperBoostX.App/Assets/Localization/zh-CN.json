@@ -754,5 +754,14 @@
   "ProtoMapActionsLabel": "类型化 ActionId",
   "ProtoMapActionsDesc": "81 用户 · 14 提权",
   "ProtoMapRecoveryLabel": "恢复",
-  "ProtoMapRecoveryDesc": "65/65 可执行回滚"
+  "ProtoMapRecoveryDesc": "65/65 可执行回滚",
+  "NavigateBackTooltip": "返回 (Alt+左)",
+  "NavigateForwardTooltip": "前进 (Alt+右)",
+  "ClosingWhileBusyStatus": "正在等待当前操作安全停止。完成后请再次关闭。",
+  "DeploymentModePortable": "便携模式 — 数据隔离于 .\\PortableData\\",
+  "DeploymentModeInstalled": "安装模式 — 本地数据位于 %LOCALAPPDATA%\\HyperBoostX\\v3",
+  "LoadingInProgressLabel": "处理中…",
+  "GameLibraryIntro": "直接保存游戏可执行文件。配置文件仅更改您选择的选项，并提供备份和验证。自动恢复在 HyperBoostX 运行期间生效。",
+  "BenchmarkLocalNote": "本地测试测量 SHA-256 吞吐量或文件 I/O。结果保存在报告中，不会转换为 FPS 分数。",
+  "BenchmarkUserReportedNote": "记录您自己的捕获结果或导入 CSV。数值标注为用户报告；应用不会虚构 FPS 或声称自动测量 GPU。"
 }
