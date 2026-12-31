@@ -134,6 +134,98 @@ public static class GpuTelemetryProvider
         return facts;
     }
 
+    public static Task<GpuSensorReading?> ReadWindowsPdhDxgiGpuAsync(CancellationToken token) =>
+        Task.Run(() => ReadWindowsPdhDxgiGpuSync(token), token);
+
+    private static GpuSensorReading? ReadWindowsPdhDxgiGpuSync(CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        try
+        {
+            var adapters = GpuDxgiDiagnostics.EnumerateAdapters();
+            var primary = adapters
+                .Where(a => a.VendorId != 0x1414 && !a.Name.Contains("Basic Render", StringComparison.OrdinalIgnoreCase))
+                .OrderByDescending(a => a.DedicatedVideoMemoryMiB)
+                .FirstOrDefault();
+            if (primary is null) return null;
+
+            double? usedMiB = null;
+            try
+            {
+                using var memSearcher = new ManagementObjectSearcher(
+                    @"root\cimv2",
+                    "SELECT DedicatedUsage FROM Win32_PerfFormattedData_GPUPerformanceCounters_GPUAdapterMemory");
+                memSearcher.Options.Timeout = TimeSpan.FromSeconds(2);
+                using var memRows = memSearcher.Get();
+                double maxBytes = 0;
+                var anyRow = false;
+                foreach (ManagementObject row in memRows)
+                {
+                    token.ThrowIfCancellationRequested();
+                    using (row)
+                    {
+                        if (row["DedicatedUsage"] is not { } raw) continue;
+                        var b = Convert.ToDouble(raw, CultureInfo.InvariantCulture);
+                        if (double.IsFinite(b) && b >= 0)
+                        {
+                            anyRow = true;
+                            if (b > maxBytes) maxBytes = b;
+                        }
+                    }
+                }
+                if (anyRow) usedMiB = maxBytes / 1048576d;
+            }
+            catch (Exception ex) when (ex is ManagementException or UnauthorizedAccessException or System.Runtime.InteropServices.COMException) { }
+
+            double? gpu3dPct = null;
+            try
+            {
+                using var engSearcher = new ManagementObjectSearcher(
+                    @"root\cimv2",
+                    "SELECT Name, UtilizationPercentage FROM Win32_PerfFormattedData_GPUPerformanceCounters_GPUEngine");
+                engSearcher.Options.Timeout = TimeSpan.FromSeconds(2);
+                using var engRows = engSearcher.Get();
+                double sum = 0;
+                var anyEng = false;
+                foreach (ManagementObject row in engRows)
+                {
+                    token.ThrowIfCancellationRequested();
+                    using (row)
+                    {
+                        var name = row["Name"]?.ToString() ?? "";
+                        if (!name.Contains("engtype_3D", StringComparison.OrdinalIgnoreCase)) continue;
+                        if (row["UtilizationPercentage"] is not { } raw) continue;
+                        var u = Convert.ToDouble(raw, CultureInfo.InvariantCulture);
+                        if (double.IsFinite(u) && u >= 0)
+                        {
+                            anyEng = true;
+                            sum += u;
+                        }
+                    }
+                }
+                if (anyEng) gpu3dPct = Math.Clamp(sum, 0, 100);
+            }
+            catch (Exception ex) when (ex is ManagementException or UnauthorizedAccessException or System.Runtime.InteropServices.COMException) { }
+
+            return new GpuSensorReading(
+                primary.Name,
+                ClassifyVendor(primary.Name),
+                gpu3dPct,
+                usedMiB,
+                primary.DedicatedVideoMemoryMiB,
+                null,
+                null,
+                "",
+                "Windows DXGI + WMI GPU",
+                true,
+                "Measured via Windows DXGI & GPU Performance Counters");
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            return null;
+        }
+    }
+
     public static IReadOnlyList<(string Name, string Vendor, string Driver, string Status)> DetectAdapters()
     {
         var adapters = new List<(string, string, string, string)>();

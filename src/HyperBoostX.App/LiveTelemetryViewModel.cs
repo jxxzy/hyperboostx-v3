@@ -22,6 +22,7 @@ public sealed partial class ShellViewModel
     private int _memoryGuardThreshold = 90;
     private int _memoryGuardCooldownMinutes = 5;
     private GpuSensorReading? _liveGpu;
+    private CpuThermalReading? _liveCpuTemp;
     private string _liveScoreDisplay = "N/A";
     private string _liveScoreSubtitle = "";
     public bool IsSmartMemoryGuard => Title == "Smart Memory Guard";
@@ -86,14 +87,24 @@ public sealed partial class ShellViewModel
     public double GpuLoadPercent => _liveGpu is { Available: true, UtilizationPercent: {} u } ? Math.Clamp(u, 0, 100) : 0;
     public string LiveVramDisplay => _liveGpu is { Available: true, VramUsedMiB: {} used, VramTotalMiB: {} tot } && tot > 0
         ? $"{used / 1024d:F1} / {tot / 1024d:F1} GB" : "N/A";
+    public string LiveVramCaption => _liveGpu is { Available: true, VramTotalMiB: > 0 } g
+        ? g.Provider : Localization["ProviderCaptionNvml"];
     public double VramLoadPercent => _liveGpu is { Available: true, VramUsedMiB: {} used, VramTotalMiB: {} tot } && tot > 0
         ? Math.Clamp(used / tot * 100.0, 0, 100) : 0;
     public string LiveGpuTempDisplay => _liveGpu is { Available: true, TemperatureC: {} t } ? $"{t:F0} °C" : "N/A";
     public double GpuTempPercent => _liveGpu is { Available: true, TemperatureC: {} t } ? Math.Clamp(t, 0, 100) : 0;
-    public string LiveCpuTempDisplay => "N/A";
+    public string LiveGpuTempCaption => _liveGpu is { Available: true, TemperatureC: not null } g
+        ? g.Provider
+        : (_liveGpu is { Available: true } g2 ? $"{g2.Provider} · Temp N/A" : Localization["ProviderCaptionNvml"]);
+    public string LiveCpuTempDisplay => _liveCpuTemp is { Available: true, Celsius: {} t } ? $"{t:F1} °C" : "N/A";
+    public double CpuTempPercent => _liveCpuTemp is { Available: true, Celsius: {} t } ? Math.Clamp(t, 0, 100) : 0;
+    public string LiveCpuTempCaption => _liveCpuTemp is { Available: true } c
+        ? c.Source : Localization["NoValidatedProvider"];
     public string LiveStorageUsedDisplay { get; private set; } = "N/A";
     public double StorageUsedPercent { get; private set; }
     public string LiveLatencyDisplay => _liveSample?.ReceivedBytesPerSecond is not null ? "Sampled" : "N/A";
+    public double NetworkActivityPercent => _liveSample is { ReceivedBytesPerSecond: {} rx, SentBytesPerSecond: {} tx } && (rx + tx) > 0
+        ? Math.Clamp(Math.Log10(1.0 + (rx + tx) / 1024.0) * 25.0, 4.0, 100.0) : 0;
     public string LiveMemory=>_liveSample is {} s?$"{(s.TotalMemory-s.AvailableMemory)/1073741824d:F1} / {s.TotalMemory/1073741824d:F1} GiB ({s.MemoryPercent:F1}%)":Localization["Unavailable"];
     private void UpdateSystemDriveSnapshot()
     {
@@ -227,79 +238,139 @@ public sealed partial class ShellViewModel
         ObserveBackgroundTask(PollTelemetry(_telemetryStop.Token),"TelemetryPolling");
         Notify(nameof(ActiveBackgroundTimerCount));
     }
+    private static readonly string[] AllTelemetryPropertyNames =
+    [
+        nameof(LiveCpu), nameof(CpuLoadPercent),
+        nameof(LiveMemory), nameof(RamLoadPercent),
+        nameof(LiveGpuValue), nameof(LiveGpuDetail), nameof(GpuLoadPercent),
+        nameof(LiveVramDisplay), nameof(VramLoadPercent), nameof(LiveVramCaption),
+        nameof(LiveGpuTempDisplay), nameof(GpuTempPercent), nameof(LiveGpuTempCaption),
+        nameof(LiveCpuTempDisplay), nameof(CpuTempPercent), nameof(LiveCpuTempCaption),
+        nameof(LiveStorageUsedDisplay), nameof(StorageUsedPercent),
+        nameof(LiveNetwork), nameof(LiveLatencyDisplay), nameof(NetworkActivityPercent),
+        nameof(LiveUptime), nameof(UptimeText), nameof(TelemetryStatus),
+        nameof(CpuChart), nameof(RamChart), nameof(GpuChart),
+        nameof(HasCpuSamples), nameof(HasRamSamples), nameof(HasGpuSamples)
+    ];
+
+    private async Task RefreshGpuAndThermalAsync(CancellationToken token)
+    {
+        var gpuTask = QueryBestGpuSensorAsync(token);
+        var thermalTask = CpuTemperatureProvider.ReadAsync(token);
+        await Task.WhenAll(gpuTask, thermalTask);
+
+        _liveGpu = gpuTask.Result;
+        _liveCpuTemp = thermalTask.Result;
+        if (_liveGpu?.UtilizationPercent is { } gpuPct)
+        {
+            _gpuPoints.Enqueue(gpuPct);
+            while (_gpuPoints.Count > 60) _gpuPoints.Dequeue();
+            GpuChart = new PointCollection(_gpuPoints.Select((v, i) => new Point(i * 5, 100 - v)));
+        }
+    }
+
+    private async Task<GpuSensorReading?> QueryBestGpuSensorAsync(CancellationToken token)
+    {
+        try
+        {
+            var nvml = await _nvmlProvider.QueryAsync(token);
+            if (nvml.Status == CapabilityStatus.EmbeddedSdkReady && nvml.Data is { Count: > 0 } nvmlGpus)
+            {
+                var g0 = nvmlGpus[0];
+                return new GpuSensorReading(
+                    g0.Name,
+                    "NVIDIA",
+                    g0.GpuUtilizationPercent,
+                    g0.MemoryUsedBytes.HasValue ? g0.MemoryUsedBytes.Value / 1048576d : null,
+                    g0.MemoryTotalBytes.HasValue ? g0.MemoryTotalBytes.Value / 1048576d : null,
+                    g0.GraphicsClockMhz,
+                    g0.TemperatureCelsius,
+                    g0.DriverVersion,
+                    "NVML (nvml.dll)",
+                    true,
+                    "Live native NVML telemetry");
+            }
+        }
+        catch (OperationCanceledException) { throw; }
+        catch { }
+
+        try
+        {
+            var smi = await GpuTelemetryProvider.ReadNvidiaSensorsAsync(token);
+            if (smi.Count > 0) return smi[0];
+        }
+        catch (OperationCanceledException) { throw; }
+        catch { }
+
+        try
+        {
+            return await GpuTelemetryProvider.ReadWindowsPdhDxgiGpuAsync(token);
+        }
+        catch (OperationCanceledException) { throw; }
+        catch { return null; }
+    }
+
+    private void NotifyAllTelemetry()
+    {
+        foreach (var name in AllTelemetryPropertyNames) Notify(name);
+    }
+
     public async Task SampleOnceAsync(CancellationToken token)
     {
         try
         {
-            var sample=await Task.Run(_telemetry.Sample,token);_liveSample=sample;_telemetryError=null;
-            if(sample.CpuPercent is {} cpu){_cpuPoints.Enqueue(cpu);while(_cpuPoints.Count>60)_cpuPoints.Dequeue();CpuChart=new PointCollection(_cpuPoints.Select((v,i)=>new Point(i*5,100-v)));}
-            _ramPoints.Enqueue(sample.MemoryPercent);while(_ramPoints.Count>60)_ramPoints.Dequeue();RamChart=new PointCollection(_ramPoints.Select((v,i)=>new Point(i*5,100-v)));
+            var sampleTask = Task.Run(_telemetry.Sample, token);
+            var hwTask = RefreshGpuAndThermalAsync(token);
+            await Task.WhenAll(sampleTask, hwTask);
+
+            var sample = sampleTask.Result;
+            if (sample.CpuPercent is null)
+            {
+                await Task.Delay(250, token);
+                sample = await Task.Run(_telemetry.Sample, token);
+            }
+
+            _liveSample = sample;
+            _telemetryError = null;
+            if (sample.CpuPercent is { } cpu) { _cpuPoints.Enqueue(cpu); while (_cpuPoints.Count > 60) _cpuPoints.Dequeue(); CpuChart = new PointCollection(_cpuPoints.Select((v, i) => new Point(i * 5, 100 - v))); }
+            _ramPoints.Enqueue(sample.MemoryPercent); while (_ramPoints.Count > 60) _ramPoints.Dequeue(); RamChart = new PointCollection(_ramPoints.Select((v, i) => new Point(i * 5, 100 - v)));
             UpdateSystemDriveSnapshot();
-            foreach(var name in new[]{nameof(LiveCpu),nameof(CpuLoadPercent),nameof(LiveMemory),nameof(RamLoadPercent),nameof(LiveNetwork),nameof(LiveLatencyDisplay),nameof(LiveUptime),nameof(UptimeText),nameof(TelemetryStatus),nameof(CpuChart),nameof(RamChart),nameof(HasCpuSamples),nameof(HasRamSamples),nameof(LiveVramDisplay),nameof(VramLoadPercent),nameof(LiveGpuTempDisplay),nameof(GpuTempPercent),nameof(GpuLoadPercent)})Notify(name);
+            NotifyAllTelemetry();
         }
-        catch(OperationCanceledException){}
-        catch(Exception ex){_telemetryError=ex.Message;Notify(nameof(TelemetryStatus));}
+        catch (OperationCanceledException) { }
+        catch (Exception ex) { _telemetryError = ex.Message; Notify(nameof(TelemetryStatus)); }
     }
     private async Task PollTelemetry(CancellationToken token)
     {
         try
         {
-            using var timer=new PeriodicTimer(TimeSpan.FromSeconds(5));var ticks=0;
-            while(await timer.WaitForNextTickAsync(token))
+            using var timer = new PeriodicTimer(TimeSpan.FromSeconds(5)); var ticks = 0;
+            while (await timer.WaitForNextTickAsync(token))
             {
-                if((!IsDashboard || !LivePollingEnabled) && !MemoryGuardEnabled){_telemetry.ResetBaseline();continue;}
+                if ((!IsDashboard || !LivePollingEnabled) && !MemoryGuardEnabled) { _telemetry.ResetBaseline(); continue; }
                 try
                 {
-                    var sample=await Task.Run(_telemetry.Sample,token);_liveSample=sample;_telemetryError=null;
-                    if(sample.CpuPercent is {} cpu){_cpuPoints.Enqueue(cpu);while(_cpuPoints.Count>60)_cpuPoints.Dequeue();CpuChart=new PointCollection(_cpuPoints.Select((v,i)=>new Point(i*5,100-v)));}
-                    _ramPoints.Enqueue(sample.MemoryPercent);while(_ramPoints.Count>60)_ramPoints.Dequeue();RamChart=new PointCollection(_ramPoints.Select((v,i)=>new Point(i*5,100-v)));
-                    if(IsDashboard && LivePollingEnabled && ticks % 3 == 0)
+                    var sample = await Task.Run(_telemetry.Sample, token); _liveSample = sample; _telemetryError = null;
+                    if (sample.CpuPercent is { } cpu) { _cpuPoints.Enqueue(cpu); while (_cpuPoints.Count > 60) _cpuPoints.Dequeue(); CpuChart = new PointCollection(_cpuPoints.Select((v, i) => new Point(i * 5, 100 - v))); }
+                    _ramPoints.Enqueue(sample.MemoryPercent); while (_ramPoints.Count > 60) _ramPoints.Dequeue(); RamChart = new PointCollection(_ramPoints.Select((v, i) => new Point(i * 5, 100 - v)));
+                    if (IsDashboard && LivePollingEnabled)
+                        await RefreshGpuAndThermalAsync(token);
+                    if (MemoryGuardEnabled && sample.MemoryPercent >= _memoryGuardThreshold && DateTimeOffset.UtcNow - _lastMemoryNotice > TimeSpan.FromMinutes(_memoryGuardCooldownMinutes))
                     {
-                        var nvml = await _nvmlProvider.QueryAsync(token);
-                        if (nvml.Status == CapabilityStatus.EmbeddedSdkReady && nvml.Data is { Count: > 0 } nvmlGpus)
-                        {
-                            var g0 = nvmlGpus[0];
-                            _liveGpu = new GpuSensorReading(
-                                g0.Name,
-                                "NVIDIA",
-                                g0.GpuUtilizationPercent,
-                                g0.MemoryUsedBytes.HasValue ? g0.MemoryUsedBytes.Value / 1048576d : null,
-                                g0.MemoryTotalBytes.HasValue ? g0.MemoryTotalBytes.Value / 1048576d : null,
-                                g0.GraphicsClockMhz,
-                                g0.TemperatureCelsius,
-                                g0.DriverVersion,
-                                "NVML (nvml.dll)",
-                                true,
-                                "Live native NVML telemetry");
-                        }
-                        else
-                        {
-                            var gpus = await GpuTelemetryProvider.ReadNvidiaSensorsAsync(token);
-                            _liveGpu = gpus.FirstOrDefault();
-                        }
-                        if (_liveGpu?.UtilizationPercent is {} gpuPct)
-                        {
-                            _gpuPoints.Enqueue(gpuPct);
-                            while (_gpuPoints.Count > 60) _gpuPoints.Dequeue();
-                            GpuChart = new PointCollection(_gpuPoints.Select((v, i) => new Point(i * 5, 100 - v)));
-                        }
-                    }
-                    if(MemoryGuardEnabled&&sample.MemoryPercent>=_memoryGuardThreshold&&DateTimeOffset.UtcNow-_lastMemoryNotice>TimeSpan.FromMinutes(_memoryGuardCooldownMinutes))
-                    {
-                        var alertText=$"{DateTimeOffset.Now:g} · RAM {sample.MemoryPercent:F1}% (>= {_memoryGuardThreshold}%). Save work and inspect Processes. No RAM purge or process termination performed.";
-                        Status="Memory Guard: "+alertText;_lastMemoryNotice=DateTimeOffset.UtcNow;
-                        await Task.Run(()=>Runtime.Documents.Update("memory-guard-alerts",new List<string>(),items=>items.Append(alertText).TakeLast(100).ToList()),token);
+                        var alertText = $"{DateTimeOffset.Now:g} · RAM {sample.MemoryPercent:F1}% (>= {_memoryGuardThreshold}%). Save work and inspect Processes. No RAM purge or process termination performed.";
+                        Status = "Memory Guard: " + alertText; _lastMemoryNotice = DateTimeOffset.UtcNow;
+                        await Task.Run(() => Runtime.Documents.Update("memory-guard-alerts", new List<string>(), items => items.Append(alertText).TakeLast(100).ToList()), token);
                         RefreshMemoryAlerts();
                     }
                     UpdateSystemDriveSnapshot();
-                    if(++ticks%15==0)await Task.Run(()=>Runtime.Documents.Update("telemetry",new List<TelemetrySample>(),items=>items.Append(sample).TakeLast(600).ToList()),token);
-                    foreach(var name in new[]{nameof(LiveCpu),nameof(CpuLoadPercent),nameof(LiveMemory),nameof(RamLoadPercent),nameof(LiveGpuValue),nameof(LiveGpuDetail),nameof(GpuLoadPercent),nameof(LiveVramDisplay),nameof(VramLoadPercent),nameof(LiveGpuTempDisplay),nameof(GpuTempPercent),nameof(LiveStorageUsedDisplay),nameof(StorageUsedPercent),nameof(LiveNetwork),nameof(LiveLatencyDisplay),nameof(LiveUptime),nameof(UptimeText),nameof(TelemetryStatus),nameof(CpuChart),nameof(RamChart),nameof(GpuChart),nameof(HasCpuSamples),nameof(HasRamSamples),nameof(HasGpuSamples)})Notify(name);
+                    if (++ticks % 15 == 0) await Task.Run(() => Runtime.Documents.Update("telemetry", new List<TelemetrySample>(), items => items.Append(sample).TakeLast(600).ToList()), token);
+                    NotifyAllTelemetry();
                 }
-                catch(OperationCanceledException)when(token.IsCancellationRequested){break;}
-                catch(Exception e){_telemetryError=ReportExport.Redact(e.Message);Notify(nameof(TelemetryStatus));}
+                catch (OperationCanceledException) when (token.IsCancellationRequested) { break; }
+                catch (Exception e) { _telemetryError = ReportExport.Redact(e.Message); Notify(nameof(TelemetryStatus)); }
             }
         }
-        catch(OperationCanceledException)when(token.IsCancellationRequested){}
+        catch (OperationCanceledException) when (token.IsCancellationRequested) { }
     }
     public void StopTelemetry()
     {

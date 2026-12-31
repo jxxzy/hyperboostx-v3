@@ -140,4 +140,40 @@ public sealed class ActiveWorkflow28RoutesTests : IDisposable
         Assert.False(ShellViewModel.IsVirtualNetworkFilterSensor(eth));
         Assert.False(ShellViewModel.IsVirtualNetworkFilterSensor(gpu));
     }
+
+    [Fact]
+    public async Task DashboardTelemetrySamplePopulatesGpuAndThermalProviders()
+    {
+        var thermal = await CpuTemperatureProvider.ReadAsync(CancellationToken.None);
+        if (thermal.Available)
+        {
+            Assert.NotNull(thermal.Celsius);
+            Assert.InRange(thermal.Celsius!.Value, 5.0, 125.0);
+            if (!thermal.IsDirectCpuDie)
+                Assert.Contains("ACPI", thermal.Source, StringComparison.OrdinalIgnoreCase);
+            else
+                Assert.Contains("CPU", thermal.Source, StringComparison.OrdinalIgnoreCase);
+        }
+
+        var vm = new ShellViewModel(new Runtime(_tempRoot));
+        try
+        {
+            await vm.SampleOnceAsync(CancellationToken.None);
+            Assert.EndsWith("%", vm.LiveCpu, StringComparison.Ordinal);
+            Assert.Contains("GiB", vm.LiveMemory, StringComparison.Ordinal);
+            Assert.EndsWith("%", vm.LiveStorageUsedDisplay, StringComparison.Ordinal);
+            Assert.False(string.IsNullOrWhiteSpace(vm.LiveNetwork));
+
+            if (NvidiaNvmlProvider.QuerySync().IsReady)
+            {
+                Assert.EndsWith("%", vm.LiveGpuValue, StringComparison.Ordinal);
+                Assert.Contains("GB", vm.LiveVramDisplay, StringComparison.Ordinal);
+                Assert.Contains("°C", vm.LiveGpuTempDisplay, StringComparison.Ordinal);
+            }
+        }
+        finally
+        {
+            vm.StopTelemetry();
+        }
+    }
 }
