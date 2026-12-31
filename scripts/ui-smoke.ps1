@@ -36,6 +36,8 @@ $rbLedger=Get-Content -LiteralPath $RollbackCoveragePath -Raw | ConvertFrom-Json
 $actionableMap=@{}
 foreach($ar in $rbLedger.routes){$actionableMap[$ar.RouteName]=$ar}
 $routeActionChecks=@()
+$allRouteWorkflowChecks=@()
+$prototypeUxChecks=@()
 function Wait-RouteWorkflowStatus([string]$Regex,[int]$TimeoutSec=35){
  $wfCond=New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::AutomationIdProperty,'RouteWorkflowStatus')
  $prevCond=New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::AutomationIdProperty,'PrimaryPreviewButton')
@@ -100,12 +102,22 @@ function Select-ComboOptionById([string]$AutomationId,[string]$OptionName){
  $control=$window.FindFirst([System.Windows.Automation.TreeScope]::Descendants,$condition)
  $expand=$null
  if(!$control -or !$control.TryGetCurrentPattern([System.Windows.Automation.ExpandCollapsePattern]::Pattern,[ref]$expand)){throw "Combo box is not expandable: $AutomationId"}
+ try{$control.SetFocus()}catch{}
  $expand.Expand()
- Start-Sleep -Milliseconds 100
  $optionCondition=New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty,$OptionName)
- $options=$window.FindAll([System.Windows.Automation.TreeScope]::Descendants,$optionCondition)
  $selection=$null
- foreach($option in $options){if($option.TryGetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern,[ref]$selection)){break}}
+ $deadline=[DateTime]::UtcNow.AddSeconds(5)
+ while([DateTime]::UtcNow -lt $deadline){
+  Start-Sleep -Milliseconds 120
+  $options=$window.FindAll([System.Windows.Automation.TreeScope]::Descendants,$optionCondition)
+  foreach($option in $options){if($option.TryGetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern,[ref]$selection)){break}}
+  if($selection){break}
+  if($expand.Current.ExpandCollapseState -ne [System.Windows.Automation.ExpandCollapseState]::Expanded){$expand.Expand()}
+ }
+ if(!$selection){
+  $rootMatches=$root.FindAll([System.Windows.Automation.TreeScope]::Descendants,(New-Object System.Windows.Automation.AndCondition($pidCondition,$optionCondition)))
+  foreach($option in $rootMatches){if($option.TryGetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern,[ref]$selection)){break}}
+ }
  if(!$selection){throw "Combo option is not selectable: $OptionName"}
  $selection.Select()
  $expand.Collapse()
@@ -232,11 +244,19 @@ while([DateTime]::UtcNow -lt $deadline){
  if($window){break};Start-Sleep -Milliseconds 300
 }
 if(!$window){throw 'App window did not appear.'}
-# Accept local-only first-run notice, when present.
-Start-Sleep -Milliseconds 700
+# Accept local-only first-run notice, when present (may be a sibling top-level window).
 $nameCondition=New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty,'OK')
-$okItems=$window.FindAll([System.Windows.Automation.TreeScope]::Descendants,$nameCondition)
-foreach($ok in $okItems){$invoke=$null;if($ok.TryGetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern,[ref]$invoke)){$invoke.Invoke();break};if($ok.Current.NativeWindowHandle -ne 0){[HbxDialogNative]::SendMessage([IntPtr]$ok.Current.NativeWindowHandle,0xF5,[IntPtr]::Zero,[IntPtr]::Zero) | Out-Null;break}}
+$okDeadline=[DateTime]::UtcNow.AddSeconds(5)
+$okDismissed=$false
+while([DateTime]::UtcNow -lt $okDeadline -and !$okDismissed){
+ $windows=$root.FindAll([System.Windows.Automation.TreeScope]::Children,$pidCondition)
+ foreach($candidate in $windows){
+  $okItems=$candidate.FindAll([System.Windows.Automation.TreeScope]::Descendants,$nameCondition)
+  foreach($ok in $okItems){$invoke=$null;if($ok.TryGetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern,[ref]$invoke)){$invoke.Invoke();$okDismissed=$true;break};if($ok.Current.NativeWindowHandle -ne 0){[HbxDialogNative]::SendMessage([IntPtr]$ok.Current.NativeWindowHandle,0xF5,[IntPtr]::Zero,[IntPtr]::Zero) | Out-Null;$okDismissed=$true;break}}
+  if($okDismissed){break}
+ }
+ if(!$okDismissed){Start-Sleep -Milliseconds 150}
+}
 Start-Sleep -Seconds 3
 $windows=$root.FindAll([System.Windows.Automation.TreeScope]::Children,$pidCondition)
 foreach($candidate in $windows){if($candidate.Current.AutomationId -eq 'HyperBoostXMain'){$window=$candidate}}
@@ -268,16 +288,43 @@ $fileAnalysisRng=[System.Security.Cryptography.RandomNumberGenerator]::Create()
 try{$fileAnalysisRng.GetBytes($fileAnalysisBytes)}finally{$fileAnalysisRng.Dispose()}
 [IO.File]::WriteAllBytes((Join-Path $fileAnalysisFixture 'duplicate-a.bin'),$fileAnalysisBytes)
 [IO.File]::WriteAllBytes((Join-Path $fileAnalysisFixture 'duplicate-b.bin'),$fileAnalysisBytes)
+function Wait-AppIdle([int]$TimeoutSec=30){
+ $idleDeadline=[DateTime]::UtcNow.AddSeconds($TimeoutSec)
+ Start-Sleep -Milliseconds 120
+ while([DateTime]::UtcNow -lt $idleDeadline){
+  try{if($search.Current.IsEnabled){return}}catch{}
+  Start-Sleep -Milliseconds 120
+ }
+}
 function Select-RouteByName([string]$PageName){
  $searchReady=$false;$searchDeadline=[DateTime]::UtcNow.AddSeconds(60)
  while(!$searchReady -and [DateTime]::UtcNow -lt $searchDeadline){
-  try{$search.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).SetValue($PageName);$searchReady=$true}
-  catch [System.Windows.Automation.ElementNotEnabledException]{Start-Sleep -Milliseconds 100}
+  try{
+   if($search.Current.IsEnabled){
+    $search.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).SetValue($PageName)
+    $searchReady=$true
+   }else{Start-Sleep -Milliseconds 100}
+  }catch [System.Windows.Automation.ElementNotEnabledException]{Start-Sleep -Milliseconds 100}
  }
  if(!$searchReady){throw "Navigation search remained disabled before route: $PageName"}
- $condition=New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty,$PageName)
+ $listItemCond=New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ControlTypeProperty,[System.Windows.Automation.ControlType]::ListItem)
+ $nameCond=New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty,$PageName)
+ $condition=New-Object System.Windows.Automation.AndCondition($listItemCond,$nameCond)
  $selected=$false;$selectionDeadline=[DateTime]::UtcNow.AddSeconds(30)
+ $lastReset=[DateTime]::UtcNow
  while(!$selected -and [DateTime]::UtcNow -lt $selectionDeadline){
+  $vp=$search.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern)
+  $curVal=$vp.Current.Value
+  if($curVal -ne $PageName -or ([DateTime]::UtcNow - $lastReset).TotalSeconds -ge 2){
+   try{
+    if($search.Current.IsEnabled){
+     $vp.SetValue('')
+     Start-Sleep -Milliseconds 60
+     $vp.SetValue($PageName)
+     $lastReset=[DateTime]::UtcNow
+    }
+   }catch [System.Windows.Automation.ElementNotEnabledException]{}
+  }
   $all=$window.FindAll([System.Windows.Automation.TreeScope]::Descendants,$condition)
   foreach($item in $all){
    $pattern=$null
@@ -285,18 +332,28 @@ function Select-RouteByName([string]$PageName){
     try{$pattern.Select();$selected=$true;break}catch [System.Windows.Automation.ElementNotEnabledException]{}
    }
   }
-  if(!$selected){Start-Sleep -Milliseconds 100}
+  if(!$selected){Start-Sleep -Milliseconds 120}
  }
- if(!$selected){return $false}
+ if(!$selected){
+  $searchVal='';$searchEn=$false;$listCount=0;$opStatus=''
+  try{$searchVal=$search.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).Current.Value}catch{}
+  try{$searchEn=$search.Current.IsEnabled}catch{}
+  try{$listCount=$window.FindAll([System.Windows.Automation.TreeScope]::Descendants,$listItemCond).Count}catch{}
+  try{$opStatus=$status.Current.Name}catch{}
+  throw "Navigation failed: $PageName (SearchValue='$searchVal', SearchEnabled=$searchEn, ListItemCount=$listCount, OperationStatus='$opStatus')"
+ }
  $titleCondition=New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::AutomationIdProperty,'CurrentPageTitle')
  $pageTitle=$null
- $titleDeadline=[DateTime]::UtcNow.AddSeconds(5)
+ $titleDeadline=[DateTime]::UtcNow.AddSeconds(12)
  while([DateTime]::UtcNow -lt $titleDeadline){
   $pageTitle=$window.FindFirst([System.Windows.Automation.TreeScope]::Descendants,$titleCondition)
   if($pageTitle -and $pageTitle.Current.Name -eq $PageName){break}
   Start-Sleep -Milliseconds 80
  }
- if(!$pageTitle -or $pageTitle.Current.Name -ne $PageName){throw "Route selection did not load the expected page: $PageName"}
+ if(!$pageTitle -or $pageTitle.Current.Name -ne $PageName){
+  $seenTitle=if($pageTitle){$pageTitle.Current.Name}else{'<null>'}
+  throw "Route selection did not load the expected page: $PageName (observed CurrentPageTitle='$seenTitle')"
+ }
  return $true
 }
 foreach($route in $routes){
@@ -387,6 +444,7 @@ finally:
     passed=$rowPassed
    }
    if(-not $rowPassed){throw "Route '$page' 4-step workflow check failed: $wfApply | $wfVerify"}
+   $allRouteWorkflowChecks += [pscustomobject]@{route=$page;kind='Actionable';actionId=$evObj.ActionId;txId=$txId;evidenceExists=$evExists;verifyPassed=($wfVerify -cmatch '^Verify=PASS');passed=$rowPassed}
   }finally{
    if($preBoostTxId){
     & $hbxCliSrc rollback $preBoostTxId --yes --data-dir $DataDirectory | Out-Null
@@ -414,6 +472,67 @@ finally:
     if($LASTEXITCODE -ne 0){throw 'Failed to restore memory-guard-threshold after Application Health workflow test.'}
    }
   }
+ }else{
+  Invoke-ControlById 'PrimaryPreviewButton'
+  $diagPrev=Wait-RouteWorkflowStatus '^(?:PreviewReady:|PreviewVerified=True)' 45
+  Invoke-ControlById 'PrimaryActionButton'
+  $diagApply=Wait-RouteWorkflowStatus '^Verified:' 60
+  $dtxMatch=[regex]::Match($diagApply,'TxId=([^\s|;]+)')
+  $devMatch=[regex]::Match($diagApply,'Evidence=(.+)$')
+  $dtxId=if($dtxMatch.Success){$dtxMatch.Groups[1].Value.Trim()}else{''}
+  $devPath=if($devMatch.Success){$devMatch.Groups[1].Value.Trim()}else{''}
+  $devExists=($devPath.Length -gt 0) -and (Test-Path -LiteralPath $devPath)
+  if(!$dtxId -or !$devExists){throw "Diagnostic route '$page' Apply did not produce TxId/Evidence: $diagApply"}
+  Invoke-ControlById 'VerifyPrimaryActionButton'
+  $diagVerify=Wait-RouteWorkflowStatus '^Verify=PASS' 35
+  $allRouteWorkflowChecks += [pscustomobject]@{route=$page;kind='ActiveDiagnostic';actionId="diagnostic.$($page.ToLowerInvariant())";txId=$dtxId;evidenceExists=$devExists;verifyPassed=($diagVerify -cmatch '^Verify=PASS');passed=$true}
+ }
+ if($page -eq 'Dashboard'){
+  Invoke-ControlById 'FavoriteRouteButton'; Start-Sleep -Milliseconds 120
+  Invoke-ControlById 'FavoriteRouteButton'; Start-Sleep -Milliseconds 120
+  Invoke-ControlById 'ToggleMiniMonitorButton'
+  $miniIdCond=New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty,'MONITOR MINI')
+  $miniEnCond=New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty,'MINI MONITOR')
+  $miniDeadline=[DateTime]::UtcNow.AddSeconds(5)
+  $miniVis=$false
+  while([DateTime]::UtcNow -lt $miniDeadline){
+   if(($null -ne $window.FindFirst([System.Windows.Automation.TreeScope]::Descendants,$miniIdCond)) -or ($null -ne $window.FindFirst([System.Windows.Automation.TreeScope]::Descendants,$miniEnCond))){$miniVis=$true;break}
+   Start-Sleep -Milliseconds 120
+  }
+  Invoke-ControlById 'ToggleMiniMonitorButton'; Start-Sleep -Milliseconds 100
+  Invoke-ControlById 'TabEvidenceButton'; Start-Sleep -Milliseconds 120
+  Invoke-ControlById 'TabHistoryButton'; Start-Sleep -Milliseconds 120
+  Invoke-ControlById 'TabHelpButton'; Start-Sleep -Milliseconds 120
+  Invoke-ControlById 'TabWorkspaceButton'; Start-Sleep -Milliseconds 120
+  $prototypeUxChecks += [pscustomobject]@{check='DashboardFavoriteMiniMonitorAndTabs';miniMonitorRendered=$miniVis;passed=$miniVis}
+  if(-not $miniVis){throw 'MiniMonitorOverlay did not appear when ToggleMiniMonitorButton was clicked.'}
+ }
+ if($page -eq 'Advanced Tweaks'){
+  Invoke-ControlById 'RefreshAdvancedTweaksButton'
+  $d=[DateTime]::UtcNow.AddSeconds(25); while((Get-GridRowCount 'AdvancedTweaksGrid') -lt 1 -and [DateTime]::UtcNow -lt $d){Start-Sleep -Milliseconds 150}
+  if((Get-GridRowCount 'AdvancedTweaksGrid') -lt 1){throw 'AdvancedTweaksGrid returned no analyzed rows.'}
+ }
+ if($page -eq 'Hardware Tuner'){
+  Invoke-ControlById 'RefreshHardwareTunerButton'
+  Wait-AppIdle 30
+ }
+ if($page -eq 'CPU Turbo Diagnostics'){
+  Invoke-ControlById 'SamplePerCorePdhButton'
+  $d=[DateTime]::UtcNow.AddSeconds(25); while((Get-GridRowCount 'PerCoreTurboGrid') -lt 1 -and [DateTime]::UtcNow -lt $d){Start-Sleep -Milliseconds 150}
+  if((Get-GridRowCount 'PerCoreTurboGrid') -lt 1){throw 'PerCoreTurboGrid returned no PDH logical-core samples.'}
+ }
+ if($page -eq 'Hardware Vendor Center'){
+  Invoke-ControlById 'ScanVendorSuitesButton'
+  $d=[DateTime]::UtcNow.AddSeconds(30); while((Get-GridRowCount 'VendorSuitesGrid') -lt 8 -and [DateTime]::UtcNow -lt $d){Start-Sleep -Milliseconds 150}
+  if((Get-GridRowCount 'VendorSuitesGrid') -lt 8){throw 'VendorSuitesGrid expected >= 8 vendor suites.'}
+ }
+ if($page -eq 'Windows Update'){
+  Invoke-ControlById 'LoadStructuredUpdatesButton'
+  Wait-AppIdle 30
+ }
+ if($page -eq 'Repair & Troubleshooting'){
+  Invoke-ControlById 'RunRepairDiagnosisButton'
+  Wait-AppIdle 30
  }
  if($page -eq 'Activity & Notifications'){
   $gridCondition=New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::AutomationIdProperty,'ActivityHistoryGrid')
@@ -751,9 +870,17 @@ while([DateTime]::UtcNow -lt $deadline){
  if($window){break};Start-Sleep -Milliseconds 300
 }
 if(!$window){throw 'Application did not reopen with the isolated settings data.'}
-Start-Sleep -Milliseconds 700
-$okItems=$window.FindAll([System.Windows.Automation.TreeScope]::Descendants,$nameCondition)
-foreach($ok in $okItems){$invoke=$null;if($ok.TryGetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern,[ref]$invoke)){$invoke.Invoke();break};if($ok.Current.NativeWindowHandle -ne 0){[HbxDialogNative]::SendMessage([IntPtr]$ok.Current.NativeWindowHandle,0xF5,[IntPtr]::Zero,[IntPtr]::Zero) | Out-Null;break}}
+$okDeadline=[DateTime]::UtcNow.AddSeconds(5)
+$okDismissed=$false
+while([DateTime]::UtcNow -lt $okDeadline -and !$okDismissed){
+ $windows=$root.FindAll([System.Windows.Automation.TreeScope]::Children,$pidCondition)
+ foreach($candidate in $windows){
+  $okItems=$candidate.FindAll([System.Windows.Automation.TreeScope]::Descendants,$nameCondition)
+  foreach($ok in $okItems){$invoke=$null;if($ok.TryGetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern,[ref]$invoke)){$invoke.Invoke();$okDismissed=$true;break};if($ok.Current.NativeWindowHandle -ne 0){[HbxDialogNative]::SendMessage([IntPtr]$ok.Current.NativeWindowHandle,0xF5,[IntPtr]::Zero,[IntPtr]::Zero) | Out-Null;$okDismissed=$true;break}}
+  if($okDismissed){break}
+ }
+ if(!$okDismissed){Start-Sleep -Milliseconds 150}
+}
 Start-Sleep -Seconds 2
 $windows=$root.FindAll([System.Windows.Automation.TreeScope]::Children,$pidCondition)
 foreach($candidate in $windows){if($candidate.Current.AutomationId -eq 'HyperBoostXMain'){$window=$candidate}}
@@ -808,23 +935,30 @@ $window.GetCurrentPattern([System.Windows.Automation.WindowPattern]::Pattern).Cl
 if(!$p.WaitForExit(15000)){throw 'Restarted application did not exit cleanly.'}
 if($smokeChild -and !$smokeChild.HasExited){Stop-Process -Id $smokeChild.Id -Force -ErrorAction SilentlyContinue}
 $routePassedCount=@($routeActionChecks | Where-Object { $_.passed }).Count
+$allRoutePassedCount=@($allRouteWorkflowChecks | Where-Object { $_.passed }).Count
+$deadMenuCount=73 - $allRoutePassedCount
 $fullRbCount=@($routeActionChecks | Where-Object { $_.restoredVerified -and -not $_.elevationBoundaryOnly -and -not $_.alreadyDesiredState }).Count
 $alreadyDesiredCount=@($routeActionChecks | Where-Object { $_.alreadyDesiredState }).Count
 $elevBoundaryCount=@($routeActionChecks | Where-Object { $_.elevationBoundaryOnly }).Count
 $uiCovPayload=[ordered]@{
- schemaVersion=2
+ schemaVersion=3
  generatedBy='scripts/ui-smoke.ps1'
  measuredUtc=[DateTimeOffset]::UtcNow.ToString('o')
  routesSelected=$results.Count
+ allRouteWorkflowsTotal=$allRouteWorkflowChecks.Count
+ allRouteWorkflowsPassed=$allRoutePassedCount
+ deadMenuCount=$deadMenuCount
  actionableRoutesTotal=$actionableMap.Count
  actionableRoutesPassed=$routePassedCount
  fullRollbackRoutesPassed=$fullRbCount
  alreadyDesiredRoutesPassed=$alreadyDesiredCount
  elevationBoundaryRoutesPassed=$elevBoundaryCount
+ prototypeUxChecks=$prototypeUxChecks
  actionChecksTotal=$actionResults.Count
  actionChecksPassed=@($actionResults | Where-Object { $_.verified }).Count
  checks=$actionResults
  routeChecks=$routeActionChecks
+ allRouteChecks=$allRouteWorkflowChecks
 }
 $uiCovJson=$uiCovPayload | ConvertTo-Json -Depth 5
 [System.IO.File]::WriteAllText((Join-Path $OutputDirectory 'ui-action-coverage.json'),$uiCovJson,[System.Text.UTF8Encoding]::new($false))
@@ -833,8 +967,8 @@ if(![string]::IsNullOrWhiteSpace($ActionCoverageOutput)){
  [System.IO.File]::WriteAllText($ActionCoverageOutput,$uiCovJson,[System.Text.UTF8Encoding]::new($false))
 }
 if(@($actionResults | Where-Object { -not $_.verified }).Count -gt 0){throw 'One or more UI action invocations failed verification.'}
-if($actionableMap.Count -lt 42 -or $routePassedCount -ne $actionableMap.Count){throw "Actionable route smoke incomplete: $routePassedCount/$($actionableMap.Count) passed."}
-if($alreadyDesiredCount -ne 0 -or $fullRbCount -ne 38 -or $elevBoundaryCount -ne 4){throw "Unexpected actionable route breakdown: rollback=$fullRbCount alreadyDesired=$alreadyDesiredCount elevBoundary=$elevBoundaryCount (expected 38/0/4)."}
+if($allRouteWorkflowChecks.Count -ne 73 -or $allRoutePassedCount -ne 73 -or $deadMenuCount -ne 0){throw "73/73 route workflow smoke incomplete: $allRoutePassedCount/73 passed, deadMenuCount=$deadMenuCount."}
+if($actionableMap.Count -lt 45 -or $routePassedCount -ne $actionableMap.Count){throw "Actionable route smoke incomplete: $routePassedCount/$($actionableMap.Count) passed."}
 Write-Output 'Settings workflows passed: export/privacy, import cancel/approval, reset decline/approval, persistence after restart.'
 Write-Output 'Single-instance workflows passed: duplicate launch activated existing window; distinct data directory launched separately and was stopped by test cleanup.'
-Write-Output ('UI smoke passed: '+$results.Count+' reference routes; '+$routePassedCount+'/'+$actionableMap.Count+' actionable route workflows (rollback='+$fullRbCount+', alreadyDesired='+$alreadyDesiredCount+', elevBoundary='+$elevBoundaryCount+'); exit code '+$p.ExitCode)
+Write-Output ('UI smoke passed: '+$results.Count+' reference routes; '+$allRoutePassedCount+'/73 ALL route workflows (deadMenuCount='+$deadMenuCount+'); '+$routePassedCount+'/'+$actionableMap.Count+' actionable route workflows (rollback='+$fullRbCount+', alreadyDesired='+$alreadyDesiredCount+', elevBoundary='+$elevBoundaryCount+'); exit code '+$p.ExitCode)

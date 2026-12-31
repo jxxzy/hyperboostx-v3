@@ -293,7 +293,7 @@ public sealed class IntegrationProviderTests:IDisposable
         Assert.Equal("System notices",report.Center);
         Assert.InRange(report.Facts.Count,3,23);
         Assert.Equal("System notices scope",report.Facts[0].Name);
-        Assert.Contains("24 hours",report.Facts[0].Value);
+        Assert.Contains("48 hours",report.Facts[0].Value);
         Assert.Contains(report.Facts,fact=>fact.Name.StartsWith("System ",StringComparison.Ordinal));
         Assert.Contains(report.Facts,fact=>fact.Name.StartsWith("Application ",StringComparison.Ordinal));
         Assert.All(report.Facts.Skip(1),fact=>Assert.Contains(fact.Availability,new[]{"Available","Unavailable"}));

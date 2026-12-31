@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "generatedBy": "HyperBoostX.App.FeatureContractRegistry",
+  "title": "HyperBoostX V3 Action \u0026 Local-State Rollback Schema",
+  "rollbackClasses": [
+    "ActionEngine",
+    "LocalStateUndo",
+    "None"
+  ],
+  "requiredInvariants": [
+    "ActionEngine mutations capture DPAPI-protected Before state prior to WriteAsync.",
+    "RollbackAsync reads live Windows state first and refuses to overwrite external drift (ConflictDetected).",
+    "Elevated actions execute solely via least-privilege HyperBoostX.Worker.exe with ACL/Authenticode validation.",
+    "LocalStateUndo routes persist DPAPI records inside DocumentStore and restore exact prior count/state.",
+    "Read-only diagnostic routes report SupportsRollback=false honestly without fabricating rollback claims."
+  ],
+  "actionableRoutesWithRollback": 45,
+  "actionableRoutesWithoutRollback": 0
+}

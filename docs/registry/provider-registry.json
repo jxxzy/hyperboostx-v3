@@ -1,0 +1,2922 @@
+{
+  "schemaVersion": 1,
+  "generatedBy": "HyperBoostX.App.FeatureContractRegistry",
+  "providerCount": 277,
+  "providers": [
+    {
+      "providerId": "actionengine-rollbackasync",
+      "provider": "ActionEngine.RollbackAsync",
+      "routes": [
+        "Restore \u0026 Rollback",
+        "Startup Manager"
+      ],
+      "actionIds": [
+        "startup.current_user.disable",
+        "windows.visual.transparency.disable"
+      ],
+      "supportsMutation": true,
+      "capability": "EmbeddedWithRollback"
+    },
+    {
+      "providerId": "actionengine-rollbackasync-conflictdetected",
+      "provider": "ActionEngine.RollbackAsync (ConflictDetected)",
+      "routes": [
+        "Restore \u0026 Rollback"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "actionengine-rollbacksessionasync",
+      "provider": "ActionEngine.RollbackSessionAsync",
+      "routes": [
+        "Restore \u0026 Rollback"
+      ],
+      "actionIds": [],
+      "supportsMutation": true,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "advanceddiagnostics-scandevicemanagerasync",
+      "provider": "AdvancedDiagnostics.ScanDeviceManagerAsync",
+      "routes": [
+        "Device Manager"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "advanceddiagnostics-scandriverhealthasync",
+      "provider": "AdvancedDiagnostics.ScanDriverHealthAsync",
+      "routes": [
+        "Driver Health"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "advanceddiagnostics-scangpuworkloadadvisoryasync",
+      "provider": "AdvancedDiagnostics.ScanGpuWorkloadAdvisoryAsync",
+      "routes": [
+        "GPU AI Assistant"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "allowlistedcommandbroker-chkdsk-read-only-drivediagnostics",
+      "provider": "AllowlistedCommandBroker (chkdsk read-only) \u002B DriveDiagnostics",
+      "routes": [
+        "Repair \u0026 Troubleshooting"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "allowlistedcommandbroker-dnscacheflushaction",
+      "provider": "AllowlistedCommandBroker \u002B DnsCacheFlushAction",
+      "routes": [
+        "Safe Tweak Library"
+      ],
+      "actionIds": [
+        "network.dns.flush_cache"
+      ],
+      "supportsMutation": true,
+      "capability": "EmbeddedWithRollback"
+    },
+    {
+      "providerId": "allowlistedcommandbroker-dnscacheflushaction-storageandcreatordiagnostics",
+      "provider": "AllowlistedCommandBroker \u002B DnsCacheFlushAction \u002B StorageAndCreatorDiagnostics",
+      "routes": [
+        "Repair \u0026 Troubleshooting"
+      ],
+      "actionIds": [
+        "network.dns.flush_cache"
+      ],
+      "supportsMutation": true,
+      "capability": "EmbeddedWithRollback"
+    },
+    {
+      "providerId": "allowlistedcommandbroker-windowsoperations",
+      "provider": "AllowlistedCommandBroker \u002B WindowsOperations",
+      "routes": [
+        "Repair \u0026 Troubleshooting"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "allowlistedcommandbroker-windowsoperations-runsfcverifyonlyasync",
+      "provider": "AllowlistedCommandBroker \u002B WindowsOperations.RunSfcVerifyOnlyAsync",
+      "routes": [
+        "Repair \u0026 Troubleshooting"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "app-onstartup-safe-mode-journal-reconcile",
+      "provider": "App.OnStartup (--safe-mode) \u002B Journal.Reconcile",
+      "routes": [
+        "Emergency Recovery"
+      ],
+      "actionIds": [],
+      "supportsMutation": true,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "appmetadatabackupaction-systemmanagementproviders-builduninstallpreview",
+      "provider": "AppMetadataBackupAction \u002B SystemManagementProviders.BuildUninstallPreview",
+      "routes": [
+        "Debloat Center"
+      ],
+      "actionIds": [
+        "debloat.appx.backup_manifest"
+      ],
+      "supportsMutation": true,
+      "capability": "EmbeddedWithRollback"
+    },
+    {
+      "providerId": "applicationlaunchmeasurement-measureasync",
+      "provider": "ApplicationLaunchMeasurement.MeasureAsync",
+      "routes": [
+        "App Load Optimizer"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "audioendpointdiagnostics-pkey-device-enumeratorname",
+      "provider": "AudioEndpointDiagnostics (PKEY_Device_EnumeratorName)",
+      "routes": [
+        "Audio \u0026 DJ Performance"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "audioendpointdiagnostics-audioduckingaction",
+      "provider": "AudioEndpointDiagnostics \u002B AudioDuckingAction",
+      "routes": [
+        "Audio \u0026 DJ Performance"
+      ],
+      "actionIds": [
+        "audio.communications_ducking.disable"
+      ],
+      "supportsMutation": true,
+      "capability": "EmbeddedWithRollback"
+    },
+    {
+      "providerId": "audioendpointdiagnostics-win32-sounddevice",
+      "provider": "AudioEndpointDiagnostics \u002B Win32_SoundDevice",
+      "routes": [
+        "Webcam Diagnostics"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "automationrules-cleanupscan",
+      "provider": "AutomationRules (CleanupScan)",
+      "routes": [
+        "Scheduled Automation"
+      ],
+      "actionIds": [],
+      "supportsMutation": true,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "automationrules-reminder",
+      "provider": "AutomationRules (Reminder)",
+      "routes": [
+        "Scheduled Automation"
+      ],
+      "actionIds": [],
+      "supportsMutation": true,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "automationrules-smartscan",
+      "provider": "AutomationRules (SmartScan)",
+      "routes": [
+        "Scheduled Automation"
+      ],
+      "actionIds": [],
+      "supportsMutation": true,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "automationrules-cooldown-enforcement",
+      "provider": "AutomationRules (cooldown enforcement)",
+      "routes": [
+        "Task \u0026 Rule System"
+      ],
+      "actionIds": [],
+      "supportsMutation": true,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "automationrules-interval-alert-triggers",
+      "provider": "AutomationRules (interval/alert triggers)",
+      "routes": [
+        "Task \u0026 Rule System"
+      ],
+      "actionIds": [],
+      "supportsMutation": true,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "automationrules-strict-allowlist",
+      "provider": "AutomationRules (strict allowlist)",
+      "routes": [
+        "Task \u0026 Rule System"
+      ],
+      "actionIds": [],
+      "supportsMutation": true,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "automationrules-validated-conditions",
+      "provider": "AutomationRules (validated conditions)",
+      "routes": [
+        "Task \u0026 Rule System"
+      ],
+      "actionIds": [],
+      "supportsMutation": true,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "automationrules-emergencystop",
+      "provider": "AutomationRules.EmergencyStop",
+      "routes": [
+        "Emergency Recovery",
+        "Scheduled Automation"
+      ],
+      "actionIds": [],
+      "supportsMutation": true,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "automationrules-history-dpapi",
+      "provider": "AutomationRules.History (DPAPI)",
+      "routes": [
+        "Task \u0026 Rule System"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "automationrules-setenabled",
+      "provider": "AutomationRules.SetEnabled",
+      "routes": [
+        "Scheduled Automation"
+      ],
+      "actionIds": [],
+      "supportsMutation": true,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "benchmarks-user-reported-fps-csv",
+      "provider": "Benchmarks (user-reported FPS \u002B CSV)",
+      "routes": [
+        "Benchmark Center"
+      ],
+      "actionIds": [],
+      "supportsMutation": true,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "bootdiagnostics-scanasync",
+      "provider": "BootDiagnostics.ScanAsync",
+      "routes": [
+        "Benchmark Center",
+        "Boot Optimizer"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "configurationsnapshots-hkcu-run",
+      "provider": "ConfigurationSnapshots (HKCU Run)",
+      "routes": [
+        "Backup Snapshot Center"
+      ],
+      "actionIds": [],
+      "supportsMutation": true,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "configurationsnapshots-applicationsnapshotcreateaction",
+      "provider": "ConfigurationSnapshots \u002B ApplicationSnapshotCreateAction",
+      "routes": [
+        "Backup Snapshot Center"
+      ],
+      "actionIds": [
+        "application.snapshot.create"
+      ],
+      "supportsMutation": true,
+      "capability": "EmbeddedWithRollback"
+    },
+    {
+      "providerId": "configurationsnapshots-backupsnapshotrestoreaction",
+      "provider": "ConfigurationSnapshots \u002B BackupSnapshotRestoreAction",
+      "routes": [
+        "Backup Snapshot Center"
+      ],
+      "actionIds": [
+        "backup.snapshot.restore"
+      ],
+      "supportsMutation": true,
+      "capability": "EmbeddedWithRollback"
+    },
+    {
+      "providerId": "configurationsnapshots-dnsprofileaction",
+      "provider": "ConfigurationSnapshots \u002B DnsProfileAction",
+      "routes": [
+        "Backup Snapshot Center"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "configurationsnapshots-journal",
+      "provider": "ConfigurationSnapshots \u002B Journal",
+      "routes": [
+        "Restore \u0026 Rollback"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "cputurbotelemetryprovider-pdh",
+      "provider": "CpuTurboTelemetryProvider (PDH)",
+      "routes": [
+        "CPU Turbo Diagnostics"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "cputurbotelemetryprovider-pdh-advanceddiagnostics",
+      "provider": "CpuTurboTelemetryProvider (PDH) \u002B AdvancedDiagnostics",
+      "routes": [
+        "CPU Turbo Diagnostics"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "debloatpolicy-debloatexclusiontoggleaction-documentstore",
+      "provider": "DebloatPolicy \u002B DebloatExclusionToggleAction \u002B DocumentStore",
+      "routes": [
+        "Debloat Center"
+      ],
+      "actionIds": [
+        "debloat.exclusion.toggle"
+      ],
+      "supportsMutation": true,
+      "capability": "EmbeddedWithRollback"
+    },
+    {
+      "providerId": "diagnostics-driveinfo-msft-volume",
+      "provider": "Diagnostics (DriveInfo \u002B MSFT_Volume)",
+      "routes": [
+        "Storage Center"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "diagnostics-gaming-telemetry",
+      "provider": "Diagnostics (Gaming) \u002B Telemetry",
+      "routes": [
+        "Game Boost Engine"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "diagnostics-hklm-enablelua",
+      "provider": "Diagnostics (HKLM EnableLUA)",
+      "routes": [
+        "Security Health"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "diagnostics-hklm-uefisecurebootenabled-win32-tpm",
+      "provider": "Diagnostics (HKLM UEFISecureBootEnabled \u002B Win32_Tpm)",
+      "routes": [
+        "Security Health"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "diagnostics-hnetcfg-fwpolicy2-com",
+      "provider": "Diagnostics (HNetCfg.FwPolicy2 COM)",
+      "routes": [
+        "Security Health"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "diagnostics-ipinterfaceproperties",
+      "provider": "Diagnostics (IPInterfaceProperties)",
+      "routes": [
+        "Network Center"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "diagnostics-msft-mpcomputerstatus",
+      "provider": "Diagnostics (MSFT_MpComputerStatus)",
+      "routes": [
+        "Security Health"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "diagnostics-msft-physicaldisk-msft-storagereliabilitycounter",
+      "provider": "Diagnostics (MSFT_PhysicalDisk \u002B MSFT_StorageReliabilityCounter)",
+      "routes": [
+        "Storage Center"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "diagnostics-msft-physicaldisk-win32-diskdrive",
+      "provider": "Diagnostics (MSFT_PhysicalDisk \u002B Win32_DiskDrive)",
+      "routes": [
+        "Storage Center"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "diagnostics-msft-physicaldisk",
+      "provider": "Diagnostics (MSFT_PhysicalDisk)",
+      "routes": [
+        "Storage Center"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "diagnostics-network-networkinterface",
+      "provider": "Diagnostics (Network) \u002B NetworkInterface",
+      "routes": [
+        "Game Boost Engine"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "diagnostics-networkinterface-dnscacheflushaction",
+      "provider": "Diagnostics (NetworkInterface) \u002B DnsCacheFlushAction",
+      "routes": [
+        "Network Center"
+      ],
+      "actionIds": [
+        "network.dns.flush_cache"
+      ],
+      "supportsMutation": true,
+      "capability": "EmbeddedWithRollback"
+    },
+    {
+      "providerId": "diagnostics-networkinterface-speed",
+      "provider": "Diagnostics (NetworkInterface.Speed)",
+      "routes": [
+        "Network Center"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "diagnostics-process-api-500ms-two-sample",
+      "provider": "Diagnostics (Process API 500ms two-sample)",
+      "routes": [
+        "CPU Optimization",
+        "Process \u0026 Task Manager"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "diagnostics-smartscan-drivers",
+      "provider": "Diagnostics (SmartScan Drivers)",
+      "routes": [
+        "Smart Scan"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "diagnostics-smartscan-full",
+      "provider": "Diagnostics (SmartScan Full)",
+      "routes": [
+        "Smart Scan"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "diagnostics-smartscan-gaming",
+      "provider": "Diagnostics (SmartScan Gaming)",
+      "routes": [
+        "Smart Scan"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "diagnostics-smartscan-hardware",
+      "provider": "Diagnostics (SmartScan Hardware)",
+      "routes": [
+        "Smart Scan"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "diagnostics-smartscan-privacy",
+      "provider": "Diagnostics (SmartScan Privacy)",
+      "routes": [
+        "Smart Scan"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "diagnostics-smartscan-quick",
+      "provider": "Diagnostics (SmartScan Quick)",
+      "routes": [
+        "Smart Scan"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "diagnostics-wsearch-systemmanagementproviders",
+      "provider": "Diagnostics (WSearch) \u002B SystemManagementProviders",
+      "routes": [
+        "Windows Optimization"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "diagnostics-win32-bios",
+      "provider": "Diagnostics (Win32_BIOS)",
+      "routes": [
+        "Hardware Inventory"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "diagnostics-win32-baseboard-win32-computersystem",
+      "provider": "Diagnostics (Win32_BaseBoard \u002B Win32_ComputerSystem)",
+      "routes": [
+        "Hardware Inventory"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "diagnostics-win32-battery-powerpolicydiagnostics",
+      "provider": "Diagnostics (Win32_Battery) \u002B PowerPolicyDiagnostics",
+      "routes": [
+        "Laptop \u0026 Battery"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "diagnostics-win32-physicalmemory-globalmemorystatusex",
+      "provider": "Diagnostics (Win32_PhysicalMemory \u002B GlobalMemoryStatusEx)",
+      "routes": [
+        "Hardware Inventory"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "diagnostics-win32-processor-creator",
+      "provider": "Diagnostics (Win32_Processor \u002B Creator)",
+      "routes": [
+        "Streaming Center"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "diagnostics-win32-processor",
+      "provider": "Diagnostics (Win32_Processor)",
+      "routes": [
+        "Hardware Inventory"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "diagnostics-processpriorityaction-listsafetargets",
+      "provider": "Diagnostics \u002B ProcessPriorityAction.ListSafeTargets",
+      "routes": [
+        "Process \u0026 Task Manager"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "diagnostics-memory-globalmemorystatusex",
+      "provider": "Diagnostics.Memory (GlobalMemoryStatusEx)",
+      "routes": [
+        "Smart Memory Guard"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "diagnostics-pendingreboot",
+      "provider": "Diagnostics.PendingReboot",
+      "routes": [
+        "Security Health"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "diagnostics-pingasync",
+      "provider": "Diagnostics.PingAsync",
+      "routes": [
+        "DNS \u0026 Latency"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "diagnostics-pingasync-6-icmp-probes",
+      "provider": "Diagnostics.PingAsync (6 ICMP probes)",
+      "routes": [
+        "DNS \u0026 Latency"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "diagnostics-pingasync-dnsbenchmark",
+      "provider": "Diagnostics.PingAsync \u002B DnsBenchmark",
+      "routes": [
+        "Benchmark Center"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "diagnostics-resolvednsasync-dnsbenchmark",
+      "provider": "Diagnostics.ResolveDnsAsync \u002B DnsBenchmark",
+      "routes": [
+        "DNS \u0026 Latency"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "diagnostics-runningapps-processpriorityaction",
+      "provider": "Diagnostics.RunningApps \u002B ProcessPriorityAction",
+      "routes": [
+        "Game Boost Engine"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "diagnostics-scanasync-startup-handoffs",
+      "provider": "Diagnostics.ScanAsync(\u0027Startup\u0027) \u002B Handoffs",
+      "routes": [
+        "Startup Manager"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "diagnostics-scanpendingrestartasync",
+      "provider": "Diagnostics.ScanPendingRestartAsync",
+      "routes": [
+        "Activity \u0026 Notifications"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "diagnostics-scansystemnoticesasync",
+      "provider": "Diagnostics.ScanSystemNoticesAsync",
+      "routes": [
+        "Activity \u0026 Notifications"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "dnsprofileaction-wmi-networkadapterconfiguration",
+      "provider": "DnsProfileAction (WMI NetworkAdapterConfiguration)",
+      "routes": [
+        "Safe Tweak Library"
+      ],
+      "actionIds": [
+        "network.dns.set_profile"
+      ],
+      "supportsMutation": true,
+      "capability": "EmbeddedWithRollback"
+    },
+    {
+      "providerId": "dnsprofileaction-compiled-presets",
+      "provider": "DnsProfileAction (compiled presets)",
+      "routes": [
+        "DNS \u0026 Latency"
+      ],
+      "actionIds": [
+        "network.dns.set_profile"
+      ],
+      "supportsMutation": true,
+      "capability": "EmbeddedWithRollback"
+    },
+    {
+      "providerId": "dnsprofileaction-actionengine-rollbackasync",
+      "provider": "DnsProfileAction \u002B ActionEngine.RollbackAsync",
+      "routes": [
+        "Network Profiles"
+      ],
+      "actionIds": [
+        "network.dns.set_profile"
+      ],
+      "supportsMutation": true,
+      "capability": "EmbeddedWithRollback"
+    },
+    {
+      "providerId": "drivediagnostics-msft-physicaldisk-msft-volume",
+      "provider": "DriveDiagnostics (MSFT_PhysicalDisk \u002B MSFT_Volume)",
+      "routes": [
+        "Drive Optimization"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "drivediagnostics-msft-physicaldisk",
+      "provider": "DriveDiagnostics (MSFT_PhysicalDisk)",
+      "routes": [
+        "Drive Optimization"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "drivediagnostics-scheduleddefrag-task",
+      "provider": "DriveDiagnostics (ScheduledDefrag task)",
+      "routes": [
+        "Drive Optimization"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "drivediagnostics-fsutil-disabledeletenotify",
+      "provider": "DriveDiagnostics (fsutil DisableDeleteNotify)",
+      "routes": [
+        "Drive Optimization"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "drivediagnostics-driveinfo",
+      "provider": "DriveDiagnostics \u002B DriveInfo",
+      "routes": [
+        "Hardware Inventory"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "drivediagnostics-registryaction-storage-sense",
+      "provider": "DriveDiagnostics \u002B RegistryAction (Storage Sense)",
+      "routes": [
+        "Storage Center"
+      ],
+      "actionIds": [
+        "windows.storage.storage_sense_temp.enable"
+      ],
+      "supportsMutation": true,
+      "capability": "EmbeddedWithRollback"
+    },
+    {
+      "providerId": "driveinfo-systemhealthscore-applicationsnapshotcreateaction",
+      "provider": "DriveInfo \u002B SystemHealthScore \u002B ApplicationSnapshotCreateAction",
+      "routes": [
+        "Dashboard"
+      ],
+      "actionIds": [
+        "application.snapshot.create"
+      ],
+      "supportsMutation": true,
+      "capability": "EmbeddedWithRollback"
+    },
+    {
+      "providerId": "driverinventorysnapshotaction-vendorsoftwaredetection",
+      "provider": "DriverInventorySnapshotAction \u002B VendorSoftwareDetection",
+      "routes": [
+        "Hardware Vendor Center"
+      ],
+      "actionIds": [
+        "hardware.driver_inventory.backup"
+      ],
+      "supportsMutation": true,
+      "capability": "EmbeddedWithRollback"
+    },
+    {
+      "providerId": "externaltoolregistry-externaltooldetection",
+      "provider": "ExternalToolRegistry \u002B ExternalToolDetection",
+      "routes": [
+        "Trust Center"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "fileanalysis-scanasync-exclusion-glob-reparse-guards",
+      "provider": "FileAnalysis.ScanAsync (exclusion glob \u0026 reparse guards)",
+      "routes": [
+        "Duplicate \u0026 Large Files"
+      ],
+      "actionIds": [],
+      "supportsMutation": true,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "fileanalysis-scanasync-duplicatequarantineaction-sha-256",
+      "provider": "FileAnalysis.ScanAsync \u002B DuplicateQuarantineAction (SHA-256)",
+      "routes": [
+        "Duplicate \u0026 Large Files"
+      ],
+      "actionIds": [
+        "storage.duplicate.quarantine"
+      ],
+      "supportsMutation": true,
+      "capability": "EmbeddedWithRollback"
+    },
+    {
+      "providerId": "fileanalysis-scanasync-nativestorageanalyzer",
+      "provider": "FileAnalysis.ScanAsync \u002B NativeStorageAnalyzer",
+      "routes": [
+        "Duplicate \u0026 Large Files"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "framelabsessionstore-dpapi-documentstore",
+      "provider": "FrameLabSessionStore (DPAPI DocumentStore)",
+      "routes": [
+        "FPS \u0026 Frame Time"
+      ],
+      "actionIds": [],
+      "supportsMutation": true,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "frametimeanalysis-framelabsessionstore",
+      "provider": "FrameTimeAnalysis \u002B FrameLabSessionStore",
+      "routes": [
+        "FPS \u0026 Frame Time"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "frametimeanalysis-analyzecsv",
+      "provider": "FrameTimeAnalysis.AnalyzeCsv",
+      "routes": [
+        "Stutter Analyzer"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "frametimingprovider-dwm-dxgi-etw-presentmoncapture",
+      "provider": "FrameTimingProvider (DWM/DXGI ETW) \u002B PresentMonCapture",
+      "routes": [
+        "FPS \u0026 Frame Time"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "frametimingprovider-dwmapi-dll-frametimeanalysis",
+      "provider": "FrameTimingProvider (dwmapi.dll) \u002B FrameTimeAnalysis",
+      "routes": [
+        "FPS \u0026 Frame Time"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "gamediscovery-epic-item-manifests",
+      "provider": "GameDiscovery (Epic *.item manifests)",
+      "routes": [
+        "Game Library"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "gamediscovery-rockstar-steam-epic-gamelibrary",
+      "provider": "GameDiscovery (Rockstar/Steam/Epic) \u002B GameLibrary",
+      "routes": [
+        "Game Library"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "gamediscovery-steam-vdf-acf",
+      "provider": "GameDiscovery (Steam VDF/ACF)",
+      "routes": [
+        "Game Library"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "gamediscovery-discoverlocalclients-gamelibrary",
+      "provider": "GameDiscovery.DiscoverLocalClients \u002B GameLibrary",
+      "routes": [
+        "Game Library"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "gamelibrary-dpapi-documentstore",
+      "provider": "GameLibrary (DPAPI DocumentStore)",
+      "routes": [
+        "Game Library"
+      ],
+      "actionIds": [],
+      "supportsMutation": true,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "gamelibrary-privacy-confirmed-export",
+      "provider": "GameLibrary (privacy-confirmed export)",
+      "routes": [
+        "Per-Game Profiles"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "gamelibrary-documentstore",
+      "provider": "GameLibrary \u002B DocumentStore",
+      "routes": [
+        "Per-Game Profiles"
+      ],
+      "actionIds": [],
+      "supportsMutation": true,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "gamelibrary-import",
+      "provider": "GameLibrary.Import",
+      "routes": [
+        "Per-Game Profiles"
+      ],
+      "actionIds": [],
+      "supportsMutation": true,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "gameprocesses-scan",
+      "provider": "GameProcesses.Scan",
+      "routes": [
+        "Auto Gaming Mode"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "gamesessions-actionengine",
+      "provider": "GameSessions \u002B ActionEngine",
+      "routes": [
+        "Game Boost Engine",
+        "Per-Game Profiles"
+      ],
+      "actionIds": [
+        "windows.gamemode.enable",
+        "windows.power.set_plan"
+      ],
+      "supportsMutation": true,
+      "capability": "EmbeddedWithRollback"
+    },
+    {
+      "providerId": "gamesessions-gameprocesses",
+      "provider": "GameSessions \u002B GameProcesses",
+      "routes": [
+        "Per-Game Profiles"
+      ],
+      "actionIds": [
+        "windows.visual.transparency.disable"
+      ],
+      "supportsMutation": true,
+      "capability": "EmbeddedWithRollback"
+    },
+    {
+      "providerId": "gamesessions-performanceprofiles",
+      "provider": "GameSessions \u002B PerformanceProfiles",
+      "routes": [
+        "Auto Gaming Mode"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "gamesessions-restoreasync",
+      "provider": "GameSessions.RestoreAsync",
+      "routes": [
+        "Auto Gaming Mode"
+      ],
+      "actionIds": [
+        "gaming.capture.disable"
+      ],
+      "supportsMutation": true,
+      "capability": "EmbeddedWithRollback"
+    },
+    {
+      "providerId": "gpudxgidiagnostics-gputelemetryprovider",
+      "provider": "GpuDxgiDiagnostics \u002B GpuTelemetryProvider",
+      "routes": [
+        "GPU Center"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "gpudxgidiagnostics-usergpupreferenceaction",
+      "provider": "GpuDxgiDiagnostics \u002B UserGpuPreferenceAction",
+      "routes": [
+        "GPU Center"
+      ],
+      "actionIds": [
+        "graphics.gpu_preference.set"
+      ],
+      "supportsMutation": true,
+      "capability": "EmbeddedWithRollback"
+    },
+    {
+      "providerId": "gputelemetryprovider-pci-0x1002-win32-videocontroller",
+      "provider": "GpuTelemetryProvider (PCI 0x1002 \u002B Win32_VideoController)",
+      "routes": [
+        "GPU Center"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "gputelemetryprovider-pci-0x10de-nvidia-smi",
+      "provider": "GpuTelemetryProvider (PCI 0x10DE \u002B nvidia-smi)",
+      "routes": [
+        "GPU Center"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "gputelemetryprovider-pci-0x8086-win32-videocontroller",
+      "provider": "GpuTelemetryProvider (PCI 0x8086 \u002B Win32_VideoController)",
+      "routes": [
+        "GPU Center"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "gputelemetryprovider-nvidia-smi-win32-videocontroller",
+      "provider": "GpuTelemetryProvider (nvidia-smi \u002B Win32_VideoController)",
+      "routes": [
+        "Dashboard"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "gputelemetryprovider-gpudxgidiagnostics",
+      "provider": "GpuTelemetryProvider \u002B GpuDxgiDiagnostics",
+      "routes": [
+        "GPU AI Assistant",
+        "Game Boost Engine",
+        "Hardware Inventory"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "gputelemetryprovider-detectadapters",
+      "provider": "GpuTelemetryProvider.DetectAdapters",
+      "routes": [
+        "GPU AI Assistant"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "gputelemetryprovider-scanshadercaches-tempcleanupaction",
+      "provider": "GpuTelemetryProvider.ScanShaderCaches \u002B TempCleanupAction",
+      "routes": [
+        "Cleanup Center"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "handoffs-dfrgui-exe",
+      "provider": "Handoffs (dfrgui.exe)",
+      "routes": [
+        "Drive Optimization"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "hardwarepowerpolicyaction-powrprof",
+      "provider": "HardwarePowerPolicyAction (PowrProf)",
+      "routes": [
+        "Hardware Tuner"
+      ],
+      "actionIds": [
+        "power.pcie_aspm.set"
+      ],
+      "supportsMutation": true,
+      "capability": "EmbeddedWithRollback"
+    },
+    {
+      "providerId": "hardwaresensorprovider-advanceddiagnostics-scancputurboasync",
+      "provider": "HardwareSensorProvider \u002B AdvancedDiagnostics.ScanCpuTurboAsync",
+      "routes": [
+        "Hardware Tuner"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "installedapplicationdetection-msix-appx",
+      "provider": "InstalledApplicationDetection (MSIX/AppX)",
+      "routes": [
+        "Debloat Center"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "installedapplicationdetection-systemmanagementproviders",
+      "provider": "InstalledApplicationDetection \u002B SystemManagementProviders",
+      "routes": [
+        "Debloat Center"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "installedapplicationdetection-scanasync",
+      "provider": "InstalledApplicationDetection.ScanAsync",
+      "routes": [
+        "App Load Optimizer"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "journal-configurationsnapshots-applicationsnapshotcreateaction",
+      "provider": "Journal \u002B ConfigurationSnapshots \u002B ApplicationSnapshotCreateAction",
+      "routes": [
+        "Advanced Tweaks"
+      ],
+      "actionIds": [
+        "application.snapshot.create"
+      ],
+      "supportsMutation": true,
+      "capability": "EmbeddedWithRollback"
+    },
+    {
+      "providerId": "journal-documentstore",
+      "provider": "Journal \u002B DocumentStore",
+      "routes": [
+        "License Center"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "journal-history-exportactionlogcommand",
+      "provider": "Journal.History \u002B ExportActionLogCommand",
+      "routes": [
+        "Restore \u0026 Rollback"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "journal-history-gamesessions",
+      "provider": "Journal.History \u002B GameSessions",
+      "routes": [
+        "Per-Game Profiles"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "journal-history-integrationsviewmodel",
+      "provider": "Journal.History \u002B IntegrationsViewModel",
+      "routes": [
+        "Activity \u0026 Notifications"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "journal-history-supportcommand",
+      "provider": "Journal.History \u002B SupportCommand",
+      "routes": [
+        "Reports Center"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "journal-reconcile-journalorphancleanupaction",
+      "provider": "Journal.Reconcile \u002B JournalOrphanCleanupAction",
+      "routes": [
+        "Emergency Recovery"
+      ],
+      "actionIds": [
+        "application.journal.cleanup_orphans"
+      ],
+      "supportsMutation": true,
+      "capability": "EmbeddedWithRollback"
+    },
+    {
+      "providerId": "journal-reports-reportexport",
+      "provider": "Journal.Reports \u002B ReportExport",
+      "routes": [
+        "Reports Center"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "journal-savereport",
+      "provider": "Journal.SaveReport",
+      "routes": [
+        "App Load Optimizer",
+        "Update Center"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "lcdperformancedetection-scanasync",
+      "provider": "LcdPerformanceDetection.ScanAsync",
+      "routes": [
+        "LCD Performance Guard"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "livetelemetryviewmodel-documentstore",
+      "provider": "LiveTelemetryViewModel \u002B DocumentStore",
+      "routes": [
+        "Smart Memory Guard"
+      ],
+      "actionIds": [],
+      "supportsMutation": true,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "livetelemetryviewmodel-memoryguardpolicyaction",
+      "provider": "LiveTelemetryViewModel \u002B MemoryGuardPolicyAction",
+      "routes": [
+        "Smart Memory Guard"
+      ],
+      "actionIds": [
+        "memory.guard.policy.apply"
+      ],
+      "supportsMutation": true,
+      "capability": "EmbeddedWithRollback"
+    },
+    {
+      "providerId": "livetelemetryviewmodel-sqlite-settings",
+      "provider": "LiveTelemetryViewModel \u002B SQLite Settings",
+      "routes": [
+        "Settings",
+        "Smart Memory Guard"
+      ],
+      "actionIds": [],
+      "supportsMutation": true,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "localaigatewayprovider-nvidiaprovider",
+      "provider": "LocalAiGatewayProvider \u002B NvidiaProvider",
+      "routes": [
+        "AI Provider Center"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "localbenchmarks-cpuasync-sha-256",
+      "provider": "LocalBenchmarks.CpuAsync (SHA-256)",
+      "routes": [
+        "Benchmark Center"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "localbenchmarks-memoryasync-nativeperformanceproviders",
+      "provider": "LocalBenchmarks.MemoryAsync \u002B NativePerformanceProviders",
+      "routes": [
+        "Benchmark Center"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "localbenchmarks-storageasync-64-mib",
+      "provider": "LocalBenchmarks.StorageAsync (64 MiB)",
+      "routes": [
+        "Benchmark Center"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "localselfintegritymanifest-releasepackageinspection",
+      "provider": "LocalSelfIntegrityManifest \u002B ReleasePackageInspection",
+      "routes": [
+        "Trust Center"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "localizationservice-6-packs-231-keys",
+      "provider": "LocalizationService (6 packs \u00D7 231 keys)",
+      "routes": [
+        "Settings"
+      ],
+      "actionIds": [],
+      "supportsMutation": true,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "msacpi-thermalzonetemperature-hardwaresensorprovider",
+      "provider": "MSAcpi_ThermalZoneTemperature \u002B HardwareSensorProvider",
+      "routes": [
+        "CPU Turbo Diagnostics"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "memoryguardpolicyaction-processworkingsettrimaction",
+      "provider": "MemoryGuardPolicyAction \u002B ProcessWorkingSetTrimAction",
+      "routes": [
+        "Safe Tweak Library"
+      ],
+      "actionIds": [
+        "memory.guard.policy.apply"
+      ],
+      "supportsMutation": true,
+      "capability": "EmbeddedWithRollback"
+    },
+    {
+      "providerId": "msisoftwaredetection-scanasync",
+      "provider": "MsiSoftwareDetection.ScanAsync",
+      "routes": [
+        "MSI Safe Optimizer"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "nativenetworksuite-win32-wlanapi-dll-networkinterface",
+      "provider": "NativeNetworkSuite (Win32 wlanapi.dll) \u002B NetworkInterface",
+      "routes": [
+        "Network Center"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "nativeprocessinspector-win32-process-parent-child",
+      "provider": "NativeProcessInspector (Win32_Process parent-child)",
+      "routes": [
+        "Process \u0026 Task Manager"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "networkprofilediagnostics-dnsprofileaction",
+      "provider": "NetworkProfileDiagnostics \u002B DnsProfileAction",
+      "routes": [
+        "Network Profiles"
+      ],
+      "actionIds": [
+        "network.dns.set_profile"
+      ],
+      "supportsMutation": true,
+      "capability": "EmbeddedWithRollback"
+    },
+    {
+      "providerId": "networkprofilediagnostics-scanasync",
+      "provider": "NetworkProfileDiagnostics.ScanAsync",
+      "routes": [
+        "Network Profiles"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "notifications-1-min-limiter",
+      "provider": "Notifications (1/min limiter)",
+      "routes": [
+        "Discord Webhook"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "notifications-https-dpapi",
+      "provider": "Notifications (HTTPS \u002B DPAPI)",
+      "routes": [
+        "Discord Webhook"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "notifications-typed-categories-severity",
+      "provider": "Notifications (typed categories \u002B severity)",
+      "routes": [
+        "Discord Webhook"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "notifications-localaigatewayprovider-reportexport-sanitize",
+      "provider": "Notifications \u002B LocalAiGatewayProvider \u002B ReportExport.Sanitize",
+      "routes": [
+        "Trust Center"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "notifications-notificationruleapplyaction-notificationmarkreadaction",
+      "provider": "Notifications \u002B NotificationRuleApplyAction \u002B NotificationMarkReadAction",
+      "routes": [
+        "Activity \u0026 Notifications"
+      ],
+      "actionIds": [
+        "notifications.rule.apply"
+      ],
+      "supportsMutation": true,
+      "capability": "EmbeddedWithRollback"
+    },
+    {
+      "providerId": "notifications-reportexport-redact",
+      "provider": "Notifications \u002B ReportExport.Redact",
+      "routes": [
+        "Discord Webhook"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "notifications-history-dpapi",
+      "provider": "Notifications.History (DPAPI)",
+      "routes": [
+        "Discord Webhook"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "nvidiaprovider-documentstore-dpapi",
+      "provider": "NvidiaProvider \u002B DocumentStore (DPAPI)",
+      "routes": [
+        "AI Provider Center"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "nvidiaprovider-modelsasync",
+      "provider": "NvidiaProvider.ModelsAsync",
+      "routes": [
+        "AI Provider Center"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "nvidiaprovider-offline",
+      "provider": "NvidiaProvider.Offline",
+      "routes": [
+        "AI Provider Center"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "nvidiaprovider-offline-actionengine-catalog",
+      "provider": "NvidiaProvider.Offline \u002B ActionEngine catalog",
+      "routes": [
+        "AI Assistant"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "nvidiaprovider-offline-hardware-gpu-reports",
+      "provider": "NvidiaProvider.Offline \u002B Hardware/GPU reports",
+      "routes": [
+        "AI Assistant"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "nvidiaprovider-offline-nvidiaprovider-adviseasync",
+      "provider": "NvidiaProvider.Offline \u002B NvidiaProvider.AdviseAsync",
+      "routes": [
+        "AI Assistant"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "nvidiaprovider-offline-reportexport-redact",
+      "provider": "NvidiaProvider.Offline \u002B ReportExport.Redact",
+      "routes": [
+        "AI Assistant"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "overlaysoftwaredetection",
+      "provider": "OverlaySoftwareDetection",
+      "routes": [
+        "Overlay Conflict Detector"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "overlaysoftwaredetection-scanasync",
+      "provider": "OverlaySoftwareDetection.ScanAsync",
+      "routes": [
+        "Game Boost Engine"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "privacy-md-local-first-policy",
+      "provider": "PRIVACY.md \u002B local-first policy",
+      "routes": [
+        "License Center"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "performanceprofiles-actionengine",
+      "provider": "PerformanceProfiles \u002B ActionEngine",
+      "routes": [
+        "One Click Boost",
+        "Performance Profiles"
+      ],
+      "actionIds": [
+        "windows.explorer.sync_notifications.disable",
+        "windows.gamemode.enable",
+        "windows.notifications.tips.disable",
+        "windows.visual.taskbar_animations.disable",
+        "windows.visual.transparency.disable",
+        "windows.visual.transparency.enable"
+      ],
+      "supportsMutation": true,
+      "capability": "EmbeddedWithRollback"
+    },
+    {
+      "providerId": "performanceprofiles-documentstore",
+      "provider": "PerformanceProfiles \u002B DocumentStore",
+      "routes": [
+        "One Click Boost",
+        "Performance Profiles"
+      ],
+      "actionIds": [],
+      "supportsMutation": true,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "pluginmanifestinspection-journal-savereport",
+      "provider": "PluginManifestInspection \u002B Journal.SaveReport",
+      "routes": [
+        "Plugin Manager"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "pluginmanifestinspection-reviewdirectory",
+      "provider": "PluginManifestInspection.ReviewDirectory",
+      "routes": [
+        "Plugin Manager"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "poweraction-powrprof",
+      "provider": "PowerAction (PowrProf)",
+      "routes": [
+        "Safe Tweak Library"
+      ],
+      "actionIds": [
+        "windows.power.set_plan"
+      ],
+      "supportsMutation": true,
+      "capability": "EmbeddedWithRollback"
+    },
+    {
+      "providerId": "poweraction-actionengine",
+      "provider": "PowerAction \u002B ActionEngine",
+      "routes": [
+        "Power Optimization"
+      ],
+      "actionIds": [
+        "windows.power.set_plan"
+      ],
+      "supportsMutation": true,
+      "capability": "EmbeddedWithRollback"
+    },
+    {
+      "providerId": "poweraction-powerpolicydiagnostics",
+      "provider": "PowerAction \u002B PowerPolicyDiagnostics",
+      "routes": [
+        "Laptop \u0026 Battery"
+      ],
+      "actionIds": [
+        "windows.power.set_plan"
+      ],
+      "supportsMutation": true,
+      "capability": "EmbeddedWithRollback"
+    },
+    {
+      "providerId": "poweraction-current-powerpolicydiagnostics",
+      "provider": "PowerAction.Current \u002B PowerPolicyDiagnostics",
+      "routes": [
+        "Power Optimization"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "poweraction-plans-powrprof",
+      "provider": "PowerAction.Plans (PowrProf)",
+      "routes": [
+        "Power Optimization"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "powerpolicydiagnostics-getsystempowerstatus",
+      "provider": "PowerPolicyDiagnostics (GetSystemPowerStatus)",
+      "routes": [
+        "Laptop \u0026 Battery"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "powerpolicydiagnostics-powrprof-ac-dc-perfepp",
+      "provider": "PowerPolicyDiagnostics (PowrProf AC/DC \u002B PERFEPP)",
+      "routes": [
+        "CPU Optimization"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "powerpolicydiagnostics-powrprof",
+      "provider": "PowerPolicyDiagnostics (PowrProf)",
+      "routes": [
+        "Power Optimization"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "powerpolicydiagnostics-cpupowerpolicyaction-powrprof-perfepp",
+      "provider": "PowerPolicyDiagnostics \u002B CpuPowerPolicyAction (PowrProf \u002B PERFEPP)",
+      "routes": [
+        "CPU Turbo Diagnostics"
+      ],
+      "actionIds": [
+        "cpu.processor.boost_mode.set"
+      ],
+      "supportsMutation": true,
+      "capability": "EmbeddedWithRollback"
+    },
+    {
+      "providerId": "powerpolicydiagnostics-handoffs",
+      "provider": "PowerPolicyDiagnostics \u002B Handoffs",
+      "routes": [
+        "Power Optimization"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "processaffinityaction",
+      "provider": "ProcessAffinityAction",
+      "routes": [
+        "CPU Optimization"
+      ],
+      "actionIds": [
+        "process.affinity.set"
+      ],
+      "supportsMutation": true,
+      "capability": "EmbeddedWithRollback"
+    },
+    {
+      "providerId": "processpriorityaction",
+      "provider": "ProcessPriorityAction",
+      "routes": [
+        "CPU Optimization",
+        "Process \u0026 Task Manager"
+      ],
+      "actionIds": [
+        "process.priority.set"
+      ],
+      "supportsMutation": true,
+      "capability": "EmbeddedWithRollback"
+    },
+    {
+      "providerId": "processpriorityaction-processaffinityaction",
+      "provider": "ProcessPriorityAction \u002B ProcessAffinityAction",
+      "routes": [
+        "Safe Tweak Library"
+      ],
+      "actionIds": [
+        "process.priority.set"
+      ],
+      "supportsMutation": true,
+      "capability": "EmbeddedWithRollback"
+    },
+    {
+      "providerId": "registryaction-8-privacy-hkcu-actions",
+      "provider": "RegistryAction (8 Privacy HKCU actions)",
+      "routes": [
+        "Privacy Center"
+      ],
+      "actionIds": [
+        "windows.privacy.advertising_id.disable"
+      ],
+      "supportsMutation": true,
+      "capability": "EmbeddedWithRollback"
+    },
+    {
+      "providerId": "registryaction-explorer-hkcu",
+      "provider": "RegistryAction (Explorer HKCU)",
+      "routes": [
+        "Windows Optimization"
+      ],
+      "actionIds": [
+        "windows.explorer.sync_notifications.disable"
+      ],
+      "supportsMutation": true,
+      "capability": "EmbeddedWithRollback"
+    },
+    {
+      "providerId": "registryaction-notifications-hkcu",
+      "provider": "RegistryAction (Notifications HKCU)",
+      "routes": [
+        "Windows Optimization"
+      ],
+      "actionIds": [
+        "windows.notifications.tips.disable"
+      ],
+      "supportsMutation": true,
+      "capability": "EmbeddedWithRollback"
+    },
+    {
+      "providerId": "registryaction-privacy-hkcu",
+      "provider": "RegistryAction (Privacy HKCU)",
+      "routes": [
+        "Safe Tweak Library"
+      ],
+      "actionIds": [
+        "windows.privacy.advertising_id.disable"
+      ],
+      "supportsMutation": true,
+      "capability": "EmbeddedWithRollback"
+    },
+    {
+      "providerId": "registryaction-storage-sense-hkcu",
+      "provider": "RegistryAction (Storage Sense HKCU)",
+      "routes": [
+        "Windows Optimization"
+      ],
+      "actionIds": [
+        "windows.storage.storage_sense.enable"
+      ],
+      "supportsMutation": true,
+      "capability": "EmbeddedWithRollback"
+    },
+    {
+      "providerId": "registryaction-visual-hkcu",
+      "provider": "RegistryAction (Visual HKCU)",
+      "routes": [
+        "Windows Optimization"
+      ],
+      "actionIds": [
+        "windows.visual.transparency.disable"
+      ],
+      "supportsMutation": true,
+      "capability": "EmbeddedWithRollback"
+    },
+    {
+      "providerId": "registryaction-visual-gaming-hkcu",
+      "provider": "RegistryAction (Visual/Gaming HKCU)",
+      "routes": [
+        "Safe Tweak Library"
+      ],
+      "actionIds": [
+        "windows.visual.transparency.disable"
+      ],
+      "supportsMutation": true,
+      "capability": "EmbeddedWithRollback"
+    },
+    {
+      "providerId": "registryaction-windows-hkcu",
+      "provider": "RegistryAction (Windows HKCU)",
+      "routes": [
+        "Safe Tweak Library"
+      ],
+      "actionIds": [
+        "windows.notifications.tips.disable"
+      ],
+      "supportsMutation": true,
+      "capability": "EmbeddedWithRollback"
+    },
+    {
+      "providerId": "registryaction-tempcleanupaction",
+      "provider": "RegistryAction \u002B TempCleanupAction",
+      "routes": [
+        "Safe Tweak Library"
+      ],
+      "actionIds": [
+        "windows.storage.storage_sense.enable"
+      ],
+      "supportsMutation": true,
+      "capability": "EmbeddedWithRollback"
+    },
+    {
+      "providerId": "registryactions-explorer-visual-hkcu-actionengine",
+      "provider": "RegistryActions (Explorer/Visual HKCU) \u002B ActionEngine",
+      "routes": [
+        "Advanced Tweaks"
+      ],
+      "actionIds": [
+        "windows.explorer.file_extensions.show"
+      ],
+      "supportsMutation": true,
+      "capability": "EmbeddedWithRollback"
+    },
+    {
+      "providerId": "releasepackageinspection-sha-256",
+      "provider": "ReleasePackageInspection (SHA-256)",
+      "routes": [
+        "Update Center"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "releasepackageinspection-inspectasync",
+      "provider": "ReleasePackageInspection.InspectAsync",
+      "routes": [
+        "Update Center"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "releasepackageinspection-verifyauthenticode",
+      "provider": "ReleasePackageInspection.VerifyAuthenticode",
+      "routes": [
+        "Update Center"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "reportexport-supportcommand",
+      "provider": "ReportExport \u002B SupportCommand",
+      "routes": [
+        "Emergency Recovery"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "reportexport-compare",
+      "provider": "ReportExport.Compare",
+      "routes": [
+        "Before / After Report"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "reportexport-compare-benchmarks-compare",
+      "provider": "ReportExport.Compare \u002B Benchmarks.Compare",
+      "routes": [
+        "Before / After Report"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "reportexport-compare-frametimeanalysis",
+      "provider": "ReportExport.Compare \u002B FrameTimeAnalysis",
+      "routes": [
+        "Before / After Report"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "researchexperiments-csv-json-export",
+      "provider": "ResearchExperiments (CSV/JSON export)",
+      "routes": [
+        "Research Mode"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "researchexperiments-dpapi",
+      "provider": "ResearchExperiments (DPAPI)",
+      "routes": [
+        "Research Mode"
+      ],
+      "actionIds": [],
+      "supportsMutation": true,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "safetyguard-gamelibrary",
+      "provider": "SafetyGuard \u002B GameLibrary",
+      "routes": [
+        "Auto Gaming Mode"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "safetyguard-systemmanagementproviders-analyzeadvancedtweaksasync",
+      "provider": "SafetyGuard \u002B SystemManagementProviders.AnalyzeAdvancedTweaksAsync",
+      "routes": [
+        "Advanced Tweaks"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "safetyguard-protectedprocess",
+      "provider": "SafetyGuard.ProtectedProcess",
+      "routes": [
+        "Process \u0026 Task Manager"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "scheduledtaskxmlbackupaction-windowsscheduledtaskaction",
+      "provider": "ScheduledTaskXmlBackupAction \u002B WindowsScheduledTaskAction",
+      "routes": [
+        "Scheduled Tasks"
+      ],
+      "actionIds": [
+        "windows.task.backup_xml"
+      ],
+      "supportsMutation": true,
+      "capability": "EmbeddedWithRollback"
+    },
+    {
+      "providerId": "servicestatesnapshotaction-systemmanagementproviders",
+      "provider": "ServiceStateSnapshotAction \u002B SystemManagementProviders",
+      "routes": [
+        "Windows Services"
+      ],
+      "actionIds": [
+        "windows.services.snapshot.backup"
+      ],
+      "supportsMutation": true,
+      "capability": "EmbeddedWithRollback"
+    },
+    {
+      "providerId": "shellviewmodel-assembly-metadata",
+      "provider": "ShellViewModel (Assembly metadata)",
+      "routes": [
+        "About HyperBoostX"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "shellviewmodel-clear-secrets-reset-preferences",
+      "provider": "ShellViewModel (Clear secrets / Reset preferences)",
+      "routes": [
+        "Privacy Center"
+      ],
+      "actionIds": [],
+      "supportsMutation": true,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "shellviewmodel-openfolderdialog-safepaths",
+      "provider": "ShellViewModel (OpenFolderDialog \u002B SafePaths)",
+      "routes": [
+        "Duplicate \u0026 Large Files"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "shellviewmodel-redacted-settings-scope",
+      "provider": "ShellViewModel (redacted settings scope)",
+      "routes": [
+        "Settings"
+      ],
+      "actionIds": [],
+      "supportsMutation": true,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "shellviewmodel-unified-free-edition-policy",
+      "provider": "ShellViewModel (unified free edition policy)",
+      "routes": [
+        "License Center"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "shellviewmodel-app-settheme-settingspreferencesaction",
+      "provider": "ShellViewModel \u002B App.SetTheme \u002B SettingsPreferencesAction",
+      "routes": [
+        "Settings"
+      ],
+      "actionIds": [
+        "settings.preferences.apply"
+      ],
+      "supportsMutation": true,
+      "capability": "EmbeddedWithRollback"
+    },
+    {
+      "providerId": "shellviewmodel-sqlite-settings",
+      "provider": "ShellViewModel \u002B SQLite Settings",
+      "routes": [
+        "Settings"
+      ],
+      "actionIds": [],
+      "supportsMutation": true,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "shellviewmodel-navigation-json",
+      "provider": "ShellViewModel \u002B navigation.json",
+      "routes": [
+        "About HyperBoostX"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "shellviewmodel-exportusersettings-reportexport-sanitize",
+      "provider": "ShellViewModel.ExportUserSettings \u002B ReportExport.Sanitize",
+      "routes": [
+        "Privacy Center"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "shellviewmodel-loadknowledge-offline-kb-v1",
+      "provider": "ShellViewModel.LoadKnowledge (Offline KB v1)",
+      "routes": [
+        "Knowledge Base"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "shellviewmodel-memoryguardexclusions-sqlite-settings",
+      "provider": "ShellViewModel.MemoryGuardExclusions \u002B SQLite Settings",
+      "routes": [
+        "Smart Memory Guard"
+      ],
+      "actionIds": [],
+      "supportsMutation": true,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "startupdisableaction-diagnostics-startupentries",
+      "provider": "StartupDisableAction \u002B Diagnostics.StartupEntries",
+      "routes": [
+        "Startup Manager"
+      ],
+      "actionIds": [
+        "startup.current_user.disable"
+      ],
+      "supportsMutation": true,
+      "capability": "EmbeddedWithRollback"
+    },
+    {
+      "providerId": "startupfolderdisableaction",
+      "provider": "StartupFolderDisableAction",
+      "routes": [
+        "Startup Manager"
+      ],
+      "actionIds": [
+        "startup.folder.disable"
+      ],
+      "supportsMutation": true,
+      "capability": "EmbeddedWithRollback"
+    },
+    {
+      "providerId": "storageandcreatordiagnostics-gpu-mfx-vpl-dll",
+      "provider": "StorageAndCreatorDiagnostics (GPU \u002B MFX/VPL DLL)",
+      "routes": [
+        "Streaming Center"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "storageandcreatordiagnostics-gpu-amfrt64-dll",
+      "provider": "StorageAndCreatorDiagnostics (GPU \u002B amfrt64.dll)",
+      "routes": [
+        "Streaming Center"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "storageandcreatordiagnostics-gpu-nvencodeapi64-dll",
+      "provider": "StorageAndCreatorDiagnostics (GPU \u002B nvEncodeAPI64.dll)",
+      "routes": [
+        "Streaming Center"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "storageandcreatordiagnostics-win32-pnpentity-errorcode",
+      "provider": "StorageAndCreatorDiagnostics (Win32_PnPEntity ErrorCode)",
+      "routes": [
+        "Webcam Diagnostics"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "storageandcreatordiagnostics-nativecreatorproviders",
+      "provider": "StorageAndCreatorDiagnostics \u002B NativeCreatorProviders",
+      "routes": [
+        "Streaming Center"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "storageandcreatordiagnostics-detectaudiodjsoftware",
+      "provider": "StorageAndCreatorDiagnostics.DetectAudioDjSoftware",
+      "routes": [
+        "Audio \u0026 DJ Performance"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "storageandcreatordiagnostics-queryrecyclebin",
+      "provider": "StorageAndCreatorDiagnostics.QueryRecycleBin",
+      "routes": [
+        "Cleanup Center"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "storageandcreatordiagnostics-readaudioandcameradevices",
+      "provider": "StorageAndCreatorDiagnostics.ReadAudioAndCameraDevices",
+      "routes": [
+        "Webcam Diagnostics"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "storageandcreatordiagnostics-readbatteryhealth",
+      "provider": "StorageAndCreatorDiagnostics.ReadBatteryHealth",
+      "routes": [
+        "Laptop \u0026 Battery"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "storageandcreatordiagnostics-readconsentstore",
+      "provider": "StorageAndCreatorDiagnostics.ReadConsentStore",
+      "routes": [
+        "Privacy Center",
+        "Webcam Diagnostics"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "storageandcreatordiagnostics-readcreatorcapabilities",
+      "provider": "StorageAndCreatorDiagnostics.ReadCreatorCapabilities",
+      "routes": [
+        "Streaming Center"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "storageandcreatordiagnostics-readstoragereliability",
+      "provider": "StorageAndCreatorDiagnostics.ReadStorageReliability",
+      "routes": [
+        "Storage Center"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "systemhealthscore-hbx-health-score-2",
+      "provider": "SystemHealthScore (HBX-HEALTH-SCORE-2)",
+      "routes": [
+        "HyperBoost Score"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "systemmanagementproviders-configurationsnapshots",
+      "provider": "SystemManagementProviders \u002B ConfigurationSnapshots",
+      "routes": [
+        "Backup Snapshot Center"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "systemmanagementproviders-analyzeadvancedtweaksasync",
+      "provider": "SystemManagementProviders.AnalyzeAdvancedTweaksAsync",
+      "routes": [
+        "Advanced Tweaks"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "systemmanagementproviders-builduninstallpreview-handoffs",
+      "provider": "SystemManagementProviders.BuildUninstallPreview \u002B Handoffs",
+      "routes": [
+        "Debloat Center"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "systemmanagementproviders-isprotectedservice-windowsserviceaction",
+      "provider": "SystemManagementProviders.IsProtectedService \u002B WindowsServiceAction",
+      "routes": [
+        "Windows Services"
+      ],
+      "actionIds": [
+        "windows.service.stop"
+      ],
+      "supportsMutation": true,
+      "capability": "EmbeddedWithRollback"
+    },
+    {
+      "providerId": "systemmanagementproviders-listscheduledtasksdetailed",
+      "provider": "SystemManagementProviders.ListScheduledTasksDetailed",
+      "routes": [
+        "Scheduled Tasks"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "systemmanagementproviders-listscheduledtasksdetailed-schedule-service-com",
+      "provider": "SystemManagementProviders.ListScheduledTasksDetailed (Schedule.Service COM)",
+      "routes": [
+        "Scheduled Tasks"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "systemmanagementproviders-listservicesdetailed",
+      "provider": "SystemManagementProviders.ListServicesDetailed",
+      "routes": [
+        "Windows Services"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "systemmanagementproviders-runrepairdiagnosticplanasync",
+      "provider": "SystemManagementProviders.RunRepairDiagnosticPlanAsync",
+      "routes": [
+        "Repair \u0026 Troubleshooting"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "systemmanagementproviders-rununifiedtrustauditasync-trustintegrityauditrepairaction",
+      "provider": "SystemManagementProviders.RunUnifiedTrustAuditAsync \u002B TrustIntegrityAuditRepairAction",
+      "routes": [
+        "Trust Center"
+      ],
+      "actionIds": [
+        "trust.integrity.audit_repair"
+      ],
+      "supportsMutation": true,
+      "capability": "EmbeddedWithRollback"
+    },
+    {
+      "providerId": "systemmanagementproviders-scanhardwaretunerasync-cpupowerpolicyaction",
+      "provider": "SystemManagementProviders.ScanHardwareTunerAsync \u002B CpuPowerPolicyAction",
+      "routes": [
+        "Hardware Tuner"
+      ],
+      "actionIds": [
+        "cpu.processor.min_state.set"
+      ],
+      "supportsMutation": true,
+      "capability": "EmbeddedWithRollback"
+    },
+    {
+      "providerId": "systemmanagementproviders-scanwindowsrestorepointsasync",
+      "provider": "SystemManagementProviders.ScanWindowsRestorePointsAsync",
+      "routes": [
+        "Backup Snapshot Center"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "third-party-notices-md-license-matrix-md",
+      "provider": "THIRD_PARTY_NOTICES.md \u002B LICENSE_MATRIX.md",
+      "routes": [
+        "License Center"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "third-party-notices-md-source-provenance-md",
+      "provider": "THIRD_PARTY_NOTICES.md \u002B SOURCE_PROVENANCE.md",
+      "routes": [
+        "About HyperBoostX"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "telemetry-getsystemtimes",
+      "provider": "Telemetry (GetSystemTimes)",
+      "routes": [
+        "Dashboard"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "telemetry-globalmemorystatusex",
+      "provider": "Telemetry (GlobalMemoryStatusEx)",
+      "routes": [
+        "Dashboard"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "telemetry-networkinterface-ipv4statistics",
+      "provider": "Telemetry (NetworkInterface IPv4Statistics)",
+      "routes": [
+        "Network Center"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "tempcleanupaction",
+      "provider": "TempCleanupAction",
+      "routes": [
+        "Cleanup Center"
+      ],
+      "actionIds": [
+        "storage.temp.quarantine"
+      ],
+      "supportsMutation": true,
+      "capability": "EmbeddedWithRollback"
+    },
+    {
+      "providerId": "tempcleanupaction-scanadditionalsafecaches",
+      "provider": "TempCleanupAction.ScanAdditionalSafeCaches",
+      "routes": [
+        "Cleanup Center"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "testcenterrunner-ai-connection",
+      "provider": "TestCenterRunner (ai.connection)",
+      "routes": [
+        "Test Center"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "testcenterrunner-application-file-integrity-localselfintegritymanifest",
+      "provider": "TestCenterRunner (application.file-integrity) \u002B LocalSelfIntegrityManifest",
+      "routes": [
+        "Application Health"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "testcenterrunner-application-runtime-dependencies-telemetry",
+      "provider": "TestCenterRunner (application.runtime \u002B dependencies \u002B telemetry)",
+      "routes": [
+        "Test Center"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "testcenterrunner-application-runtime-resources-process",
+      "provider": "TestCenterRunner (application.runtime \u002B resources.process)",
+      "routes": [
+        "Application Health"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "testcenterrunner-backend-diagnostics",
+      "provider": "TestCenterRunner (backend.diagnostics)",
+      "routes": [
+        "Test Center"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "testcenterrunner-backup-integrity",
+      "provider": "TestCenterRunner (backup.integrity)",
+      "routes": [
+        "Test Center"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "testcenterrunner-database-integrity",
+      "provider": "TestCenterRunner (database.integrity)",
+      "routes": [
+        "Test Center"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "testcenterrunner-permissions-current-user",
+      "provider": "TestCenterRunner (permissions.current-user)",
+      "routes": [
+        "Test Center"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "testcenterrunner-privileged-worker-ipc-audit",
+      "provider": "TestCenterRunner (privileged-worker.ipc \u002B audit)",
+      "routes": [
+        "Application Health"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "testcenterrunner-ui-route-bindings",
+      "provider": "TestCenterRunner (ui.route-bindings)",
+      "routes": [
+        "Test Center"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "testcenterrunner-webhook-connection",
+      "provider": "TestCenterRunner (webhook.connection)",
+      "routes": [
+        "Test Center"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "testcenterrunner-applicationconfigrepairaction",
+      "provider": "TestCenterRunner \u002B ApplicationConfigRepairAction",
+      "routes": [
+        "Application Health"
+      ],
+      "actionIds": [
+        "application.config.repair"
+      ],
+      "supportsMutation": true,
+      "capability": "EmbeddedWithRollback"
+    },
+    {
+      "providerId": "testcenterrunner-journalorphancleanupaction",
+      "provider": "TestCenterRunner \u002B JournalOrphanCleanupAction",
+      "routes": [
+        "Application Health"
+      ],
+      "actionIds": [
+        "application.journal.cleanup_orphans"
+      ],
+      "supportsMutation": true,
+      "capability": "EmbeddedWithRollback"
+    },
+    {
+      "providerId": "usergpupreferenceaction-systemmanagementproviders-scanhardwaretunerasync",
+      "provider": "UserGpuPreferenceAction \u002B SystemManagementProviders.ScanHardwareTunerAsync",
+      "routes": [
+        "Hardware Tuner"
+      ],
+      "actionIds": [
+        "graphics.gpu_preference.set"
+      ],
+      "supportsMutation": true,
+      "capability": "EmbeddedWithRollback"
+    },
+    {
+      "providerId": "vendorsoftwaredetection-scanrgbasync",
+      "provider": "VendorSoftwareDetection.ScanRgbAsync",
+      "routes": [
+        "RGB Software Detector"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "vendorsoftwaredetection-scanvendorrowsasync",
+      "provider": "VendorSoftwareDetection.ScanVendorRowsAsync",
+      "routes": [
+        "Hardware Vendor Center"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "vendorsoftwaredetection-scanvendorrowsasync-gputelemetryprovider",
+      "provider": "VendorSoftwareDetection.ScanVendorRowsAsync \u002B GpuTelemetryProvider",
+      "routes": [
+        "Hardware Vendor Center"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "win32-processor-advanceddiagnostics",
+      "provider": "Win32_Processor \u002B AdvancedDiagnostics",
+      "routes": [
+        "CPU Optimization"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "win32-videocontroller-storageandcreatordiagnostics",
+      "provider": "Win32_VideoController \u002B StorageAndCreatorDiagnostics",
+      "routes": [
+        "GPU AI Assistant",
+        "GPU Center"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "windowsoperations-readstructuredupdateinventoryasync",
+      "provider": "WindowsOperations.ReadStructuredUpdateInventoryAsync",
+      "routes": [
+        "Windows Update"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "windowsoperations-scanpendingupdatesasync",
+      "provider": "WindowsOperations.ScanPendingUpdatesAsync",
+      "routes": [
+        "Windows Update"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "windowsscheduledtaskrestorexmlaction-actionengine",
+      "provider": "WindowsScheduledTaskRestoreXmlAction \u002B ActionEngine",
+      "routes": [
+        "Scheduled Tasks"
+      ],
+      "actionIds": [
+        "windows.task.restore_xml"
+      ],
+      "supportsMutation": true,
+      "capability": "EmbeddedWithRollback"
+    },
+    {
+      "providerId": "windowsserviceaction-actionengine",
+      "provider": "WindowsServiceAction \u002B ActionEngine",
+      "routes": [
+        "Windows Services"
+      ],
+      "actionIds": [
+        "windows.service.start"
+      ],
+      "supportsMutation": true,
+      "capability": "EmbeddedWithRollback"
+    },
+    {
+      "providerId": "windowsservicestartupaction-systemmanagementproviders-listservicesdetailed",
+      "provider": "WindowsServiceStartupAction \u002B SystemManagementProviders.ListServicesDetailed",
+      "routes": [
+        "Windows Services"
+      ],
+      "actionIds": [
+        "windows.service.set_startup"
+      ],
+      "supportsMutation": true,
+      "capability": "EmbeddedWithRollback"
+    },
+    {
+      "providerId": "windowsupdateactivehoursaction-optionalfeatureaction",
+      "provider": "WindowsUpdateActiveHoursAction \u002B OptionalFeatureAction",
+      "routes": [
+        "Windows Update"
+      ],
+      "actionIds": [
+        "windows.update.active_hours.set"
+      ],
+      "supportsMutation": true,
+      "capability": "EmbeddedWithRollback"
+    },
+    {
+      "providerId": "windowsupdatebaselineaction-handoffs",
+      "provider": "WindowsUpdateBaselineAction \u002B Handoffs",
+      "routes": [
+        "Windows Update"
+      ],
+      "actionIds": [
+        "windows.update.diagnostics_snapshot"
+      ],
+      "supportsMutation": true,
+      "capability": "EmbeddedWithRollback"
+    }
+  ]
+}

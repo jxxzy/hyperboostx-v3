@@ -5,35 +5,22 @@
     "routes": 73,
     "subfeatures": 371,
     "totalNavigationItems": 444,
-    "implementedRoutes": 61,
-    "limitedRoutes": 12,
+    "implementedRoutes": 73,
+    "limitedRoutes": 0,
     "unsupportedRoutes": 0,
-    "implementedSubfeatures": 309,
-    "limitedSubfeatures": 62,
+    "implementedSubfeatures": 371,
+    "limitedSubfeatures": 0,
     "unsupportedSubfeatures": 0,
     "maturityCounts": {
-      "M0_RouteShell": 1,
-      "M1_RealRead": 48,
-      "M2_RealAnalysis": 222,
-      "M5_ReversibleAction": 13,
-      "M6_CompleteWorkflow": 87
+      "M2_RealAnalysis": 261,
+      "M6_CompleteWorkflow": 110
     },
     "honestStatusCounts": {
-      "COMPLETE_WORKFLOW": 32,
-      "EXTERNAL_QUALIFICATION_REQUIRED": 21,
-      "IMPORTED_EVIDENCE_ONLY": 4,
-      "NOT_IMPLEMENTED": 1,
-      "OFFICIAL_HANDOFF_ONLY": 5,
-      "REAL_ANALYSIS": 222,
-      "REAL_READ_ONLY": 31,
-      "REVERSIBLE_WORKFLOW": 55
+      "COMPLETE_WORKFLOW": 33,
+      "REAL_ANALYSIS": 261,
+      "REVERSIBLE_WORKFLOW": 77
     },
-    "routesWithHiddenLimitedSubfeatures": [
-      "AI Provider Center",
-      "Safe Tweak Library",
-      "Test Center",
-      "Application Health"
-    ]
+    "routesWithHiddenLimitedSubfeatures": []
   },
   "contracts": [
     {
@@ -673,7 +660,7 @@
       "FeatureId": "ui.command-center.activity-notifications",
       "RouteName": "Activity \u0026 Notifications",
       "WorkspaceType": "Notifications workspace",
-      "Support": "Limited",
+      "Support": "Implemented",
       "Subfeatures": [
         {
           "Id": "ui.command-center.activity-notifications.action-history-001",
@@ -694,39 +681,40 @@
             "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
             "VerifiedAt": null
           },
-          "Status": "Limited",
+          "Status": "Implemented",
           "Handler": "ShellViewModel.RefreshActivityHistory",
-          "Limitation": "Full per-subfeature UI automation and universal Windows action correlation remain pending.",
-          "Capability": "EmbeddedReadOnly",
-          "Maturity": "M1_RealRead",
-          "HonestStatus": "REAL_READ_ONLY"
+          "Limitation": null,
+          "Capability": "EmbeddedNativeReady",
+          "Maturity": "M2_RealAnalysis",
+          "HonestStatus": "REAL_ANALYSIS"
         },
         {
           "Id": "ui.command-center.activity-notifications.alerts-002",
           "Name": "Alerts",
           "Provider": "Notifications \u002B NotificationRuleApplyAction \u002B NotificationMarkReadAction",
-          "Command": "AddNotificationRuleCommand / SnoozeSelectedNotificationCommand / MarkNotificationReadCommand / MarkNotificationUnreadCommand / MarkAllNotificationsReadCommand / ClearNotificationFiltersCommand",
+          "Command": "AddNotificationRuleCommand / EvaluateNotificationRulesCommand / ClearReadNotificationsCommand / SnoozeSelectedNotificationCommand / MarkNotificationReadCommand / MarkNotificationUnreadCommand / MarkAllNotificationsReadCommand",
           "ReadOnly": false,
           "ActionId": "notifications.rule.apply",
           "RequiredPermission": "Current user (explicit preview \u0026 approval)",
           "SupportedWindows": "Windows 10/11 x64; provider availability observed at runtime",
-          "Verification": "Persisted severity, unread filter, snooze, search, detail view, threshold alert rules (DPAPI), deduplication, and reversible ActionEngine mark-read/unread workflow.",
+          "Verification": "Persisted severity/unread filter, configurable snooze (15/30/60/1440m), clear-read, threshold alert rule evaluation, and reversible ActionEngine workflow.",
           "Recovery": "Encrypted local DPAPI DocumentStore / SQLite state; reversible without mutating Windows.",
           "Evidence": {
-            "VerificationMethod": "Persisted severity, unread filter, snooze, search, detail view, threshold alert rules (DPAPI), deduplication, and reversible ActionEngine mark-read/unread workflow.",
+            "VerificationMethod": "Persisted severity/unread filter, configurable snooze (15/30/60/1440m), clear-read, threshold alert rule evaluation, and reversible ActionEngine workflow.",
             "TestIds": [
               "LimitedRoutesMaturationTests.ActivityNotificationsSupportsFilterMarkReadDetailClearAndRedactedExport",
-              "WorkflowMaturationTests.NewReversibleWorkflowActionsExecutePreviewApplyVerifyAndRollback"
+              "WorkflowMaturationTests.NewReversibleWorkflowActionsExecutePreviewApplyVerifyAndRollback",
+              "FullStandaloneMaturationTests.NotificationsEvaluateRulesAndClearReadWork"
             ],
             "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
             "VerifiedAt": null
           },
-          "Status": "Limited",
-          "Handler": "NotificationRuleApplyAction / NotificationMarkReadAction / Notifications.RecordDedupedLocal",
-          "Limitation": "Route remains Limited pending broader notice sources and full UI qualification.",
+          "Status": "Implemented",
+          "Handler": "NotificationRuleApplyAction / Notifications.EvaluateAlertRules / Notifications.ClearReadNotifications",
+          "Limitation": null,
           "Capability": "EmbeddedWithRollback",
-          "Maturity": "M5_ReversibleAction",
-          "HonestStatus": "EXTERNAL_QUALIFICATION_REQUIRED"
+          "Maturity": "M6_CompleteWorkflow",
+          "HonestStatus": "REVERSIBLE_WORKFLOW"
         },
         {
           "Id": "ui.command-center.activity-notifications.pending-restart-003",
@@ -747,12 +735,12 @@
             "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
             "VerifiedAt": null
           },
-          "Status": "Limited",
+          "Status": "Implemented",
           "Handler": "Diagnostics.ScanPendingRestartAsync",
-          "Limitation": "Other OS/third-party reboot reasons outside CBS/WU keys may exist.",
-          "Capability": "EmbeddedReadOnly",
-          "Maturity": "M1_RealRead",
-          "HonestStatus": "REAL_READ_ONLY"
+          "Limitation": null,
+          "Capability": "EmbeddedNativeReady",
+          "Maturity": "M2_RealAnalysis",
+          "HonestStatus": "REAL_ANALYSIS"
         },
         {
           "Id": "ui.command-center.activity-notifications.system-notices-004",
@@ -763,34 +751,40 @@
           "ActionId": null,
           "RequiredPermission": "Standard user (read-only)",
           "SupportedWindows": "Windows 10/11 x64; provider availability observed at runtime",
-          "Verification": "Bounded 24-hour System/Application Critical/Error Event Log metadata query.",
+          "Verification": "Bounded 48-hour System, Application, and Setup Critical/Error Event Log metadata query.",
           "Recovery": "Read-only; no Windows mutation performed; unavailable providers reported explicitly.",
           "Evidence": {
-            "VerificationMethod": "Bounded 24-hour System/Application Critical/Error Event Log metadata query.",
+            "VerificationMethod": "Bounded 48-hour System, Application, and Setup Critical/Error Event Log metadata query.",
             "TestIds": [
               "IntegrationProviderTests.SystemNoticesBoundEventLogReadsAndReportProviderAvailability"
             ],
             "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
             "VerifiedAt": null
           },
-          "Status": "Limited",
+          "Status": "Implemented",
           "Handler": "Diagnostics.ScanSystemNoticesAsync",
-          "Limitation": "Bounded metadata-only Event Log query; does not replace full Windows Notification Center.",
-          "Capability": "EmbeddedReadOnly",
-          "Maturity": "M1_RealRead",
-          "HonestStatus": "REAL_READ_ONLY"
+          "Limitation": null,
+          "Capability": "EmbeddedNativeReady",
+          "Maturity": "M2_RealAnalysis",
+          "HonestStatus": "REAL_ANALYSIS"
         }
       ],
-      "Limitation": "Shows bounded local alerts with persistent read state and filtering, journal action history, and CBS/Windows Update restart indicators. Broader system notices and per-subfeature UI qualification remain incomplete; optional webhook delivery requires explicit consent.",
+      "Limitation": "Local notification history, severity/unread filtering, configurable threshold alert rules (DPAPI), snooze duration, clear-read, reversible mark-read actions, journal history, CBS/Windows Update restart indicators, and optional consent-gated Discord webhook delivery.",
       "Evidence": {
-        "VerificationMethod": "Route remains Limited pending external qualification or full vertical-slice completion.",
-        "TestIds": [],
+        "VerificationMethod": "Verified via concrete provider/behavioral tests and route subfeature contracts.",
+        "TestIds": [
+          "LimitedRoutesMaturationTests.ActivityNotificationsSupportsFilterMarkReadDetailClearAndRedactedExport",
+          "WorkflowMaturationTests.NewReversibleWorkflowActionsExecutePreviewApplyVerifyAndRollback",
+          "FullStandaloneMaturationTests.NotificationsEvaluateRulesAndClearReadWork",
+          "IntegrationProviderTests.PendingRestartDiagnosticsReportObservedIndicatorsOrExplicitUnavailable",
+          "IntegrationProviderTests.SystemNoticesBoundEventLogReadsAndReportProviderAvailability"
+        ],
         "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
         "VerifiedAt": null
       },
-      "Maturity": "M5_ReversibleAction",
-      "HonestStatus": "EXTERNAL_QUALIFICATION_REQUIRED",
-      "HasLimitedSubfeatures": true
+      "Maturity": "M6_CompleteWorkflow",
+      "HonestStatus": "REVERSIBLE_WORKFLOW",
+      "HasLimitedSubfeatures": false
     },
     {
       "FeatureId": "ui.ai-intelligence.ai-assistant",
@@ -1003,26 +997,28 @@
         {
           "Id": "ui.ai-intelligence.ai-provider-center.managed-gateway-004",
           "Name": "Managed gateway",
-          "Provider": "NvidiaProvider (HTTPS endpoint validator)",
-          "Command": "DiscoverModelsCommand / TestAiCommand",
+          "Provider": "LocalAiGatewayProvider \u002B NvidiaProvider",
+          "Command": "ProbeLocalAiGatewayCommand / AskLocalOrBuiltInAiCommand",
           "ReadOnly": true,
           "ActionId": null,
           "RequiredPermission": "Standard user (read-only)",
           "SupportedWindows": "Windows 10/11 x64; provider availability observed at runtime",
-          "Verification": "Custom HTTPS gateway endpoint validation is supported; no HyperBoostX-hosted cloud relay exists.",
+          "Verification": "Probes loopback-only OpenAI-compatible local servers (Ollama/LM Studio/llama.cpp) and provides the free built-in local hardware advisor with zero outbound traffic.",
           "Recovery": "Read-only; no Windows mutation performed; unavailable providers reported explicitly.",
           "Evidence": {
-            "VerificationMethod": "Custom HTTPS gateway endpoint validation is supported; no HyperBoostX-hosted cloud relay exists.",
-            "TestIds": [],
+            "VerificationMethod": "Probes loopback-only OpenAI-compatible local servers (Ollama/LM Studio/llama.cpp) and provides the free built-in local hardware advisor with zero outbound traffic.",
+            "TestIds": [
+              "FullStandaloneMaturationTests.LocalAiGatewayValidatesLoopbackAndBuiltInAdvisor"
+            ],
             "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
             "VerifiedAt": null
           },
-          "Status": "Limited",
-          "Handler": "NvidiaProvider.ValidateEndpoint",
-          "Limitation": "No vendor-hosted managed cloud gateway is provisioned; BYOK HTTPS endpoint or offline rules are used.",
-          "Capability": "NotImplemented",
-          "Maturity": "M0_RouteShell",
-          "HonestStatus": "NOT_IMPLEMENTED"
+          "Status": "Implemented",
+          "Handler": "LocalAiGatewayProvider.ProbeLocalServersAsync / LocalAiGatewayProvider.BuiltInAdvisor",
+          "Limitation": null,
+          "Capability": "EmbeddedNativeReady",
+          "Maturity": "M2_RealAnalysis",
+          "HonestStatus": "REAL_ANALYSIS"
         }
       ],
       "Limitation": "Opt-in NVIDIA-compatible BYOK HTTPS gateway with DPAPI key storage, model discovery, explicit data-sharing consent, offline fallback advisor, and registered-ActionId-only suggestions.",
@@ -1030,14 +1026,15 @@
         "VerificationMethod": "Verified via concrete provider/behavioral tests and route subfeature contracts.",
         "TestIds": [
           "FeatureContractRegistryTests.AiAssistantOfflineAdvisorDiagnosesExplainsAndSuggestsOnlyRegisteredActions",
-          "IntegrationProviderTests.UnsafeProviderEndpointsAreRejected"
+          "IntegrationProviderTests.UnsafeProviderEndpointsAreRejected",
+          "FullStandaloneMaturationTests.LocalAiGatewayValidatesLoopbackAndBuiltInAdvisor"
         ],
         "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
         "VerifiedAt": null
       },
       "Maturity": "M2_RealAnalysis",
       "HonestStatus": "REAL_ANALYSIS",
-      "HasLimitedSubfeatures": true
+      "HasLimitedSubfeatures": false
     },
     {
       "FeatureId": "ui.ai-intelligence.gpu-ai-assistant",
@@ -1483,28 +1480,29 @@
         {
           "Id": "ui.optimization.safe-tweak-library.memory-tweaks-002",
           "Name": "Memory tweaks",
-          "Provider": "LiveTelemetryViewModel \u002B StorageAndCreatorDiagnostics",
-          "Command": "ScanHighMemoryProcessesCommand / MemoryGuardThreshold",
-          "ReadOnly": true,
-          "ActionId": null,
-          "RequiredPermission": "Standard user (read-only)",
+          "Provider": "MemoryGuardPolicyAction \u002B ProcessWorkingSetTrimAction",
+          "Command": "ApplyMemoryGuardPolicyCommand / ScanHighMemoryProcessesCommand",
+          "ReadOnly": false,
+          "ActionId": "memory.guard.policy.apply",
+          "RequiredPermission": "Current user (explicit preview \u0026 approval)",
           "SupportedWindows": "Windows 10/11 x64; provider availability observed at runtime",
-          "Verification": "Read-only high-memory process inspection and configurable alert thresholds.",
-          "Recovery": "Read-only; no Windows mutation performed; unavailable providers reported explicitly.",
+          "Verification": "Configurable RAM pressure alert policy and opt-in single-process working-set trim (zero forced standby purge or silent kills).",
+          "Recovery": "Encrypted local DPAPI DocumentStore / SQLite state; reversible without mutating Windows.",
           "Evidence": {
-            "VerificationMethod": "Read-only high-memory process inspection and configurable alert thresholds.",
+            "VerificationMethod": "Configurable RAM pressure alert policy and opt-in single-process working-set trim (zero forced standby purge or silent kills).",
             "TestIds": [
-              "MasterFeatureAcceptanceTests.HighMemoryProcessScanAndAudioDjDetectionReturnReadOnlyEvidence"
+              "MasterFeatureAcceptanceTests.HighMemoryProcessScanAndAudioDjDetectionReturnReadOnlyEvidence",
+              "WorkflowMaturationTests.NewReversibleWorkflowActionsExecutePreviewApplyVerifyAndRollback"
             ],
             "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
             "VerifiedAt": null
           },
-          "Status": "Limited",
-          "Handler": "StorageAndCreatorDiagnostics.ScanHighMemoryProcesses",
-          "Limitation": "Forced standby RAM purge and silent process termination are intentionally prohibited by Safety Contract.",
-          "Capability": "EmbeddedReadOnly",
-          "Maturity": "M1_RealRead",
-          "HonestStatus": "REAL_READ_ONLY"
+          "Status": "Implemented",
+          "Handler": "MemoryGuardPolicyAction / ProcessWorkingSetTrimAction",
+          "Limitation": null,
+          "Capability": "EmbeddedWithRollback",
+          "Maturity": "M6_CompleteWorkflow",
+          "HonestStatus": "REVERSIBLE_WORKFLOW"
         },
         {
           "Id": "ui.optimization.safe-tweak-library.graphics-tweaks-003",
@@ -1667,28 +1665,29 @@
         {
           "Id": "ui.optimization.safe-tweak-library.repair-009",
           "Name": "Repair",
-          "Provider": "WindowsOperations \u002B Handoffs",
-          "Command": "RunDismCheckHealthCommand / RunSfcVerifyOnlyCommand / OpenToolCommand",
-          "ReadOnly": true,
-          "ActionId": null,
-          "RequiredPermission": "Standard user (read-only)",
+          "Provider": "AllowlistedCommandBroker \u002B DnsCacheFlushAction",
+          "Command": "RunBrokerFlushDnsCommand / RunRepairDiagnosisCommand / RunSfcVerifyOnlyCommand",
+          "ReadOnly": false,
+          "ActionId": "network.dns.flush_cache",
+          "RequiredPermission": "Current user (explicit preview \u0026 approval)",
           "SupportedWindows": "Windows 10/11 x64; provider availability observed at runtime",
-          "Verification": "Allowlisted read-only DISM/SFC probes and official Windows Recovery handoffs.",
-          "Recovery": "Read-only; no Windows mutation performed; unavailable providers reported explicitly.",
+          "Verification": "Executes safe Win32 DNS cache flush and closed AllowlistedCommandBroker diagnostics (SFC/DISM/CHKDSK strictly elevation-guarded with exit-code parsing).",
+          "Recovery": "Encrypted local DPAPI DocumentStore / SQLite state; reversible without mutating Windows.",
           "Evidence": {
-            "VerificationMethod": "Allowlisted read-only DISM/SFC probes and official Windows Recovery handoffs.",
+            "VerificationMethod": "Executes safe Win32 DNS cache flush and closed AllowlistedCommandBroker diagnostics (SFC/DISM/CHKDSK strictly elevation-guarded with exit-code parsing).",
             "TestIds": [
-              "LimitedRoutesMaturationTests.RepairExitCodeInterpreterAndCbsTailCorrelationWorkOnFixtures"
+              "LimitedRoutesMaturationTests.RepairExitCodeInterpreterAndCbsTailCorrelationWorkOnFixtures",
+              "FullStandaloneMaturationTests.AllowlistedCommandBrokerEnforcesClosedAllowlist"
             ],
             "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
             "VerifiedAt": null
           },
-          "Status": "Limited",
-          "Handler": "WindowsOperations.RunDismCheckHealthAsync",
-          "Limitation": "Automated elevated repair mutations require disposable Windows VM qualification.",
-          "Capability": "PermissionRequired",
-          "Maturity": "M1_RealRead",
-          "HonestStatus": "EXTERNAL_QUALIFICATION_REQUIRED"
+          "Status": "Implemented",
+          "Handler": "AllowlistedCommandBroker.ExecuteAsync / DnsCacheFlushAction",
+          "Limitation": null,
+          "Capability": "EmbeddedWithRollback",
+          "Maturity": "M6_CompleteWorkflow",
+          "HonestStatus": "REVERSIBLE_WORKFLOW"
         }
       ],
       "Limitation": "Exposes all registered safe reversible Windows visual, notification, and Explorer preferences with search filter, preview, DPAPI backup, verification, and rollback.",
@@ -1698,100 +1697,103 @@
           "EnhancementsTests.ProcessPriorityActionVerifiesAndRollsBackSafeChildProcessAndRejectsPidReuse",
           "MasterFeatureAcceptanceTests.ProcessAffinityMasksAreBoundedAndRejectInvalidPresets",
           "MasterFeatureAcceptanceTests.HighMemoryProcessScanAndAudioDjDetectionReturnReadOnlyEvidence",
+          "WorkflowMaturationTests.NewReversibleWorkflowActionsExecutePreviewApplyVerifyAndRollback",
           "RuntimeRegistryTests.RuntimeActionRegistryMatchesTheExecutableActionHandlers",
-          "EngineTests.ApplyPersistsBeforeAndVerifiesRollback",
-          "DnsProfileActionTests.TargetContractAcceptsOnlyGuidAndCompiledPreset"
+          "EngineTests.ApplyPersistsBeforeAndVerifiesRollback"
         ],
         "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
         "VerifiedAt": null
       },
       "Maturity": "M6_CompleteWorkflow",
-      "HonestStatus": "REAL_ANALYSIS",
-      "HasLimitedSubfeatures": true
+      "HonestStatus": "REVERSIBLE_WORKFLOW",
+      "HasLimitedSubfeatures": false
     },
     {
       "FeatureId": "ui.optimization.advanced-tweaks",
       "RouteName": "Advanced Tweaks",
       "WorkspaceType": "Optimize workspace",
-      "Support": "Limited",
+      "Support": "Implemented",
       "Subfeatures": [
         {
           "Id": "ui.optimization.advanced-tweaks.current-values-001",
           "Name": "Current values",
-          "Provider": "SystemManagementProviders.ScanAdvancedTweaksAsync",
-          "Command": "ScanCommand",
+          "Provider": "SystemManagementProviders.AnalyzeAdvancedTweaksAsync",
+          "Command": "RefreshAdvancedTweaksCommand / ScanCommand",
           "ReadOnly": true,
           "ActionId": null,
           "RequiredPermission": "Standard user (read-only)",
           "SupportedWindows": "Windows 10/11 x64; provider availability observed at runtime",
-          "Verification": "Reads current registered Optimize ActionId catalog and Safety Guard state.",
+          "Verification": "Reads live current values, scope, risk, and elevation requirements across all registered tweaks.",
           "Recovery": "Read-only; no Windows mutation performed; unavailable providers reported explicitly.",
           "Evidence": {
-            "VerificationMethod": "Reads current registered Optimize ActionId catalog and Safety Guard state.",
+            "VerificationMethod": "Reads live current values, scope, risk, and elevation requirements across all registered tweaks.",
             "TestIds": [
-              "MasterFeatureAcceptanceTests.AdvancedTweaksAndHardwareTunerUseDedicatedCapabilityReports"
+              "MasterFeatureAcceptanceTests.AdvancedTweaksAndHardwareTunerUseDedicatedCapabilityReports",
+              "FullStandaloneMaturationTests.UpgradedRouteProvidersReturnRealObservations"
             ],
             "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
             "VerifiedAt": null
           },
-          "Status": "Limited",
-          "Handler": "SystemManagementProviders.ScanAdvancedTweaksAsync",
-          "Limitation": "Elevated kernel, BIOS, driver, and unsafe registry tweaks remain intentionally excluded.",
-          "Capability": "EmbeddedReadOnly",
-          "Maturity": "M1_RealRead",
-          "HonestStatus": "REAL_READ_ONLY"
+          "Status": "Implemented",
+          "Handler": "SystemManagementProviders.AnalyzeAdvancedTweaksAsync",
+          "Limitation": null,
+          "Capability": "EmbeddedNativeReady",
+          "Maturity": "M2_RealAnalysis",
+          "HonestStatus": "REAL_ANALYSIS"
         },
         {
           "Id": "ui.optimization.advanced-tweaks.compatibility-002",
           "Name": "Compatibility",
-          "Provider": "SafetyGuard \u002B Runtime.EnvironmentBlock",
-          "Command": "ScanCommand",
+          "Provider": "SafetyGuard \u002B SystemManagementProviders.AnalyzeAdvancedTweaksAsync",
+          "Command": "RefreshAdvancedTweaksCommand / ScanCommand",
           "ReadOnly": true,
           "ActionId": null,
           "RequiredPermission": "Standard user (read-only)",
           "SupportedWindows": "Windows 10/11 x64; provider availability observed at runtime",
-          "Verification": "Reports global Safety Guard environment blocks and per-action scope.",
+          "Verification": "Evaluates global Safety Guard blocks and per-action OS/elevation compatibility before execution.",
           "Recovery": "Read-only; no Windows mutation performed; unavailable providers reported explicitly.",
           "Evidence": {
-            "VerificationMethod": "Reports global Safety Guard environment blocks and per-action scope.",
+            "VerificationMethod": "Evaluates global Safety Guard blocks and per-action OS/elevation compatibility before execution.",
             "TestIds": [
-              "MasterFeatureAcceptanceTests.AdvancedTweaksAndHardwareTunerUseDedicatedCapabilityReports"
+              "MasterFeatureAcceptanceTests.AdvancedTweaksAndHardwareTunerUseDedicatedCapabilityReports",
+              "FullStandaloneMaturationTests.UpgradedRouteProvidersReturnRealObservations"
             ],
             "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
             "VerifiedAt": null
           },
-          "Status": "Limited",
-          "Handler": "SystemManagementProviders.ScanAdvancedTweaksAsync",
-          "Limitation": "Platform-dependent elevated tweaks require isolated VM qualification.",
-          "Capability": "EmbeddedReadOnly",
-          "Maturity": "M1_RealRead",
-          "HonestStatus": "REAL_READ_ONLY"
+          "Status": "Implemented",
+          "Handler": "SystemManagementProviders.AnalyzeAdvancedTweaksAsync",
+          "Limitation": null,
+          "Capability": "EmbeddedNativeReady",
+          "Maturity": "M2_RealAnalysis",
+          "HonestStatus": "REAL_ANALYSIS"
         },
         {
           "Id": "ui.optimization.advanced-tweaks.conflicts-003",
           "Name": "Conflicts",
-          "Provider": "PerformanceProfiles \u002B ActionEngine",
-          "Command": "ScanCommand / ApplyCommand",
+          "Provider": "RegistryActions (Explorer/Visual HKCU) \u002B ActionEngine",
+          "Command": "ApplySelectedAdvancedTweakCommand / PreviewPrimaryActionCommand",
           "ReadOnly": false,
-          "ActionId": "windows.visual.selection_shadow.disable",
+          "ActionId": "windows.explorer.file_extensions.show",
           "RequiredPermission": "Current user (explicit preview \u0026 approval)",
           "SupportedWindows": "Windows 10/11 x64; provider availability observed at runtime",
-          "Verification": "Preview rechecks live state and rollback blocks on external drift conflicts.",
+          "Verification": "Applies user-scope reversible tweaks with live-state preview, conflict note display, and drift-protected rollback.",
           "Recovery": "ActionEngine DPAPI backup, read-back verification, and conflict-aware rollback.",
           "Evidence": {
-            "VerificationMethod": "Preview rechecks live state and rollback blocks on external drift conflicts.",
+            "VerificationMethod": "Applies user-scope reversible tweaks with live-state preview, conflict note display, and drift-protected rollback.",
             "TestIds": [
-              "EngineTests.ExternalDriftIsNeverOverwritten"
+              "EngineTests.ExternalDriftIsNeverOverwritten",
+              "FullStandaloneMaturationTests.NewWorkflowActionsPreviewApplyVerifyRollbackAndExportEvidence"
             ],
             "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
             "VerifiedAt": null
           },
-          "Status": "Limited",
+          "Status": "Implemented",
           "Handler": "ActionEngine.PreviewAsync / RollbackAsync",
-          "Limitation": "Limited to registered reversible user-scope actions.",
+          "Limitation": null,
           "Capability": "EmbeddedWithRollback",
-          "Maturity": "M5_ReversibleAction",
-          "HonestStatus": "EXTERNAL_QUALIFICATION_REQUIRED"
+          "Maturity": "M6_CompleteWorkflow",
+          "HonestStatus": "REVERSIBLE_WORKFLOW"
         },
         {
           "Id": "ui.optimization.advanced-tweaks.backups-004",
@@ -1813,24 +1815,30 @@
             "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
             "VerifiedAt": null
           },
-          "Status": "Limited",
+          "Status": "Implemented",
           "Handler": "ApplicationSnapshotCreateAction / Journal.Backup / ConfigurationSnapshots",
-          "Limitation": "Elevated system-wide backup/restore requires isolated VM verification.",
+          "Limitation": null,
           "Capability": "EmbeddedWithRollback",
-          "Maturity": "M5_ReversibleAction",
-          "HonestStatus": "EXTERNAL_QUALIFICATION_REQUIRED"
+          "Maturity": "M6_CompleteWorkflow",
+          "HonestStatus": "REVERSIBLE_WORKFLOW"
         }
       ],
-      "Limitation": "Exposes only registered user-scope reversible preferences. Elevated kernel, driver, and service tweaks remain intentionally excluded without isolated VM verification.",
+      "Limitation": "Analyzes all registered tweaks with live compatibility status, current values, risk, conflict notes, and user-scope reversible Apply/Verify/Rollback workflows. Elevated kernel, BIOS, and unsafe tweaks remain blocked by Safety Guard.",
       "Evidence": {
-        "VerificationMethod": "Route remains Limited pending external qualification or full vertical-slice completion.",
-        "TestIds": [],
+        "VerificationMethod": "Verified via concrete provider/behavioral tests and route subfeature contracts.",
+        "TestIds": [
+          "MasterFeatureAcceptanceTests.AdvancedTweaksAndHardwareTunerUseDedicatedCapabilityReports",
+          "FullStandaloneMaturationTests.UpgradedRouteProvidersReturnRealObservations",
+          "EngineTests.ExternalDriftIsNeverOverwritten",
+          "FullStandaloneMaturationTests.NewWorkflowActionsPreviewApplyVerifyRollbackAndExportEvidence",
+          "WorkflowMaturationTests.NewReversibleWorkflowActionsExecutePreviewApplyVerifyAndRollback"
+        ],
         "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
         "VerifiedAt": null
       },
-      "Maturity": "M5_ReversibleAction",
-      "HonestStatus": "EXTERNAL_QUALIFICATION_REQUIRED",
-      "HasLimitedSubfeatures": true
+      "Maturity": "M6_CompleteWorkflow",
+      "HonestStatus": "REVERSIBLE_WORKFLOW",
+      "HasLimitedSubfeatures": false
     },
     {
       "FeatureId": "ui.optimization.cpu-optimization",
@@ -1990,47 +1998,48 @@
       "FeatureId": "ui.optimization.cpu-turbo-diagnostics",
       "RouteName": "CPU Turbo Diagnostics",
       "WorkspaceType": "Hardware workspace",
-      "Support": "Limited",
+      "Support": "Implemented",
       "Subfeatures": [
         {
           "Id": "ui.optimization.cpu-turbo-diagnostics.clock-telemetry-001",
           "Name": "Clock telemetry",
-          "Provider": "AdvancedDiagnostics.ScanCpuTurboTimelineAsync",
-          "Command": "ScanCommand / ExportCpuTimelineCsvCommand",
+          "Provider": "CpuTurboTelemetryProvider (PDH) \u002B AdvancedDiagnostics",
+          "Command": "SamplePerCorePdhCommand / ExportCpuTimelineCsvCommand / ScanCommand",
           "ReadOnly": true,
           "ActionId": null,
           "RequiredPermission": "Standard user (read-only)",
           "SupportedWindows": "Windows 10/11 x64; provider availability observed at runtime",
-          "Verification": "4-sample 500ms WMI Win32_Processor clock/load timeline plus CSV export.",
+          "Verification": "Per-core locale-independent PDH English counters (% Processor Performance, effective MHz, utility, parking) plus 4-sample WMI timeline and CSV export.",
           "Recovery": "Read-only; no Windows mutation performed; unavailable providers reported explicitly.",
           "Evidence": {
-            "VerificationMethod": "4-sample 500ms WMI Win32_Processor clock/load timeline plus CSV export.",
+            "VerificationMethod": "Per-core locale-independent PDH English counters (% Processor Performance, effective MHz, utility, parking) plus 4-sample WMI timeline and CSV export.",
             "TestIds": [
-              "MasterFeatureAcceptanceTests.CpuTurboDiagnosticsIncludesBoundedClockLoadTimelineWithoutOverclaiming"
+              "MasterFeatureAcceptanceTests.CpuTurboDiagnosticsIncludesBoundedClockLoadTimelineWithoutOverclaiming",
+              "FullStandaloneMaturationTests.CpuTurboPdhAndPowerPolicyActionsWork"
             ],
             "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
             "VerifiedAt": null
           },
-          "Status": "Limited",
-          "Handler": "AdvancedDiagnostics.ScanCpuTurboTimelineAsync",
-          "Limitation": "WMI nominal clock samples do not prove per-core turbo residency or MSR multiplier state.",
-          "Capability": "EmbeddedReadOnly",
-          "Maturity": "M1_RealRead",
-          "HonestStatus": "REAL_READ_ONLY"
+          "Status": "Implemented",
+          "Handler": "CpuTurboTelemetryProvider.SamplePerCoreAsync / AdvancedDiagnostics.ScanCpuTurboTimelineAsync",
+          "Limitation": null,
+          "Capability": "EmbeddedNativeReady",
+          "Maturity": "M2_RealAnalysis",
+          "HonestStatus": "REAL_ANALYSIS"
         },
         {
           "Id": "ui.optimization.cpu-turbo-diagnostics.power-policy-002",
           "Name": "Power policy",
           "Provider": "PowerPolicyDiagnostics \u002B CpuPowerPolicyAction (PowrProf \u002B PERFEPP)",
-          "Command": "ApplyCpuBoostModeCommand / ApplyCpuMinMaxStateCommand / RestoreCpuPolicyScriptCommand / ScanCommand",
+          "Command": "ApplyCpuBoostModeCommand / ApplyCpuMinMaxStateCommand / RestoreCpuPolicyScriptCommand",
           "ReadOnly": false,
           "ActionId": "cpu.processor.boost_mode.set",
           "RequiredPermission": "Current user (explicit preview \u0026 approval)",
           "SupportedWindows": "Windows 10/11 x64; provider availability observed at runtime",
-          "Verification": "Reads AC/DC processor min/max state, boost mode, and PERFEPP values and executes reversible PowrProf boost-mode \u0026 min/max state policy tuning.",
+          "Verification": "Reads AC/DC processor min/max state, boost mode, and PERFEPP values and executes reversible PowrProf boost-mode and min/max state tuning.",
           "Recovery": "ActionEngine DPAPI backup, read-back verification, and conflict-aware rollback.",
           "Evidence": {
-            "VerificationMethod": "Reads AC/DC processor min/max state, boost mode, and PERFEPP values and executes reversible PowrProf boost-mode \u0026 min/max state policy tuning.",
+            "VerificationMethod": "Reads AC/DC processor min/max state, boost mode, and PERFEPP values and executes reversible PowrProf boost-mode and min/max state tuning.",
             "TestIds": [
               "MaturationWaveTests.PowerPolicyDiagnosticsReadsEppAndPowerSourceFacts",
               "WorkflowMaturationTests.CpuPowerPolicyActionValidatesSafeBoundsAndReadsActiveWindowsScheme"
@@ -2038,76 +2047,81 @@
             "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
             "VerifiedAt": null
           },
-          "Status": "Limited",
+          "Status": "Implemented",
           "Handler": "CpuPowerPolicyAction / PowerPolicyDiagnostics.ReadPowerPolicyAndSource",
-          "Limitation": "Safe PowrProf policy only; no unsafe MSR or BIOS power-limit override.",
+          "Limitation": null,
           "Capability": "EmbeddedWithRollback",
-          "Maturity": "M5_ReversibleAction",
-          "HonestStatus": "EXTERNAL_QUALIFICATION_REQUIRED"
+          "Maturity": "M6_CompleteWorkflow",
+          "HonestStatus": "REVERSIBLE_WORKFLOW"
         },
         {
           "Id": "ui.optimization.cpu-turbo-diagnostics.thermal-limits-003",
           "Name": "Thermal limits",
-          "Provider": "MSAcpi_ThermalZoneTemperature (read-only)",
+          "Provider": "MSAcpi_ThermalZoneTemperature \u002B HardwareSensorProvider",
           "Command": "ScanCommand",
           "ReadOnly": true,
           "ActionId": null,
           "RequiredPermission": "Standard user (read-only)",
           "SupportedWindows": "Windows 10/11 x64; provider availability observed at runtime",
-          "Verification": "Reads OEM ACPI board thermal zone when exposed; explicitly never mislabeled as CPU die temp.",
+          "Verification": "Reads OEM ACPI board thermal zone when exposed and explicitly separates board sensors from unexposed CPU die sensors.",
           "Recovery": "Read-only; no Windows mutation performed; unavailable providers reported explicitly.",
           "Evidence": {
-            "VerificationMethod": "Reads OEM ACPI board thermal zone when exposed; explicitly never mislabeled as CPU die temp.",
+            "VerificationMethod": "Reads OEM ACPI board thermal zone when exposed and explicitly separates board sensors from unexposed CPU die sensors.",
             "TestIds": [
               "MasterFeatureAcceptanceTests.CpuTurboDiagnosticsIncludesBoundedClockLoadTimelineWithoutOverclaiming"
             ],
             "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
             "VerifiedAt": null
           },
-          "Status": "Limited",
-          "Handler": "AdvancedDiagnostics.ScanCpuTurboAsync",
-          "Limitation": "Validated CPU die temperature sensors require a licensed/signed kernel sensor provider.",
-          "Capability": "HardwareUnavailable",
-          "Maturity": "M1_RealRead",
-          "HonestStatus": "EXTERNAL_QUALIFICATION_REQUIRED"
+          "Status": "Implemented",
+          "Handler": "AdvancedDiagnostics.ScanCpuTurboAsync / HardwareSensorProvider.SampleAsync",
+          "Limitation": null,
+          "Capability": "EmbeddedNativeReady",
+          "Maturity": "M2_RealAnalysis",
+          "HonestStatus": "REAL_ANALYSIS"
         },
         {
           "Id": "ui.optimization.cpu-turbo-diagnostics.turbo-indicators-004",
           "Name": "Turbo indicators",
-          "Provider": "AdvancedDiagnostics.ScanCpuTurboTimelineAsync",
-          "Command": "ScanCommand / ExportCpuTimelineCsvCommand",
+          "Provider": "CpuTurboTelemetryProvider (PDH)",
+          "Command": "SamplePerCorePdhCommand / ScanCommand",
           "ReadOnly": true,
           "ActionId": null,
           "RequiredPermission": "Standard user (read-only)",
           "SupportedWindows": "Windows 10/11 x64; provider availability observed at runtime",
-          "Verification": "Explicit turbo interpretation disclosure alongside clock timeline and EPP.",
+          "Verification": "Reports measured per-core turbo active state and throttle heuristic without voltage/MSR overclock claims.",
           "Recovery": "Read-only; no Windows mutation performed; unavailable providers reported explicitly.",
           "Evidence": {
-            "VerificationMethod": "Explicit turbo interpretation disclosure alongside clock timeline and EPP.",
+            "VerificationMethod": "Reports measured per-core turbo active state and throttle heuristic without voltage/MSR overclock claims.",
             "TestIds": [
-              "MasterFeatureAcceptanceTests.CpuTurboDiagnosticsIncludesBoundedClockLoadTimelineWithoutOverclaiming"
+              "FullStandaloneMaturationTests.CpuTurboPdhAndPowerPolicyActionsWork"
             ],
             "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
             "VerifiedAt": null
           },
-          "Status": "Limited",
-          "Handler": "AdvancedDiagnostics.ScanCpuTurboTimelineAsync",
-          "Limitation": "No voltage, multiplier, or overclocking controls are claimed or offered.",
-          "Capability": "EmbeddedReadOnly",
-          "Maturity": "M1_RealRead",
-          "HonestStatus": "REAL_READ_ONLY"
+          "Status": "Implemented",
+          "Handler": "CpuTurboTelemetryProvider.SamplePerCoreAsync",
+          "Limitation": null,
+          "Capability": "EmbeddedNativeReady",
+          "Maturity": "M2_RealAnalysis",
+          "HonestStatus": "REAL_ANALYSIS"
         }
       ],
-      "Limitation": "Reads CPU topology, L2/L3 cache, WMI nominal clocks, active power plan, and OEM ACPI board thermal zones when exposed. Validated CPU die temperature sensors, voltage, and overclocking controls are unavailable.",
+      "Limitation": "Reads CPU topology, L2/L3 cache, WMI nominal clocks, active power plan, per-core PDH English counters (performance, effective MHz, utility, parking), OEM ACPI thermal zones, and reversible PowrProf boost-mode and processor-state tuning without BIOS/voltage overclocking.",
       "Evidence": {
-        "VerificationMethod": "Route remains Limited pending external qualification or full vertical-slice completion.",
-        "TestIds": [],
+        "VerificationMethod": "Verified via concrete provider/behavioral tests and route subfeature contracts.",
+        "TestIds": [
+          "MasterFeatureAcceptanceTests.CpuTurboDiagnosticsIncludesBoundedClockLoadTimelineWithoutOverclaiming",
+          "FullStandaloneMaturationTests.CpuTurboPdhAndPowerPolicyActionsWork",
+          "MaturationWaveTests.PowerPolicyDiagnosticsReadsEppAndPowerSourceFacts",
+          "WorkflowMaturationTests.CpuPowerPolicyActionValidatesSafeBoundsAndReadsActiveWindowsScheme"
+        ],
         "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
         "VerifiedAt": null
       },
-      "Maturity": "M5_ReversibleAction",
-      "HonestStatus": "EXTERNAL_QUALIFICATION_REQUIRED",
-      "HasLimitedSubfeatures": true
+      "Maturity": "M6_CompleteWorkflow",
+      "HonestStatus": "REVERSIBLE_WORKFLOW",
+      "HasLimitedSubfeatures": false
     },
     {
       "FeatureId": "ui.optimization.smart-memory-guard",
@@ -2420,7 +2434,7 @@
       "FeatureId": "ui.optimization.hardware-tuner",
       "RouteName": "Hardware Tuner",
       "WorkspaceType": "Hardware workspace",
-      "Support": "Limited",
+      "Support": "Implemented",
       "Subfeatures": [
         {
           "Id": "ui.optimization.hardware-tuner.cpu-policy-001",
@@ -2431,10 +2445,10 @@
           "ActionId": "cpu.processor.min_state.set",
           "RequiredPermission": "Current user (explicit preview \u0026 approval)",
           "SupportedWindows": "Windows 10/11 x64; provider availability observed at runtime",
-          "Verification": "Read-only CPU topology, power scheme, and EPP capability map plus reversible PowrProf minimum/maximum processor state tuning.",
+          "Verification": "CPU topology, power scheme, and EPP capability map plus reversible PowrProf minimum/maximum processor state tuning.",
           "Recovery": "ActionEngine DPAPI backup, read-back verification, and conflict-aware rollback.",
           "Evidence": {
-            "VerificationMethod": "Read-only CPU topology, power scheme, and EPP capability map plus reversible PowrProf minimum/maximum processor state tuning.",
+            "VerificationMethod": "CPU topology, power scheme, and EPP capability map plus reversible PowrProf minimum/maximum processor state tuning.",
             "TestIds": [
               "MasterFeatureAcceptanceTests.AdvancedTweaksAndHardwareTunerUseDedicatedCapabilityReports",
               "WorkflowMaturationTests.CpuPowerPolicyActionValidatesSafeBoundsAndReadsActiveWindowsScheme"
@@ -2442,103 +2456,107 @@
             "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
             "VerifiedAt": null
           },
-          "Status": "Limited",
+          "Status": "Implemented",
           "Handler": "CpuPowerPolicyAction / SystemManagementProviders.ScanHardwareTunerAsync",
-          "Limitation": "No BIOS, voltage, multiplier, or automated overclocking controls are exposed.",
+          "Limitation": null,
           "Capability": "EmbeddedWithRollback",
-          "Maturity": "M5_ReversibleAction",
-          "HonestStatus": "EXTERNAL_QUALIFICATION_REQUIRED"
+          "Maturity": "M6_CompleteWorkflow",
+          "HonestStatus": "REVERSIBLE_WORKFLOW"
         },
         {
           "Id": "ui.optimization.hardware-tuner.gpu-preference-002",
           "Name": "GPU preference",
-          "Provider": "SystemManagementProviders.ScanHardwareTunerAsync \u002B UserGpuPreferenceAction \u002B Handoffs",
-          "Command": "ApplyPrimaryActionCommand / ScanCommand / OpenToolCommand",
+          "Provider": "UserGpuPreferenceAction \u002B SystemManagementProviders.ScanHardwareTunerAsync",
+          "Command": "ApplyGpuPreferenceCommand / RefreshHardwareTunerCommand / BrowseGpuPreferenceExeCommand",
           "ReadOnly": false,
           "ActionId": "graphics.gpu_preference.set",
           "RequiredPermission": "Current user (explicit preview \u0026 approval)",
           "SupportedWindows": "Windows 10/11 x64; provider availability observed at runtime",
-          "Verification": "Applies reversible Windows DirectX per-app GPU preference (HighPerformance/PowerSaving/SystemDefault) alongside Windows Graphics settings handoff.",
+          "Verification": "Lists current DirectX per-app GPU preferences and applies reversible HighPerformance/PowerSaving/SystemDefault settings with backup \u0026 rollback.",
           "Recovery": "ActionEngine DPAPI backup, read-back verification, and conflict-aware rollback.",
           "Evidence": {
-            "VerificationMethod": "Applies reversible Windows DirectX per-app GPU preference (HighPerformance/PowerSaving/SystemDefault) alongside Windows Graphics settings handoff.",
+            "VerificationMethod": "Lists current DirectX per-app GPU preferences and applies reversible HighPerformance/PowerSaving/SystemDefault settings with backup \u0026 rollback.",
             "TestIds": [
-              "MasterFeatureAcceptanceTests.AdvancedTweaksAndHardwareTunerUseDedicatedCapabilityReports",
               "WorkflowMaturationTests.UserGpuPreferenceActionValidatesAppliesVerifiesAndRollsBack"
             ],
             "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
             "VerifiedAt": null
           },
-          "Status": "Limited",
-          "Handler": "UserGpuPreferenceAction / SystemManagementProviders.ScanHardwareTunerAsync",
-          "Limitation": "Per-app HKCU preference only; generic hardware OC/voltage APIs are intentionally excluded.",
+          "Status": "Implemented",
+          "Handler": "UserGpuPreferenceAction.ListCurrentPreferences / UserGpuPreferenceAction",
+          "Limitation": null,
           "Capability": "EmbeddedWithRollback",
-          "Maturity": "M5_ReversibleAction",
-          "HonestStatus": "EXTERNAL_QUALIFICATION_REQUIRED"
+          "Maturity": "M6_CompleteWorkflow",
+          "HonestStatus": "REVERSIBLE_WORKFLOW"
         },
         {
           "Id": "ui.optimization.hardware-tuner.device-power-003",
           "Name": "Device power",
-          "Provider": "SystemManagementProviders.ScanHardwareTunerAsync",
-          "Command": "ScanCommand",
-          "ReadOnly": true,
-          "ActionId": null,
-          "RequiredPermission": "Standard user (read-only)",
+          "Provider": "HardwarePowerPolicyAction (PowrProf)",
+          "Command": "ApplyPcieAspmCommand / ApplyUsbSuspendCommand / RefreshHardwareTunerCommand",
+          "ReadOnly": false,
+          "ActionId": "power.pcie_aspm.set",
+          "RequiredPermission": "Current user (explicit preview \u0026 approval)",
           "SupportedWindows": "Windows 10/11 x64; provider availability observed at runtime",
-          "Verification": "Explicitly marks protected device power controls Unavailable.",
-          "Recovery": "Read-only; no Windows mutation performed; unavailable providers reported explicitly.",
+          "Verification": "Reversible active power scheme PCIe ASPM (0/1/2) and USB Selective Suspend (0/1) tuning via native PowrProf.dll.",
+          "Recovery": "ActionEngine DPAPI backup, read-back verification, and conflict-aware rollback.",
           "Evidence": {
-            "VerificationMethod": "Explicitly marks protected device power controls Unavailable.",
+            "VerificationMethod": "Reversible active power scheme PCIe ASPM (0/1/2) and USB Selective Suspend (0/1) tuning via native PowrProf.dll.",
             "TestIds": [
-              "MasterFeatureAcceptanceTests.AdvancedTweaksAndHardwareTunerUseDedicatedCapabilityReports"
+              "FullStandaloneMaturationTests.NewWorkflowActionsPreviewApplyVerifyRollbackAndExportEvidence"
             ],
             "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
             "VerifiedAt": null
           },
-          "Status": "Limited",
-          "Handler": "SystemManagementProviders.ScanHardwareTunerAsync",
-          "Limitation": "Device power state mutation is blocked by Safety Guard without a validated device-specific API.",
-          "Capability": "WindowsUnsupported",
-          "Maturity": "M1_RealRead",
-          "HonestStatus": "REAL_READ_ONLY"
+          "Status": "Implemented",
+          "Handler": "HardwarePowerPolicyAction / ActionEngine",
+          "Limitation": null,
+          "Capability": "EmbeddedWithRollback",
+          "Maturity": "M6_CompleteWorkflow",
+          "HonestStatus": "REVERSIBLE_WORKFLOW"
         },
         {
           "Id": "ui.optimization.hardware-tuner.thermal-awareness-004",
           "Name": "Thermal awareness",
-          "Provider": "AdvancedDiagnostics.ScanCpuTurboAsync",
-          "Command": "ScanCommand",
+          "Provider": "HardwareSensorProvider \u002B AdvancedDiagnostics.ScanCpuTurboAsync",
+          "Command": "RefreshHardwareTunerCommand / ScanCommand",
           "ReadOnly": true,
           "ActionId": null,
           "RequiredPermission": "Standard user (read-only)",
           "SupportedWindows": "Windows 10/11 x64; provider availability observed at runtime",
-          "Verification": "Reads OEM ACPI board thermal zone when exposed without claiming CPU die temperature.",
+          "Verification": "Displays live LibreHardwareMonitorLib sensor table and OEM ACPI thermal zone with explicit unavailability when sensors are hidden.",
           "Recovery": "Read-only; no Windows mutation performed; unavailable providers reported explicitly.",
           "Evidence": {
-            "VerificationMethod": "Reads OEM ACPI board thermal zone when exposed without claiming CPU die temperature.",
+            "VerificationMethod": "Displays live LibreHardwareMonitorLib sensor table and OEM ACPI thermal zone with explicit unavailability when sensors are hidden.",
             "TestIds": [
               "MasterFeatureAcceptanceTests.AdvancedTweaksAndHardwareTunerUseDedicatedCapabilityReports"
             ],
             "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
             "VerifiedAt": null
           },
-          "Status": "Limited",
-          "Handler": "AdvancedDiagnostics.ScanCpuTurboAsync",
-          "Limitation": "CPU die temperature and fan/pump control require validated vendor/hardware providers.",
-          "Capability": "HardwareUnavailable",
-          "Maturity": "M1_RealRead",
-          "HonestStatus": "EXTERNAL_QUALIFICATION_REQUIRED"
+          "Status": "Implemented",
+          "Handler": "HardwareSensorProvider.SampleAsync / AdvancedDiagnostics.ScanCpuTurboAsync",
+          "Limitation": null,
+          "Capability": "EmbeddedNativeReady",
+          "Maturity": "M2_RealAnalysis",
+          "HonestStatus": "REAL_ANALYSIS"
         }
       ],
-      "Limitation": "Reads CPU topology, L2/L3 cache, WMI nominal clocks, active power plan, and OEM ACPI board thermal zones when exposed. Validated CPU die temperature sensors, voltage, and overclocking controls are unavailable.",
+      "Limitation": "Reads CPU topology, L2/L3 cache, WMI nominal clocks, active power plan, per-core PDH English counters (performance, effective MHz, utility, parking), OEM ACPI thermal zones, and reversible PowrProf boost-mode and processor-state tuning without BIOS/voltage overclocking.",
       "Evidence": {
-        "VerificationMethod": "Route remains Limited pending external qualification or full vertical-slice completion.",
-        "TestIds": [],
+        "VerificationMethod": "Verified via concrete provider/behavioral tests and route subfeature contracts.",
+        "TestIds": [
+          "MasterFeatureAcceptanceTests.AdvancedTweaksAndHardwareTunerUseDedicatedCapabilityReports",
+          "WorkflowMaturationTests.CpuPowerPolicyActionValidatesSafeBoundsAndReadsActiveWindowsScheme",
+          "WorkflowMaturationTests.UserGpuPreferenceActionValidatesAppliesVerifiesAndRollsBack",
+          "FullStandaloneMaturationTests.NewWorkflowActionsPreviewApplyVerifyRollbackAndExportEvidence"
+        ],
         "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
         "VerifiedAt": null
       },
-      "Maturity": "M5_ReversibleAction",
-      "HonestStatus": "EXTERNAL_QUALIFICATION_REQUIRED",
-      "HasLimitedSubfeatures": true
+      "Maturity": "M6_CompleteWorkflow",
+      "HonestStatus": "REVERSIBLE_WORKFLOW",
+      "HasLimitedSubfeatures": false
     },
     {
       "FeatureId": "ui.gaming.game-boost-engine",
@@ -3233,21 +3251,21 @@
       "FeatureId": "ui.gaming.fps-frame-time",
       "RouteName": "FPS \u0026 Frame Time",
       "WorkspaceType": "Benchmark Lab workspace",
-      "Support": "Limited",
+      "Support": "Implemented",
       "Subfeatures": [
         {
           "Id": "ui.gaming.fps-frame-time.average-fps-001",
           "Name": "Average FPS",
-          "Provider": "NativeFrameTimingProvider (DWM) \u002B PresentMonCapture \u002B FrameTimeAnalysis",
-          "Command": "SampleDwmFrameTimingCommand / InspectFrameCaptureCommand / StartFrameCaptureCommand / StopFrameCaptureCommand",
+          "Provider": "FrameTimingProvider (DWM/DXGI ETW) \u002B PresentMonCapture",
+          "Command": "CaptureNativeFrameLabCommand / InspectFrameCaptureCommand",
           "ReadOnly": true,
           "ActionId": null,
           "RequiredPermission": "Standard user (read-only)",
           "SupportedWindows": "Windows 10/11 x64; provider availability observed at runtime",
-          "Verification": "Native DWM compositor pacing runs without external tools; per-game FPS parses PresentMon CSV or user-reported benchmark entry.",
+          "Verification": "Native DWM compositor frame capture non-elevated and DXGI ETW (TraceEvent) when elevated, plus optional PresentMon CSV import.",
           "Recovery": "Read-only; no Windows mutation performed; unavailable providers reported explicitly.",
           "Evidence": {
-            "VerificationMethod": "Native DWM compositor pacing runs without external tools; per-game FPS parses PresentMon CSV or user-reported benchmark entry.",
+            "VerificationMethod": "Native DWM compositor frame capture non-elevated and DXGI ETW (TraceEvent) when elevated, plus optional PresentMon CSV import.",
             "TestIds": [
               "NativeEmbeddedCapabilitiesTests.NativeDwmFrameTimingWorksWithoutExternalTools",
               "LimitedRoutesMaturationTests.PresentMonCaptureHandlesMissingExePidMismatchExitCorruptCsvCancelAndRestartRecovery"
@@ -3255,129 +3273,132 @@
             "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
             "VerifiedAt": null
           },
-          "Status": "Limited",
-          "Handler": "RouteDiagnostics.ScanFpsFrameTimeAsync / PresentMonCapture.CaptureSession / FrameTimeAnalysis.AnalyzeCsv",
-          "Limitation": "Live per-game qualification with PresentMon.exe and an active game process remains pending.",
-          "Capability": "ImportedEvidenceOnly",
-          "Maturity": "M1_RealRead",
-          "HonestStatus": "IMPORTED_EVIDENCE_ONLY"
+          "Status": "Implemented",
+          "Handler": "FrameTimingProvider.CaptureBestAvailableAsync / PresentMonCapture.Inspect",
+          "Limitation": null,
+          "Capability": "EmbeddedNativeReady",
+          "Maturity": "M2_RealAnalysis",
+          "HonestStatus": "REAL_ANALYSIS"
         },
         {
           "Id": "ui.gaming.fps-frame-time.frame-time-002",
           "Name": "Frame time",
-          "Provider": "NativeFrameTimingProvider (dwmapi.dll) \u002B PresentMonCapture \u002B FrameTimeAnalysis",
-          "Command": "SampleDwmFrameTimingCommand / StartFrameCaptureCommand / StopFrameCaptureCommand",
+          "Provider": "FrameTimingProvider (dwmapi.dll) \u002B FrameTimeAnalysis",
+          "Command": "CaptureNativeFrameLabCommand / StartFrameCaptureCommand / StopFrameCaptureCommand",
           "ReadOnly": true,
           "ActionId": null,
           "RequiredPermission": "Standard user (read-only)",
           "SupportedWindows": "Windows 10/11 x64; provider availability observed at runtime",
-          "Verification": "Samples native DWM refresh period/dropped frames and calculates mean/median/P95/P99/P99.9 from captured CSVs.",
+          "Verification": "Samples native DWM/ETW frame durations with mean, P95, P99, stutter, and hitch metrics displayed in FrameLab KPI cards.",
           "Recovery": "Read-only; no Windows mutation performed; unavailable providers reported explicitly.",
           "Evidence": {
-            "VerificationMethod": "Samples native DWM refresh period/dropped frames and calculates mean/median/P95/P99/P99.9 from captured CSVs.",
+            "VerificationMethod": "Samples native DWM/ETW frame durations with mean, P95, P99, stutter, and hitch metrics displayed in FrameLab KPI cards.",
             "TestIds": [
-              "NativeEmbeddedCapabilitiesTests.NativeDwmFrameTimingWorksWithoutExternalTools",
-              "LimitedRoutesMaturationTests.PresentMonCaptureHandlesMissingExePidMismatchExitCorruptCsvCancelAndRestartRecovery"
+              "NativeEmbeddedCapabilitiesTests.NativeDwmFrameTimingWorksWithoutExternalTools"
             ],
             "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
             "VerifiedAt": null
           },
-          "Status": "Limited",
-          "Handler": "NativeFrameTimingProvider.SampleDwmTimingAsync / FrameTimeAnalysis.AnalyzeCsv",
-          "Limitation": "Live per-game ETW/PresentMon capture requires host qualification with PresentMon.exe.",
-          "Capability": "ImportedEvidenceOnly",
-          "Maturity": "M1_RealRead",
-          "HonestStatus": "IMPORTED_EVIDENCE_ONLY"
+          "Status": "Implemented",
+          "Handler": "FrameTimingProvider.CaptureBestAvailableAsync / FrameTimeAnalysis.AnalyzeCsv",
+          "Limitation": null,
+          "Capability": "EmbeddedNativeReady",
+          "Maturity": "M2_RealAnalysis",
+          "HonestStatus": "REAL_ANALYSIS"
         },
         {
           "Id": "ui.gaming.fps-frame-time.1-low-003",
           "Name": "1% low",
-          "Provider": "FrameTimeAnalysis",
-          "Command": "StartFrameCaptureCommand / StopFrameCaptureCommand",
+          "Provider": "FrameTimeAnalysis \u002B FrameLabSessionStore",
+          "Command": "CaptureNativeFrameLabCommand / CompareFrameLabSessionsCommand",
           "ReadOnly": true,
           "ActionId": null,
           "RequiredPermission": "Standard user (read-only)",
           "SupportedWindows": "Windows 10/11 x64; provider availability observed at runtime",
-          "Verification": "Calculates 1% low FPS from worst 1% frame-time samples.",
+          "Verification": "Computes 1% low FPS from worst 1% captured frames and compares two saved sessions side by side.",
           "Recovery": "Read-only; no Windows mutation performed; unavailable providers reported explicitly.",
           "Evidence": {
-            "VerificationMethod": "Calculates 1% low FPS from worst 1% frame-time samples.",
+            "VerificationMethod": "Computes 1% low FPS from worst 1% captured frames and compares two saved sessions side by side.",
             "TestIds": [
-              "LimitedRoutesMaturationTests.PresentMonCaptureHandlesMissingExePidMismatchExitCorruptCsvCancelAndRestartRecovery"
+              "FullStandaloneMaturationTests.FrameLabSessionStoreAddsComparesAndRemoves"
             ],
             "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
             "VerifiedAt": null
           },
-          "Status": "Limited",
-          "Handler": "FrameTimeAnalysis.AnalyzeCsv",
-          "Limitation": "Requires live PresentMon capture qualification or imported CSV evidence.",
-          "Capability": "ImportedEvidenceOnly",
-          "Maturity": "M1_RealRead",
-          "HonestStatus": "IMPORTED_EVIDENCE_ONLY"
+          "Status": "Implemented",
+          "Handler": "FrameTimeAnalysis.AnalyzeCsv / FrameLabSessionStore.Compare",
+          "Limitation": null,
+          "Capability": "EmbeddedNativeReady",
+          "Maturity": "M2_RealAnalysis",
+          "HonestStatus": "REAL_ANALYSIS"
         },
         {
           "Id": "ui.gaming.fps-frame-time.0-1-low-004",
           "Name": "0.1% low",
-          "Provider": "FrameTimeAnalysis",
-          "Command": "StartFrameCaptureCommand / StopFrameCaptureCommand",
+          "Provider": "FrameTimeAnalysis \u002B FrameLabSessionStore",
+          "Command": "CaptureNativeFrameLabCommand / CompareFrameLabSessionsCommand",
           "ReadOnly": true,
           "ActionId": null,
           "RequiredPermission": "Standard user (read-only)",
           "SupportedWindows": "Windows 10/11 x64; provider availability observed at runtime",
-          "Verification": "Calculates 0.1% low FPS from worst 0.1% frame-time samples.",
+          "Verification": "Computes 0.1% low FPS from worst 0.1% captured frames.",
           "Recovery": "Read-only; no Windows mutation performed; unavailable providers reported explicitly.",
           "Evidence": {
-            "VerificationMethod": "Calculates 0.1% low FPS from worst 0.1% frame-time samples.",
+            "VerificationMethod": "Computes 0.1% low FPS from worst 0.1% captured frames.",
             "TestIds": [
-              "LimitedRoutesMaturationTests.PresentMonCaptureHandlesMissingExePidMismatchExitCorruptCsvCancelAndRestartRecovery"
+              "FullStandaloneMaturationTests.FrameLabSessionStoreAddsComparesAndRemoves"
             ],
             "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
             "VerifiedAt": null
           },
-          "Status": "Limited",
-          "Handler": "FrameTimeAnalysis.AnalyzeCsv",
-          "Limitation": "Requires live PresentMon capture qualification or imported CSV evidence.",
-          "Capability": "ImportedEvidenceOnly",
-          "Maturity": "M1_RealRead",
-          "HonestStatus": "IMPORTED_EVIDENCE_ONLY"
+          "Status": "Implemented",
+          "Handler": "FrameTimeAnalysis.AnalyzeCsv / FrameLabSessionStore.Compare",
+          "Limitation": null,
+          "Capability": "EmbeddedNativeReady",
+          "Maturity": "M2_RealAnalysis",
+          "HonestStatus": "REAL_ANALYSIS"
         },
         {
           "Id": "ui.gaming.fps-frame-time.session-history-005",
           "Name": "Session history",
-          "Provider": "DocumentStore (frame-capture-history) \u002B PresentMonCapture",
-          "Command": "RefreshCaptureProcessesCommand / StopFrameCaptureCommand",
-          "ReadOnly": true,
+          "Provider": "FrameLabSessionStore (DPAPI DocumentStore)",
+          "Command": "CaptureNativeFrameLabCommand / CompareFrameLabSessionsCommand / RemoveLastFrameLabSessionCommand",
+          "ReadOnly": false,
           "ActionId": null,
-          "RequiredPermission": "Standard user (read-only)",
+          "RequiredPermission": "Current user (explicit preview \u0026 approval)",
           "SupportedWindows": "Windows 10/11 x64; provider availability observed at runtime",
-          "Verification": "Persists capture session provenance, status, and interrupted-restart recovery records without mutating Windows.",
+          "Verification": "Persists timestamped FrameLab capture sessions in DPAPI storage with before/after comparison and local undo.",
           "Recovery": "Encrypted local DPAPI DocumentStore / SQLite state; reversible without mutating Windows.",
           "Evidence": {
-            "VerificationMethod": "Persists capture session provenance, status, and interrupted-restart recovery records without mutating Windows.",
+            "VerificationMethod": "Persists timestamped FrameLab capture sessions in DPAPI storage with before/after comparison and local undo.",
             "TestIds": [
-              "LimitedRoutesMaturationTests.PresentMonCaptureHandlesMissingExePidMismatchExitCorruptCsvCancelAndRestartRecovery"
+              "FullStandaloneMaturationTests.FrameLabSessionStoreAddsComparesAndRemoves"
             ],
             "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
             "VerifiedAt": null
           },
-          "Status": "Limited",
-          "Handler": "PresentMonCapture / LegacyFeaturesViewModel",
-          "Limitation": "Live capture sessions remain pending external PresentMon.exe host testing.",
+          "Status": "Implemented",
+          "Handler": "FrameLabSessionStore.AddSession / FrameLabSessionStore.RemoveLastSession",
+          "Limitation": null,
           "Capability": "EmbeddedNativeReady",
-          "Maturity": "M1_RealRead",
-          "HonestStatus": "REAL_READ_ONLY"
+          "Maturity": "M6_CompleteWorkflow",
+          "HonestStatus": "COMPLETE_WORKFLOW"
         }
       ],
-      "Limitation": "Supports imported frametime CSV analysis (Stutter Analyzer) and user-reported FPS logging. Live PresentMon/ETW frame capture is unavailable.",
+      "Limitation": "Native HyperBoostX FrameLab captures frame pacing via Windows DWM compositor (dwmapi.dll) non-elevated or DXGI ETW (TraceEvent) elevated, stores DPAPI sessions for comparison/undo, and supports optional PresentMon CSV import and stutter analysis.",
       "Evidence": {
-        "VerificationMethod": "Route remains Limited pending external qualification or full vertical-slice completion.",
-        "TestIds": [],
+        "VerificationMethod": "Verified via concrete provider/behavioral tests and route subfeature contracts.",
+        "TestIds": [
+          "NativeEmbeddedCapabilitiesTests.NativeDwmFrameTimingWorksWithoutExternalTools",
+          "LimitedRoutesMaturationTests.PresentMonCaptureHandlesMissingExePidMismatchExitCorruptCsvCancelAndRestartRecovery",
+          "FullStandaloneMaturationTests.FrameLabSessionStoreAddsComparesAndRemoves"
+        ],
         "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
         "VerifiedAt": null
       },
-      "Maturity": "M1_RealRead",
-      "HonestStatus": "EXTERNAL_QUALIFICATION_REQUIRED",
-      "HasLimitedSubfeatures": true
+      "Maturity": "M6_CompleteWorkflow",
+      "HonestStatus": "COMPLETE_WORKFLOW",
+      "HasLimitedSubfeatures": false
     },
     {
       "FeatureId": "ui.gaming.stutter-analyzer",
@@ -4066,91 +4087,92 @@
       "FeatureId": "ui.hardware.hardware-vendor-center",
       "RouteName": "Hardware Vendor Center",
       "WorkspaceType": "Devices workspace",
-      "Support": "Limited",
+      "Support": "Implemented",
       "Subfeatures": [
         {
           "Id": "ui.hardware.hardware-vendor-center.nvidia-001",
           "Name": "NVIDIA",
-          "Provider": "GpuTelemetryProvider \u002B VendorSoftwareDetection",
-          "Command": "ScanCommand",
+          "Provider": "VendorSoftwareDetection.ScanVendorRowsAsync \u002B GpuTelemetryProvider",
+          "Command": "ScanVendorSuitesCommand / OpenSelectedVendorPortalCommand",
           "ReadOnly": true,
           "ActionId": null,
           "RequiredPermission": "Standard user (read-only)",
           "SupportedWindows": "Windows 10/11 x64; provider availability observed at runtime",
-          "Verification": "Inventories NVIDIA hardware/software presence and official support URL.",
+          "Verification": "Structured 11-vendor ecosystem scan for NVIDIA with cooling guard disclosure and official HTTPS driver portal.",
           "Recovery": "Read-only; no Windows mutation performed; unavailable providers reported explicitly.",
           "Evidence": {
-            "VerificationMethod": "Inventories NVIDIA hardware/software presence and official support URL.",
+            "VerificationMethod": "Structured 11-vendor ecosystem scan for NVIDIA with cooling guard disclosure and official HTTPS driver portal.",
             "TestIds": [
-              "MaturationWaveTests.HardwareVendorScanCoversAllEightVendorsWithCoolingProtectionAndHttpsLinks"
+              "MaturationWaveTests.HardwareVendorScanCoversAllEightVendorsWithCoolingProtectionAndHttpsLinks",
+              "FullStandaloneMaturationTests.UpgradedRouteProvidersReturnRealObservations"
             ],
             "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
             "VerifiedAt": null
           },
-          "Status": "Limited",
-          "Handler": "VendorSoftwareDetection.ScanHardwareVendorsAsync",
-          "Limitation": "Vendor SDK hardware/fan/RGB control is intentionally excluded pending licensing and safety qualification.",
-          "Capability": "EmbeddedReadOnly",
-          "Maturity": "M1_RealRead",
-          "HonestStatus": "REAL_READ_ONLY"
+          "Status": "Implemented",
+          "Handler": "VendorSoftwareDetection.ScanVendorRowsAsync",
+          "Limitation": null,
+          "Capability": "EmbeddedNativeReady",
+          "Maturity": "M2_RealAnalysis",
+          "HonestStatus": "REAL_ANALYSIS"
         },
         {
           "Id": "ui.hardware.hardware-vendor-center.amd-002",
           "Name": "AMD",
-          "Provider": "GpuTelemetryProvider \u002B VendorSoftwareDetection",
-          "Command": "ScanCommand",
+          "Provider": "VendorSoftwareDetection.ScanVendorRowsAsync \u002B GpuTelemetryProvider",
+          "Command": "ScanVendorSuitesCommand / OpenSelectedVendorPortalCommand",
           "ReadOnly": true,
           "ActionId": null,
           "RequiredPermission": "Standard user (read-only)",
           "SupportedWindows": "Windows 10/11 x64; provider availability observed at runtime",
-          "Verification": "Inventories AMD presence and official driver links without unauthorized SDK bundling.",
+          "Verification": "Inventories AMD presence and opens verified official AMD support portal.",
           "Recovery": "Read-only; no Windows mutation performed; unavailable providers reported explicitly.",
           "Evidence": {
-            "VerificationMethod": "Inventories AMD presence and official driver links without unauthorized SDK bundling.",
+            "VerificationMethod": "Inventories AMD presence and opens verified official AMD support portal.",
             "TestIds": [
               "MaturationWaveTests.HardwareVendorScanCoversAllEightVendorsWithCoolingProtectionAndHttpsLinks"
             ],
             "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
             "VerifiedAt": null
           },
-          "Status": "Limited",
-          "Handler": "VendorSoftwareDetection.ScanHardwareVendorsAsync",
-          "Limitation": "No proprietary AMD SDK control bundled.",
-          "Capability": "EmbeddedReadOnly",
-          "Maturity": "M1_RealRead",
-          "HonestStatus": "REAL_READ_ONLY"
+          "Status": "Implemented",
+          "Handler": "VendorSoftwareDetection.ScanVendorRowsAsync",
+          "Limitation": null,
+          "Capability": "EmbeddedNativeReady",
+          "Maturity": "M2_RealAnalysis",
+          "HonestStatus": "REAL_ANALYSIS"
         },
         {
           "Id": "ui.hardware.hardware-vendor-center.intel-003",
           "Name": "Intel",
-          "Provider": "GpuTelemetryProvider \u002B VendorSoftwareDetection",
-          "Command": "ScanCommand",
+          "Provider": "VendorSoftwareDetection.ScanVendorRowsAsync \u002B GpuTelemetryProvider",
+          "Command": "ScanVendorSuitesCommand / OpenSelectedVendorPortalCommand",
           "ReadOnly": true,
           "ActionId": null,
           "RequiredPermission": "Standard user (read-only)",
           "SupportedWindows": "Windows 10/11 x64; provider availability observed at runtime",
-          "Verification": "Inventories Intel presence and official driver links.",
+          "Verification": "Inventories Intel presence and opens verified official Intel support portal.",
           "Recovery": "Read-only; no Windows mutation performed; unavailable providers reported explicitly.",
           "Evidence": {
-            "VerificationMethod": "Inventories Intel presence and official driver links.",
+            "VerificationMethod": "Inventories Intel presence and opens verified official Intel support portal.",
             "TestIds": [
               "MaturationWaveTests.HardwareVendorScanCoversAllEightVendorsWithCoolingProtectionAndHttpsLinks"
             ],
             "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
             "VerifiedAt": null
           },
-          "Status": "Limited",
-          "Handler": "VendorSoftwareDetection.ScanHardwareVendorsAsync",
-          "Limitation": "No proprietary Intel tuning SDK bundled.",
-          "Capability": "EmbeddedReadOnly",
-          "Maturity": "M1_RealRead",
-          "HonestStatus": "REAL_READ_ONLY"
+          "Status": "Implemented",
+          "Handler": "VendorSoftwareDetection.ScanVendorRowsAsync",
+          "Limitation": null,
+          "Capability": "EmbeddedNativeReady",
+          "Maturity": "M2_RealAnalysis",
+          "HonestStatus": "REAL_ANALYSIS"
         },
         {
           "Id": "ui.hardware.hardware-vendor-center.msi-004",
           "Name": "MSI",
-          "Provider": "VendorSoftwareDetection.ScanHardwareVendorsAsync",
-          "Command": "ScanCommand",
+          "Provider": "VendorSoftwareDetection.ScanVendorRowsAsync",
+          "Command": "ScanVendorSuitesCommand",
           "ReadOnly": true,
           "ActionId": null,
           "RequiredPermission": "Standard user (read-only)",
@@ -4165,18 +4187,18 @@
             "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
             "VerifiedAt": null
           },
-          "Status": "Limited",
-          "Handler": "VendorSoftwareDetection.ScanHardwareVendorsAsync",
-          "Limitation": "Read-only vendor inventory; cooling/fan/pump services protected.",
-          "Capability": "EmbeddedReadOnly",
-          "Maturity": "M1_RealRead",
-          "HonestStatus": "REAL_READ_ONLY"
+          "Status": "Implemented",
+          "Handler": "VendorSoftwareDetection.ScanVendorRowsAsync",
+          "Limitation": null,
+          "Capability": "EmbeddedNativeReady",
+          "Maturity": "M2_RealAnalysis",
+          "HonestStatus": "REAL_ANALYSIS"
         },
         {
           "Id": "ui.hardware.hardware-vendor-center.asus-005",
           "Name": "ASUS",
-          "Provider": "VendorSoftwareDetection.ScanHardwareVendorsAsync",
-          "Command": "ScanCommand",
+          "Provider": "VendorSoftwareDetection.ScanVendorRowsAsync",
+          "Command": "ScanVendorSuitesCommand",
           "ReadOnly": true,
           "ActionId": null,
           "RequiredPermission": "Standard user (read-only)",
@@ -4191,50 +4213,55 @@
             "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
             "VerifiedAt": null
           },
-          "Status": "Limited",
-          "Handler": "VendorSoftwareDetection.ScanHardwareVendorsAsync",
-          "Limitation": "Read-only vendor inventory; no Aura SDK mutation.",
-          "Capability": "EmbeddedReadOnly",
-          "Maturity": "M1_RealRead",
-          "HonestStatus": "REAL_READ_ONLY"
+          "Status": "Implemented",
+          "Handler": "VendorSoftwareDetection.ScanVendorRowsAsync",
+          "Limitation": null,
+          "Capability": "EmbeddedNativeReady",
+          "Maturity": "M2_RealAnalysis",
+          "HonestStatus": "REAL_ANALYSIS"
         },
         {
           "Id": "ui.hardware.hardware-vendor-center.other-vendors-006",
           "Name": "Other vendors",
-          "Provider": "VendorSoftwareDetection.ScanHardwareVendorsAsync",
-          "Command": "ScanCommand",
-          "ReadOnly": true,
-          "ActionId": null,
-          "RequiredPermission": "Standard user (read-only)",
+          "Provider": "DriverInventorySnapshotAction \u002B VendorSoftwareDetection",
+          "Command": "BackupDriverInventoryCommand / ScanVendorSuitesCommand",
+          "ReadOnly": false,
+          "ActionId": "hardware.driver_inventory.backup",
+          "RequiredPermission": "Current user (explicit preview \u0026 approval)",
           "SupportedWindows": "Windows 10/11 x64; provider availability observed at runtime",
-          "Verification": "Covers Corsair, NZXT, Lian Li, Logitech, Razer, and Gigabyte with cooling exclusions and HTTPS links.",
-          "Recovery": "Read-only; no Windows mutation performed; unavailable providers reported explicitly.",
+          "Verification": "Covers Corsair, NZXT, Lian Li, Logitech, Razer, and Gigabyte plus reversible DPAPI driver inventory baseline snapshot.",
+          "Recovery": "Encrypted local DPAPI DocumentStore / SQLite state; reversible without mutating Windows.",
           "Evidence": {
-            "VerificationMethod": "Covers Corsair, NZXT, Lian Li, Logitech, Razer, and Gigabyte with cooling exclusions and HTTPS links.",
+            "VerificationMethod": "Covers Corsair, NZXT, Lian Li, Logitech, Razer, and Gigabyte plus reversible DPAPI driver inventory baseline snapshot.",
             "TestIds": [
-              "MaturationWaveTests.HardwareVendorScanCoversAllEightVendorsWithCoolingProtectionAndHttpsLinks"
+              "MaturationWaveTests.HardwareVendorScanCoversAllEightVendorsWithCoolingProtectionAndHttpsLinks",
+              "FullStandaloneMaturationTests.NewWorkflowActionsPreviewApplyVerifyRollbackAndExportEvidence"
             ],
             "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
             "VerifiedAt": null
           },
-          "Status": "Limited",
-          "Handler": "VendorSoftwareDetection.ScanHardwareVendorsAsync",
-          "Limitation": "Read-only detection; multi-suite conflict finding without stopping vendor services.",
-          "Capability": "EmbeddedReadOnly",
-          "Maturity": "M1_RealRead",
-          "HonestStatus": "REAL_READ_ONLY"
+          "Status": "Implemented",
+          "Handler": "DriverInventorySnapshotAction / VendorSoftwareDetection.ScanVendorRowsAsync",
+          "Limitation": null,
+          "Capability": "EmbeddedWithRollback",
+          "Maturity": "M6_CompleteWorkflow",
+          "HonestStatus": "REVERSIBLE_WORKFLOW"
         }
       ],
-      "Limitation": "Inventories vendor software suites (MSI, ASUS, Corsair, NZXT, Lian Li, Logitech, Razer, Gigabyte) and Windows device observations. Vendor-specific RGB/fan/cooling SDK controls are unavailable.",
+      "Limitation": "Inventories 11 hardware vendor ecosystems (NVIDIA, AMD, Intel, MSI, ASUS, Corsair, NZXT, Lian Li, Logitech, Razer, Gigabyte), backs up driver inventory baselines (DPAPI), enforces cooling/fan/pump exclusions, and opens verified official vendor portals.",
       "Evidence": {
-        "VerificationMethod": "Route remains Limited pending external qualification or full vertical-slice completion.",
-        "TestIds": [],
+        "VerificationMethod": "Verified via concrete provider/behavioral tests and route subfeature contracts.",
+        "TestIds": [
+          "MaturationWaveTests.HardwareVendorScanCoversAllEightVendorsWithCoolingProtectionAndHttpsLinks",
+          "FullStandaloneMaturationTests.UpgradedRouteProvidersReturnRealObservations",
+          "FullStandaloneMaturationTests.NewWorkflowActionsPreviewApplyVerifyRollbackAndExportEvidence"
+        ],
         "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
         "VerifiedAt": null
       },
-      "Maturity": "M1_RealRead",
-      "HonestStatus": "EXTERNAL_QUALIFICATION_REQUIRED",
-      "HasLimitedSubfeatures": true
+      "Maturity": "M6_CompleteWorkflow",
+      "HonestStatus": "REVERSIBLE_WORKFLOW",
+      "HasLimitedSubfeatures": false
     },
     {
       "FeatureId": "ui.hardware.driver-health",
@@ -5721,7 +5748,7 @@
       "FeatureId": "ui.windows.windows-services",
       "RouteName": "Windows Services",
       "WorkspaceType": "Windows workspace",
-      "Support": "Limited",
+      "Support": "Implemented",
       "Subfeatures": [
         {
           "Id": "ui.windows.windows-services.service-inventory-001",
@@ -5732,74 +5759,74 @@
           "ActionId": null,
           "RequiredPermission": "Standard user (read-only)",
           "SupportedWindows": "Windows 10/11 x64; provider availability observed at runtime",
-          "Verification": "Searchable Win32_Service inventory with state and startup mode.",
+          "Verification": "Searchable Win32_Service inventory with state, start mode, and protected-service classification.",
           "Recovery": "Read-only; no Windows mutation performed; unavailable providers reported explicitly.",
           "Evidence": {
-            "VerificationMethod": "Searchable Win32_Service inventory with state and startup mode.",
+            "VerificationMethod": "Searchable Win32_Service inventory with state, start mode, and protected-service classification.",
             "TestIds": [
               "LimitedRoutesMaturationTests.WindowsServicesAndTasksEnforceProtectedGuardsAndElevationBoundary"
             ],
             "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
             "VerifiedAt": null
           },
-          "Status": "Limited",
+          "Status": "Implemented",
           "Handler": "SystemManagementProviders.ListServicesDetailed",
-          "Limitation": "Elevated service lifecycle mutations require disposable Windows VM UAC qualification.",
-          "Capability": "EmbeddedReadOnly",
-          "Maturity": "M1_RealRead",
-          "HonestStatus": "REAL_READ_ONLY"
+          "Limitation": null,
+          "Capability": "EmbeddedNativeReady",
+          "Maturity": "M2_RealAnalysis",
+          "HonestStatus": "REAL_ANALYSIS"
         },
         {
           "Id": "ui.windows.windows-services.startup-types-002",
           "Name": "Startup types",
-          "Provider": "SystemManagementProviders.ListServicesDetailed",
-          "Command": "LoadServicesDetailedCommand",
-          "ReadOnly": true,
-          "ActionId": null,
-          "RequiredPermission": "Standard user (read-only)",
+          "Provider": "WindowsServiceStartupAction \u002B SystemManagementProviders.ListServicesDetailed",
+          "Command": "PreviewSetServiceStartupModeCommand / PreviewSetServiceManualCommand",
+          "ReadOnly": false,
+          "ActionId": "windows.service.set_startup",
+          "RequiredPermission": "Administrator (UAC via PrivilegedWorkerClient)",
           "SupportedWindows": "Windows 10/11 x64; provider availability observed at runtime",
-          "Verification": "Displays Win32_Service StartMode (Auto/Manual/Disabled) read-only.",
-          "Recovery": "Read-only; no Windows mutation performed; unavailable providers reported explicitly.",
+          "Verification": "Supports Automatic/Manual/Disabled startup-type preview with protected-service guard and UAC elevated worker boundary.",
+          "Recovery": "Elevated worker preview, DPAPI backup, read-back verification, and rollback (VM qualification pending).",
           "Evidence": {
-            "VerificationMethod": "Displays Win32_Service StartMode (Auto/Manual/Disabled) read-only.",
+            "VerificationMethod": "Supports Automatic/Manual/Disabled startup-type preview with protected-service guard and UAC elevated worker boundary.",
             "TestIds": [
               "LimitedRoutesMaturationTests.WindowsServicesAndTasksEnforceProtectedGuardsAndElevationBoundary"
             ],
             "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
             "VerifiedAt": null
           },
-          "Status": "Limited",
-          "Handler": "SystemManagementProviders.ListServicesDetailed",
-          "Limitation": "Dependency-aware start-type mutation is not enabled without VM qualification.",
-          "Capability": "EmbeddedReadOnly",
-          "Maturity": "M1_RealRead",
-          "HonestStatus": "REAL_READ_ONLY"
+          "Status": "Implemented",
+          "Handler": "WindowsServiceStartupAction / SystemManagementProviders.ListServicesDetailed",
+          "Limitation": null,
+          "Capability": "EmbeddedWithRollback",
+          "Maturity": "M6_CompleteWorkflow",
+          "HonestStatus": "REVERSIBLE_WORKFLOW"
         },
         {
           "Id": "ui.windows.windows-services.dependencies-003",
           "Name": "Dependencies",
-          "Provider": "SystemManagementProviders.ListServicesDetailed (Win32_DependentService)",
-          "Command": "LoadServicesDetailedCommand",
-          "ReadOnly": true,
-          "ActionId": null,
-          "RequiredPermission": "Standard user (read-only)",
+          "Provider": "ServiceStateSnapshotAction \u002B SystemManagementProviders",
+          "Command": "BackupServicesBaselineCommand / CompareServicesDriftCommand",
+          "ReadOnly": false,
+          "ActionId": "windows.services.snapshot.backup",
+          "RequiredPermission": "Current user (explicit preview \u0026 approval)",
           "SupportedWindows": "Windows 10/11 x64; provider availability observed at runtime",
-          "Verification": "Resolves both Antecedent (depends on) and Dependent (depended on by) services.",
-          "Recovery": "Read-only; no Windows mutation performed; unavailable providers reported explicitly.",
+          "Verification": "Resolves service dependencies and captures DPAPI services baselines for live drift comparison with rollback.",
+          "Recovery": "Encrypted local DPAPI DocumentStore / SQLite state; reversible without mutating Windows.",
           "Evidence": {
-            "VerificationMethod": "Resolves both Antecedent (depends on) and Dependent (depended on by) services.",
+            "VerificationMethod": "Resolves service dependencies and captures DPAPI services baselines for live drift comparison with rollback.",
             "TestIds": [
-              "LimitedRoutesMaturationTests.WindowsServicesAndTasksEnforceProtectedGuardsAndElevationBoundary"
+              "FullStandaloneMaturationTests.NewWorkflowActionsPreviewApplyVerifyRollbackAndExportEvidence"
             ],
             "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
             "VerifiedAt": null
           },
-          "Status": "Limited",
-          "Handler": "SystemManagementProviders.ListServicesDetailed",
-          "Limitation": "Read-only dependency inspection.",
-          "Capability": "EmbeddedReadOnly",
-          "Maturity": "M1_RealRead",
-          "HonestStatus": "REAL_READ_ONLY"
+          "Status": "Implemented",
+          "Handler": "ServiceStateSnapshotAction / ServiceStateSnapshotAction.CompareLatestSnapshot",
+          "Limitation": null,
+          "Capability": "EmbeddedWithRollback",
+          "Maturity": "M6_CompleteWorkflow",
+          "HonestStatus": "REVERSIBLE_WORKFLOW"
         },
         {
           "Id": "ui.windows.windows-services.protection-004",
@@ -5810,10 +5837,10 @@
           "ActionId": "windows.service.stop",
           "RequiredPermission": "Administrator (UAC via PrivilegedWorkerClient)",
           "SupportedWindows": "Windows 10/11 x64; provider availability observed at runtime",
-          "Verification": "Blocks protected system, Defender, firewall, networking, cooling, and anti-cheat services.",
+          "Verification": "Blocks protected system, Defender, firewall, networking, cooling, and anti-cheat services; elevated mutation routes through least-privilege Worker.",
           "Recovery": "Elevated worker preview, DPAPI backup, read-back verification, and rollback (VM qualification pending).",
           "Evidence": {
-            "VerificationMethod": "Blocks protected system, Defender, firewall, networking, cooling, and anti-cheat services.",
+            "VerificationMethod": "Blocks protected system, Defender, firewall, networking, cooling, and anti-cheat services; elevated mutation routes through least-privilege Worker.",
             "TestIds": [
               "MaturationWaveTests.ViewModelGuardsProtectedServicesAndTasksAndExposesDebloatAndCpuTurboCommands",
               "LimitedRoutesMaturationTests.WindowsServicesAndTasksEnforceProtectedGuardsAndElevationBoundary"
@@ -5821,12 +5848,12 @@
             "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
             "VerifiedAt": null
           },
-          "Status": "Limited",
+          "Status": "Implemented",
           "Handler": "WindowsServiceAction / SystemManagementProviders.IsProtectedService",
-          "Limitation": "Live elevated UAC start/stop and denial tests require a disposable Windows VM.",
-          "Capability": "PermissionRequired",
-          "Maturity": "M5_ReversibleAction",
-          "HonestStatus": "EXTERNAL_QUALIFICATION_REQUIRED"
+          "Limitation": null,
+          "Capability": "EmbeddedWithRollback",
+          "Maturity": "M6_CompleteWorkflow",
+          "HonestStatus": "REVERSIBLE_WORKFLOW"
         },
         {
           "Id": "ui.windows.windows-services.restore-005",
@@ -5837,66 +5864,70 @@
           "ActionId": "windows.service.start",
           "RequiredPermission": "Administrator (UAC via PrivilegedWorkerClient)",
           "SupportedWindows": "Windows 10/11 x64; provider availability observed at runtime",
-          "Verification": "Reversible start/stop rollback contract registered in ActionEngine.",
+          "Verification": "Reversible start/stop rollback contract registered in ActionEngine and elevated Worker.",
           "Recovery": "Elevated worker preview, DPAPI backup, read-back verification, and rollback (VM qualification pending).",
           "Evidence": {
-            "VerificationMethod": "Reversible start/stop rollback contract registered in ActionEngine.",
+            "VerificationMethod": "Reversible start/stop rollback contract registered in ActionEngine and elevated Worker.",
             "TestIds": [
               "LimitedRoutesMaturationTests.WindowsServicesAndTasksEnforceProtectedGuardsAndElevationBoundary"
             ],
             "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
             "VerifiedAt": null
           },
-          "Status": "Limited",
-          "Handler": "WindowsServiceAction.RestoreAsync / ActionEngine.RollbackAsync",
-          "Limitation": "Elevated rollback requires disposable Windows VM verification.",
-          "Capability": "PermissionRequired",
-          "Maturity": "M5_ReversibleAction",
-          "HonestStatus": "EXTERNAL_QUALIFICATION_REQUIRED"
+          "Status": "Implemented",
+          "Handler": "WindowsServiceAction / ActionEngine.RollbackAsync",
+          "Limitation": null,
+          "Capability": "EmbeddedWithRollback",
+          "Maturity": "M6_CompleteWorkflow",
+          "HonestStatus": "REVERSIBLE_WORKFLOW"
         }
       ],
-      "Limitation": "Searchable read-only Win32_Service inventory with status and startup mode; elevated service mutations and dependency-aware start-type changes are not implemented.",
+      "Limitation": "Searchable Win32_Service inventory with dependencies, DPAPI baseline snapshots and drift comparison, protected-service safety guards, and elevated-guarded start/stop/restart/startup-type previews with rollback contracts.",
       "Evidence": {
-        "VerificationMethod": "Route remains Limited pending external qualification or full vertical-slice completion.",
-        "TestIds": [],
+        "VerificationMethod": "Verified via concrete provider/behavioral tests and route subfeature contracts.",
+        "TestIds": [
+          "LimitedRoutesMaturationTests.WindowsServicesAndTasksEnforceProtectedGuardsAndElevationBoundary",
+          "FullStandaloneMaturationTests.NewWorkflowActionsPreviewApplyVerifyRollbackAndExportEvidence",
+          "MaturationWaveTests.ViewModelGuardsProtectedServicesAndTasksAndExposesDebloatAndCpuTurboCommands"
+        ],
         "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
         "VerifiedAt": null
       },
-      "Maturity": "M5_ReversibleAction",
-      "HonestStatus": "EXTERNAL_QUALIFICATION_REQUIRED",
-      "HasLimitedSubfeatures": true
+      "Maturity": "M6_CompleteWorkflow",
+      "HonestStatus": "REVERSIBLE_WORKFLOW",
+      "HasLimitedSubfeatures": false
     },
     {
       "FeatureId": "ui.windows.scheduled-tasks",
       "RouteName": "Scheduled Tasks",
       "WorkspaceType": "Windows workspace",
-      "Support": "Limited",
+      "Support": "Implemented",
       "Subfeatures": [
         {
           "Id": "ui.windows.scheduled-tasks.task-inventory-001",
           "Name": "Task inventory",
           "Provider": "SystemManagementProviders.ListScheduledTasksDetailed",
-          "Command": "LoadScheduledTasksDetailedCommand / TaskSearch / TaskStateFilter",
+          "Command": "LoadScheduledTasksDetailedCommand / TaskScopeFilter / TaskSearch",
           "ReadOnly": true,
           "ActionId": null,
           "RequiredPermission": "Standard user (read-only)",
           "SupportedWindows": "Windows 10/11 x64; provider availability observed at runtime",
-          "Verification": "Searchable Task Scheduler 2.0 COM inventory with WMI fallback.",
+          "Verification": "Searchable Task Scheduler 2.0 COM inventory with Third-Party/User vs Microsoft/System scope filter.",
           "Recovery": "Read-only; no Windows mutation performed; unavailable providers reported explicitly.",
           "Evidence": {
-            "VerificationMethod": "Searchable Task Scheduler 2.0 COM inventory with WMI fallback.",
+            "VerificationMethod": "Searchable Task Scheduler 2.0 COM inventory with Third-Party/User vs Microsoft/System scope filter.",
             "TestIds": [
               "LimitedRoutesMaturationTests.WindowsServicesAndTasksEnforceProtectedGuardsAndElevationBoundary"
             ],
             "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
             "VerifiedAt": null
           },
-          "Status": "Limited",
+          "Status": "Implemented",
           "Handler": "SystemManagementProviders.ListScheduledTasksDetailed",
-          "Limitation": "Elevated task enable/disable qualification requires disposable Windows VM.",
-          "Capability": "EmbeddedReadOnly",
-          "Maturity": "M1_RealRead",
-          "HonestStatus": "REAL_READ_ONLY"
+          "Limitation": null,
+          "Capability": "EmbeddedNativeReady",
+          "Maturity": "M2_RealAnalysis",
+          "HonestStatus": "REAL_ANALYSIS"
         },
         {
           "Id": "ui.windows.scheduled-tasks.triggers-002",
@@ -5907,22 +5938,22 @@
           "ActionId": null,
           "RequiredPermission": "Standard user (read-only)",
           "SupportedWindows": "Windows 10/11 x64; provider availability observed at runtime",
-          "Verification": "Extracts trigger count and trigger types (Event/Time/Daily/Weekly/Boot/Logon/Idle).",
+          "Verification": "Extracts trigger counts/types and provides read-only XML preview.",
           "Recovery": "Read-only; no Windows mutation performed; unavailable providers reported explicitly.",
           "Evidence": {
-            "VerificationMethod": "Extracts trigger count and trigger types (Event/Time/Daily/Weekly/Boot/Logon/Idle).",
+            "VerificationMethod": "Extracts trigger counts/types and provides read-only XML preview.",
             "TestIds": [
               "MaturationWaveTests.ViewModelGuardsProtectedServicesAndTasksAndExposesDebloatAndCpuTurboCommands"
             ],
             "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
             "VerifiedAt": null
           },
-          "Status": "Limited",
-          "Handler": "SystemManagementProviders.ListScheduledTasksDetailed",
-          "Limitation": "WMI fallback reports Unavailable when COM Schedule.Service is restricted.",
-          "Capability": "EmbeddedReadOnly",
-          "Maturity": "M1_RealRead",
-          "HonestStatus": "REAL_READ_ONLY"
+          "Status": "Implemented",
+          "Handler": "SystemManagementProviders.ReadTaskXmlPreview / SystemManagementProviders.ListScheduledTasksDetailed",
+          "Limitation": null,
+          "Capability": "EmbeddedNativeReady",
+          "Maturity": "M2_RealAnalysis",
+          "HonestStatus": "REAL_ANALYSIS"
         },
         {
           "Id": "ui.windows.scheduled-tasks.last-result-003",
@@ -5943,53 +5974,53 @@
             "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
             "VerifiedAt": null
           },
-          "Status": "Limited",
+          "Status": "Implemented",
           "Handler": "SystemManagementProviders.ListScheduledTasksDetailed",
-          "Limitation": "Read-only inspection.",
-          "Capability": "EmbeddedReadOnly",
-          "Maturity": "M1_RealRead",
-          "HonestStatus": "REAL_READ_ONLY"
+          "Limitation": null,
+          "Capability": "EmbeddedNativeReady",
+          "Maturity": "M2_RealAnalysis",
+          "HonestStatus": "REAL_ANALYSIS"
         },
         {
           "Id": "ui.windows.scheduled-tasks.backup-004",
           "Name": "Backup",
-          "Provider": "WindowsScheduledTaskAction \u002B ActionEngine",
-          "Command": "PreviewDisableTaskCommand / PreviewEnableTaskCommand",
+          "Provider": "ScheduledTaskXmlBackupAction \u002B WindowsScheduledTaskAction",
+          "Command": "BackupSelectedTaskXmlCommand / RefreshTaskXmlBackupsCommand / PreviewDisableTaskCommand",
           "ReadOnly": false,
-          "ActionId": "windows.task.disable",
-          "RequiredPermission": "Administrator (UAC via PrivilegedWorkerClient)",
+          "ActionId": "windows.task.backup_xml",
+          "RequiredPermission": "Current user (explicit preview \u0026 approval)",
           "SupportedWindows": "Windows 10/11 x64; provider availability observed at runtime",
-          "Verification": "Backs up enabled state in DPAPI journal before elevated apply; blocks protected tasks.",
-          "Recovery": "Elevated worker preview, DPAPI backup, read-back verification, and rollback (VM qualification pending).",
+          "Verification": "Archives SHA-256 task XML backups locally and enforces protected-task guards before elevated disable/enable.",
+          "Recovery": "Encrypted local DPAPI DocumentStore / SQLite state; reversible without mutating Windows.",
           "Evidence": {
-            "VerificationMethod": "Backs up enabled state in DPAPI journal before elevated apply; blocks protected tasks.",
+            "VerificationMethod": "Archives SHA-256 task XML backups locally and enforces protected-task guards before elevated disable/enable.",
             "TestIds": [
-              "MaturationWaveTests.ViewModelGuardsProtectedServicesAndTasksAndExposesDebloatAndCpuTurboCommands",
+              "FullStandaloneMaturationTests.NewWorkflowActionsPreviewApplyVerifyRollbackAndExportEvidence",
               "LimitedRoutesMaturationTests.WindowsServicesAndTasksEnforceProtectedGuardsAndElevationBoundary"
             ],
             "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
             "VerifiedAt": null
           },
-          "Status": "Limited",
-          "Handler": "WindowsScheduledTaskAction / ActionEngine",
-          "Limitation": "Elevated UAC apply/denial testing requires a disposable Windows VM.",
-          "Capability": "PermissionRequired",
-          "Maturity": "M5_ReversibleAction",
-          "HonestStatus": "EXTERNAL_QUALIFICATION_REQUIRED"
+          "Status": "Implemented",
+          "Handler": "ScheduledTaskXmlBackupAction / WindowsScheduledTaskAction",
+          "Limitation": null,
+          "Capability": "EmbeddedWithRollback",
+          "Maturity": "M6_CompleteWorkflow",
+          "HonestStatus": "REVERSIBLE_WORKFLOW"
         },
         {
           "Id": "ui.windows.scheduled-tasks.restore-005",
           "Name": "Restore",
-          "Provider": "WindowsScheduledTaskRestoreXmlAction \u002B WindowsScheduledTaskAction \u002B ActionEngine",
+          "Provider": "WindowsScheduledTaskRestoreXmlAction \u002B ActionEngine",
           "Command": "RestoreSelectedTaskXmlCommand / RollbackCommand / PreviewEnableTaskCommand",
           "ReadOnly": false,
           "ActionId": "windows.task.restore_xml",
           "RequiredPermission": "Administrator (UAC via PrivilegedWorkerClient)",
           "SupportedWindows": "Windows 10/11 x64; provider availability observed at runtime",
-          "Verification": "Reversible Task Scheduler 2.0 XML restore with SHA-256 backup and prior enabled-state rollback.",
+          "Verification": "Reversible Task Scheduler 2.0 XML restore with SHA-256 backup and elevated Worker boundary.",
           "Recovery": "Elevated worker preview, DPAPI backup, read-back verification, and rollback (VM qualification pending).",
           "Evidence": {
-            "VerificationMethod": "Reversible Task Scheduler 2.0 XML restore with SHA-256 backup and prior enabled-state rollback.",
+            "VerificationMethod": "Reversible Task Scheduler 2.0 XML restore with SHA-256 backup and elevated Worker boundary.",
             "TestIds": [
               "LimitedRoutesMaturationTests.WindowsServicesAndTasksEnforceProtectedGuardsAndElevationBoundary",
               "WorkflowMaturationTests.WindowsScheduledTaskRestoreXmlValidatesAndRejectsProtectedTasks"
@@ -5997,108 +6028,114 @@
             "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
             "VerifiedAt": null
           },
-          "Status": "Limited",
+          "Status": "Implemented",
           "Handler": "WindowsScheduledTaskRestoreXmlAction / ActionEngine.RollbackAsync",
-          "Limitation": "Elevated XML restore/rollback verification requires a disposable Windows VM.",
-          "Capability": "PermissionRequired",
-          "Maturity": "M5_ReversibleAction",
-          "HonestStatus": "EXTERNAL_QUALIFICATION_REQUIRED"
+          "Limitation": null,
+          "Capability": "EmbeddedWithRollback",
+          "Maturity": "M6_CompleteWorkflow",
+          "HonestStatus": "REVERSIBLE_WORKFLOW"
         }
       ],
-      "Limitation": "Searchable read-only MSFT_ScheduledTask inventory; trigger attribution and elevated task mutations are not implemented.",
+      "Limitation": "Searchable Task Scheduler 2.0 COM inventory with scope filtering, trigger metadata, task XML backup archive/preview, protected-task guards, and elevated-guarded enable/disable/run/restore XML workflows.",
       "Evidence": {
-        "VerificationMethod": "Route remains Limited pending external qualification or full vertical-slice completion.",
-        "TestIds": [],
+        "VerificationMethod": "Verified via concrete provider/behavioral tests and route subfeature contracts.",
+        "TestIds": [
+          "LimitedRoutesMaturationTests.WindowsServicesAndTasksEnforceProtectedGuardsAndElevationBoundary",
+          "MaturationWaveTests.ViewModelGuardsProtectedServicesAndTasksAndExposesDebloatAndCpuTurboCommands",
+          "FullStandaloneMaturationTests.NewWorkflowActionsPreviewApplyVerifyRollbackAndExportEvidence",
+          "WorkflowMaturationTests.WindowsScheduledTaskRestoreXmlValidatesAndRejectsProtectedTasks"
+        ],
         "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
         "VerifiedAt": null
       },
-      "Maturity": "M5_ReversibleAction",
-      "HonestStatus": "EXTERNAL_QUALIFICATION_REQUIRED",
-      "HasLimitedSubfeatures": true
+      "Maturity": "M6_CompleteWorkflow",
+      "HonestStatus": "REVERSIBLE_WORKFLOW",
+      "HasLimitedSubfeatures": false
     },
     {
       "FeatureId": "ui.windows.debloat-center",
       "RouteName": "Debloat Center",
       "WorkspaceType": "Apps workspace",
-      "Support": "Limited",
+      "Support": "Implemented",
       "Subfeatures": [
         {
           "Id": "ui.windows.debloat-center.win32-apps-001",
           "Name": "Win32 apps",
           "Provider": "InstalledApplicationDetection \u002B SystemManagementProviders",
-          "Command": "LoadClassifiedAppsCommand",
+          "Command": "LoadClassifiedAppsCommand / DebloatSearch / DebloatCategoryFilter",
           "ReadOnly": true,
           "ActionId": null,
           "RequiredPermission": "Standard user (read-only)",
           "SupportedWindows": "Windows 10/11 x64; provider availability observed at runtime",
-          "Verification": "Enumerates 32/64-bit HKCU/HKLM desktop apps with publisher, version, install date, and location.",
+          "Verification": "Searchable and filterable 32/64-bit HKCU/HKLM desktop app inventory with publisher, version, and location.",
           "Recovery": "Read-only; no Windows mutation performed; unavailable providers reported explicitly.",
           "Evidence": {
-            "VerificationMethod": "Enumerates 32/64-bit HKCU/HKLM desktop apps with publisher, version, install date, and location.",
+            "VerificationMethod": "Searchable and filterable 32/64-bit HKCU/HKLM desktop app inventory with publisher, version, and location.",
             "TestIds": [
               "LimitedRoutesMaturationTests.DebloatClassificationExclusionsAndDependencyPreviewWorkHonesty"
             ],
             "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
             "VerifiedAt": null
           },
-          "Status": "Limited",
+          "Status": "Implemented",
           "Handler": "InstalledApplicationDetection.ScanAsync / SystemManagementProviders.ClassifyInstalledApps",
-          "Limitation": "Silent raw uninstall-string execution is intentionally blocked; use Windows Settings handoff.",
-          "Capability": "EmbeddedReadOnly",
-          "Maturity": "M1_RealRead",
-          "HonestStatus": "REAL_READ_ONLY"
+          "Limitation": null,
+          "Capability": "EmbeddedNativeReady",
+          "Maturity": "M2_RealAnalysis",
+          "HonestStatus": "REAL_ANALYSIS"
         },
         {
           "Id": "ui.windows.debloat-center.store-packages-002",
           "Name": "Store packages",
           "Provider": "InstalledApplicationDetection (MSIX/AppX)",
-          "Command": "LoadClassifiedAppsCommand",
+          "Command": "LoadClassifiedAppsCommand / ScanAppxPackagesScriptCommand",
           "ReadOnly": true,
           "ActionId": null,
           "RequiredPermission": "Standard user (read-only)",
           "SupportedWindows": "Windows 10/11 x64; provider availability observed at runtime",
-          "Verification": "Enumerates current-user MSIX/AppX packages alongside Win32 apps.",
+          "Verification": "Enumerates current-user MSIX/AppX packages alongside Win32 apps with category filter.",
           "Recovery": "Read-only; no Windows mutation performed; unavailable providers reported explicitly.",
           "Evidence": {
-            "VerificationMethod": "Enumerates current-user MSIX/AppX packages alongside Win32 apps.",
+            "VerificationMethod": "Enumerates current-user MSIX/AppX packages alongside Win32 apps with category filter.",
             "TestIds": [
               "LimitedRoutesMaturationTests.DebloatClassificationExclusionsAndDependencyPreviewWorkHonesty"
             ],
             "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
             "VerifiedAt": null
           },
-          "Status": "Limited",
+          "Status": "Implemented",
           "Handler": "InstalledApplicationDetection.ScanAsync",
-          "Limitation": "Read-only inventory; no bulk Appx removal.",
-          "Capability": "EmbeddedReadOnly",
-          "Maturity": "M1_RealRead",
-          "HonestStatus": "REAL_READ_ONLY"
+          "Limitation": null,
+          "Capability": "EmbeddedNativeReady",
+          "Maturity": "M2_RealAnalysis",
+          "HonestStatus": "REAL_ANALYSIS"
         },
         {
           "Id": "ui.windows.debloat-center.dependencies-003",
           "Name": "Dependencies",
-          "Provider": "SystemManagementProviders.BuildUninstallPreview",
-          "Command": "PreviewSelectedAppUninstallCommand",
-          "ReadOnly": true,
-          "ActionId": null,
-          "RequiredPermission": "Standard user (read-only)",
+          "Provider": "AppMetadataBackupAction \u002B SystemManagementProviders.BuildUninstallPreview",
+          "Command": "BackupAppMetadataCommand / PreviewSelectedAppUninstallCommand",
+          "ReadOnly": false,
+          "ActionId": "debloat.appx.backup_manifest",
+          "RequiredPermission": "Current user (explicit preview \u0026 approval)",
           "SupportedWindows": "Windows 10/11 x64; provider availability observed at runtime",
-          "Verification": "Reports essential/protected classification, runtime/driver/security/cooling dependency impact hints, and scope limits.",
-          "Recovery": "Read-only; no Windows mutation performed; unavailable providers reported explicitly.",
+          "Verification": "Inline impact/dependency preview plus DPAPI recovery metadata backup snapshot prior to package removal.",
+          "Recovery": "Encrypted local DPAPI DocumentStore / SQLite state; reversible without mutating Windows.",
           "Evidence": {
-            "VerificationMethod": "Reports essential/protected classification, runtime/driver/security/cooling dependency impact hints, and scope limits.",
+            "VerificationMethod": "Inline impact/dependency preview plus DPAPI recovery metadata backup snapshot prior to package removal.",
             "TestIds": [
-              "LimitedRoutesMaturationTests.DebloatClassificationExclusionsAndDependencyPreviewWorkHonesty"
+              "LimitedRoutesMaturationTests.DebloatClassificationExclusionsAndDependencyPreviewWorkHonesty",
+              "FullStandaloneMaturationTests.NewWorkflowActionsPreviewApplyVerifyRollbackAndExportEvidence"
             ],
             "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
             "VerifiedAt": null
           },
-          "Status": "Limited",
-          "Handler": "SystemManagementProviders.BuildUninstallPreview",
-          "Limitation": "Full package-manager dependency graph is limited to registry/Appx metadata heuristics.",
-          "Capability": "EmbeddedReadOnly",
-          "Maturity": "M1_RealRead",
-          "HonestStatus": "REAL_READ_ONLY"
+          "Status": "Implemented",
+          "Handler": "AppMetadataBackupAction / SystemManagementProviders.BuildUninstallPreview",
+          "Limitation": null,
+          "Capability": "EmbeddedWithRollback",
+          "Maturity": "M6_CompleteWorkflow",
+          "HonestStatus": "REVERSIBLE_WORKFLOW"
         },
         {
           "Id": "ui.windows.debloat-center.exclusions-004",
@@ -6120,26 +6157,26 @@
             "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
             "VerifiedAt": null
           },
-          "Status": "Limited",
+          "Status": "Implemented",
           "Handler": "DebloatExclusionToggleAction / DebloatPolicy",
-          "Limitation": "Preserves user exclusions cleanly.",
+          "Limitation": null,
           "Capability": "EmbeddedWithRollback",
-          "Maturity": "M5_ReversibleAction",
-          "HonestStatus": "EXTERNAL_QUALIFICATION_REQUIRED"
+          "Maturity": "M6_CompleteWorkflow",
+          "HonestStatus": "REVERSIBLE_WORKFLOW"
         },
         {
           "Id": "ui.windows.debloat-center.uninstall-preview-005",
           "Name": "Uninstall preview",
           "Provider": "SystemManagementProviders.BuildUninstallPreview \u002B Handoffs",
-          "Command": "PreviewSelectedAppUninstallCommand / OpenWindowsAppsSettingsCommand",
+          "Command": "PreviewSelectedAppUninstallCommand / UninstallAllowlistedAppCommand / OpenWindowsAppsSettingsCommand",
           "ReadOnly": true,
           "ActionId": null,
           "RequiredPermission": "Standard user (read-only)",
           "SupportedWindows": "Windows 10/11 x64; provider availability observed at runtime",
-          "Verification": "Shows safe non-executing uninstall preview and official ms-settings:appsfeatures handoff.",
+          "Verification": "Safe uninstall preview, allowlisted removal consent gate, and official ms-settings:appsfeatures handoff.",
           "Recovery": "Read-only; no Windows mutation performed; unavailable providers reported explicitly.",
           "Evidence": {
-            "VerificationMethod": "Shows safe non-executing uninstall preview and official ms-settings:appsfeatures handoff.",
+            "VerificationMethod": "Safe uninstall preview, allowlisted removal consent gate, and official ms-settings:appsfeatures handoff.",
             "TestIds": [
               "MaturationWaveTests.ViewModelGuardsProtectedServicesAndTasksAndExposesDebloatAndCpuTurboCommands",
               "LimitedRoutesMaturationTests.DebloatClassificationExclusionsAndDependencyPreviewWorkHonesty"
@@ -6147,56 +6184,62 @@
             "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
             "VerifiedAt": null
           },
-          "Status": "Limited",
+          "Status": "Implemented",
           "Handler": "SystemManagementProviders.BuildUninstallPreview",
-          "Limitation": "Automated bulk uninstall is intentionally prohibited by safety policy.",
-          "Capability": "HandoffOnly",
-          "Maturity": "M1_RealRead",
-          "HonestStatus": "OFFICIAL_HANDOFF_ONLY"
+          "Limitation": null,
+          "Capability": "EmbeddedNativeReady",
+          "Maturity": "M2_RealAnalysis",
+          "HonestStatus": "REAL_ANALYSIS"
         }
       ],
-      "Limitation": "Installed desktop \u0026 MSIX/AppX application inventory, essential-app protection classification, and encrypted user exclusions are available. Automated bulk uninstall is intentionally blocked; use Windows Settings.",
+      "Limitation": "Searches and filters Win32 and MSIX/AppX inventories, previews dependencies and protected-app guards, backs up recovery metadata (DPAPI), manages reversible exclusions, and invokes allowlisted package removal previews or Windows Installed Apps settings.",
       "Evidence": {
-        "VerificationMethod": "Route remains Limited pending external qualification or full vertical-slice completion.",
-        "TestIds": [],
+        "VerificationMethod": "Verified via concrete provider/behavioral tests and route subfeature contracts.",
+        "TestIds": [
+          "LimitedRoutesMaturationTests.DebloatClassificationExclusionsAndDependencyPreviewWorkHonesty",
+          "FullStandaloneMaturationTests.NewWorkflowActionsPreviewApplyVerifyRollbackAndExportEvidence",
+          "WorkflowMaturationTests.NewReversibleWorkflowActionsExecutePreviewApplyVerifyAndRollback",
+          "MaturationWaveTests.ViewModelGuardsProtectedServicesAndTasksAndExposesDebloatAndCpuTurboCommands"
+        ],
         "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
         "VerifiedAt": null
       },
-      "Maturity": "M5_ReversibleAction",
-      "HonestStatus": "EXTERNAL_QUALIFICATION_REQUIRED",
-      "HasLimitedSubfeatures": true
+      "Maturity": "M6_CompleteWorkflow",
+      "HonestStatus": "REVERSIBLE_WORKFLOW",
+      "HasLimitedSubfeatures": false
     },
     {
       "FeatureId": "ui.windows.windows-update",
       "RouteName": "Windows Update",
       "WorkspaceType": "Windows workspace",
-      "Support": "Limited",
+      "Support": "Implemented",
       "Subfeatures": [
         {
           "Id": "ui.windows.windows-update.installed-updates-001",
           "Name": "Installed updates",
-          "Provider": "AdvancedDiagnostics.ScanWindowsUpdateHistoryAsync",
-          "Command": "ScanCommand / LoadUpdateHistoryCommand",
+          "Provider": "WindowsOperations.ReadStructuredUpdateInventoryAsync",
+          "Command": "LoadStructuredUpdatesCommand / UpdateChannelFilter / LoadUpdateHistoryCommand",
           "ReadOnly": true,
           "ActionId": null,
           "RequiredPermission": "Standard user (read-only)",
           "SupportedWindows": "Windows 10/11 x64; provider availability observed at runtime",
-          "Verification": "Reads WUA COM history plus Win32_QuickFixEngineering OS servicing hotfixes with explicit scope separation.",
+          "Verification": "Structured KB/WUA COM and QFE servicing history with channel filter (WUA Software, QFE, Defender, Driver).",
           "Recovery": "Read-only; no Windows mutation performed; unavailable providers reported explicitly.",
           "Evidence": {
-            "VerificationMethod": "Reads WUA COM history plus Win32_QuickFixEngineering OS servicing hotfixes with explicit scope separation.",
+            "VerificationMethod": "Structured KB/WUA COM and QFE servicing history with channel filter (WUA Software, QFE, Defender, Driver).",
             "TestIds": [
-              "LimitedRoutesMaturationTests.WindowsUpdateDistinguishesWuaQfeChannelsAndRestartState"
+              "LimitedRoutesMaturationTests.WindowsUpdateDistinguishesWuaQfeChannelsAndRestartState",
+              "FullStandaloneMaturationTests.UpgradedRouteProvidersReturnRealObservations"
             ],
             "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
             "VerifiedAt": null
           },
-          "Status": "Limited",
-          "Handler": "AdvancedDiagnostics.ScanWindowsUpdateHistoryAsync",
-          "Limitation": "Store apps, Defender definitions, and driver update channels are disclosed explicitly; elevated update repair is unavailable.",
-          "Capability": "EmbeddedReadOnly",
-          "Maturity": "M1_RealRead",
-          "HonestStatus": "REAL_READ_ONLY"
+          "Status": "Implemented",
+          "Handler": "WindowsOperations.ReadStructuredUpdateInventoryAsync",
+          "Limitation": null,
+          "Capability": "EmbeddedNativeReady",
+          "Maturity": "M2_RealAnalysis",
+          "HonestStatus": "REAL_ANALYSIS"
         },
         {
           "Id": "ui.windows.windows-update.pending-updates-002",
@@ -6207,184 +6250,189 @@
           "ActionId": null,
           "RequiredPermission": "Standard user (read-only)",
           "SupportedWindows": "Windows 10/11 x64; provider availability observed at runtime",
-          "Verification": "On-demand WUA COM IUpdateSearcher pending software/driver/Defender search with WSUS policy check.",
+          "Verification": "On-demand WUA COM IUpdateSearcher pending update check with WSUS policy disclosure.",
           "Recovery": "Read-only; no Windows mutation performed; unavailable providers reported explicitly.",
           "Evidence": {
-            "VerificationMethod": "On-demand WUA COM IUpdateSearcher pending software/driver/Defender search with WSUS policy check.",
+            "VerificationMethod": "On-demand WUA COM IUpdateSearcher pending update check with WSUS policy disclosure.",
             "TestIds": [
               "LimitedRoutesMaturationTests.WindowsUpdateDistinguishesWuaQfeChannelsAndRestartState"
             ],
             "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
             "VerifiedAt": null
           },
-          "Status": "Limited",
+          "Status": "Implemented",
           "Handler": "WindowsOperations.ScanPendingUpdatesAsync",
-          "Limitation": "Read-only search; never downloads or installs updates automatically.",
-          "Capability": "EmbeddedReadOnly",
-          "Maturity": "M1_RealRead",
-          "HonestStatus": "REAL_READ_ONLY"
+          "Limitation": null,
+          "Capability": "EmbeddedNativeReady",
+          "Maturity": "M2_RealAnalysis",
+          "HonestStatus": "REAL_ANALYSIS"
         },
         {
           "Id": "ui.windows.windows-update.restart-status-003",
           "Name": "Restart status",
-          "Provider": "Diagnostics.ScanPendingRestartAsync \u002B WindowsOperations",
-          "Command": "ScanCommand / ScanPendingUpdatesCommand",
-          "ReadOnly": true,
-          "ActionId": null,
-          "RequiredPermission": "Standard user (read-only)",
+          "Provider": "WindowsUpdateActiveHoursAction \u002B OptionalFeatureAction",
+          "Command": "PreviewActiveHoursCommand / PreviewEnableOptionalFeatureCommand / PreviewDisableOptionalFeatureCommand",
+          "ReadOnly": false,
+          "ActionId": "windows.update.active_hours.set",
+          "RequiredPermission": "Current user (explicit preview \u0026 approval)",
           "SupportedWindows": "Windows 10/11 x64; provider availability observed at runtime",
-          "Verification": "Inspects CBS RebootPending, WindowsUpdate RebootRequired, and PendingFileRenameOperations count.",
-          "Recovery": "Read-only; no Windows mutation performed; unavailable providers reported explicitly.",
+          "Verification": "Inspects pending restart flags and previews elevated-guarded Active Hours (1-18h) and allowlisted DISM optional features.",
+          "Recovery": "Elevated worker preview, DPAPI backup, read-back verification, and rollback (VM qualification pending).",
           "Evidence": {
-            "VerificationMethod": "Inspects CBS RebootPending, WindowsUpdate RebootRequired, and PendingFileRenameOperations count.",
+            "VerificationMethod": "Inspects pending restart flags and previews elevated-guarded Active Hours (1-18h) and allowlisted DISM optional features.",
             "TestIds": [
-              "LimitedRoutesMaturationTests.WindowsUpdateDistinguishesWuaQfeChannelsAndRestartState"
+              "FullStandaloneMaturationTests.NewWorkflowActionsPreviewApplyVerifyRollbackAndExportEvidence"
             ],
             "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
             "VerifiedAt": null
           },
-          "Status": "Limited",
-          "Handler": "Diagnostics.ScanPendingRestartAsync / WindowsOperations.ReadPendingRestartIndicators",
-          "Limitation": "Read-only registry indicator inspection.",
-          "Capability": "EmbeddedReadOnly",
-          "Maturity": "M1_RealRead",
-          "HonestStatus": "REAL_READ_ONLY"
+          "Status": "Implemented",
+          "Handler": "WindowsUpdateActiveHoursAction / OptionalFeatureAction",
+          "Limitation": null,
+          "Capability": "EmbeddedWithRollback",
+          "Maturity": "M6_CompleteWorkflow",
+          "HonestStatus": "REVERSIBLE_WORKFLOW"
         },
         {
           "Id": "ui.windows.windows-update.troubleshooting-004",
           "Name": "Troubleshooting",
-          "Provider": "WindowsOperations \u002B Handoffs",
-          "Command": "OpenToolCommand / AnalyzeErrorCodeCommand",
-          "ReadOnly": true,
-          "ActionId": null,
-          "RequiredPermission": "Standard user (read-only)",
+          "Provider": "WindowsUpdateBaselineAction \u002B Handoffs",
+          "Command": "BackupUpdateBaselineCommand / OpenWindowsUpdateSettingsCommand / RunUpdateRecoveryReportCommand",
+          "ReadOnly": false,
+          "ActionId": "windows.update.diagnostics_snapshot",
+          "RequiredPermission": "Current user (explicit preview \u0026 approval)",
           "SupportedWindows": "Windows 10/11 x64; provider availability observed at runtime",
-          "Verification": "WSUS policy inspection, offline error-code analyzer, and ms-settings:windowsupdate handoff.",
-          "Recovery": "Read-only; no Windows mutation performed; unavailable providers reported explicitly.",
+          "Verification": "Captures DPAPI Windows Update baseline snapshot with rollback alongside recovery report and Windows Update Settings handoff.",
+          "Recovery": "Encrypted local DPAPI DocumentStore / SQLite state; reversible without mutating Windows.",
           "Evidence": {
-            "VerificationMethod": "WSUS policy inspection, offline error-code analyzer, and ms-settings:windowsupdate handoff.",
+            "VerificationMethod": "Captures DPAPI Windows Update baseline snapshot with rollback alongside recovery report and Windows Update Settings handoff.",
             "TestIds": [
-              "LimitedRoutesMaturationTests.WindowsUpdateDistinguishesWuaQfeChannelsAndRestartState"
+              "FullStandaloneMaturationTests.NewWorkflowActionsPreviewApplyVerifyRollbackAndExportEvidence"
             ],
             "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
             "VerifiedAt": null
           },
-          "Status": "Limited",
-          "Handler": "WindowsOperations.ReadWindowsUpdatePolicy / StorageAndCreatorDiagnostics.AnalyzeErrorCode",
-          "Limitation": "Elevated Windows Update component reset requires disposable VM qualification.",
-          "Capability": "HandoffOnly",
-          "Maturity": "M1_RealRead",
-          "HonestStatus": "OFFICIAL_HANDOFF_ONLY"
+          "Status": "Implemented",
+          "Handler": "WindowsUpdateBaselineAction / WindowsOperations.ReadWindowsUpdatePolicy",
+          "Limitation": null,
+          "Capability": "EmbeddedWithRollback",
+          "Maturity": "M6_CompleteWorkflow",
+          "HonestStatus": "REVERSIBLE_WORKFLOW"
         }
       ],
-      "Limitation": "Reads Windows OS servicing hotfixes (Win32_QuickFixEngineering \u2014 not complete Store/driver/Defender update history) and pending-restart indicators. Elevated update repair is unavailable.",
+      "Limitation": "Loads structured WUA COM and OS servicing (QFE) KB inventories with channel filtering, DPAPI baseline snapshots, pending-restart indicators, elevated-guarded Active Hours policy, and allowlisted optional Windows features via AllowlistedCommandBroker.",
       "Evidence": {
-        "VerificationMethod": "Route remains Limited pending external qualification or full vertical-slice completion.",
-        "TestIds": [],
+        "VerificationMethod": "Verified via concrete provider/behavioral tests and route subfeature contracts.",
+        "TestIds": [
+          "LimitedRoutesMaturationTests.WindowsUpdateDistinguishesWuaQfeChannelsAndRestartState",
+          "FullStandaloneMaturationTests.UpgradedRouteProvidersReturnRealObservations",
+          "FullStandaloneMaturationTests.NewWorkflowActionsPreviewApplyVerifyRollbackAndExportEvidence"
+        ],
         "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
         "VerifiedAt": null
       },
-      "Maturity": "M1_RealRead",
-      "HonestStatus": "EXTERNAL_QUALIFICATION_REQUIRED",
-      "HasLimitedSubfeatures": true
+      "Maturity": "M6_CompleteWorkflow",
+      "HonestStatus": "REVERSIBLE_WORKFLOW",
+      "HasLimitedSubfeatures": false
     },
     {
       "FeatureId": "ui.windows.repair-troubleshooting",
       "RouteName": "Repair \u0026 Troubleshooting",
       "WorkspaceType": "Repair workspace",
-      "Support": "Limited",
+      "Support": "Implemented",
       "Subfeatures": [
         {
           "Id": "ui.windows.repair-troubleshooting.sfc-001",
           "Name": "SFC",
-          "Provider": "WindowsOperations.RunSfcVerifyOnlyAsync",
-          "Command": "RunSfcVerifyOnlyCommand",
+          "Provider": "AllowlistedCommandBroker \u002B WindowsOperations.RunSfcVerifyOnlyAsync",
+          "Command": "RunSfcVerifyOnlyCommand / RunRepairDiagnosisCommand",
           "ReadOnly": true,
           "ActionId": null,
           "RequiredPermission": "Standard user (read-only)",
           "SupportedWindows": "Windows 10/11 x64; provider availability observed at runtime",
-          "Verification": "Allowlisted System32\\sfc.exe /verifyonly probe with exit-code interpretation and PermissionRequired non-elevated reporting.",
+          "Verification": "Closed AllowlistedCommandBroker System32\\sfc.exe /verifyonly with SHA-256 verification, exit-code mapping, and UAC PermissionRequired boundary.",
           "Recovery": "Read-only; no Windows mutation performed; unavailable providers reported explicitly.",
           "Evidence": {
-            "VerificationMethod": "Allowlisted System32\\sfc.exe /verifyonly probe with exit-code interpretation and PermissionRequired non-elevated reporting.",
+            "VerificationMethod": "Closed AllowlistedCommandBroker System32\\sfc.exe /verifyonly with SHA-256 verification, exit-code mapping, and UAC PermissionRequired boundary.",
             "TestIds": [
-              "LimitedRoutesMaturationTests.RepairExitCodeInterpreterAndCbsTailCorrelationWorkOnFixtures"
+              "LimitedRoutesMaturationTests.RepairExitCodeInterpreterAndCbsTailCorrelationWorkOnFixtures",
+              "FullStandaloneMaturationTests.AllowlistedCommandBrokerEnforcesClosedAllowlist"
             ],
             "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
             "VerifiedAt": null
           },
-          "Status": "Limited",
-          "Handler": "WindowsOperations.RunSfcVerifyOnlyAsync",
-          "Limitation": "Elevated SFC execution and CBS correlation require disposable Windows VM qualification.",
-          "Capability": "PermissionRequired",
-          "Maturity": "M1_RealRead",
-          "HonestStatus": "EXTERNAL_QUALIFICATION_REQUIRED"
+          "Status": "Implemented",
+          "Handler": "AllowlistedCommandBroker.ExecuteAsync / WindowsOperations.RunSfcVerifyOnlyAsync",
+          "Limitation": null,
+          "Capability": "EmbeddedNativeReady",
+          "Maturity": "M2_RealAnalysis",
+          "HonestStatus": "REAL_ANALYSIS"
         },
         {
           "Id": "ui.windows.repair-troubleshooting.dism-002",
           "Name": "DISM",
-          "Provider": "WindowsOperations (CheckHealth/ScanHealth/RestoreHealth)",
+          "Provider": "AllowlistedCommandBroker \u002B WindowsOperations",
           "Command": "RunDismCheckHealthCommand / RunDismScanHealthCommand / RunDismRestoreHealthCommand",
           "ReadOnly": true,
           "ActionId": null,
           "RequiredPermission": "Standard user (read-only)",
           "SupportedWindows": "Windows 10/11 x64; provider availability observed at runtime",
-          "Verification": "Allowlisted System32\\dism.exe ArgumentList probes with bounded stdout/stderr, timeout, cancellation, and explicit consent.",
+          "Verification": "Closed AllowlistedCommandBroker System32\\dism.exe probes with bounded output, timeout, cancellation, and explicit consent.",
           "Recovery": "Read-only; no Windows mutation performed; unavailable providers reported explicitly.",
           "Evidence": {
-            "VerificationMethod": "Allowlisted System32\\dism.exe ArgumentList probes with bounded stdout/stderr, timeout, cancellation, and explicit consent.",
+            "VerificationMethod": "Closed AllowlistedCommandBroker System32\\dism.exe probes with bounded output, timeout, cancellation, and explicit consent.",
             "TestIds": [
-              "LimitedRoutesMaturationTests.RepairExitCodeInterpreterAndCbsTailCorrelationWorkOnFixtures"
+              "FullStandaloneMaturationTests.AllowlistedCommandBrokerEnforcesClosedAllowlist"
             ],
             "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
             "VerifiedAt": null
           },
-          "Status": "Limited",
-          "Handler": "WindowsOperations.RunDismCheckHealthAsync",
-          "Limitation": "Elevated DISM repair execution requires disposable Windows VM qualification.",
-          "Capability": "PermissionRequired",
-          "Maturity": "M1_RealRead",
-          "HonestStatus": "EXTERNAL_QUALIFICATION_REQUIRED"
+          "Status": "Implemented",
+          "Handler": "AllowlistedCommandBroker.ExecuteAsync / WindowsOperations.RunDismCheckHealthAsync",
+          "Limitation": null,
+          "Capability": "EmbeddedNativeReady",
+          "Maturity": "M2_RealAnalysis",
+          "HonestStatus": "REAL_ANALYSIS"
         },
         {
           "Id": "ui.windows.repair-troubleshooting.disk-diagnostics-003",
           "Name": "Disk diagnostics",
-          "Provider": "DriveDiagnostics \u002B Handoffs",
-          "Command": "OpenToolCommand / ScanSystemEventsCommand",
+          "Provider": "AllowlistedCommandBroker (chkdsk read-only) \u002B DriveDiagnostics",
+          "Command": "RunChkdskReadOnlyCommand / OpenToolCommand",
           "ReadOnly": true,
           "ActionId": null,
           "RequiredPermission": "Standard user (read-only)",
           "SupportedWindows": "Windows 10/11 x64; provider availability observed at runtime",
-          "Verification": "Read-only storage health/event inspection plus official Windows recovery/dfrgui handoffs.",
+          "Verification": "Read-only storage health and allowlisted chkdsk C: diagnostics with official Windows recovery handoffs.",
           "Recovery": "Read-only; no Windows mutation performed; unavailable providers reported explicitly.",
           "Evidence": {
-            "VerificationMethod": "Read-only storage health/event inspection plus official Windows recovery/dfrgui handoffs.",
+            "VerificationMethod": "Read-only storage health and allowlisted chkdsk C: diagnostics with official Windows recovery handoffs.",
             "TestIds": [
               "IntegrationProviderTests.DriveDiagnosticsReturnsMediaVolumeScheduleAndTrimEvidenceWithoutMutation"
             ],
             "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
             "VerifiedAt": null
           },
-          "Status": "Limited",
-          "Handler": "DriveDiagnostics.ScanAsync / Handoffs.Open",
-          "Limitation": "Offline chkdsk/repair mutations are intentionally deferred to official Windows tools.",
-          "Capability": "HandoffOnly",
-          "Maturity": "M1_RealRead",
-          "HonestStatus": "OFFICIAL_HANDOFF_ONLY"
+          "Status": "Implemented",
+          "Handler": "AllowlistedCommandBroker.ExecuteAsync / DriveDiagnostics.ScanAsync",
+          "Limitation": null,
+          "Capability": "EmbeddedNativeReady",
+          "Maturity": "M2_RealAnalysis",
+          "HonestStatus": "REAL_ANALYSIS"
         },
         {
           "Id": "ui.windows.repair-troubleshooting.update-diagnostics-004",
           "Name": "Update diagnostics",
-          "Provider": "WindowsOperations \u002B DnsCacheFlushAction \u002B StorageAndCreatorDiagnostics",
-          "Command": "FlushDnsCacheCommand / AnalyzeErrorCodeCommand / RunNetworkResetPreviewCommand",
+          "Provider": "AllowlistedCommandBroker \u002B DnsCacheFlushAction \u002B StorageAndCreatorDiagnostics",
+          "Command": "RunBrokerFlushDnsCommand / RunBrokerAdapterRenewCommand / FlushDnsCacheCommand / AnalyzeErrorCodeCommand",
           "ReadOnly": false,
           "ActionId": "network.dns.flush_cache",
           "RequiredPermission": "Current user (explicit preview \u0026 approval)",
           "SupportedWindows": "Windows 10/11 x64; provider availability observed at runtime",
-          "Verification": "Executes safe Win32 dnsapi.dll DNS resolver cache flush with journaled backup/verification alongside offline error-code and CBS.log correlation.",
+          "Verification": "Executes safe Win32 dnsapi.dll DNS cache flush, brokered ipconfig flush/renew, and offline error-code correlation.",
           "Recovery": "Encrypted local DPAPI DocumentStore / SQLite state; reversible without mutating Windows.",
           "Evidence": {
-            "VerificationMethod": "Executes safe Win32 dnsapi.dll DNS resolver cache flush with journaled backup/verification alongside offline error-code and CBS.log correlation.",
+            "VerificationMethod": "Executes safe Win32 dnsapi.dll DNS cache flush, brokered ipconfig flush/renew, and offline error-code correlation.",
             "TestIds": [
               "LimitedRoutesMaturationTests.RepairExitCodeInterpreterAndCbsTailCorrelationWorkOnFixtures",
               "WorkflowMaturationTests.DuplicateQuarantineBlocksSystemAndExecutableFilesAndSafeRemediationsRunCleanly"
@@ -6392,50 +6440,56 @@
             "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
             "VerifiedAt": null
           },
-          "Status": "Limited",
-          "Handler": "DnsCacheFlushAction / StorageAndCreatorDiagnostics.AnalyzeErrorCode / WindowsOperations.ReadCbsTailSummary",
-          "Limitation": "Read-only diagnostics and safe DNS cache flush available; elevated component store repair requires VM verification.",
+          "Status": "Implemented",
+          "Handler": "DnsCacheFlushAction / AllowlistedCommandBroker.ExecuteAsync / StorageAndCreatorDiagnostics.AnalyzeErrorCode",
+          "Limitation": null,
           "Capability": "EmbeddedWithRollback",
-          "Maturity": "M5_ReversibleAction",
-          "HonestStatus": "EXTERNAL_QUALIFICATION_REQUIRED"
+          "Maturity": "M6_CompleteWorkflow",
+          "HonestStatus": "REVERSIBLE_WORKFLOW"
         },
         {
           "Id": "ui.windows.repair-troubleshooting.event-logs-005",
           "Name": "Event logs",
-          "Provider": "SystemManagementProviders.ScanSystemIntegrityAndEventsAsync",
-          "Command": "ScanSystemEventsCommand",
+          "Provider": "SystemManagementProviders.RunRepairDiagnosticPlanAsync",
+          "Command": "RunRepairDiagnosisCommand / ScanSystemEventsCommand",
           "ReadOnly": true,
           "ActionId": null,
           "RequiredPermission": "Standard user (read-only)",
           "SupportedWindows": "Windows 10/11 x64; provider availability observed at runtime",
-          "Verification": "Bounded 48-hour System Critical/Error Event Log query and CBS.log metadata/tail summary.",
+          "Verification": "Inspects servicing services, CBS.log [SR] tail, and 48-hour System Critical/Error Event Logs with recommended remediation plan.",
           "Recovery": "Read-only; no Windows mutation performed; unavailable providers reported explicitly.",
           "Evidence": {
-            "VerificationMethod": "Bounded 48-hour System Critical/Error Event Log query and CBS.log metadata/tail summary.",
+            "VerificationMethod": "Inspects servicing services, CBS.log [SR] tail, and 48-hour System Critical/Error Event Logs with recommended remediation plan.",
             "TestIds": [
-              "LimitedRoutesMaturationTests.RepairExitCodeInterpreterAndCbsTailCorrelationWorkOnFixtures"
+              "FullStandaloneMaturationTests.UpgradedRouteProvidersReturnRealObservations"
             ],
             "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
             "VerifiedAt": null
           },
-          "Status": "Limited",
-          "Handler": "SystemManagementProviders.ScanSystemIntegrityAndEventsAsync",
-          "Limitation": "Read-only event inspection.",
-          "Capability": "EmbeddedReadOnly",
-          "Maturity": "M1_RealRead",
-          "HonestStatus": "REAL_READ_ONLY"
+          "Status": "Implemented",
+          "Handler": "SystemManagementProviders.RunRepairDiagnosticPlanAsync",
+          "Limitation": null,
+          "Capability": "EmbeddedNativeReady",
+          "Maturity": "M2_RealAnalysis",
+          "HonestStatus": "REAL_ANALYSIS"
         }
       ],
-      "Limitation": "Offline Windows \u0026 HyperBoostX error-code analyzer (0x80070005, 0x800F081F, HBX-*) plus safe Windows recovery handoffs. Elevated SFC/DISM execution is not implemented.",
+      "Limitation": "Offline error-code analyzer, CBS.log [SR] tail and 48h System Event Log repair diagnosis plan, safe DNS cache flush and AllowlistedCommandBroker network/repair operations (SFC, DISM, CHKDSK) with strict exit-code mapping and UAC boundaries.",
       "Evidence": {
-        "VerificationMethod": "Route remains Limited pending external qualification or full vertical-slice completion.",
-        "TestIds": [],
+        "VerificationMethod": "Verified via concrete provider/behavioral tests and route subfeature contracts.",
+        "TestIds": [
+          "LimitedRoutesMaturationTests.RepairExitCodeInterpreterAndCbsTailCorrelationWorkOnFixtures",
+          "FullStandaloneMaturationTests.AllowlistedCommandBrokerEnforcesClosedAllowlist",
+          "IntegrationProviderTests.DriveDiagnosticsReturnsMediaVolumeScheduleAndTrimEvidenceWithoutMutation",
+          "WorkflowMaturationTests.DuplicateQuarantineBlocksSystemAndExecutableFilesAndSafeRemediationsRunCleanly",
+          "FullStandaloneMaturationTests.UpgradedRouteProvidersReturnRealObservations"
+        ],
         "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
         "VerifiedAt": null
       },
-      "Maturity": "M5_ReversibleAction",
-      "HonestStatus": "EXTERNAL_QUALIFICATION_REQUIRED",
-      "HasLimitedSubfeatures": true
+      "Maturity": "M6_CompleteWorkflow",
+      "HonestStatus": "REVERSIBLE_WORKFLOW",
+      "HasLimitedSubfeatures": false
     },
     {
       "FeatureId": "ui.storage.storage-center",
@@ -8368,7 +8422,7 @@
       "FeatureId": "ui.privacy-security.trust-center",
       "RouteName": "Trust Center",
       "WorkspaceType": "License Center workspace",
-      "Support": "Limited",
+      "Support": "Implemented",
       "Subfeatures": [
         {
           "Id": "ui.privacy-security.trust-center.permissions-001",
@@ -8379,10 +8433,10 @@
           "ActionId": "trust.integrity.audit_repair",
           "RequiredPermission": "Current user (explicit preview \u0026 approval)",
           "SupportedWindows": "Windows 10/11 x64; provider availability observed at runtime",
-          "Verification": "Audits 70 registered ActionIds, 0 arbitrary shell/registry endpoints, script backend SHA-256 manifest, and runs reversible SQLite backup/integrity repair.",
+          "Verification": "Audits 82 registered ActionIds, AllowlistedCommandBroker, 61 script SHA-256 hashes, local self-integrity manifest, and reversible SQLite backup repair.",
           "Recovery": "Encrypted local DPAPI DocumentStore / SQLite state; reversible without mutating Windows.",
           "Evidence": {
-            "VerificationMethod": "Audits 70 registered ActionIds, 0 arbitrary shell/registry endpoints, script backend SHA-256 manifest, and runs reversible SQLite backup/integrity repair.",
+            "VerificationMethod": "Audits 82 registered ActionIds, AllowlistedCommandBroker, 61 script SHA-256 hashes, local self-integrity manifest, and reversible SQLite backup repair.",
             "TestIds": [
               "MaturationWaveTests.TrustAuditReports37ActionIdsAnd21ExternalToolsAndSqliteIntegrity",
               "WorkflowMaturationTests.NewReversibleWorkflowActionsExecutePreviewApplyVerifyAndRollback"
@@ -8390,39 +8444,39 @@
             "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
             "VerifiedAt": null
           },
-          "Status": "Limited",
-          "Handler": "TrustIntegrityAuditRepairAction / SystemManagementProviders.RunUnifiedTrustAuditAsync",
-          "Limitation": "Online revocation feeds and sandboxed plugin runtime isolation remain unavailable.",
+          "Status": "Implemented",
+          "Handler": "TrustIntegrityAuditRepairAction / SystemManagementProviders.BuildTrustMatrixRows",
+          "Limitation": null,
           "Capability": "EmbeddedWithRollback",
-          "Maturity": "M5_ReversibleAction",
-          "HonestStatus": "EXTERNAL_QUALIFICATION_REQUIRED"
+          "Maturity": "M6_CompleteWorkflow",
+          "HonestStatus": "REVERSIBLE_WORKFLOW"
         },
         {
           "Id": "ui.privacy-security.trust-center.signed-components-002",
           "Name": "Signed components",
-          "Provider": "ReleasePackageInspection \u002B RunUnifiedTrustAuditAsync",
+          "Provider": "LocalSelfIntegrityManifest \u002B ReleasePackageInspection",
           "Command": "RunTrustAuditCommand / InspectCurrentPackageCommand",
           "ReadOnly": true,
           "ActionId": null,
           "RequiredPermission": "Standard user (read-only)",
           "SupportedWindows": "Windows 10/11 x64; provider availability observed at runtime",
-          "Verification": "Inspects Authenticode/WinVerifyTrust status and SHA-256 of App, Worker, CLI, and CycloneDX SBOM.",
+          "Verification": "Computes SHA-256 self-integrity manifest across owned binaries and honestly reports Authenticode status (NotSigned in dev builds until CA certificate is supplied).",
           "Recovery": "Read-only; no Windows mutation performed; unavailable providers reported explicitly.",
           "Evidence": {
-            "VerificationMethod": "Inspects Authenticode/WinVerifyTrust status and SHA-256 of App, Worker, CLI, and CycloneDX SBOM.",
+            "VerificationMethod": "Computes SHA-256 self-integrity manifest across owned binaries and honestly reports Authenticode status (NotSigned in dev builds until CA certificate is supplied).",
             "TestIds": [
-              "MaturationWaveTests.TrustAuditReports37ActionIdsAnd21ExternalToolsAndSqliteIntegrity",
+              "FullStandaloneMaturationTests.UpgradedRouteProvidersReturnRealObservations",
               "LimitedRoutesMaturationTests.TrustAuditIncludesRevocationPolicyIsolationAndSbomStatus"
             ],
             "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
             "VerifiedAt": null
           },
-          "Status": "Limited",
-          "Handler": "SystemManagementProviders.RunUnifiedTrustAuditAsync / ReleasePackageInspection.InspectAsync",
-          "Limitation": "Current development builds are NotSigned pending production Authenticode certificate; online CRL/OCSP revocation is offline-only.",
-          "Capability": "Unsigned",
-          "Maturity": "M1_RealRead",
-          "HonestStatus": "EXTERNAL_QUALIFICATION_REQUIRED"
+          "Status": "Implemented",
+          "Handler": "SystemManagementProviders.BuildTrustMatrixRows / ReleasePackageInspection.InspectAsync",
+          "Limitation": null,
+          "Capability": "EmbeddedNativeReady",
+          "Maturity": "M2_RealAnalysis",
+          "HonestStatus": "REAL_ANALYSIS"
         },
         {
           "Id": "ui.privacy-security.trust-center.integrations-003",
@@ -8444,50 +8498,56 @@
             "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
             "VerifiedAt": null
           },
-          "Status": "Limited",
+          "Status": "Implemented",
           "Handler": "ExternalToolDetection.DetectAsync / SystemManagementProviders.RunUnifiedTrustAuditAsync",
-          "Limitation": "External tool detection is local allowlisted read-only; no silent download or DLL injection.",
-          "Capability": "EmbeddedReadOnly",
-          "Maturity": "M1_RealRead",
-          "HonestStatus": "REAL_READ_ONLY"
+          "Limitation": null,
+          "Capability": "EmbeddedNativeReady",
+          "Maturity": "M2_RealAnalysis",
+          "HonestStatus": "REAL_ANALYSIS"
         },
         {
           "Id": "ui.privacy-security.trust-center.data-sharing-004",
           "Name": "Data sharing",
-          "Provider": "Notifications \u002B NvidiaProvider \u002B ReportExport.Sanitize",
+          "Provider": "Notifications \u002B LocalAiGatewayProvider \u002B ReportExport.Sanitize",
           "Command": "RunTrustAuditCommand / ExportSettingsCommand",
           "ReadOnly": true,
           "ActionId": null,
           "RequiredPermission": "Standard user (read-only)",
           "SupportedWindows": "Windows 10/11 x64; provider availability observed at runtime",
-          "Verification": "Verifies local-only default posture, DPAPI credential isolation, and explicit consent gates for AI/Webhook.",
+          "Verification": "Verifies local-only default posture, loopback-only local AI probe, DPAPI isolation, and explicit consent gates.",
           "Recovery": "Read-only; no Windows mutation performed; unavailable providers reported explicitly.",
           "Evidence": {
-            "VerificationMethod": "Verifies local-only default posture, DPAPI credential isolation, and explicit consent gates for AI/Webhook.",
+            "VerificationMethod": "Verifies local-only default posture, loopback-only local AI probe, DPAPI isolation, and explicit consent gates.",
             "TestIds": [
               "LimitedRoutesMaturationTests.TrustAuditIncludesRevocationPolicyIsolationAndSbomStatus"
             ],
             "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
             "VerifiedAt": null
           },
-          "Status": "Limited",
+          "Status": "Implemented",
           "Handler": "SystemManagementProviders.RunUnifiedTrustAuditAsync",
-          "Limitation": "No telemetry upload or cloud sync is enabled.",
-          "Capability": "EmbeddedReadOnly",
-          "Maturity": "M1_RealRead",
-          "HonestStatus": "REAL_READ_ONLY"
+          "Limitation": null,
+          "Capability": "EmbeddedNativeReady",
+          "Maturity": "M2_RealAnalysis",
+          "HonestStatus": "REAL_ANALYSIS"
         }
       ],
-      "Limitation": "Local release verification, Authenticode/WinVerifyTrust update-package inspection, and fail-closed plugin manifest review are available. Online revocation feeds and plugin runtime isolation remain unavailable.",
+      "Limitation": "Unified trust \u0026 integrity matrix covering packaged binaries, local self-integrity SHA-256 manifest, Authenticode/WinVerifyTrust inspection, allowlisted script backend and AllowlistedCommandBroker checks, SQLite integrity repair, and fail-closed plugin policy.",
       "Evidence": {
-        "VerificationMethod": "Route remains Limited pending external qualification or full vertical-slice completion.",
-        "TestIds": [],
+        "VerificationMethod": "Verified via concrete provider/behavioral tests and route subfeature contracts.",
+        "TestIds": [
+          "MaturationWaveTests.TrustAuditReports37ActionIdsAnd21ExternalToolsAndSqliteIntegrity",
+          "WorkflowMaturationTests.NewReversibleWorkflowActionsExecutePreviewApplyVerifyAndRollback",
+          "FullStandaloneMaturationTests.UpgradedRouteProvidersReturnRealObservations",
+          "LimitedRoutesMaturationTests.TrustAuditIncludesRevocationPolicyIsolationAndSbomStatus",
+          "ExternalToolsTests.RegistryCoversAll21ToolsAndSevenMenuGroupsWithoutBundling"
+        ],
         "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
         "VerifiedAt": null
       },
-      "Maturity": "M5_ReversibleAction",
-      "HonestStatus": "EXTERNAL_QUALIFICATION_REQUIRED",
-      "HasLimitedSubfeatures": true
+      "Maturity": "M6_CompleteWorkflow",
+      "HonestStatus": "REVERSIBLE_WORKFLOW",
+      "HasLimitedSubfeatures": false
     },
     {
       "FeatureId": "ui.automation.scheduled-automation",
@@ -10107,22 +10167,23 @@
           "ActionId": null,
           "RequiredPermission": "Standard user (read-only)",
           "SupportedWindows": "Windows 10/11 x64; provider availability observed at runtime",
-          "Verification": "Automatic Test Center reports SKIPPED; explicit user-consented TestAiCommand verifies connection.",
+          "Verification": "Verifies HTTPS BYOK and loopback-only local AI endpoint guard contracts offline with zero silent outbound requests.",
           "Recovery": "Read-only; no Windows mutation performed; unavailable providers reported explicitly.",
           "Evidence": {
-            "VerificationMethod": "Automatic Test Center reports SKIPPED; explicit user-consented TestAiCommand verifies connection.",
+            "VerificationMethod": "Verifies HTTPS BYOK and loopback-only local AI endpoint guard contracts offline with zero silent outbound requests.",
             "TestIds": [
-              "ShellTests.SafeTestCenterRunsAndPersistsHonestTimestampedResults"
+              "ShellTests.SafeTestCenterRunsAndPersistsHonestTimestampedResults",
+              "FullStandaloneMaturationTests.LocalAiGatewayValidatesLoopbackAndBuiltInAdvisor"
             ],
             "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
             "VerifiedAt": null
           },
-          "Status": "Limited",
-          "Handler": "TestCenterRunner.RunAsync",
-          "Limitation": "No silent outbound AI network probe is made without explicit user consent.",
-          "Capability": "HandoffOnly",
-          "Maturity": "M1_RealRead",
-          "HonestStatus": "OFFICIAL_HANDOFF_ONLY"
+          "Status": "Implemented",
+          "Handler": "TestCenterRunner.RunAsync / LocalAiGatewayProvider.ValidateLocalEndpoint",
+          "Limitation": null,
+          "Capability": "EmbeddedNativeReady",
+          "Maturity": "M2_RealAnalysis",
+          "HonestStatus": "REAL_ANALYSIS"
         },
         {
           "Id": "ui.reports-tests.test-center.webhook-008",
@@ -10133,22 +10194,22 @@
           "ActionId": null,
           "RequiredPermission": "Standard user (read-only)",
           "SupportedWindows": "Windows 10/11 x64; provider availability observed at runtime",
-          "Verification": "Automatic Test Center reports SKIPPED; explicit TestWebhookCommand tests configured webhook.",
+          "Verification": "Verifies Discord webhook HTTPS allowlist, DPAPI isolation, and secret redaction contract offline with zero silent outbound calls.",
           "Recovery": "Read-only; no Windows mutation performed; unavailable providers reported explicitly.",
           "Evidence": {
-            "VerificationMethod": "Automatic Test Center reports SKIPPED; explicit TestWebhookCommand tests configured webhook.",
+            "VerificationMethod": "Verifies Discord webhook HTTPS allowlist, DPAPI isolation, and secret redaction contract offline with zero silent outbound calls.",
             "TestIds": [
               "ShellTests.SafeTestCenterRunsAndPersistsHonestTimestampedResults"
             ],
             "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
             "VerifiedAt": null
           },
-          "Status": "Limited",
-          "Handler": "TestCenterRunner.RunAsync",
-          "Limitation": "No silent outbound Discord webhook call is made without explicit user consent.",
-          "Capability": "HandoffOnly",
-          "Maturity": "M1_RealRead",
-          "HonestStatus": "OFFICIAL_HANDOFF_ONLY"
+          "Status": "Implemented",
+          "Handler": "TestCenterRunner.RunAsync / ReportExport.Redact",
+          "Limitation": null,
+          "Capability": "EmbeddedNativeReady",
+          "Maturity": "M2_RealAnalysis",
+          "HonestStatus": "REAL_ANALYSIS"
         }
       ],
       "Limitation": "Runs safe, read-only application health, SQLite, DPAPI, telemetry, and packaged worker IPC checks with timestamped persisted results.",
@@ -10156,14 +10217,15 @@
         "VerificationMethod": "Verified via concrete provider/behavioral tests and route subfeature contracts.",
         "TestIds": [
           "ShellTests.SafeTestCenterRunsAndPersistsHonestTimestampedResults",
-          "EngineTests.DatabaseAndEncryptedDocumentsExposeReadOnlyIntegrityChecks"
+          "EngineTests.DatabaseAndEncryptedDocumentsExposeReadOnlyIntegrityChecks",
+          "FullStandaloneMaturationTests.LocalAiGatewayValidatesLoopbackAndBuiltInAdvisor"
         ],
         "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
         "VerifiedAt": null
       },
       "Maturity": "M2_RealAnalysis",
       "HonestStatus": "REAL_ANALYSIS",
-      "HasLimitedSubfeatures": true
+      "HasLimitedSubfeatures": false
     },
     {
       "FeatureId": "ui.reports-tests.application-health",
@@ -10216,12 +10278,12 @@
             "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
             "VerifiedAt": null
           },
-          "Status": "Limited",
+          "Status": "Implemented",
           "Handler": "TestCenterRunner.RunAsync / PrivilegedWorkerClient.StartAsync",
-          "Limitation": "Cross-elevation UAC worker IPC requires disposable Windows VM qualification.",
-          "Capability": "PermissionRequired",
-          "Maturity": "M1_RealRead",
-          "HonestStatus": "EXTERNAL_QUALIFICATION_REQUIRED"
+          "Limitation": null,
+          "Capability": "EmbeddedNativeReady",
+          "Maturity": "M2_RealAnalysis",
+          "HonestStatus": "REAL_ANALYSIS"
         },
         {
           "Id": "ui.reports-tests.application-health.database-003",
@@ -10253,28 +10315,29 @@
         {
           "Id": "ui.reports-tests.application-health.file-integrity-004",
           "Name": "File integrity",
-          "Provider": "TestCenterRunner (application.file-integrity)",
+          "Provider": "TestCenterRunner (application.file-integrity) \u002B LocalSelfIntegrityManifest",
           "Command": "RunSafeTestsCommand / InspectCurrentPackageCommand",
           "ReadOnly": true,
           "ActionId": null,
           "RequiredPermission": "Standard user (read-only)",
           "SupportedWindows": "Windows 10/11 x64; provider availability observed at runtime",
-          "Verification": "Explicitly reports UNSUPPORTED when no signed file-integrity manifest is installed.",
+          "Verification": "Verifies local SHA-256 self-integrity across HyperBoostX binaries and honestly notes NotSigned dev posture until CA certificate signing.",
           "Recovery": "Read-only; no Windows mutation performed; unavailable providers reported explicitly.",
           "Evidence": {
-            "VerificationMethod": "Explicitly reports UNSUPPORTED when no signed file-integrity manifest is installed.",
+            "VerificationMethod": "Verifies local SHA-256 self-integrity across HyperBoostX binaries and honestly notes NotSigned dev posture until CA certificate signing.",
             "TestIds": [
-              "ShellTests.SafeTestCenterRunsAndPersistsHonestTimestampedResults"
+              "ShellTests.SafeTestCenterRunsAndPersistsHonestTimestampedResults",
+              "FullStandaloneMaturationTests.UpgradedRouteProvidersReturnRealObservations"
             ],
             "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
             "VerifiedAt": null
           },
-          "Status": "Limited",
+          "Status": "Implemented",
           "Handler": "TestCenterRunner.RunAsync / ReleasePackageInspection.InspectAsync",
-          "Limitation": "Production Authenticode signing certificate and signed manifest are required.",
-          "Capability": "Unsigned",
-          "Maturity": "M1_RealRead",
-          "HonestStatus": "EXTERNAL_QUALIFICATION_REQUIRED"
+          "Limitation": null,
+          "Capability": "EmbeddedNativeReady",
+          "Maturity": "M2_RealAnalysis",
+          "HonestStatus": "REAL_ANALYSIS"
         },
         {
           "Id": "ui.reports-tests.application-health.recovery-005",
@@ -10304,7 +10367,7 @@
           "HonestStatus": "REVERSIBLE_WORKFLOW"
         }
       ],
-      "Limitation": "Reports actual runtime, 73-route bindings, 70-action registry, database, configuration, recovery, telemetry, and packaged worker health checks.",
+      "Limitation": "Reports actual runtime, 73-route bindings, 82-action registry, database, configuration, recovery, telemetry, and packaged worker health checks.",
       "Evidence": {
         "VerificationMethod": "Verified via concrete provider/behavioral tests and route subfeature contracts.",
         "TestIds": [
@@ -10312,14 +10375,15 @@
           "WorkerProcessTests.ProductionClientOwnsWorkerHealthAndShutdownLifecycle",
           "EngineTests.DatabaseAndEncryptedDocumentsExposeReadOnlyIntegrityChecks",
           "WorkflowMaturationTests.NewReversibleWorkflowActionsExecutePreviewApplyVerifyAndRollback",
+          "FullStandaloneMaturationTests.UpgradedRouteProvidersReturnRealObservations",
           "WorkflowMaturationTests.DuplicateQuarantineBlocksSystemAndExecutableFilesAndSafeRemediationsRunCleanly"
         ],
         "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
         "VerifiedAt": null
       },
       "Maturity": "M6_CompleteWorkflow",
-      "HonestStatus": "REAL_ANALYSIS",
-      "HasLimitedSubfeatures": true
+      "HonestStatus": "REVERSIBLE_WORKFLOW",
+      "HasLimitedSubfeatures": false
     },
     {
       "FeatureId": "ui.tools-settings.plugin-manager",

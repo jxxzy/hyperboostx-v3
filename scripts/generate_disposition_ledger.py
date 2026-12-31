@@ -169,7 +169,7 @@ def main():
                 # Prose-extracted spec lines from MASTER_DEVELOPMENT_TASK / ADDENDUM / Pasted text #1 / CODEX-HANDOFF / README
                 disp_status = "DUPLICATE_SPECIFICATION"
                 canonical_target = fid if fid in contract_by_fid else "docs/registry/feature-contracts.json"
-                rationale = f"Prose-extracted specification paragraph from {src} already governed by canonical FeatureContractRegistry, runtime.json (70 ActionIds), script-feature-matrix.json (61 scripts), and release-blockers.json."
+                rationale = f"Prose-extracted specification paragraph from {src} already governed by canonical FeatureContractRegistry, runtime.json (82 ActionIds), script-feature-matrix.json (61 scripts), and release-blockers.json."
                 test_ref = "FeatureContractRegistryTests; validate_release_gates.py"
                 evidence_ref = "docs/registry/feature-contracts.json; docs/registry/runtime.json; docs/registry/script-feature-matrix.json"
 

@@ -3,11 +3,11 @@
   "generatedBy": "HyperBoostX.App.FeatureContractRegistry",
   "summary": {
     "totalRoutes": 73,
-    "actionableRoutes": 42,
-    "routesWithRollback": 42,
+    "actionableRoutes": 45,
+    "routesWithRollback": 45,
     "zeroRollbackRoutes": 0,
-    "actionEngineRoutes": 37,
-    "localStateUndoRoutes": 5
+    "actionEngineRoutes": 39,
+    "localStateUndoRoutes": 6
   },
   "routes": [
     {
@@ -53,7 +53,7 @@
     {
       "Route": "safe-tweak-library",
       "RouteName": "Safe Tweak Library",
-      "ActionCount": 7,
+      "ActionCount": 9,
       "PrimaryCommand": "ApplyCommand",
       "PrimaryActionId": "process.priority.set",
       "SupportsRollback": true,
@@ -64,11 +64,11 @@
       "Route": "advanced-tweaks",
       "RouteName": "Advanced Tweaks",
       "ActionCount": 2,
-      "PrimaryCommand": "ScanCommand",
-      "PrimaryActionId": "windows.visual.selection_shadow.disable",
+      "PrimaryCommand": "ApplySelectedAdvancedTweakCommand",
+      "PrimaryActionId": "windows.explorer.file_extensions.show",
       "SupportsRollback": true,
       "RollbackClassification": "ActionEngine",
-      "RollbackMechanism": "ActionEngine DPAPI backup \u002B read-back verification \u002B rollback (windows.visual.selection_shadow.disable)"
+      "RollbackMechanism": "ActionEngine DPAPI backup \u002B read-back verification \u002B rollback (windows.explorer.file_extensions.show)"
     },
     {
       "Route": "cpu-optimization",
@@ -113,7 +113,7 @@
     {
       "Route": "hardware-tuner",
       "RouteName": "Hardware Tuner",
-      "ActionCount": 2,
+      "ActionCount": 3,
       "PrimaryCommand": "ApplyCpuMinMaxStateCommand",
       "PrimaryActionId": "cpu.processor.min_state.set",
       "SupportsRollback": true,
@@ -135,7 +135,7 @@
       "RouteName": "Game Library",
       "ActionCount": 1,
       "PrimaryCommand": "AddGameCommand",
-      "PrimaryActionId": null,
+      "PrimaryActionId": "local.game-library",
       "SupportsRollback": true,
       "RollbackClassification": "LocalStateUndo",
       "RollbackMechanism": "GameLibrary.RemoveLastAdded \u002B DPAPI DocumentStore (UndoLastGameLibraryChangeCommand)"
@@ -161,6 +161,16 @@
       "RollbackMechanism": "ActionEngine DPAPI backup \u002B read-back verification \u002B rollback (gaming.capture.disable)"
     },
     {
+      "Route": "fps-frame-time",
+      "RouteName": "FPS \u0026 Frame Time",
+      "ActionCount": 1,
+      "PrimaryCommand": "CaptureNativeFrameLabCommand",
+      "PrimaryActionId": "local.fps-frame-time",
+      "SupportsRollback": true,
+      "RollbackClassification": "LocalStateUndo",
+      "RollbackMechanism": "FrameLabSessionStore.RemoveLastSession \u002B DPAPI DocumentStore (RemoveLastFrameLabSessionCommand)"
+    },
+    {
       "Route": "gpu-center",
       "RouteName": "GPU Center",
       "ActionCount": 1,
@@ -169,6 +179,16 @@
       "SupportsRollback": true,
       "RollbackClassification": "ActionEngine",
       "RollbackMechanism": "ActionEngine DPAPI backup \u002B read-back verification \u002B rollback (graphics.gpu_preference.set)"
+    },
+    {
+      "Route": "hardware-vendor-center",
+      "RouteName": "Hardware Vendor Center",
+      "ActionCount": 1,
+      "PrimaryCommand": "BackupDriverInventoryCommand",
+      "PrimaryActionId": "hardware.driver_inventory.backup",
+      "SupportsRollback": true,
+      "RollbackClassification": "ActionEngine",
+      "RollbackMechanism": "ActionEngine DPAPI backup \u002B read-back verification \u002B rollback (hardware.driver_inventory.backup)"
     },
     {
       "Route": "laptop-battery",
@@ -213,38 +233,48 @@
     {
       "Route": "windows-services",
       "RouteName": "Windows Services",
-      "ActionCount": 2,
-      "PrimaryCommand": "PreviewStartServiceCommand",
-      "PrimaryActionId": "windows.service.stop",
+      "ActionCount": 4,
+      "PrimaryCommand": "PreviewSetServiceStartupModeCommand",
+      "PrimaryActionId": "windows.service.set_startup",
       "SupportsRollback": true,
       "RollbackClassification": "ActionEngine",
-      "RollbackMechanism": "ActionEngine DPAPI backup \u002B read-back verification \u002B rollback (windows.service.stop)"
+      "RollbackMechanism": "ActionEngine DPAPI backup \u002B read-back verification \u002B rollback (windows.service.set_startup)"
     },
     {
       "Route": "scheduled-tasks",
       "RouteName": "Scheduled Tasks",
       "ActionCount": 2,
-      "PrimaryCommand": "PreviewDisableTaskCommand",
-      "PrimaryActionId": "windows.task.disable",
+      "PrimaryCommand": "BackupSelectedTaskXmlCommand",
+      "PrimaryActionId": "windows.task.backup_xml",
       "SupportsRollback": true,
       "RollbackClassification": "ActionEngine",
-      "RollbackMechanism": "ActionEngine DPAPI backup \u002B read-back verification \u002B rollback (windows.task.disable)"
+      "RollbackMechanism": "ActionEngine DPAPI backup \u002B read-back verification \u002B rollback (windows.task.backup_xml)"
     },
     {
       "Route": "debloat-center",
       "RouteName": "Debloat Center",
-      "ActionCount": 1,
-      "PrimaryCommand": "AddDebloatExclusionCommand",
-      "PrimaryActionId": "debloat.exclusion.toggle",
+      "ActionCount": 2,
+      "PrimaryCommand": "BackupAppMetadataCommand",
+      "PrimaryActionId": "debloat.appx.backup_manifest",
       "SupportsRollback": true,
       "RollbackClassification": "ActionEngine",
-      "RollbackMechanism": "ActionEngine DPAPI backup \u002B read-back verification \u002B rollback (debloat.exclusion.toggle)"
+      "RollbackMechanism": "ActionEngine DPAPI backup \u002B read-back verification \u002B rollback (debloat.appx.backup_manifest)"
+    },
+    {
+      "Route": "windows-update",
+      "RouteName": "Windows Update",
+      "ActionCount": 2,
+      "PrimaryCommand": "PreviewActiveHoursCommand",
+      "PrimaryActionId": "windows.update.active_hours.set",
+      "SupportsRollback": true,
+      "RollbackClassification": "ActionEngine",
+      "RollbackMechanism": "ActionEngine DPAPI backup \u002B read-back verification \u002B rollback (windows.update.active_hours.set)"
     },
     {
       "Route": "repair-troubleshooting",
       "RouteName": "Repair \u0026 Troubleshooting",
       "ActionCount": 1,
-      "PrimaryCommand": "FlushDnsCacheCommand",
+      "PrimaryCommand": "RunBrokerFlushDnsCommand",
       "PrimaryActionId": "network.dns.flush_cache",
       "SupportsRollback": true,
       "RollbackClassification": "ActionEngine",
@@ -345,7 +375,7 @@
       "RouteName": "Scheduled Automation",
       "ActionCount": 5,
       "PrimaryCommand": "AddAutomationRuleCommand",
-      "PrimaryActionId": null,
+      "PrimaryActionId": "local.scheduled-automation",
       "SupportsRollback": true,
       "RollbackClassification": "LocalStateUndo",
       "RollbackMechanism": "AutomationRules.RemoveLastRule \u002B EmergencyStop \u002B DPAPI DocumentStore (UndoLastAutomationChangeCommand)"
@@ -355,7 +385,7 @@
       "RouteName": "Task \u0026 Rule System",
       "ActionCount": 4,
       "PrimaryCommand": "AddAutomationRuleCommand",
-      "PrimaryActionId": null,
+      "PrimaryActionId": "local.task-rule-system",
       "SupportsRollback": true,
       "RollbackClassification": "LocalStateUndo",
       "RollbackMechanism": "AutomationRules.RemoveLastRule \u002B RemoveAutomationRule (UndoLastAutomationChangeCommand)"
@@ -395,7 +425,7 @@
       "RouteName": "Benchmark Center",
       "ActionCount": 1,
       "PrimaryCommand": "AddBenchmarkCommand",
-      "PrimaryActionId": null,
+      "PrimaryActionId": "local.benchmark-center",
       "SupportsRollback": true,
       "RollbackClassification": "LocalStateUndo",
       "RollbackMechanism": "Benchmarks.RemoveLastEntry \u002B DPAPI DocumentStore (RemoveLastBenchmarkCommand)"
@@ -405,7 +435,7 @@
       "RouteName": "Research Mode",
       "ActionCount": 4,
       "PrimaryCommand": "AddResearchTrialCommand",
-      "PrimaryActionId": null,
+      "PrimaryActionId": "local.research-mode",
       "SupportsRollback": true,
       "RollbackClassification": "LocalStateUndo",
       "RollbackMechanism": "ResearchExperiments.RemoveLastTrial \u002B DPAPI DocumentStore (RemoveLastResearchTrialCommand)"

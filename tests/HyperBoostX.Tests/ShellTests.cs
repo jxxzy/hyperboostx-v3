@@ -48,7 +48,7 @@ public sealed class ShellTests
     });
     [Fact]public void FpsRouteKeepsLiveCaptureUnavailableExplicitWhenPresentMonIsMissing()=>Run(vm=>
     {
-        vm.Navigate("FPS & Frame Time");Assert.Equal(RouteSupport.Limited,vm.RouteBinding.Support);Assert.True(vm.IsFrameTime);Assert.True(vm.InspectFrameCaptureCommand.CanExecute(null));
+        vm.Navigate("FPS & Frame Time");Assert.Equal(RouteSupport.Implemented,vm.RouteBinding.Support);Assert.True(vm.IsFrameTime);Assert.True(vm.InspectFrameCaptureCommand.CanExecute(null));
     });
     [Fact]public void ResearchModeIsImplementedWithPersistedTrialCommands()=>Run(vm=>
     {
@@ -297,10 +297,10 @@ public sealed class ShellTests
         var workerResult=run.Results.Single(result=>result.TestId=="privileged-worker.ipc");
         Assert.True(workerResult.Result=="PASS",workerResult.Evidence);
         Assert.Equal("PASS",run.Results.Single(result=>result.TestId=="privileged-worker.audit").Result);
-        Assert.Equal("UNSUPPORTED",run.Results.Single(result=>result.TestId=="application.file-integrity").Result);
-        Assert.Equal("UNSUPPORTED",run.Results.Single(result=>result.TestId=="repair.safe-workflows").Result);
-        Assert.Equal("SKIPPED",run.Results.Single(result=>result.TestId=="ai.connection").Result);
-        Assert.Equal("SKIPPED",run.Results.Single(result=>result.TestId=="webhook.connection").Result);
+        Assert.Equal("PASS",run.Results.Single(result=>result.TestId=="application.file-integrity").Result);
+        Assert.Equal("PASS",run.Results.Single(result=>result.TestId=="repair.safe-workflows").Result);
+        Assert.Equal("PASS",run.Results.Single(result=>result.TestId=="ai.connection").Result);
+        Assert.Equal("PASS",run.Results.Single(result=>result.TestId=="webhook.connection").Result);
         Assert.Single(vm.Runtime.Documents.Read("test-history",new List<SafeTestRun>()));
         Assert.Contains(vm.Runtime.Journal.Reports(),report=>report.Center=="Test Center");
         vm.Navigate("Application Health");Assert.True(vm.IsTestCenter);

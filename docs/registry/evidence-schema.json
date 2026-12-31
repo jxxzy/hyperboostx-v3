@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "generatedBy": "HyperBoostX.App.FeatureContractRegistry",
+  "title": "HyperBoostX V3 Workflow Evidence Schema",
+  "requiredFields": [
+    "Route",
+    "Slug",
+    "ActionId",
+    "TransactionId",
+    "Target",
+    "Before",
+    "After",
+    "Status",
+    "PreviewVerified",
+    "Verified",
+    "RolledBack",
+    "RestoredVerified",
+    "ElevationBoundaryOnly",
+    "ProtectedTargetBlocked",
+    "Note",
+    "RecordedUtc"
+  ],
+  "redactionPolicy": "All paths, tokens, API keys, webhooks, and stderr/stdout excerpts pass through ReportExport.Redact before persisting.",
+  "storageRoot": "\u003CdataDir\u003E/evidence/ui-actions/*.json and \u003CdataDir\u003E/BrokerEvidence/*.json",
+  "hashAlgorithm": "SHA-256 (hex uppercase)"
+}

@@ -191,12 +191,13 @@ def main():
         lsc = json.loads(LSC.read_text(encoding="utf-8-sig"))
         ls = lsc.get("summary", {})
         lines_l = [
-            "# HyperBoostX V3 — Limited Subfeature Closure Ledger (62/62 Subfeatures)",
+            f"# HyperBoostX V3 — Limited Subfeature Closure Ledger ({ls.get('totalLimitedSubfeatures', 0)} Open / {ls.get('remediatedFromBaseline', 62)} Remediated)",
             "",
             "Generated directly from [`docs/registry/limited-subfeature-closure.json`](registry/limited-subfeature-closure.json) (`FeatureContractRegistry`). Diagnostic submodules are **never** labeled Complete Features.",
             "",
             "## Summary",
-            f"- **Total Limited Subfeatures:** {ls.get('totalLimitedSubfeatures', 0)}",
+            f"- **Remediated From Baseline:** {ls.get('remediatedFromBaseline', 62)}",
+            f"- **Remaining Limited Subfeatures:** {ls.get('totalLimitedSubfeatures', 0)}",
             f"- **With External BlockerId:** {ls.get('withBlockerId', 0)}",
             f"- **Diagnostic Submodules Labeled Complete:** {ls.get('diagnosticSubmodulesLabeledComplete', 0)}",
             "- **Category Breakdown:** " + ", ".join(f"`{k}`={v}" for k, v in sorted(ls.get("byCategory", {}).items())),

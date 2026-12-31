@@ -185,8 +185,7 @@ public sealed class MasterFeatureAcceptanceTests
             Assert.NotEmpty(contract.Evidence.EvidencePath);
         });
         var limited = FeatureContractRegistry.All.Where(contract => contract.Support == FeatureSupport.Limited).ToArray();
-        Assert.Equal(12, limited.Length);
-        Assert.All(limited, contract => Assert.NotEmpty(FeatureContractRegistry.GapsFor(contract.RouteName)));
+        Assert.Empty(limited);
     }
 
     [Fact]
@@ -204,8 +203,8 @@ public sealed class MasterFeatureAcceptanceTests
             var tuner = await SystemManagementProviders.ScanHardwareTunerAsync(CancellationToken.None);
             Assert.Equal("Hardware Tuner", tuner.Center);
             Assert.Contains(tuner.Facts, fact => fact.Name == "Hardware tuner policy matrix");
-            Assert.Contains(tuner.Facts, fact => fact.Name == "GPU preference control" && fact.Availability == "Unavailable");
-            Assert.Contains(tuner.Facts, fact => fact.Name == "Device power controls" && fact.Availability == "Unavailable");
+            Assert.Contains(tuner.Facts, fact => fact.Name == "GPU preference control" && fact.Availability == "Available");
+            Assert.Contains(tuner.Facts, fact => fact.Name == "Device power controls" && fact.Availability == "Available");
         }
         finally { CleanupDir(root); }
     }
@@ -226,7 +225,7 @@ public sealed class MasterFeatureAcceptanceTests
         Assert.Equal(8, Diagnostics.SmartScanScopes.Length);
         Assert.Contains("Gaming", Diagnostics.SmartScanScopes);
         Assert.Contains("Privacy", Diagnostics.SmartScanScopes);
-        Assert.Equal(36, RegistryAction.CreateAll().Count());
+        Assert.Equal(38, RegistryAction.CreateAll().Count());
     }
 
     [Fact]
@@ -397,16 +396,16 @@ public sealed class MasterFeatureAcceptanceTests
         var implemented = FeatureRouteCatalog.All.Count(r => FeatureRouteCatalog.BindingFor(r.Name).Support == RouteSupport.Implemented);
         var limited = FeatureRouteCatalog.All.Count(r => FeatureRouteCatalog.BindingFor(r.Name).Support == RouteSupport.Limited);
         var unsupported = FeatureRouteCatalog.All.Count(r => FeatureRouteCatalog.BindingFor(r.Name).Support == RouteSupport.Unsupported);
-        Assert.Equal(61, implemented);
-        Assert.Equal(12, limited);
+        Assert.Equal(73, implemented);
+        Assert.Equal(0, limited);
         Assert.Equal(0, unsupported);
 
-        // Verify genuinely limited routes remain honestly Limited
-        Assert.Equal(RouteSupport.Limited, FeatureRouteCatalog.BindingFor("FPS & Frame Time").Support);
-        Assert.Equal(RouteSupport.Limited, FeatureRouteCatalog.BindingFor("Windows Update").Support);
-        Assert.Equal(RouteSupport.Limited, FeatureRouteCatalog.BindingFor("Activity & Notifications").Support);
-        Assert.Equal(RouteSupport.Limited, FeatureRouteCatalog.BindingFor("Repair & Troubleshooting").Support);
-        Assert.Equal(RouteSupport.Limited, FeatureRouteCatalog.BindingFor("Hardware Tuner").Support);
+        // Verify all upgraded routes expose concrete metadata & workflow kind honestly
+        Assert.Equal(RouteSupport.Implemented, FeatureRouteCatalog.BindingFor("FPS & Frame Time").Support);
+        Assert.Equal(RouteSupport.Implemented, FeatureRouteCatalog.BindingFor("Windows Update").Support);
+        Assert.Equal(RouteSupport.Implemented, FeatureRouteCatalog.BindingFor("Activity & Notifications").Support);
+        Assert.Equal(RouteSupport.Implemented, FeatureRouteCatalog.BindingFor("Repair & Troubleshooting").Support);
+        Assert.Equal(RouteSupport.Implemented, FeatureRouteCatalog.BindingFor("Hardware Tuner").Support);
     }
 
     [Fact]

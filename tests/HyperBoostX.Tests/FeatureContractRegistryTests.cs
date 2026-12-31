@@ -32,12 +32,12 @@ public sealed class FeatureContractRegistryTests
         {
             var rt = new Runtime(dir);
             var validActionIds = rt.Engine.Actions.Select(a => a.Id).ToHashSet(StringComparer.Ordinal);
-            Assert.Equal(70, validActionIds.Count);
+            Assert.Equal(82, validActionIds.Count);
 
             var contracts = FeatureContractRegistry.All;
             Assert.Equal(73, contracts.Count);
-            Assert.Equal(61, contracts.Count(c => c.Support == FeatureSupport.Implemented));
-            Assert.Equal(12, contracts.Count(c => c.Support == FeatureSupport.Limited));
+            Assert.Equal(73, contracts.Count(c => c.Support == FeatureSupport.Implemented));
+            Assert.Equal(0, contracts.Count(c => c.Support == FeatureSupport.Limited));
             Assert.Equal(0, contracts.Count(c => c.Support == FeatureSupport.Unsupported));
 
             var allSubfeatures = contracts.SelectMany(c => c.Subfeatures).ToArray();
@@ -149,6 +149,23 @@ public sealed class FeatureContractRegistryTests
             File.WriteAllText(closurePath, expectedClosure, new System.Text.UTF8Encoding(false));
         Assert.True(File.Exists(closurePath), $"Expected canonical limited subfeature closure at {closurePath}");
         Assert.Equal(expectedClosure, File.ReadAllText(closurePath).Replace("\r\n", "\n"));
+
+        var sync = string.Equals(Environment.GetEnvironmentVariable("HBX_SYNC_CONTRACTS"), "1", StringComparison.Ordinal);
+        (string FileName, string Content)[] extraRegistries =
+        [
+            ("provider-registry.json", FeatureContractRegistry.ExportProviderRegistryJson()),
+            ("capability-matrix.json", FeatureContractRegistry.ExportCapabilityMatrixJson()),
+            ("evidence-schema.json", FeatureContractRegistry.ExportEvidenceSchemaJson()),
+            ("rollback-schema.json", FeatureContractRegistry.ExportRollbackSchemaJson())
+        ];
+        foreach (var (fileName, content) in extraRegistries)
+        {
+            var path = Path.Combine(repoRoot, "docs", "registry", fileName);
+            var normalized = content.Replace("\r\n", "\n");
+            if (sync) File.WriteAllText(path, normalized, new System.Text.UTF8Encoding(false));
+            Assert.True(File.Exists(path), $"Expected canonical registry export at {path}");
+            Assert.Equal(normalized, File.ReadAllText(path).Replace("\r\n", "\n"));
+        }
 
         var vmType = typeof(ShellViewModel);
         Assert.All(FeatureContractRegistry.RouteActionCoverageAll.Where(r => r.IsPrimaryNavigation),

@@ -1459,12 +1459,12 @@ def main():
                 "proto.route.ui.reports-tests.test-center",
                 "proto.route.ui.reports-tests.application-health",
             ],
-            "All 61 Implemented native WPF routes with dedicated controls, filters, and honest provider boundaries",
-            "ScanCommand / ApplyCommand (37 ActionIds) / RunSafeTestsCommand / OfflineAdviceCommand / AutoGamingModeEnabled",
-            "AdvancedDiagnostics (DriverHealth, DeviceManager, GpuWorkload) / RouteDiagnostics / RegistryAction (26) / Diagnostics / TestCenterRunner / OfflineAdvisor",
-            "Win32_PnPSignedDriver, Win32_PnPEntity, DXGI 1.4, WASAPI, adapter-bound nvidia-smi, HKCU Registry, DPAPI, SQLite, Packaged Worker",
-            "All 61 Implemented routes verified with real native Windows providers, 37 registered reversible actions, and zero WPF binding errors; 12 routes with OS/hardware/elevation boundaries remain honestly Limited.",
-            "FeatureContractRegistryTests; MasterFeatureAcceptanceTests; RuntimeRegistryTests (37 actions); RenderTests (73x5)",
+            "All 73 Implemented native WPF routes with dedicated controls, filters, capability router, and honest provider boundaries",
+            "ScanCommand / ApplyCommand (82 ActionIds) / RunSafeTestsCommand / OfflineAdviceCommand / AutoGamingModeEnabled",
+            "AdvancedDiagnostics / RouteDiagnostics / RegistryAction (38) / Diagnostics / AllowlistedCommandBroker (10) / TestCenterRunner / LocalAiGatewayProvider",
+            "Win32_PnPSignedDriver, Win32_PnPEntity, DXGI 1.4, WASAPI, PDH, PowrProf, adapter-bound nvidia-smi, HKCU Registry, DPAPI, SQLite, Packaged Worker",
+            "All 73 Implemented routes verified with real native Windows providers, 82 registered typed actions, and zero WPF binding errors; 5 external qualification blockers remain honestly tracked.",
+            "FeatureContractRegistryTests; MasterFeatureAcceptanceTests; RuntimeRegistryTests; FullStandaloneMaturationTests; RenderTests (73x5)",
             "Verified across full Release test suite and 73/73 UI smoke."
         ),
     ]
