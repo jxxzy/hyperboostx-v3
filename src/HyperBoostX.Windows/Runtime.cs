@@ -163,6 +163,30 @@ public sealed class Runtime
                 "Captures real Win32 PnP driver health facts, status, signing and official support links into removable evidence.",
                 "Current user · read-only provider","Low · removable evidence","Immediate","Win32_PnPSignedDriver + AdvancedDiagnostics"),AdvancedDiagnostics.ScanDriverHealthAsync),
             new DiagnosticEvidenceAction(Journal,new ActionInfo(
+                "process.telemetry.scan","Capture process telemetry evidence","Processes",
+                "Captures bounded per-process CPU, working-set, session and protection observations through native process providers. It never terminates or reconfigures a process.",
+                "Current user · read-only provider","Low · removable evidence","Immediate","RouteDiagnostics.ScanProcessManagerAsync + Win32_Process"),token=>RouteDiagnostics.ScanProcessManagerAsync(this,token)),
+            new DiagnosticEvidenceAction(Journal,new ActionInfo(
+                "process.tree.scan","Capture process tree evidence","Processes",
+                "Captures the native parent-child process tree, child counts, thread/handle facts and protected-process markers into removable evidence.",
+                "Current user · read-only provider","Low · removable evidence","Immediate","NativeProcessInspector (Win32_Process)"),NativeProcessInspector.ScanProcessTreeAsync),
+            new DiagnosticEvidenceAction(Journal,new ActionInfo(
+                "gpu.inventory.scan","Capture GPU inventory evidence","GPU",
+                "Captures adapter-bound NVIDIA/AMD/Intel detection, DXGI video-memory facts, driver metadata and explicit provider availability into removable evidence.",
+                "Current user · read-only provider","Low · removable evidence","Immediate","RouteDiagnostics.ScanGpuCenterAsync + DXGI/WMI"),token=>RouteDiagnostics.ScanGpuCenterAsync(this,token)),
+            new DiagnosticEvidenceAction(Journal,new ActionInfo(
+                "storage.center.scan","Capture storage inventory evidence","Storage",
+                "Captures physical disks, volumes, free-space, reliability and TRIM observations into removable evidence without deleting files or changing storage policy.",
+                "Current user · read-only provider","Low · removable evidence","Immediate","RouteDiagnostics.ScanStorageCenterAsync + DriveDiagnostics"),token=>RouteDiagnostics.ScanStorageCenterAsync(this,token)),
+            new DiagnosticEvidenceAction(Journal,new ActionInfo(
+                "windows.service.inventory.scan","Capture Windows service inventory evidence","Windows",
+                "Captures bounded service state, startup mode, dependencies and protected-target classification into removable evidence; it does not start or stop services.",
+                "Current user · read-only provider","Low · removable evidence","Immediate","AdvancedDiagnostics.ScanWindowsServicesOnlyAsync"),AdvancedDiagnostics.ScanWindowsServicesOnlyAsync),
+            new DiagnosticEvidenceAction(Journal,new ActionInfo(
+                "windows.task.inventory.scan","Capture scheduled task inventory evidence","Windows",
+                "Captures bounded Task Scheduler inventory, trigger summaries and last-result observations into removable evidence; it does not run or disable tasks.",
+                "Current user · read-only provider","Low · removable evidence","Immediate","AdvancedDiagnostics.ScanScheduledTasksOnlyAsync"),AdvancedDiagnostics.ScanScheduledTasksOnlyAsync),
+            new DiagnosticEvidenceAction(Journal,new ActionInfo(
                 "startup.autorun.scan","Scan Windows autorun sources","Startup",
                 "Captures the bounded Startup Manager inventory (Run keys, Startup folders, services, tasks and boot observations) with explicit provider coverage.",
                 "Current user · read-only provider","Low · removable evidence","Immediate","Diagnostics.StartupEntries + BootDiagnostics + WMI"),token=>RouteDiagnostics.ScanStartupManagerAsync(this,token)),

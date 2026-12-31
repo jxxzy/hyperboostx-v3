@@ -12,13 +12,13 @@
     "limitedSubfeatures": 0,
     "unsupportedSubfeatures": 0,
     "maturityCounts": {
-      "M2_RealAnalysis": 246,
-      "M6_CompleteWorkflow": 125
+      "M2_RealAnalysis": 235,
+      "M6_CompleteWorkflow": 136
     },
     "honestStatusCounts": {
       "COMPLETE_WORKFLOW": 33,
-      "REAL_ANALYSIS": 246,
-      "REVERSIBLE_WORKFLOW": 92
+      "REAL_ANALYSIS": 235,
+      "REVERSIBLE_WORKFLOW": 103
     },
     "routesWithHiddenLimitedSubfeatures": []
   },
@@ -1893,16 +1893,16 @@
         {
           "Id": "ui.optimization.cpu-optimization.background-usage-002",
           "Name": "Background usage",
-          "Provider": "Diagnostics (Process API 500ms two-sample)",
+          "Provider": "DiagnosticEvidenceAction \u002B Diagnostics (Process API 500ms two-sample)",
           "Command": "ScanCommand / RefreshSafeProcessesCommand",
-          "ReadOnly": true,
-          "ActionId": null,
-          "RequiredPermission": "Standard user (read-only)",
+          "ReadOnly": false,
+          "ActionId": "process.telemetry.scan",
+          "RequiredPermission": "Current user (explicit preview \u0026 approval)",
           "SupportedWindows": "Windows 10/11 x64; provider availability observed at runtime",
-          "Verification": "Measures interval-normalized per-process CPU and working-set memory.",
-          "Recovery": "Read-only; no Windows mutation performed; unavailable providers reported explicitly.",
+          "Verification": "Captures interval-normalized per-process CPU and working-set evidence into a removable journal report; no process is changed.",
+          "Recovery": "Encrypted local DPAPI DocumentStore / SQLite state; reversible without mutating Windows.",
           "Evidence": {
-            "VerificationMethod": "Measures interval-normalized per-process CPU and working-set memory.",
+            "VerificationMethod": "Captures interval-normalized per-process CPU and working-set evidence into a removable journal report; no process is changed.",
             "TestIds": [
               "TelemetryBenchmarkTests.ProcessCpuDeltaIsNormalizedToLogicalProcessorsAndClamped"
             ],
@@ -1910,11 +1910,11 @@
             "VerifiedAt": null
           },
           "Status": "Implemented",
-          "Handler": "Diagnostics.ScanAsync / ProcessPriorityAction.ListSafeTargets",
+          "Handler": "DiagnosticEvidenceAction(process.telemetry.scan) / Diagnostics.ScanAsync / ProcessPriorityAction.ListSafeTargets",
           "Limitation": null,
-          "Capability": "EmbeddedNativeReady",
-          "Maturity": "M2_RealAnalysis",
-          "HonestStatus": "REAL_ANALYSIS"
+          "Capability": "EmbeddedWithRollback",
+          "Maturity": "M6_CompleteWorkflow",
+          "HonestStatus": "REVERSIBLE_WORKFLOW"
         },
         {
           "Id": "ui.optimization.cpu-optimization.priority-003",
@@ -3948,16 +3948,16 @@
         {
           "Id": "ui.hardware.gpu-center.nvidia-001",
           "Name": "NVIDIA",
-          "Provider": "GpuTelemetryProvider (PCI 0x10DE \u002B nvidia-smi)",
+          "Provider": "DiagnosticEvidenceAction \u002B GpuTelemetryProvider (PCI 0x10DE \u002B nvidia-smi)",
           "Command": "ScanCommand / RefreshGpuAdaptersCommand",
-          "ReadOnly": true,
-          "ActionId": null,
-          "RequiredPermission": "Standard user (read-only)",
+          "ReadOnly": false,
+          "ActionId": "gpu.inventory.scan",
+          "RequiredPermission": "Current user (explicit preview \u0026 approval)",
           "SupportedWindows": "Windows 10/11 x64; provider availability observed at runtime",
-          "Verification": "Detects NVIDIA adapters and reads nvidia-smi sensors when available.",
-          "Recovery": "Read-only; no Windows mutation performed; unavailable providers reported explicitly.",
+          "Verification": "Captures NVIDIA adapter telemetry and explicit sensor/provider availability into removable evidence.",
+          "Recovery": "Encrypted local DPAPI DocumentStore / SQLite state; reversible without mutating Windows.",
           "Evidence": {
-            "VerificationMethod": "Detects NVIDIA adapters and reads nvidia-smi sensors when available.",
+            "VerificationMethod": "Captures NVIDIA adapter telemetry and explicit sensor/provider availability into removable evidence.",
             "TestIds": [
               "EnhancementsTests.GpuTelemetryClassifiesVendorsAndParsesNvidiaSmiWithoutFabrication"
             ],
@@ -3965,11 +3965,11 @@
             "VerifiedAt": null
           },
           "Status": "Implemented",
-          "Handler": "GpuTelemetryProvider.DetectAdapters / ReadNvidiaSensorsAsync",
+          "Handler": "DiagnosticEvidenceAction(gpu.inventory.scan) / GpuTelemetryProvider.DetectAdapters / ReadNvidiaSensorsAsync",
           "Limitation": null,
-          "Capability": "EmbeddedNativeReady",
-          "Maturity": "M2_RealAnalysis",
-          "HonestStatus": "REAL_ANALYSIS"
+          "Capability": "EmbeddedWithRollback",
+          "Maturity": "M6_CompleteWorkflow",
+          "HonestStatus": "REVERSIBLE_WORKFLOW"
         },
         {
           "Id": "ui.hardware.gpu-center.amd-002",
@@ -5327,16 +5327,16 @@
         {
           "Id": "ui.windows.startup-manager.app-startup-003",
           "Name": "App startup",
-          "Provider": "Diagnostics.ScanAsync(\u0027Startup\u0027) \u002B Handoffs",
+          "Provider": "DiagnosticEvidenceAction \u002B Diagnostics.ScanAsync(\u0027Startup\u0027) \u002B Handoffs",
           "Command": "ScanCommand / OpenToolCommand",
-          "ReadOnly": true,
-          "ActionId": null,
-          "RequiredPermission": "Standard user (read-only)",
+          "ReadOnly": false,
+          "ActionId": "startup.autorun.scan",
+          "RequiredPermission": "Current user (explicit preview \u0026 approval)",
           "SupportedWindows": "Windows 10/11 x64; provider availability observed at runtime",
-          "Verification": "Reads Run keys, Startup folders, auto-start services, tasks, and links ms-settings:startupapps.",
-          "Recovery": "Read-only; no Windows mutation performed; unavailable providers reported explicitly.",
+          "Verification": "Captures Run keys, Startup folders, auto-start services, tasks, and startup-app handoff coverage into removable evidence; it does not claim full Autoruns parity.",
+          "Recovery": "Encrypted local DPAPI DocumentStore / SQLite state; reversible without mutating Windows.",
           "Evidence": {
-            "VerificationMethod": "Reads Run keys, Startup folders, auto-start services, tasks, and links ms-settings:startupapps.",
+            "VerificationMethod": "Captures Run keys, Startup folders, auto-start services, tasks, and startup-app handoff coverage into removable evidence; it does not claim full Autoruns parity.",
             "TestIds": [
               "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations"
             ],
@@ -5344,11 +5344,11 @@
             "VerifiedAt": null
           },
           "Status": "Implemented",
-          "Handler": "Diagnostics.ScanAsync / Handoffs.Open",
+          "Handler": "DiagnosticEvidenceAction(startup.autorun.scan) / Diagnostics.ScanAsync / Handoffs.Open",
           "Limitation": null,
-          "Capability": "EmbeddedNativeReady",
-          "Maturity": "M2_RealAnalysis",
-          "HonestStatus": "REAL_ANALYSIS"
+          "Capability": "EmbeddedWithRollback",
+          "Maturity": "M6_CompleteWorkflow",
+          "HonestStatus": "REVERSIBLE_WORKFLOW"
         },
         {
           "Id": "ui.windows.startup-manager.restore-004",
@@ -5480,16 +5480,16 @@
         {
           "Id": "ui.windows.boot-optimizer.boot-history-004",
           "Name": "Boot history",
-          "Provider": "BootDiagnostics.ScanAsync",
+          "Provider": "DiagnosticEvidenceAction \u002B BootDiagnostics.ScanAsync",
           "Command": "ScanCommand",
-          "ReadOnly": true,
-          "ActionId": null,
-          "RequiredPermission": "Standard user (read-only)",
+          "ReadOnly": false,
+          "ActionId": "boot.timeline.analyze",
+          "RequiredPermission": "Current user (explicit preview \u0026 approval)",
           "SupportedWindows": "Windows 10/11 x64; provider availability observed at runtime",
-          "Verification": "Persists boot analysis reports to local SQLite report history.",
-          "Recovery": "Read-only; no Windows mutation performed; unavailable providers reported explicitly.",
+          "Verification": "Persists bounded boot analysis evidence with removable local report history; it never changes boot configuration.",
+          "Recovery": "Encrypted local DPAPI DocumentStore / SQLite state; reversible without mutating Windows.",
           "Evidence": {
-            "VerificationMethod": "Persists boot analysis reports to local SQLite report history.",
+            "VerificationMethod": "Persists bounded boot analysis evidence with removable local report history; it never changes boot configuration.",
             "TestIds": [
               "IntegrationProviderTests.BootDiagnosticsReturnsHistoryImpactAndDependencyEvidenceOrExplicitAvailability"
             ],
@@ -5497,11 +5497,11 @@
             "VerifiedAt": null
           },
           "Status": "Implemented",
-          "Handler": "BootDiagnostics.ScanAsync",
+          "Handler": "DiagnosticEvidenceAction(boot.timeline.analyze) / BootDiagnostics.ScanAsync",
           "Limitation": null,
-          "Capability": "EmbeddedNativeReady",
-          "Maturity": "M2_RealAnalysis",
-          "HonestStatus": "REAL_ANALYSIS"
+          "Capability": "EmbeddedWithRollback",
+          "Maturity": "M6_CompleteWorkflow",
+          "HonestStatus": "REVERSIBLE_WORKFLOW"
         }
       ],
       "Limitation": "Reads up to ten Windows Diagnostics-Performance Event 100 boot records, Event 101\u2013110 startup degradation evidence, and automatic-service dependencies when available. This analysis route does not change boot, service, or task configuration.",
@@ -5513,8 +5513,8 @@
         "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
         "VerifiedAt": null
       },
-      "Maturity": "M2_RealAnalysis",
-      "HonestStatus": "REAL_ANALYSIS",
+      "Maturity": "M6_CompleteWorkflow",
+      "HonestStatus": "REVERSIBLE_WORKFLOW",
       "HasLimitedSubfeatures": false,
       "ActiveWorkflowClass": "ACTIVE_DIAGNOSTIC_WORKFLOW"
     },
@@ -5655,16 +5655,16 @@
         {
           "Id": "ui.windows.process-task-manager.cpu-usage-001",
           "Name": "CPU usage",
-          "Provider": "Diagnostics (Process API 500ms two-sample)",
+          "Provider": "DiagnosticEvidenceAction \u002B Diagnostics (Process API 500ms two-sample)",
           "Command": "ScanCommand / RefreshSafeProcessesCommand",
-          "ReadOnly": true,
-          "ActionId": null,
-          "RequiredPermission": "Standard user (read-only)",
+          "ReadOnly": false,
+          "ActionId": "process.telemetry.scan",
+          "RequiredPermission": "Current user (explicit preview \u0026 approval)",
           "SupportedWindows": "Windows 10/11 x64; provider availability observed at runtime",
-          "Verification": "Two-observation normalized CPU usage across top 250 processes by working set.",
-          "Recovery": "Read-only; no Windows mutation performed; unavailable providers reported explicitly.",
+          "Verification": "Captures two-observation normalized CPU usage across top processes into removable evidence.",
+          "Recovery": "Encrypted local DPAPI DocumentStore / SQLite state; reversible without mutating Windows.",
           "Evidence": {
-            "VerificationMethod": "Two-observation normalized CPU usage across top 250 processes by working set.",
+            "VerificationMethod": "Captures two-observation normalized CPU usage across top processes into removable evidence.",
             "TestIds": [
               "TelemetryBenchmarkTests.ProcessCpuDeltaIsNormalizedToLogicalProcessorsAndClamped"
             ],
@@ -5672,25 +5672,25 @@
             "VerifiedAt": null
           },
           "Status": "Implemented",
-          "Handler": "Diagnostics.ScanAsync",
+          "Handler": "DiagnosticEvidenceAction(process.telemetry.scan) / Diagnostics.ScanAsync",
           "Limitation": null,
-          "Capability": "EmbeddedNativeReady",
-          "Maturity": "M2_RealAnalysis",
-          "HonestStatus": "REAL_ANALYSIS"
+          "Capability": "EmbeddedWithRollback",
+          "Maturity": "M6_CompleteWorkflow",
+          "HonestStatus": "REVERSIBLE_WORKFLOW"
         },
         {
           "Id": "ui.windows.process-task-manager.memory-usage-002",
           "Name": "Memory usage",
-          "Provider": "Diagnostics \u002B ProcessPriorityAction.ListSafeTargets",
+          "Provider": "DiagnosticEvidenceAction \u002B ProcessPriorityAction.ListSafeTargets",
           "Command": "ScanCommand / RefreshSafeProcessesCommand",
-          "ReadOnly": true,
-          "ActionId": null,
-          "RequiredPermission": "Standard user (read-only)",
+          "ReadOnly": false,
+          "ActionId": "process.telemetry.scan",
+          "RequiredPermission": "Current user (explicit preview \u0026 approval)",
           "SupportedWindows": "Windows 10/11 x64; provider availability observed at runtime",
-          "Verification": "Live working-set MiB per process with searchable DataGrid.",
-          "Recovery": "Read-only; no Windows mutation performed; unavailable providers reported explicitly.",
+          "Verification": "Captures live working-set MiB per process with searchable DataGrid and removable evidence; no process is terminated.",
+          "Recovery": "Encrypted local DPAPI DocumentStore / SQLite state; reversible without mutating Windows.",
           "Evidence": {
-            "VerificationMethod": "Live working-set MiB per process with searchable DataGrid.",
+            "VerificationMethod": "Captures live working-set MiB per process with searchable DataGrid and removable evidence; no process is terminated.",
             "TestIds": [
               "EnhancementsTests.ProcessPriorityActionVerifiesAndRollsBackSafeChildProcessAndRejectsPidReuse"
             ],
@@ -5698,25 +5698,25 @@
             "VerifiedAt": null
           },
           "Status": "Implemented",
-          "Handler": "ProcessPriorityAction.ListSafeTargets",
+          "Handler": "DiagnosticEvidenceAction(process.telemetry.scan) / ProcessPriorityAction.ListSafeTargets",
           "Limitation": null,
-          "Capability": "EmbeddedNativeReady",
-          "Maturity": "M2_RealAnalysis",
-          "HonestStatus": "REAL_ANALYSIS"
+          "Capability": "EmbeddedWithRollback",
+          "Maturity": "M6_CompleteWorkflow",
+          "HonestStatus": "REVERSIBLE_WORKFLOW"
         },
         {
           "Id": "ui.windows.process-task-manager.process-tree-003",
           "Name": "Process tree",
-          "Provider": "NativeProcessInspector (Win32_Process parent-child)",
+          "Provider": "DiagnosticEvidenceAction \u002B NativeProcessInspector (Win32_Process parent-child)",
           "Command": "ScanProcessTreeCommand / ScanCommand",
-          "ReadOnly": true,
-          "ActionId": null,
-          "RequiredPermission": "Standard user (read-only)",
+          "ReadOnly": false,
+          "ActionId": "process.tree.scan",
+          "RequiredPermission": "Current user (explicit preview \u0026 approval)",
           "SupportedWindows": "Windows 10/11 x64; provider availability observed at runtime",
-          "Verification": "Builds real parent-child process tree with child counts, threads, handles, and protected-process tags.",
-          "Recovery": "Read-only; no Windows mutation performed; unavailable providers reported explicitly.",
+          "Verification": "Captures the real parent-child process tree with child counts, threads, handles, and protected-process tags into removable evidence.",
+          "Recovery": "Encrypted local DPAPI DocumentStore / SQLite state; reversible without mutating Windows.",
           "Evidence": {
-            "VerificationMethod": "Builds real parent-child process tree with child counts, threads, handles, and protected-process tags.",
+            "VerificationMethod": "Captures the real parent-child process tree with child counts, threads, handles, and protected-process tags into removable evidence.",
             "TestIds": [
               "NativeEmbeddedCapabilitiesTests.NativeProcessTreeAndPdhTelemetryReturnRealWindowsData"
             ],
@@ -5724,11 +5724,11 @@
             "VerifiedAt": null
           },
           "Status": "Implemented",
-          "Handler": "NativeProcessInspector.ScanProcessTreeAsync",
+          "Handler": "DiagnosticEvidenceAction(process.tree.scan) / NativeProcessInspector.ScanProcessTreeAsync",
           "Limitation": null,
-          "Capability": "EmbeddedNativeReady",
-          "Maturity": "M2_RealAnalysis",
-          "HonestStatus": "REAL_ANALYSIS"
+          "Capability": "EmbeddedWithRollback",
+          "Maturity": "M6_CompleteWorkflow",
+          "HonestStatus": "REVERSIBLE_WORKFLOW"
         },
         {
           "Id": "ui.windows.process-task-manager.priority-004",
@@ -5808,16 +5808,16 @@
         {
           "Id": "ui.windows.windows-services.service-inventory-001",
           "Name": "Service inventory",
-          "Provider": "SystemManagementProviders.ListServicesDetailed",
+          "Provider": "DiagnosticEvidenceAction \u002B SystemManagementProviders.ListServicesDetailed",
           "Command": "LoadServicesDetailedCommand / ServiceSearch / ServiceStateFilter",
-          "ReadOnly": true,
-          "ActionId": null,
-          "RequiredPermission": "Standard user (read-only)",
+          "ReadOnly": false,
+          "ActionId": "windows.service.inventory.scan",
+          "RequiredPermission": "Current user (explicit preview \u0026 approval)",
           "SupportedWindows": "Windows 10/11 x64; provider availability observed at runtime",
-          "Verification": "Searchable Win32_Service inventory with state, start mode, and protected-service classification.",
-          "Recovery": "Read-only; no Windows mutation performed; unavailable providers reported explicitly.",
+          "Verification": "Captures searchable Win32_Service inventory with state, start mode, dependencies and protected classification into removable evidence.",
+          "Recovery": "Encrypted local DPAPI DocumentStore / SQLite state; reversible without mutating Windows.",
           "Evidence": {
-            "VerificationMethod": "Searchable Win32_Service inventory with state, start mode, and protected-service classification.",
+            "VerificationMethod": "Captures searchable Win32_Service inventory with state, start mode, dependencies and protected classification into removable evidence.",
             "TestIds": [
               "LimitedRoutesMaturationTests.WindowsServicesAndTasksEnforceProtectedGuardsAndElevationBoundary"
             ],
@@ -5825,11 +5825,11 @@
             "VerifiedAt": null
           },
           "Status": "Implemented",
-          "Handler": "SystemManagementProviders.ListServicesDetailed",
+          "Handler": "DiagnosticEvidenceAction(windows.service.inventory.scan) / SystemManagementProviders.ListServicesDetailed",
           "Limitation": null,
-          "Capability": "EmbeddedNativeReady",
-          "Maturity": "M2_RealAnalysis",
-          "HonestStatus": "REAL_ANALYSIS"
+          "Capability": "EmbeddedWithRollback",
+          "Maturity": "M6_CompleteWorkflow",
+          "HonestStatus": "REVERSIBLE_WORKFLOW"
         },
         {
           "Id": "ui.windows.windows-services.startup-types-002",
@@ -5962,16 +5962,16 @@
         {
           "Id": "ui.windows.scheduled-tasks.task-inventory-001",
           "Name": "Task inventory",
-          "Provider": "SystemManagementProviders.ListScheduledTasksDetailed",
+          "Provider": "DiagnosticEvidenceAction \u002B SystemManagementProviders.ListScheduledTasksDetailed",
           "Command": "LoadScheduledTasksDetailedCommand / TaskScopeFilter / TaskSearch",
-          "ReadOnly": true,
-          "ActionId": null,
-          "RequiredPermission": "Standard user (read-only)",
+          "ReadOnly": false,
+          "ActionId": "windows.task.inventory.scan",
+          "RequiredPermission": "Current user (explicit preview \u0026 approval)",
           "SupportedWindows": "Windows 10/11 x64; provider availability observed at runtime",
-          "Verification": "Searchable Task Scheduler 2.0 COM inventory with Third-Party/User vs Microsoft/System scope filter.",
-          "Recovery": "Read-only; no Windows mutation performed; unavailable providers reported explicitly.",
+          "Verification": "Captures searchable Task Scheduler 2.0 inventory with scope filter and removable evidence; it does not run or disable tasks.",
+          "Recovery": "Encrypted local DPAPI DocumentStore / SQLite state; reversible without mutating Windows.",
           "Evidence": {
-            "VerificationMethod": "Searchable Task Scheduler 2.0 COM inventory with Third-Party/User vs Microsoft/System scope filter.",
+            "VerificationMethod": "Captures searchable Task Scheduler 2.0 inventory with scope filter and removable evidence; it does not run or disable tasks.",
             "TestIds": [
               "LimitedRoutesMaturationTests.WindowsServicesAndTasksEnforceProtectedGuardsAndElevationBoundary"
             ],
@@ -5979,11 +5979,11 @@
             "VerifiedAt": null
           },
           "Status": "Implemented",
-          "Handler": "SystemManagementProviders.ListScheduledTasksDetailed",
+          "Handler": "DiagnosticEvidenceAction(windows.task.inventory.scan) / SystemManagementProviders.ListScheduledTasksDetailed",
           "Limitation": null,
-          "Capability": "EmbeddedNativeReady",
-          "Maturity": "M2_RealAnalysis",
-          "HonestStatus": "REAL_ANALYSIS"
+          "Capability": "EmbeddedWithRollback",
+          "Maturity": "M6_CompleteWorkflow",
+          "HonestStatus": "REVERSIBLE_WORKFLOW"
         },
         {
           "Id": "ui.windows.scheduled-tasks.triggers-002",
@@ -6638,16 +6638,16 @@
         {
           "Id": "ui.storage.storage-center.volumes-004",
           "Name": "Volumes",
-          "Provider": "Diagnostics (DriveInfo \u002B MSFT_Volume)",
+          "Provider": "DiagnosticEvidenceAction \u002B Diagnostics (DriveInfo \u002B MSFT_Volume)",
           "Command": "ScanCommand",
-          "ReadOnly": true,
-          "ActionId": null,
-          "RequiredPermission": "Standard user (read-only)",
+          "ReadOnly": false,
+          "ActionId": "storage.center.scan",
+          "RequiredPermission": "Current user (explicit preview \u0026 approval)",
           "SupportedWindows": "Windows 10/11 x64; provider availability observed at runtime",
-          "Verification": "Reports filesystem, free space, total capacity, and low-space findings.",
-          "Recovery": "Read-only; no Windows mutation performed; unavailable providers reported explicitly.",
+          "Verification": "Captures filesystem, free space, total capacity, and low-space findings into removable evidence.",
+          "Recovery": "Encrypted local DPAPI DocumentStore / SQLite state; reversible without mutating Windows.",
           "Evidence": {
-            "VerificationMethod": "Reports filesystem, free space, total capacity, and low-space findings.",
+            "VerificationMethod": "Captures filesystem, free space, total capacity, and low-space findings into removable evidence.",
             "TestIds": [
               "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations"
             ],
@@ -6655,11 +6655,11 @@
             "VerifiedAt": null
           },
           "Status": "Implemented",
-          "Handler": "Diagnostics.Drives",
+          "Handler": "DiagnosticEvidenceAction(storage.center.scan) / Diagnostics.Drives",
           "Limitation": null,
-          "Capability": "EmbeddedNativeReady",
-          "Maturity": "M2_RealAnalysis",
-          "HonestStatus": "REAL_ANALYSIS"
+          "Capability": "EmbeddedWithRollback",
+          "Maturity": "M6_CompleteWorkflow",
+          "HonestStatus": "REVERSIBLE_WORKFLOW"
         },
         {
           "Id": "ui.storage.storage-center.smart-005",
@@ -7180,16 +7180,16 @@
         {
           "Id": "ui.network.network-center.adapters-001",
           "Name": "Adapters",
-          "Provider": "RouteDiagnostics.ScanNetworkCenterAsync \u002B NativeNetworkSuite",
+          "Provider": "DiagnosticEvidenceAction \u002B RouteDiagnostics.ScanNetworkCenterAsync \u002B NativeNetworkSuite",
           "Command": "ScanCommand",
-          "ReadOnly": true,
-          "ActionId": null,
-          "RequiredPermission": "Standard user (read-only)",
+          "ReadOnly": false,
+          "ActionId": "network.diagnostics.scan",
+          "RequiredPermission": "Current user (explicit preview \u0026 approval)",
           "SupportedWindows": "Windows 10/11 x64; provider availability observed at runtime",
-          "Verification": "Enumerates adapters and captures network diagnostics without treating DNS cache flush as the Network Center primary action.",
-          "Recovery": "Read-only; no Windows mutation performed; unavailable providers reported explicitly.",
+          "Verification": "Captures adapters and bounded network diagnostics into removable evidence without flushing, resetting, or reconfiguring the network.",
+          "Recovery": "Encrypted local DPAPI DocumentStore / SQLite state; reversible without mutating Windows.",
           "Evidence": {
-            "VerificationMethod": "Enumerates adapters and captures network diagnostics without treating DNS cache flush as the Network Center primary action.",
+            "VerificationMethod": "Captures adapters and bounded network diagnostics into removable evidence without flushing, resetting, or reconfiguring the network.",
             "TestIds": [
               "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations",
               "NativeEmbeddedCapabilitiesTests.NativeNetworkSuiteRunsTracerouteTcpProbeAndWifiStatus"
@@ -7198,11 +7198,11 @@
             "VerifiedAt": null
           },
           "Status": "Implemented",
-          "Handler": "RouteDiagnostics.ScanNetworkCenterAsync / NativeNetworkSuite",
+          "Handler": "DiagnosticEvidenceAction(network.diagnostics.scan) / RouteDiagnostics.ScanNetworkCenterAsync / NativeNetworkSuite",
           "Limitation": null,
-          "Capability": "EmbeddedNativeReady",
-          "Maturity": "M2_RealAnalysis",
-          "HonestStatus": "REAL_ANALYSIS"
+          "Capability": "EmbeddedWithRollback",
+          "Maturity": "M6_CompleteWorkflow",
+          "HonestStatus": "REVERSIBLE_WORKFLOW"
         },
         {
           "Id": "ui.network.network-center.ip-configuration-002",
@@ -7320,8 +7320,8 @@
         "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
         "VerifiedAt": null
       },
-      "Maturity": "M2_RealAnalysis",
-      "HonestStatus": "REAL_ANALYSIS",
+      "Maturity": "M6_CompleteWorkflow",
+      "HonestStatus": "REVERSIBLE_WORKFLOW",
       "HasLimitedSubfeatures": false,
       "ActiveWorkflowClass": "ACTIVE_DIAGNOSTIC_WORKFLOW"
     },

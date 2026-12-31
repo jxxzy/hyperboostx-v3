@@ -1167,6 +1167,78 @@
       "RequiresElevation": false
     },
     {
+      "Id": "process.telemetry.scan",
+      "Name": "Capture process telemetry evidence",
+      "Center": "Processes",
+      "Description": "Captures bounded per-process CPU, working-set, session and protection observations through native process providers. It never terminates or reconfigures a process.",
+      "Scope": "Current user \u00B7 read-only provider",
+      "Risk": "Low \u00B7 removable evidence",
+      "Restart": "Immediate",
+      "Source": "RouteDiagnostics.ScanProcessManagerAsync \u002B Win32_Process",
+      "Reversible": true,
+      "RequiresElevation": false
+    },
+    {
+      "Id": "process.tree.scan",
+      "Name": "Capture process tree evidence",
+      "Center": "Processes",
+      "Description": "Captures the native parent-child process tree, child counts, thread/handle facts and protected-process markers into removable evidence.",
+      "Scope": "Current user \u00B7 read-only provider",
+      "Risk": "Low \u00B7 removable evidence",
+      "Restart": "Immediate",
+      "Source": "NativeProcessInspector (Win32_Process)",
+      "Reversible": true,
+      "RequiresElevation": false
+    },
+    {
+      "Id": "gpu.inventory.scan",
+      "Name": "Capture GPU inventory evidence",
+      "Center": "GPU",
+      "Description": "Captures adapter-bound NVIDIA/AMD/Intel detection, DXGI video-memory facts, driver metadata and explicit provider availability into removable evidence.",
+      "Scope": "Current user \u00B7 read-only provider",
+      "Risk": "Low \u00B7 removable evidence",
+      "Restart": "Immediate",
+      "Source": "RouteDiagnostics.ScanGpuCenterAsync \u002B DXGI/WMI",
+      "Reversible": true,
+      "RequiresElevation": false
+    },
+    {
+      "Id": "storage.center.scan",
+      "Name": "Capture storage inventory evidence",
+      "Center": "Storage",
+      "Description": "Captures physical disks, volumes, free-space, reliability and TRIM observations into removable evidence without deleting files or changing storage policy.",
+      "Scope": "Current user \u00B7 read-only provider",
+      "Risk": "Low \u00B7 removable evidence",
+      "Restart": "Immediate",
+      "Source": "RouteDiagnostics.ScanStorageCenterAsync \u002B DriveDiagnostics",
+      "Reversible": true,
+      "RequiresElevation": false
+    },
+    {
+      "Id": "windows.service.inventory.scan",
+      "Name": "Capture Windows service inventory evidence",
+      "Center": "Windows",
+      "Description": "Captures bounded service state, startup mode, dependencies and protected-target classification into removable evidence; it does not start or stop services.",
+      "Scope": "Current user \u00B7 read-only provider",
+      "Risk": "Low \u00B7 removable evidence",
+      "Restart": "Immediate",
+      "Source": "AdvancedDiagnostics.ScanWindowsServicesOnlyAsync",
+      "Reversible": true,
+      "RequiresElevation": false
+    },
+    {
+      "Id": "windows.task.inventory.scan",
+      "Name": "Capture scheduled task inventory evidence",
+      "Center": "Windows",
+      "Description": "Captures bounded Task Scheduler inventory, trigger summaries and last-result observations into removable evidence; it does not run or disable tasks.",
+      "Scope": "Current user \u00B7 read-only provider",
+      "Risk": "Low \u00B7 removable evidence",
+      "Restart": "Immediate",
+      "Source": "AdvancedDiagnostics.ScanScheduledTasksOnlyAsync",
+      "Reversible": true,
+      "RequiresElevation": false
+    },
+    {
       "Id": "startup.autorun.scan",
       "Name": "Scan Windows autorun sources",
       "Center": "Startup",

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "generatedBy": "HyperBoostX.App.FeatureContractRegistry",
-  "providerCount": 288,
+  "providerCount": 290,
   "providers": [
     {
       "providerId": "actionengine-rollbackasync",
@@ -424,14 +424,125 @@
       "capability": "EmbeddedWithRollback"
     },
     {
-      "providerId": "diagnostics-driveinfo-msft-volume",
-      "provider": "Diagnostics (DriveInfo \u002B MSFT_Volume)",
+      "providerId": "diagnosticevidenceaction-bootdiagnostics-scanasync",
+      "provider": "DiagnosticEvidenceAction \u002B BootDiagnostics.ScanAsync",
+      "routes": [
+        "Boot Optimizer"
+      ],
+      "actionIds": [
+        "boot.timeline.analyze"
+      ],
+      "supportsMutation": true,
+      "capability": "EmbeddedWithRollback"
+    },
+    {
+      "providerId": "diagnosticevidenceaction-diagnostics-driveinfo-msft-volume",
+      "provider": "DiagnosticEvidenceAction \u002B Diagnostics (DriveInfo \u002B MSFT_Volume)",
       "routes": [
         "Storage Center"
       ],
-      "actionIds": [],
-      "supportsMutation": false,
-      "capability": "EmbeddedNativeReady"
+      "actionIds": [
+        "storage.center.scan"
+      ],
+      "supportsMutation": true,
+      "capability": "EmbeddedWithRollback"
+    },
+    {
+      "providerId": "diagnosticevidenceaction-diagnostics-process-api-500ms-two-sample",
+      "provider": "DiagnosticEvidenceAction \u002B Diagnostics (Process API 500ms two-sample)",
+      "routes": [
+        "CPU Optimization",
+        "Process \u0026 Task Manager"
+      ],
+      "actionIds": [
+        "process.telemetry.scan"
+      ],
+      "supportsMutation": true,
+      "capability": "EmbeddedWithRollback"
+    },
+    {
+      "providerId": "diagnosticevidenceaction-diagnostics-scanasync-startup-handoffs",
+      "provider": "DiagnosticEvidenceAction \u002B Diagnostics.ScanAsync(\u0027Startup\u0027) \u002B Handoffs",
+      "routes": [
+        "Startup Manager"
+      ],
+      "actionIds": [
+        "startup.autorun.scan"
+      ],
+      "supportsMutation": true,
+      "capability": "EmbeddedWithRollback"
+    },
+    {
+      "providerId": "diagnosticevidenceaction-gputelemetryprovider-pci-0x10de-nvidia-smi",
+      "provider": "DiagnosticEvidenceAction \u002B GpuTelemetryProvider (PCI 0x10DE \u002B nvidia-smi)",
+      "routes": [
+        "GPU Center"
+      ],
+      "actionIds": [
+        "gpu.inventory.scan"
+      ],
+      "supportsMutation": true,
+      "capability": "EmbeddedWithRollback"
+    },
+    {
+      "providerId": "diagnosticevidenceaction-nativeprocessinspector-win32-process-parent-child",
+      "provider": "DiagnosticEvidenceAction \u002B NativeProcessInspector (Win32_Process parent-child)",
+      "routes": [
+        "Process \u0026 Task Manager"
+      ],
+      "actionIds": [
+        "process.tree.scan"
+      ],
+      "supportsMutation": true,
+      "capability": "EmbeddedWithRollback"
+    },
+    {
+      "providerId": "diagnosticevidenceaction-processpriorityaction-listsafetargets",
+      "provider": "DiagnosticEvidenceAction \u002B ProcessPriorityAction.ListSafeTargets",
+      "routes": [
+        "Process \u0026 Task Manager"
+      ],
+      "actionIds": [
+        "process.telemetry.scan"
+      ],
+      "supportsMutation": true,
+      "capability": "EmbeddedWithRollback"
+    },
+    {
+      "providerId": "diagnosticevidenceaction-routediagnostics-scannetworkcenterasync-nativenetworksuite",
+      "provider": "DiagnosticEvidenceAction \u002B RouteDiagnostics.ScanNetworkCenterAsync \u002B NativeNetworkSuite",
+      "routes": [
+        "Network Center"
+      ],
+      "actionIds": [
+        "network.diagnostics.scan"
+      ],
+      "supportsMutation": true,
+      "capability": "EmbeddedWithRollback"
+    },
+    {
+      "providerId": "diagnosticevidenceaction-systemmanagementproviders-listscheduledtasksdetailed",
+      "provider": "DiagnosticEvidenceAction \u002B SystemManagementProviders.ListScheduledTasksDetailed",
+      "routes": [
+        "Scheduled Tasks"
+      ],
+      "actionIds": [
+        "windows.task.inventory.scan"
+      ],
+      "supportsMutation": true,
+      "capability": "EmbeddedWithRollback"
+    },
+    {
+      "providerId": "diagnosticevidenceaction-systemmanagementproviders-listservicesdetailed",
+      "provider": "DiagnosticEvidenceAction \u002B SystemManagementProviders.ListServicesDetailed",
+      "routes": [
+        "Windows Services"
+      ],
+      "actionIds": [
+        "windows.service.inventory.scan"
+      ],
+      "supportsMutation": true,
+      "capability": "EmbeddedWithRollback"
     },
     {
       "providerId": "diagnostics-gaming-telemetry",
@@ -528,17 +639,6 @@
       "provider": "Diagnostics (NetworkInterface.Speed)",
       "routes": [
         "Network Center"
-      ],
-      "actionIds": [],
-      "supportsMutation": false,
-      "capability": "EmbeddedNativeReady"
-    },
-    {
-      "providerId": "diagnostics-process-api-500ms-two-sample",
-      "provider": "Diagnostics (Process API 500ms two-sample)",
-      "routes": [
-        "CPU Optimization",
-        "Process \u0026 Task Manager"
       ],
       "actionIds": [],
       "supportsMutation": false,
@@ -655,16 +755,6 @@
       "capability": "EmbeddedNativeReady"
     },
     {
-      "providerId": "diagnostics-processpriorityaction-listsafetargets",
-      "provider": "Diagnostics \u002B ProcessPriorityAction.ListSafeTargets",
-      "routes": [
-        "Process \u0026 Task Manager"
-      ],
-      "actionIds": [],
-      "supportsMutation": false,
-      "capability": "EmbeddedNativeReady"
-    },
-    {
       "providerId": "diagnostics-memory-globalmemorystatusex",
       "provider": "Diagnostics.Memory (GlobalMemoryStatusEx)",
       "routes": [
@@ -729,16 +819,6 @@
       "provider": "Diagnostics.RunningApps \u002B ProcessPriorityAction",
       "routes": [
         "Game Boost Engine"
-      ],
-      "actionIds": [],
-      "supportsMutation": false,
-      "capability": "EmbeddedNativeReady"
-    },
-    {
-      "providerId": "diagnostics-scanasync-startup-handoffs",
-      "provider": "Diagnostics.ScanAsync(\u0027Startup\u0027) \u002B Handoffs",
-      "routes": [
-        "Startup Manager"
       ],
       "actionIds": [],
       "supportsMutation": false,
@@ -1161,16 +1241,6 @@
       "capability": "EmbeddedNativeReady"
     },
     {
-      "providerId": "gputelemetryprovider-pci-0x10de-nvidia-smi",
-      "provider": "GpuTelemetryProvider (PCI 0x10DE \u002B nvidia-smi)",
-      "routes": [
-        "GPU Center"
-      ],
-      "actionIds": [],
-      "supportsMutation": false,
-      "capability": "EmbeddedNativeReady"
-    },
-    {
       "providerId": "gputelemetryprovider-pci-0x8086-win32-videocontroller",
       "provider": "GpuTelemetryProvider (PCI 0x8086 \u002B Win32_VideoController)",
       "routes": [
@@ -1535,16 +1605,6 @@
       "provider": "NativeNetworkSuite (Win32 wlanapi.dll) \u002B NetworkInterface",
       "routes": [
         "Network Center"
-      ],
-      "actionIds": [],
-      "supportsMutation": false,
-      "capability": "EmbeddedNativeReady"
-    },
-    {
-      "providerId": "nativeprocessinspector-win32-process-parent-child",
-      "provider": "NativeProcessInspector (Win32_Process parent-child)",
-      "routes": [
-        "Process \u0026 Task Manager"
       ],
       "actionIds": [],
       "supportsMutation": false,
@@ -2165,16 +2225,6 @@
       "capability": "EmbeddedWithRollback"
     },
     {
-      "providerId": "routediagnostics-scannetworkcenterasync-nativenetworksuite",
-      "provider": "RouteDiagnostics.ScanNetworkCenterAsync \u002B NativeNetworkSuite",
-      "routes": [
-        "Network Center"
-      ],
-      "actionIds": [],
-      "supportsMutation": false,
-      "capability": "EmbeddedNativeReady"
-    },
-    {
       "providerId": "safetyguard-gamelibrary",
       "provider": "SafetyGuard \u002B GameLibrary",
       "routes": [
@@ -2578,16 +2628,6 @@
       "provider": "SystemManagementProviders.ListScheduledTasksDetailed (Schedule.Service COM)",
       "routes": [
         "Scheduled Tasks"
-      ],
-      "actionIds": [],
-      "supportsMutation": false,
-      "capability": "EmbeddedNativeReady"
-    },
-    {
-      "providerId": "systemmanagementproviders-listservicesdetailed",
-      "provider": "SystemManagementProviders.ListServicesDetailed",
-      "routes": [
-        "Windows Services"
       ],
       "actionIds": [],
       "supportsMutation": false,

@@ -137,8 +137,8 @@
       "RemediationCategory": "ACTIONABLE",
       "TargetSubmodule": "Optimize workspace",
       "PrimaryCommand": "RefreshSafeProcessesCommand",
-      "ActionId": "process.priority.set",
-      "Provider": "ProcessPriorityAction",
+      "ActionId": "process.telemetry.scan",
+      "Provider": "DiagnosticEvidenceAction \u002B Diagnostics (Process API 500ms two-sample)",
       "Justification": "Exposes concrete UI command(s) backed by a verified ActionEngine or LocalStateUndo lifecycle."
     },
     {
@@ -279,9 +279,9 @@
       "Workspace": "Hardware",
       "RemediationCategory": "ACTIONABLE",
       "TargetSubmodule": "Hardware workspace",
-      "PrimaryCommand": "ApplyCommand",
-      "ActionId": "graphics.gpu_preference.set",
-      "Provider": "GpuDxgiDiagnostics \u002B UserGpuPreferenceAction",
+      "PrimaryCommand": "RefreshGpuAdaptersCommand",
+      "ActionId": "gpu.inventory.scan",
+      "Provider": "DiagnosticEvidenceAction \u002B GpuTelemetryProvider (PCI 0x10DE \u002B nvidia-smi)",
       "Justification": "Exposes concrete UI command(s) backed by a verified ActionEngine or LocalStateUndo lifecycle."
     },
     {
@@ -401,8 +401,8 @@
       "RemediationCategory": "ACTIONABLE",
       "TargetSubmodule": "Privacy, Startup \u0026 System workspace",
       "PrimaryCommand": "RefreshSafeProcessesCommand",
-      "ActionId": "process.priority.set",
-      "Provider": "ProcessPriorityAction",
+      "ActionId": "process.telemetry.scan",
+      "Provider": "DiagnosticEvidenceAction \u002B Diagnostics (Process API 500ms two-sample)",
       "Justification": "Exposes concrete UI command(s) backed by a verified ActionEngine or LocalStateUndo lifecycle."
     },
     {
@@ -411,9 +411,9 @@
       "Workspace": "Privacy, Startup \u0026 System",
       "RemediationCategory": "ACTIONABLE",
       "TargetSubmodule": "Privacy, Startup \u0026 System workspace",
-      "PrimaryCommand": "PreviewSetServiceStartupModeCommand",
-      "ActionId": "windows.service.set_startup",
-      "Provider": "WindowsServiceStartupAction \u002B SystemManagementProviders.ListServicesDetailed",
+      "PrimaryCommand": "LoadServicesDetailedCommand",
+      "ActionId": "windows.service.inventory.scan",
+      "Provider": "DiagnosticEvidenceAction \u002B SystemManagementProviders.ListServicesDetailed",
       "Justification": "Exposes concrete UI command(s) backed by a verified ActionEngine or LocalStateUndo lifecycle."
     },
     {
@@ -422,9 +422,9 @@
       "Workspace": "Privacy, Startup \u0026 System",
       "RemediationCategory": "ACTIONABLE",
       "TargetSubmodule": "Privacy, Startup \u0026 System workspace",
-      "PrimaryCommand": "BackupSelectedTaskXmlCommand",
-      "ActionId": "windows.task.backup_xml",
-      "Provider": "ScheduledTaskXmlBackupAction \u002B WindowsScheduledTaskAction",
+      "PrimaryCommand": "LoadScheduledTasksDetailedCommand",
+      "ActionId": "windows.task.inventory.scan",
+      "Provider": "DiagnosticEvidenceAction \u002B SystemManagementProviders.ListScheduledTasksDetailed",
       "Justification": "Exposes concrete UI command(s) backed by a verified ActionEngine or LocalStateUndo lifecycle."
     },
     {
@@ -466,9 +466,9 @@
       "Workspace": "Storage \u0026 Cleanup",
       "RemediationCategory": "ACTIONABLE",
       "TargetSubmodule": "Storage \u0026 Cleanup workspace",
-      "PrimaryCommand": "ApplyCommand",
-      "ActionId": "windows.storage.storage_sense_temp.enable",
-      "Provider": "DriveDiagnostics \u002B RegistryAction (Storage Sense)",
+      "PrimaryCommand": "PreviewPrimaryActionCommand",
+      "ActionId": "storage.center.scan",
+      "Provider": "DiagnosticEvidenceAction \u002B Diagnostics (DriveInfo \u002B MSFT_Volume)",
       "Justification": "Exposes concrete UI command(s) backed by a verified ActionEngine or LocalStateUndo lifecycle."
     },
     {

@@ -27,8 +27,8 @@ public sealed class WorkflowMaturationTests : IDisposable
     public void RuntimeRegistersAll70TypedActionsWhileKeepingWorkerElevatedOnly()
     {
         var rt = new Runtime(_tempDir);
-        Assert.Equal(108, rt.Engine.Actions.Count);
-        Assert.Equal(108, rt.Engine.Actions.Select(a => a.Id).Distinct(StringComparer.Ordinal).Count());
+        Assert.Equal(114, rt.Engine.Actions.Count);
+        Assert.Equal(114, rt.Engine.Actions.Select(a => a.Id).Distinct(StringComparer.Ordinal).Count());
         Assert.Contains(rt.Engine.Actions, a => a.Id == "graphics.gpu_preference.set");
         Assert.Contains(rt.Engine.Actions, a => a.Id == "audio.communications_ducking.disable");
         Assert.Contains(rt.Engine.Actions, a => a.Id == "cpu.processor.boost_mode.set");

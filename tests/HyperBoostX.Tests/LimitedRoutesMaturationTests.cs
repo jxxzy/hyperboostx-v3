@@ -140,9 +140,11 @@ public sealed class LimitedRoutesMaturationTests
             var rt = new Runtime(dir);
             var svcActions = rt.Engine.Actions.Where(a => a.Id.StartsWith("windows.service.", StringComparison.Ordinal)).ToArray();
             var taskActions = rt.Engine.Actions.Where(a => a.Id.StartsWith("windows.task.", StringComparison.Ordinal)).ToArray();
-            Assert.Equal(4, svcActions.Length);
-            Assert.Equal(5, taskActions.Length);
-            Assert.All(svcActions.Concat(taskActions).Where(a => !a.Id.EndsWith(".backup_xml", StringComparison.Ordinal)), a => Assert.True(a.RequiresElevation));
+            Assert.Equal(5, svcActions.Length);
+            Assert.Equal(6, taskActions.Length);
+            Assert.All(svcActions.Concat(taskActions).Where(a =>
+                !a.Id.EndsWith(".backup_xml", StringComparison.Ordinal) &&
+                !a.Id.EndsWith(".inventory.scan", StringComparison.Ordinal)), a => Assert.True(a.RequiresElevation));
 
             await Assert.ThrowsAsync<HbxException>(() => rt.Engine.PreviewAsync("windows.service.stop", "wuauserv", CancellationToken.None));
             await Assert.ThrowsAsync<HbxException>(() => rt.Engine.PreviewAsync("windows.service.stop", "", CancellationToken.None));
@@ -266,7 +268,7 @@ public sealed class LimitedRoutesMaturationTests
             Assert.Contains(report.Facts, f => f.Name == "Certificate revocation status" && f.Availability == "Unavailable");
             Assert.Contains(report.Facts, f => f.Name == "Plugin execution policy" && f.Value.Contains("Fail-closed"));
             Assert.Contains(report.Facts, f => f.Name == "Data sharing & credential boundary" && f.Value.Contains("DPAPI"));
-            Assert.Contains(report.Facts, f => f.Name == "ActionEngine allowlist" && f.Value.Contains("108 registered"));
+            Assert.Contains(report.Facts, f => f.Name == "ActionEngine allowlist" && f.Value.Contains("114 registered"));
             Assert.Contains(report.Facts, f => f.Name == "External tool provenance" && f.Value.Contains("21 allowlisted"));
         }
         finally { CleanupDir(dir); }

@@ -62,7 +62,7 @@ All product features remain free. There are no Free/Pro/VIP tiers, paywalls, fab
 | Area | Current evidence |
 |---|---|
 | Product | HyperBoostX V3 — Complete Standalone Edition |
-| Latest source update | **main** — P0 route-action contract correction with **108 ActionIds** (`94` current-user/local + `14` elevated-only), **11 broker ops**, `73/73` Active Workflows, live NVML/DXGI/ACPI KPIs, `706×6` + `6` route localization packs, full automated UAT (`scripts/uat-full-suite.ps1`), and **38/38** product gates |
+| Latest source update | **main** — P1 native evidence workflow maturation with **114 ActionIds** (`100` current-user/local + `14` elevated-only), `73/73` Active Workflows, live native providers, `706×6` + `6` route localization packs, full .NET suite **390/390 PASS**, and product gate validation |
 | Target | Windows 10/11 x64 |
 | Runtime | .NET 10, <code>net10.0-windows</code>, SDK <code>10.0.405</code> |
 | Functional gate | **PASS — 38/38 strict automated checks** (incl. `PROD-ACTIVE-WORKFLOW-COVERAGE`, `PROD-NO-TEXT-ONLY-ROUTE`, `PROD-NO-DIAGNOSTIC-WITHOUT-ACTION`, `PROD-NO-HANDOFF-WITHOUT-VERIFICATION` confirming `0` handoff-only routes) |
@@ -77,7 +77,7 @@ All product features remain free. There are no Free/Pro/VIP tiers, paywalls, fab
 | Full automated UAT & UI smoke | **`scripts/uat-full-suite.ps1` PASS**: **73/73 routes + 73/73 ALL route workflows (`deadMenuCount=0`) + 65/65 actionable route workflows** (`rollback=59`, `alreadyDesired=0`, `elevBoundary=6`: `Windows Services`, `Scheduled Tasks`, `DNS & Latency`, `Network Profiles`, `Device Manager`, `Drive Optimization`) + **4/4 live language switches** (`id-ID -> en-US -> ja-JP -> id-ID`) + **10/10 `hbx.exe` CLI verbs** + **0 stubs / 0 bare `<Button>`s** ([ui-action-coverage.json](docs/registry/ui-action-coverage.json), [UAT_AUTOMATION_REPORT.md](docs/UAT_AUTOMATION_REPORT.md)) |
 | Accessibility | **98/98 interactive controls named**, 0 unnamed, 125 keyboard-focusable controls; `LanguageOption.ToString()` fixed for clean UIA/screen-reader names |
 | Localization | **706 UI keys × 6 packs + 6 embedded route packs** (`14` groups, `73` routes, `317` subfeature chips; **0** English description/detail fallback across all 5 non-English languages) |
-| Typed mutation surface | **108 registered ActionIds** (`IFeatureWorkflow`: **94** current-user/local reversible + **14** elevated-only Worker actions incl. `device.pnp.toggle` & `storage.drive.optimize` with pre-`runas` atomic ACL/Authenticode/SHA-256 guard) |
+| Typed mutation surface | **114 registered ActionIds** (`IFeatureWorkflow`: **100** current-user/local reversible + **14** elevated-only Worker actions incl. `device.pnp.toggle` & `storage.drive.optimize` with pre-`runas` atomic ACL/Authenticode/SHA-256 guard) |
 | External evidence | **21/21 dedicated adapters**, 0 bundled tools (PresentMon PATH search removed; Program Files + signature + consent enforced) |
 | Technical sign-off | **365/365 assignments audited** (`213 RUNTIME_VERIFIED`, `92 IMPLEMENTED_CODE`, `60 LIMITED_WITH_GUARD`; 0 deleted) |
 | Brand assets | **10-size Windows .ico + 9 RGBA PNGs** embedded across binaries, installer, and shortcuts |

@@ -8,7 +8,7 @@ Generated directly from [`docs/registry/route-action-coverage.json`](registry/ro
 - **Routes With Executable Actions:** 65 (`ActionEngine`: 59, `LocalStateUndo`: 6)
 - **Routes With Verified Rollback:** 65 (**`0` zero-rollback mismatch routes**)
 - **Diagnostic / Handoff / Qualification Submodule Routes:** 8
-- **Total Typed ActionIds (`runtime.json`):** 108
+- **Total Typed ActionIds (`runtime.json`):** 114
 
 ## Workspace Action Coverage (8 Primary Workspaces)
 

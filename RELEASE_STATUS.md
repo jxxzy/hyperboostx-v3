@@ -7,7 +7,7 @@
 
 ### Current source continuation — P0 route-action contract correction
 
-The current source adds **108 typed ActionIds** and [`docs/registry/route-feature-contract.json`](docs/registry/route-feature-contract.json), separating canonical route actions from subfeature/evidence/rollback actions. Ten audited routes no longer use a mismatched narrow primary action. The packaged artifact metrics above remain historical until a fresh full test, UAT, package, and release-gate run is recorded.
+The current source adds **114 typed ActionIds** and [`docs/registry/route-feature-contract.json`](docs/registry/route-feature-contract.json), separating canonical route actions from subfeature/evidence/rollback actions. Ten audited routes no longer use a mismatched narrow primary action, and the P1 wave adds native process/GPU/storage/service/task inventory evidence workflows. The packaged artifact metrics above remain historical until a fresh full test, UAT, package, and release-gate run is recorded.
 
 ### Current Unsigned Artifact Checksums (2026-12-31)
 
