@@ -266,7 +266,7 @@ public sealed class LimitedRoutesMaturationTests
             Assert.Contains(report.Facts, f => f.Name == "Certificate revocation status" && f.Availability == "Unavailable");
             Assert.Contains(report.Facts, f => f.Name == "Plugin execution policy" && f.Value.Contains("Fail-closed"));
             Assert.Contains(report.Facts, f => f.Name == "Data sharing & credential boundary" && f.Value.Contains("DPAPI"));
-            Assert.Contains(report.Facts, f => f.Name == "ActionEngine allowlist" && f.Value.Contains("94 registered"));
+            Assert.Contains(report.Facts, f => f.Name == "ActionEngine allowlist" && f.Value.Contains("95 registered"));
             Assert.Contains(report.Facts, f => f.Name == "External tool provenance" && f.Value.Contains("21 allowlisted"));
         }
         finally { CleanupDir(dir); }

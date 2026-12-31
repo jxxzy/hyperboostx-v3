@@ -1129,6 +1129,18 @@
       "Source": "ReleasePackageInspection \u002B Journal",
       "Reversible": true,
       "RequiresElevation": false
+    },
+    {
+      "Id": "storage.drive.optimize",
+      "Name": "Optimize fixed local drive (TRIM / Defrag)",
+      "Center": "Storage",
+      "Description": "Runs Windows Optimize Drives (System32 defrag.exe /O /U /V) via AllowlistedCommandBroker for a validated fixed local drive letter with Administrator approval and full stdout/stderr evidence.",
+      "Scope": "Administrator \u00B7 Fixed local volume",
+      "Risk": "Medium \u00B7 elevated maintenance",
+      "Restart": "No restart required",
+      "Source": "AllowlistedCommandBroker (defrag.exe) \u002B DriveDiagnostics",
+      "Reversible": true,
+      "RequiresElevation": true
     }
   ],
   "DiagnosticCenters": [

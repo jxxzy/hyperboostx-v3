@@ -1,11 +1,11 @@
 # HyperBoostX V3 — Embedded Feature Audit (73 Routes / 371 Subfeatures)
 
-Generated directly from `docs/registry/feature-contracts.json` (compiled `FeatureContractRegistry`), `docs/registry/runtime.json` (94 ActionIds), and `docs/registry/requirement-traceability.json`.
+Generated directly from `docs/registry/feature-contracts.json` (compiled `FeatureContractRegistry`), `docs/registry/runtime.json` (95 ActionIds), and `docs/registry/requirement-traceability.json`.
 
 - **Primary Routes**: 73 (`73 Implemented`, `0 Limited`, `0 Unsupported`)
 - **Subfeatures**: 371 (`371 Implemented`, `0 Limited`, `0 Unsupported`)
 - **Total Navigation Items**: 444
-- **Registered Reversible ActionIds**: 94
+- **Registered Reversible ActionIds**: 95
 - **External Tools (Optional / Non-Mandatory)**: 21 allowlisted, 21 dedicated adapters, 0 bundled
 
 | Route | Support | Subfeature | Capability | Provider | Command | Handler | ActionId | Status |
@@ -238,11 +238,11 @@ Generated directly from `docs/registry/feature-contracts.json` (compiled `Featur
 | Duplicate & Large Files | Implemented | Duplicate groups | `EmbeddedWithRollback` | `FileAnalysis.ScanAsync + DuplicateQuarantineAction (SHA-256)` | `RunFileAnalysisCommand / QuarantineSelectedDuplicateCommand` | `FileAnalysis.ScanAsync / DuplicateQuarantineAction / ActionEngine` | `storage.duplicate.quarantine` | **Implemented** |
 | Duplicate & Large Files | Implemented | Large files | `EmbeddedNativeReady` | `FileAnalysis.ScanAsync + NativeStorageAnalyzer` | `RunFileAnalysisCommand / AnalyzeStorageFolderCommand` | `FileAnalysis.ScanAsync / NativeStorageAnalyzer.AnalyzeFolderAsync` | `—` | **Implemented** |
 | Duplicate & Large Files | Implemented | Exclusions | `EmbeddedNativeReady` | `FileAnalysis.ScanAsync (exclusion glob & reparse guards)` | `FileAnalysisExclusions / RunFileAnalysisCommand / CancelCommand` | `FileAnalysis.ParseExclusionPatterns / FileAnalysis.ScanAsync` | `—` | **Implemented** |
-| Drive Optimization | Implemented | Media type | `EmbeddedNativeReady` | `DriveDiagnostics (MSFT_PhysicalDisk)` | `ScanCommand` | `DriveDiagnostics.ScanAsync` | `—` | **Implemented** |
-| Drive Optimization | Implemented | TRIM | `EmbeddedNativeReady` | `DriveDiagnostics (fsutil DisableDeleteNotify)` | `ScanCommand` | `DriveDiagnostics.ScanAsync` | `—` | **Implemented** |
-| Drive Optimization | Implemented | Optimize drives | `EmbeddedNativeReady` | `Handoffs (dfrgui.exe)` | `OpenToolCommand` | `Handoffs.Open` | `—` | **Implemented** |
-| Drive Optimization | Implemented | Schedule | `EmbeddedNativeReady` | `DriveDiagnostics (ScheduledDefrag task)` | `ScanCommand` | `DriveDiagnostics.ScanAsync` | `—` | **Implemented** |
-| Drive Optimization | Implemented | Health | `EmbeddedNativeReady` | `DriveDiagnostics (MSFT_PhysicalDisk + MSFT_Volume)` | `ScanCommand` | `DriveDiagnostics.ScanAsync` | `—` | **Implemented** |
+| Drive Optimization | Implemented | Media type | `EmbeddedNativeReady` | `DriveDiagnostics (MSFT_PhysicalDisk)` | `ScanDriveVolumesCommand` | `DriveDiagnostics.ScanAsync` | `—` | **Implemented** |
+| Drive Optimization | Implemented | TRIM | `EmbeddedNativeReady` | `DriveDiagnostics (fsutil DisableDeleteNotify)` | `ScanDriveVolumesCommand` | `DriveDiagnostics.ScanAsync` | `—` | **Implemented** |
+| Drive Optimization | Implemented | Optimize drives | `EmbeddedWithRollback` | `DriveOptimizeAction + AllowlistedCommandBroker (defrag.exe)` | `OptimizeSelectedDriveCommand / OpenOfficialOptimizeDrivesCommand` | `DriveOptimizeAction / AllowlistedCommandBroker` | `storage.drive.optimize` | **Implemented** |
+| Drive Optimization | Implemented | Schedule | `EmbeddedNativeReady` | `DriveDiagnostics (ScheduledDefrag task)` | `ScanDriveVolumesCommand` | `DriveDiagnostics.ScanAsync` | `—` | **Implemented** |
+| Drive Optimization | Implemented | Health | `EmbeddedNativeReady` | `DriveDiagnostics (MSFT_PhysicalDisk + MSFT_Volume)` | `ScanDriveVolumesCommand` | `DriveDiagnostics.ScanAsync` | `—` | **Implemented** |
 | Network Center | Implemented | Adapters | `EmbeddedWithRollback` | `Diagnostics (NetworkInterface) + DnsCacheFlushAction` | `ScanCommand / FlushDnsCacheCommand` | `Diagnostics.ScanAsync / DnsCacheFlushAction / ActionEngineFeatureWorkflow` | `network.dns.flush_cache` | **Implemented** |
 | Network Center | Implemented | IP configuration | `EmbeddedNativeReady` | `Diagnostics (IPInterfaceProperties)` | `ScanCommand` | `Diagnostics.ScanAsync` | `—` | **Implemented** |
 | Network Center | Implemented | Link speed | `EmbeddedNativeReady` | `Diagnostics (NetworkInterface.Speed)` | `ScanCommand` | `Diagnostics.ScanAsync` | `—` | **Implemented** |
@@ -262,7 +262,7 @@ Generated directly from `docs/registry/feature-contracts.json` (compiled `Featur
 | Streaming Center | Implemented | NVENC | `EmbeddedNativeReady` | `StorageAndCreatorDiagnostics (GPU + nvEncodeAPI64.dll)` | `ScanCommand` | `StorageAndCreatorDiagnostics.ReadCreatorCapabilities` | `—` | **Implemented** |
 | Streaming Center | Implemented | AMF | `EmbeddedNativeReady` | `StorageAndCreatorDiagnostics (GPU + amfrt64.dll)` | `ScanCommand` | `StorageAndCreatorDiagnostics.ReadCreatorCapabilities` | `—` | **Implemented** |
 | Streaming Center | Implemented | Quick Sync | `EmbeddedNativeReady` | `StorageAndCreatorDiagnostics (GPU + MFX/VPL DLL)` | `ScanCommand` | `StorageAndCreatorDiagnostics.ReadCreatorCapabilities` | `—` | **Implemented** |
-| Streaming Center | Implemented | CPU encoder | `EmbeddedNativeReady` | `Diagnostics (Win32_Processor + Creator)` | `ScanCommand / ExportCreatorProfileCommand` | `StorageAndCreatorDiagnostics.ReadCreatorCapabilities` | `—` | **Implemented** |
+| Streaming Center | Implemented | CPU encoder | `EmbeddedNativeReady` | `Diagnostics (Win32_Processor + Creator)` | `StartStopRecordingTestCommand / RunStreamingValidationWorkflowCommand` | `StreamingProvider.RunRecordingTestAsync / StorageAndCreatorDiagnostics.ReadCreatorCapabilities` | `—` | **Implemented** |
 | Audio & DJ Performance | Implemented | Rekordbox | `EmbeddedNativeReady` | `StorageAndCreatorDiagnostics.DetectAudioDjSoftware` | `ScanCommand` | `StorageAndCreatorDiagnostics.DetectAudioDjSoftware` | `—` | **Implemented** |
 | Audio & DJ Performance | Implemented | Ableton | `EmbeddedNativeReady` | `StorageAndCreatorDiagnostics.DetectAudioDjSoftware` | `ScanCommand` | `StorageAndCreatorDiagnostics.DetectAudioDjSoftware` | `—` | **Implemented** |
 | Audio & DJ Performance | Implemented | FL Studio | `EmbeddedNativeReady` | `StorageAndCreatorDiagnostics.DetectAudioDjSoftware` | `ScanCommand` | `StorageAndCreatorDiagnostics.DetectAudioDjSoftware` | `—` | **Implemented** |
@@ -337,13 +337,13 @@ Generated directly from `docs/registry/feature-contracts.json` (compiled `Featur
 | Reports Center | Implemented | Gaming | `EmbeddedNativeReady` | `Journal.Reports + ReportExport` | `ExportCommand / PreviewRedactedReportCommand` | `ReportExport (JSON/CSV/MD/HTML)` | `—` | **Implemented** |
 | Reports Center | Implemented | Network | `EmbeddedNativeReady` | `Journal.Reports + ReportExport` | `ExportCommand / PreviewRedactedReportCommand` | `ReportExport (JSON/CSV/MD/HTML)` | `—` | **Implemented** |
 | Reports Center | Implemented | Benchmark | `EmbeddedNativeReady` | `Journal.Reports + ReportExport` | `ExportCommand / PreviewRedactedReportCommand` | `ReportExport (JSON/CSV/MD/HTML)` | `—` | **Implemented** |
-| Reports Center | Implemented | Action history | `EmbeddedNativeReady` | `Journal.History + SupportCommand` | `ExportActionLogCommand / SupportCommand` | `Journal.History / ShellViewModel.Support` | `—` | **Implemented** |
+| Reports Center | Implemented | Action history | `EmbeddedNativeReady` | `Journal.History + SupportCommand` | `ExportReportPdfCommand / DeleteSelectedReportCommand / RestoreDeletedReportCommand / ExportActionLogCommand` | `ReportExport.Pdf / Journal.DeleteReportByObservedAt / ShellViewModel.Support` | `—` | **Implemented** |
 | Test Center | Implemented | UI binding | `EmbeddedNativeReady` | `TestCenterRunner (ui.route-bindings)` | `RunSafeTestsCommand` | `TestCenterRunner.RunAsync` | `—` | **Implemented** |
 | Test Center | Implemented | Backend | `EmbeddedNativeReady` | `TestCenterRunner (backend.diagnostics)` | `RunSafeTestsCommand` | `TestCenterRunner.RunAsync` | `—` | **Implemented** |
 | Test Center | Implemented | Database | `EmbeddedNativeReady` | `TestCenterRunner (database.integrity)` | `RunSafeTestsCommand` | `TestCenterRunner.RunAsync` | `—` | **Implemented** |
 | Test Center | Implemented | Permissions | `EmbeddedNativeReady` | `TestCenterRunner (permissions.current-user)` | `RunSafeTestsCommand` | `TestCenterRunner.RunAsync` | `—` | **Implemented** |
 | Test Center | Implemented | Backup | `EmbeddedNativeReady` | `TestCenterRunner (backup.integrity)` | `RunSafeTestsCommand` | `TestCenterRunner.RunAsync` | `—` | **Implemented** |
-| Test Center | Implemented | Runtime | `EmbeddedNativeReady` | `TestCenterRunner (application.runtime + dependencies + telemetry)` | `RunSafeTestsCommand` | `TestCenterRunner.RunAsync` | `—` | **Implemented** |
+| Test Center | Implemented | Runtime | `EmbeddedNativeReady` | `TestCenterRunner (application.runtime + dependencies + telemetry)` | `RunSelectedTestProfileCommand / CancelTestRunCommand / ComparePreviousTestRunCommand` | `TestCenterRunner.RunAsync / TestCenterRunner.CompareRuns` | `—` | **Implemented** |
 | Test Center | Implemented | AI | `EmbeddedNativeReady` | `TestCenterRunner (ai.connection)` | `RunSafeTestsCommand / TestAiCommand` | `TestCenterRunner.RunAsync / LocalAiGatewayProvider.ValidateLocalEndpoint` | `—` | **Implemented** |
 | Test Center | Implemented | Webhook | `EmbeddedNativeReady` | `TestCenterRunner (webhook.connection)` | `RunSafeTestsCommand / TestWebhookCommand` | `TestCenterRunner.RunAsync / ReportExport.Redact` | `—` | **Implemented** |
 | Application Health | Implemented | Runtime | `EmbeddedNativeReady` | `TestCenterRunner (application.runtime + resources.process)` | `RunSafeTestsCommand` | `TestCenterRunner.RunAsync` | `—` | **Implemented** |
@@ -351,7 +351,7 @@ Generated directly from `docs/registry/feature-contracts.json` (compiled `Featur
 | Application Health | Implemented | Database | `EmbeddedWithRollback` | `TestCenterRunner + ApplicationConfigRepairAction` | `RepairAppConfigCommand / RunSafeTestsCommand` | `ApplicationConfigRepairAction / TestCenterRunner.RunAsync` | `application.config.repair` | **Implemented** |
 | Application Health | Implemented | File integrity | `EmbeddedNativeReady` | `TestCenterRunner (application.file-integrity) + LocalSelfIntegrityManifest` | `RunSafeTestsCommand / InspectCurrentPackageCommand` | `TestCenterRunner.RunAsync / ReleasePackageInspection.InspectAsync` | `—` | **Implemented** |
 | Application Health | Implemented | Recovery | `EmbeddedWithRollback` | `TestCenterRunner + JournalOrphanCleanupAction` | `CleanupOrphanTransactionsCommand / RunSafeTestsCommand` | `JournalOrphanCleanupAction / TestCenterRunner.RunAsync` | `application.journal.cleanup_orphans` | **Implemented** |
-| Plugin Manager | Implemented | Plugin inventory | `EmbeddedNativeReady` | `PluginManifestInspection.ReviewDirectory` | `ReviewPluginsCommand` | `PluginManifestInspection.ReviewDirectory` | `—` | **Implemented** |
+| Plugin Manager | Implemented | Plugin inventory | `EmbeddedNativeReady` | `PluginLifecycleManager + PluginManifestInspection` | `VerifySignedPluginAllowlistCommand / StageAllowlistedPluginCommand / RemoveStagedPluginCommand / RollbackLastPluginChangeCommand` | `PluginLifecycleManager.InstallOrUpdateSignedPlugin / PluginManifestInspection.ScanAsync` | `—` | **Implemented** |
 | Plugin Manager | Implemented | Compatibility | `EmbeddedNativeReady` | `PluginManifestInspection.ReviewDirectory` | `ReviewPluginsCommand` | `PluginManifestInspection.ReviewDirectory` | `—` | **Implemented** |
 | Plugin Manager | Implemented | Permissions | `EmbeddedNativeReady` | `PluginManifestInspection.ReviewDirectory` | `ReviewPluginsCommand` | `PluginManifestInspection.ReviewDirectory` | `—` | **Implemented** |
 | Plugin Manager | Implemented | Activity | `EmbeddedNativeReady` | `PluginManifestInspection + Journal.SaveReport` | `ReviewPluginsCommand` | `ShellViewModel.ReviewPlugins` | `—` | **Implemented** |
@@ -359,8 +359,8 @@ Generated directly from `docs/registry/feature-contracts.json` (compiled `Featur
 | Discord Webhook | Implemented | Payload preview | `EmbeddedNativeReady` | `Notifications + ReportExport.Redact` | `TestWebhookCommand` | `Notifications.ReportAsync` | `—` | **Implemented** |
 | Discord Webhook | Implemented | Rate limit | `EmbeddedNativeReady` | `Notifications (1/min limiter)` | `TestWebhookCommand` | `Notifications.ReportAsync` | `—` | **Implemented** |
 | Discord Webhook | Implemented | Categories | `EmbeddedNativeReady` | `Notifications (typed categories + severity)` | `RefreshActivityCommand / NotificationSeverity` | `Notifications.RecordDedupedLocal / ReportAsync` | `—` | **Implemented** |
-| Discord Webhook | Implemented | Local fallback | `EmbeddedNativeReady` | `Notifications.History (DPAPI)` | `RefreshActivityCommand` | `Notifications.History` | `—` | **Implemented** |
-| License Center | Implemented | Edition | `EmbeddedNativeReady` | `ShellViewModel (unified free edition policy)` | `AboutCommand` | `ShellViewModel.LoadLegacyPage` | `—` | **Implemented** |
+| Discord Webhook | Implemented | Local fallback | `EmbeddedNativeReady` | `Notifications.History (DPAPI)` | `SendReportToWebhookCommand / SendBenchmarkToWebhookCommand / RotateOrDeleteWebhookCommand / ExportWebhookAuditCommand` | `Notifications.History / ReportExport.Redact` | `—` | **Implemented** |
+| License Center | Implemented | Edition | `EmbeddedNativeReady` | `ShellViewModel + LocalSelfIntegrityManifest + ReleasePackageInspection` | `ValidateEditionAndIntegrityCommand / VerifyLicenseSbomCommand / CheckUpdateSigningStatusCommand / ExportLicenseBundleCommand` | `LocalSelfIntegrityManifest.GenerateOrVerify / ReleasePackageInspection.InspectCurrentAsync` | `—` | **Implemented** |
 | License Center | Implemented | Third-party licenses | `EmbeddedNativeReady` | `THIRD_PARTY_NOTICES.md + LICENSE_MATRIX.md` | `AboutCommand` | `ShellViewModel.LoadLegacyPage` | `—` | **Implemented** |
 | License Center | Implemented | Local state | `EmbeddedNativeReady` | `Journal + DocumentStore` | `AboutCommand` | `ShellViewModel.LoadLegacyPage` | `—` | **Implemented** |
 | License Center | Implemented | Privacy | `EmbeddedNativeReady` | `PRIVACY.md + local-first policy` | `AboutCommand` | `ShellViewModel.LoadLegacyPage` | `—` | **Implemented** |
@@ -370,14 +370,14 @@ Generated directly from `docs/registry/feature-contracts.json` (compiled `Featur
 | Update Center | Implemented | Update history | `EmbeddedNativeReady` | `Journal.SaveReport` | `InspectCurrentPackageCommand / InspectUpdatePackageCommand` | `ShellViewModel.InspectUpdatePackage` | `—` | **Implemented** |
 | Knowledge Base | Implemented | Getting started | `EmbeddedNativeReady` | `ShellViewModel.LoadKnowledge (Offline KB v1)` | `HelpCommand` | `ShellViewModel.LoadKnowledge` | `—` | **Implemented** |
 | Knowledge Base | Implemented | Optimizing safely | `EmbeddedNativeReady` | `ShellViewModel.LoadKnowledge (Offline KB v1)` | `HelpCommand` | `ShellViewModel.LoadKnowledge` | `—` | **Implemented** |
-| Knowledge Base | Implemented | Troubleshooting | `EmbeddedNativeReady` | `ShellViewModel.LoadKnowledge (Offline KB v1)` | `HelpCommand` | `ShellViewModel.LoadKnowledge` | `—` | **Implemented** |
+| Knowledge Base | Implemented | Troubleshooting | `EmbeddedNativeReady` | `KnowledgeBaseCatalog (Offline KB)` | `MatchDiagnosticsToKbCommand / RunKbRecommendedFixCommand / SaveKbTroubleshootingSessionCommand` | `KnowledgeBaseCatalog.Search / MatchFromDiagnostics` | `—` | **Implemented** |
 | Knowledge Base | Implemented | Recovery | `EmbeddedNativeReady` | `ShellViewModel.LoadKnowledge (Offline KB v1)` | `HelpCommand` | `ShellViewModel.LoadKnowledge` | `—` | **Implemented** |
 | Settings | Implemented | Theme | `EmbeddedWithRollback` | `ShellViewModel + App.SetTheme + SettingsPreferencesAction` | `ApplyPrimaryActionCommand / Theme / UndoLastSettingsChangeCommand / ExportSettingsCommand / ImportSettingsCommand` | `SettingsPreferencesAction / ShellViewModel.ApplySettingsDocument` | `settings.preferences.apply` | **Implemented** |
 | Settings | Implemented | Language | `EmbeddedNativeReady` | `LocalizationService (6 packs × 231 keys)` | `Language / ExportSettingsCommand / ImportSettingsCommand` | `LocalizationService.SetLanguage` | `—` | **Implemented** |
 | Settings | Implemented | User mode | `EmbeddedNativeReady` | `ShellViewModel + SQLite Settings` | `Mode / ResetSettingsCommand` | `ShellViewModel.ApplySettingsDocument` | `—` | **Implemented** |
 | Settings | Implemented | Monitoring | `EmbeddedNativeReady` | `LiveTelemetryViewModel + SQLite Settings` | `MemoryGuardEnabled / MemoryGuardThreshold / MemoryGuardCooldownMinutes` | `LiveTelemetryViewModel.StartTelemetry` | `—` | **Implemented** |
 | Settings | Implemented | Privacy | `EmbeddedNativeReady` | `ShellViewModel (redacted settings scope)` | `ExportSettingsCommand / ImportSettingsCommand / ResetSettingsCommand` | `ShellViewModel.ValidateSettingsDocument` | `—` | **Implemented** |
-| About HyperBoostX | Implemented | HyperBoostX V3 | `EmbeddedNativeReady` | `ShellViewModel (Assembly metadata)` | `AboutCommand` | `ShellViewModel.LoadLegacyPage` | `—` | **Implemented** |
+| About HyperBoostX | Implemented | HyperBoostX V3 | `EmbeddedNativeReady` | `ShellViewModel + TestCenterRunner + ReleasePackageInspection` | `RunAboutSelfCheckCommand / CheckAboutUpdateCommand / RepairAboutConfigCommand / ExportAboutDiagnosticsBundleCommand` | `TestCenterRunner.RunAsync / ReleasePackageInspection.InspectCurrentAsync` | `—` | **Implemented** |
 | About HyperBoostX | Implemented | NEXORAID | `EmbeddedNativeReady` | `ShellViewModel + navigation.json` | `AboutCommand` | `ShellViewModel.LoadLegacyPage` | `—` | **Implemented** |
 | About HyperBoostX | Implemented | MR.4NONY | `EmbeddedNativeReady` | `ShellViewModel + navigation.json` | `AboutCommand` | `ShellViewModel.LoadLegacyPage` | `—` | **Implemented** |
 | About HyperBoostX | Implemented | Third-party acknowledgements | `EmbeddedNativeReady` | `THIRD_PARTY_NOTICES.md + SOURCE_PROVENANCE.md` | `AboutCommand` | `ShellViewModel.LoadLegacyPage` | `—` | **Implemented** |

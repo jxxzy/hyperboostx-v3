@@ -3,9 +3,9 @@
   "generatedBy": "HyperBoostX.App.FeatureContractRegistry",
   "summary": {
     "totalRoutes": 73,
-    "actionable": 64,
+    "actionable": 65,
     "diagnosticSubmodule": 8,
-    "officialHandoff": 1,
+    "officialHandoff": 0,
     "externalQualification": 0
   },
   "routes": [
@@ -497,12 +497,12 @@
       "Route": "drive-optimization",
       "RouteName": "Drive Optimization",
       "Workspace": "Storage \u0026 Cleanup",
-      "RemediationCategory": "OFFICIAL_HANDOFF",
-      "TargetSubmodule": "Storage \u0026 Cleanup -\u003E Drive Health \u0026 Windows dfrgui Handoff",
-      "PrimaryCommand": "RunDriveOptimizeHandoffWorkflowCommand",
-      "ActionId": "diagnostic.drive-optimization",
-      "Provider": "DriveDiagnostics (MSFT_PhysicalDisk)",
-      "Justification": "Windows Optimize Drives defrag/TRIM UI is invoked safely through official Microsoft dfrgui.exe handoff."
+      "RemediationCategory": "ACTIONABLE",
+      "TargetSubmodule": "Storage \u0026 Cleanup workspace",
+      "PrimaryCommand": "OptimizeSelectedDriveCommand",
+      "ActionId": "storage.drive.optimize",
+      "Provider": "DriveOptimizeAction \u002B AllowlistedCommandBroker (defrag.exe)",
+      "Justification": "Exposes concrete UI command(s) backed by a verified ActionEngine or LocalStateUndo lifecycle."
     },
     {
       "Route": "network-center",
@@ -743,7 +743,7 @@
       "TargetSubmodule": "Inspect \u0026 Evidence submodule (Creator, Recovery \u0026 Settings)",
       "PrimaryCommand": "VerifySignedPluginAllowlistCommand",
       "ActionId": "diagnostic.plugin-manager",
-      "Provider": "PluginManifestInspection.ReviewDirectory",
+      "Provider": "PluginLifecycleManager \u002B PluginManifestInspection",
       "Justification": "Read-only Windows telemetry, analysis, or local credential verification; excluded from action-only primary sidebar."
     },
     {
@@ -765,7 +765,7 @@
       "TargetSubmodule": "Inspect \u0026 Evidence submodule (Creator, Recovery \u0026 Settings)",
       "PrimaryCommand": "ValidateEditionAndIntegrityCommand",
       "ActionId": "diagnostic.license-center",
-      "Provider": "ShellViewModel (unified free edition policy)",
+      "Provider": "ShellViewModel \u002B LocalSelfIntegrityManifest \u002B ReleasePackageInspection",
       "Justification": "Read-only Windows telemetry, analysis, or local credential verification; excluded from action-only primary sidebar."
     },
     {
@@ -809,7 +809,7 @@
       "TargetSubmodule": "Inspect \u0026 Evidence submodule (Creator, Recovery \u0026 Settings)",
       "PrimaryCommand": "RunAboutSelfCheckCommand",
       "ActionId": "diagnostic.about-hyperboostx",
-      "Provider": "ShellViewModel (Assembly metadata)",
+      "Provider": "ShellViewModel \u002B TestCenterRunner \u002B ReleasePackageInspection",
       "Justification": "Read-only Windows telemetry, analysis, or local credential verification; excluded from action-only primary sidebar."
     }
   ]

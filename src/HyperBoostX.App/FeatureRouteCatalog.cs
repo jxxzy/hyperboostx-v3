@@ -217,7 +217,7 @@ public static class FeatureRouteCatalog
             "Runs safe, read-only application health, SQLite, DPAPI, telemetry, and packaged worker IPC checks with timestamped persisted results.",
             "Test Center");
         Add(RouteSupport.Implemented, "Application Health",
-            "Reports actual runtime, 73-route bindings, 94-action registry, database, configuration, recovery, telemetry, and packaged worker health checks.",
+            "Reports actual runtime, 73-route bindings, 95-action registry, database, configuration, recovery, telemetry, and packaged worker health checks.",
             "Application Health");
         Add(RouteSupport.Implemented, "AI Center",
             "Opt-in NVIDIA-compatible BYOK HTTPS gateway with DPAPI key storage, model discovery, explicit data-sharing consent, offline fallback advisor, and registered-ActionId-only suggestions.",

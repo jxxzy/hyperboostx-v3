@@ -47,6 +47,88 @@ public static partial class ReportExport
             string.Join("",r.Facts.Select(f=>$"<tr><td>{Encode(f.Name)}</td><td>{Encode(f.Value)}</td><td>{Encode(f.Source)}</td><td>{Encode(f.Quality)} / {Encode(f.Availability)}</td></tr>"))+"</tbody></table>"+
             string.Join("",r.Findings.Select(f=>$"<section><h2>{Encode(f.Title)}</h2><p>{Encode(f.Evidence)}</p><p>{Encode(f.Recommendation)}</p><p>{Encode(f.Confidence)}</p></section>"))+"</body></html>";
     }
+    public static byte[] Pdf(DiagnosticReport report)
+    {
+        var r = Sanitize(report);
+        static string PdfEscape(string? input)
+        {
+            var s = new string((input ?? "").Select(c => c is >= ' ' and <= '~' ? c : ' ').ToArray());
+            return s.Replace("\\", "\\\\").Replace("(", "\\(").Replace(")", "\\)");
+        }
+        static IEnumerable<string> Wrap(string text, int maxCols)
+        {
+            var clean = string.IsNullOrWhiteSpace(text) ? "" : text.Replace("\r", " ").Replace("\n", " ");
+            for (var i = 0; i < clean.Length; i += maxCols)
+                yield return clean.Substring(i, Math.Min(maxCols, clean.Length - i));
+        }
+
+        var lines = new List<string>
+        {
+            $"HyperBoostX V3 - {r.Center}",
+            $"Observed: {r.ObservedAt:O}",
+            new string('-', 88)
+        };
+        foreach (var f in r.Facts.Take(300))
+        {
+            foreach (var l in Wrap($"{f.Name}: {f.Value} [{f.Source} | {f.Availability}]", 88))
+                lines.Add(l);
+        }
+        if (r.Findings.Count > 0)
+        {
+            lines.Add(new string('-', 88));
+            lines.Add("Findings:");
+            foreach (var fd in r.Findings.Take(100))
+                foreach (var l in Wrap($"* {fd.Title}: {fd.Evidence} -> {fd.Recommendation}", 88))
+                    lines.Add(l);
+        }
+
+        const int linesPerPage = 48;
+        var pages = new List<List<string>>();
+        for (var i = 0; i < lines.Count; i += linesPerPage)
+            pages.Add(lines.Skip(i).Take(linesPerPage).ToList());
+        if (pages.Count == 0) pages.Add(["HyperBoostX V3 - Empty Report"]);
+
+        var objects = new List<string>();
+        // 1: Catalog, 2: Pages, 3: Helvetica, 4: Helvetica-Bold
+        objects.Add("<< /Type /Catalog /Pages 2 0 R >>");
+        var pageRefs = new List<string>();
+        objects.Add(""); // placeholder for Pages
+        objects.Add("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>");
+        objects.Add("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>");
+
+        foreach (var pageLines in pages)
+        {
+            var content = new System.Text.StringBuilder("BT\n/F2 12 Tf\n42 756 Td\n");
+            for (var i = 0; i < pageLines.Count; i++)
+            {
+                if (i == 1) content.Append("/F1 9 Tf\n0 -16 Td\n");
+                else if (i > 1) content.Append("0 -14 Td\n");
+                content.Append('(').Append(PdfEscape(pageLines[i])).Append(") Tj\n");
+            }
+            content.Append("ET\n");
+            var streamBytes = System.Text.Encoding.ASCII.GetBytes(content.ToString());
+            var contentId = objects.Count + 1;
+            objects.Add($"<< /Length {streamBytes.Length} >>\nstream\n{content}endstream");
+            var pageId = objects.Count + 1;
+            objects.Add($"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents {contentId} 0 R >>");
+            pageRefs.Add($"{pageId} 0 R");
+        }
+        objects[1] = $"<< /Type /Pages /Kids [{string.Join(' ', pageRefs)}] /Count {pageRefs.Count} >>";
+
+        var outSb = new System.Text.StringBuilder("%PDF-1.4\n");
+        var offsets = new List<int> { 0 };
+        for (var i = 0; i < objects.Count; i++)
+        {
+            offsets.Add(System.Text.Encoding.ASCII.GetByteCount(outSb.ToString()));
+            outSb.Append($"{i + 1} 0 obj\n{objects[i]}\nendobj\n");
+        }
+        var xrefPos = System.Text.Encoding.ASCII.GetByteCount(outSb.ToString());
+        outSb.Append($"xref\n0 {objects.Count + 1}\n0000000000 65535 f \n");
+        for (var i = 1; i < offsets.Count; i++)
+            outSb.Append($"{offsets[i]:D10} 00000 n \n");
+        outSb.Append($"trailer\n<< /Size {objects.Count + 1} /Root 1 0 R >>\nstartxref\n{xrefPos}\n%%EOF\n");
+        return System.Text.Encoding.ASCII.GetBytes(outSb.ToString());
+    }
     public static DiagnosticReport Compare(DiagnosticReport baseline, DiagnosticReport current)
     {
         ArgumentNullException.ThrowIfNull(baseline);

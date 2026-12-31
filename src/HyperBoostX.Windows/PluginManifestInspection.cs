@@ -51,4 +51,165 @@ public static class PluginManifestInspection
         var root=Path.GetFullPath(directory)+Path.DirectorySeparatorChar;var full=Path.GetFullPath(Path.Combine(directory,relative));if(!full.StartsWith(root,StringComparison.OrdinalIgnoreCase)||!File.Exists(full))throw new HbxException("Plugin entry assembly is missing or outside its package.");
         if((File.GetAttributes(full)&FileAttributes.ReparsePoint)!=0)throw new HbxException("Plugin entry assembly cannot be a reparse point.");if(new FileInfo(full).Length>256L*1024*1024)throw new HbxException("Plugin assembly exceeds 256 MiB.");return full;
     }
+
+    internal static (PluginManifest Manifest, string AssemblyPath, string ActualSha256) ValidatePackageStrict(string packageDir, Version appVersion)
+    {
+        var manifestPath = Path.Combine(packageDir, "plugin.json");
+        if (!File.Exists(manifestPath)) throw new HbxException("HBX-PLUGIN-MANIFEST: plugin.json is missing.");
+        var manifestInfo = new FileInfo(manifestPath);
+        if (manifestInfo.Length > 64 * 1024) throw new HbxException("HBX-PLUGIN-MANIFEST: Manifest exceeds 64 KiB.");
+        var manifest = JsonSerializer.Deserialize<PluginManifest>(File.ReadAllText(manifestPath), StrictJson)
+            ?? throw new HbxException("HBX-PLUGIN-MANIFEST: Manifest is empty.");
+        Validate(manifest);
+        var assemblyPath = SafeAssemblyPath(packageDir, manifest.EntryAssembly);
+        var actualHash = Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(assemblyPath)));
+        if (!string.Equals(actualHash, manifest.Sha256, StringComparison.OrdinalIgnoreCase))
+            throw new HbxException("HBX-PLUGIN-HASH: Entry assembly SHA-256 does not match plugin.json.");
+        if (!Version.TryParse(manifest.MinimumAppVersion, out var minVer) || appVersion < minVer)
+            throw new HbxException($"HBX-PLUGIN-VERSION: Plugin requires HyperBoostX {manifest.MinimumAppVersion} or newer.");
+        if (!manifest.Permissions.All(AllowedPermissions.Contains))
+            throw new HbxException("HBX-PLUGIN-PERM: Plugin requests permissions outside the allowlist.");
+        var trust = ReleasePackageInspection.VerifyAuthenticode(assemblyPath);
+        if (!trust.Trusted)
+            throw new HbxException($"HBX-PLUGIN-UNSIGNED: Refused unsigned or untrusted plugin assembly ({trust.Detail}).");
+        return (manifest, assemblyPath, actualHash);
+    }
+}
+
+public sealed record PluginLifecycleRecord(
+    string PluginId,
+    string Version,
+    string Action,
+    string BackupPath,
+    string Sha256,
+    bool Disabled,
+    DateTimeOffset RecordedUtc);
+
+/// <summary>
+/// Fail-closed signed plugin lifecycle manager (install/update/disable/remove/rollback).
+/// Strictly never invokes Assembly.Load and refuses unsigned/untrusted DLLs outright.
+/// </summary>
+public static class PluginLifecycleManager
+{
+    public const string LifecycleStoreKey = "plugin-lifecycle";
+    public const string DisabledStoreKey = "plugin-disabled";
+
+    public static PluginLifecycleRecord InstallOrUpdateSignedPlugin(
+        string candidatePackageDir,
+        string pluginsRoot,
+        string backupRoot,
+        DocumentStore documents,
+        Version appVersion)
+    {
+        var (manifest, _, sha) = PluginManifestInspection.ValidatePackageStrict(candidatePackageDir, appVersion);
+        Directory.CreateDirectory(pluginsRoot);
+        Directory.CreateDirectory(backupRoot);
+
+        var destDir = SafePaths.Under(pluginsRoot, SanitizePluginId(manifest.Id));
+        var backupPath = "";
+        var action = "Installed";
+        if (Directory.Exists(destDir))
+        {
+            action = "Updated";
+            backupPath = SafePaths.Under(backupRoot, $"{SanitizePluginId(manifest.Id)}-{DateTime.UtcNow:yyyyMMddHHmmssfff}");
+            Directory.Move(destDir, backupPath);
+        }
+        CopyDirectory(candidatePackageDir, destDir);
+
+        var rec = new PluginLifecycleRecord(manifest.Id, manifest.Version, action, backupPath, sha, false, DateTimeOffset.UtcNow);
+        documents.Update(LifecycleStoreKey, new List<PluginLifecycleRecord>(), list => [rec, .. list.Take(49)]);
+        return rec;
+    }
+
+    public static PluginLifecycleRecord SetPluginDisabled(string pluginId, bool disabled, DocumentStore documents)
+    {
+        var id = SanitizePluginId(pluginId);
+        documents.Update(DisabledStoreKey, new List<string>(), list =>
+        {
+            var next = list.Where(x => !string.Equals(x, id, StringComparison.OrdinalIgnoreCase)).ToList();
+            if (disabled) next.Add(id);
+            return next;
+        });
+        var rec = new PluginLifecycleRecord(id, "", disabled ? "Disabled" : "Enabled", "", "", disabled, DateTimeOffset.UtcNow);
+        documents.Update(LifecycleStoreKey, new List<PluginLifecycleRecord>(), list => [rec, .. list.Take(49)]);
+        return rec;
+    }
+
+    public static bool IsDisabled(string pluginId, DocumentStore documents)
+    {
+        var id = SanitizePluginId(pluginId);
+        return documents.Read(DisabledStoreKey, new List<string>()).Contains(id, StringComparer.OrdinalIgnoreCase);
+    }
+
+    public static PluginLifecycleRecord RemovePlugin(string pluginId, string pluginsRoot, string backupRoot, DocumentStore documents)
+    {
+        var id = SanitizePluginId(pluginId);
+        var srcDir = SafePaths.Under(pluginsRoot, id);
+        if (!Directory.Exists(srcDir))
+            throw new HbxException($"HBX-PLUGIN-MISSING: Plugin '{id}' is not installed.");
+        Directory.CreateDirectory(backupRoot);
+        var backupPath = SafePaths.Under(backupRoot, $"{id}-removed-{DateTime.UtcNow:yyyyMMddHHmmssfff}");
+        Directory.Move(srcDir, backupPath);
+        var rec = new PluginLifecycleRecord(id, "", "Removed", backupPath, "", true, DateTimeOffset.UtcNow);
+        documents.Update(LifecycleStoreKey, new List<PluginLifecycleRecord>(), list => [rec, .. list.Take(49)]);
+        return rec;
+    }
+
+    public static string RollbackLastChange(string pluginsRoot, DocumentStore documents)
+    {
+        var history = documents.Read(LifecycleStoreKey, new List<PluginLifecycleRecord>());
+        if (history.Count == 0)
+            throw new HbxException("HBX-PLUGIN-ROLLBACK: No plugin lifecycle change available to roll back.");
+        var last = history[0];
+        var destDir = SafePaths.Under(pluginsRoot, SanitizePluginId(last.PluginId));
+        string result;
+        if (last.Action is "Removed" or "Updated" && !string.IsNullOrWhiteSpace(last.BackupPath) && Directory.Exists(last.BackupPath))
+        {
+            if (Directory.Exists(destDir)) Directory.Delete(destDir, true);
+            Directory.Move(last.BackupPath, destDir);
+            result = $"Restored plugin '{last.PluginId}' from backup.";
+        }
+        else if (last.Action == "Installed" && Directory.Exists(destDir))
+        {
+            Directory.Delete(destDir, true);
+            result = $"Removed newly installed plugin '{last.PluginId}'.";
+        }
+        else if (last.Action is "Disabled" or "Enabled")
+        {
+            var revertTo = last.Action == "Enabled";
+            documents.Update(DisabledStoreKey, new List<string>(), list =>
+            {
+                var next = list.Where(x => !string.Equals(x, last.PluginId, StringComparison.OrdinalIgnoreCase)).ToList();
+                if (revertTo) next.Add(last.PluginId);
+                return next;
+            });
+            result = $"Reverted plugin '{last.PluginId}' disabled={revertTo}.";
+        }
+        else
+        {
+            throw new HbxException("HBX-PLUGIN-ROLLBACK: Backup path for last plugin action is no longer available.");
+        }
+        documents.Update(LifecycleStoreKey, new List<PluginLifecycleRecord>(), list => list.Skip(1).ToList());
+        return result;
+    }
+
+    private static string SanitizePluginId(string id)
+    {
+        var trimmed = (id ?? "").Trim();
+        if (trimmed.Length is < 1 or > 80 || trimmed.Any(c => !char.IsAsciiLetterOrDigit(c) && c is not ('-' or '_' or '.')))
+            throw new HbxException("HBX-PLUGIN-ID: Invalid plugin identifier.");
+        if (trimmed.Contains("..", StringComparison.Ordinal))
+            throw new HbxException("HBX-PLUGIN-ID: Traversal rejected.");
+        return trimmed;
+    }
+
+    private static void CopyDirectory(string source, string destination)
+    {
+        Directory.CreateDirectory(destination);
+        foreach (var file in Directory.EnumerateFiles(source, "*", SearchOption.TopDirectoryOnly))
+        {
+            if ((File.GetAttributes(file) & FileAttributes.ReparsePoint) != 0) continue;
+            File.Copy(file, Path.Combine(destination, Path.GetFileName(file)), overwrite: true);
+        }
+    }
 }

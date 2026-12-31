@@ -4,9 +4,9 @@ Generated directly from [`docs/registry/read-only-route-remediation.json`](regis
 
 ## Summary
 - **Total Routes:** 73
-- **`ACTIONABLE` (real executable actions + rollback):** 64
+- **`ACTIONABLE` (real executable actions + rollback):** 65
 - **`DIAGNOSTIC_SUBMODULE` (moved out of primary sidebar into workspace Inspect/Evidence views):** 8
-- **`OFFICIAL_HANDOFF`:** 1
+- **`OFFICIAL_HANDOFF`:** 0
 - **`EXTERNAL_QUALIFICATION`:** 0
 
 | # | Route | Workspace | Category | Target Submodule / Placement | Primary Command | ActionId | Justification |
@@ -55,7 +55,7 @@ Generated directly from [`docs/registry/read-only-route-remediation.json`](regis
 | 42 | Storage Center | Storage & Cleanup | `ACTIONABLE` | Storage & Cleanup workspace | `ApplyCommand` | `windows.storage.storage_sense_temp.enable` | Exposes concrete UI command(s) backed by a verified ActionEngine or LocalStateUndo lifecycle. |
 | 43 | Cleanup Center | Storage & Cleanup | `ACTIONABLE` | Storage & Cleanup workspace | `ScanCleanupCommand` | `storage.temp.quarantine` | Exposes concrete UI command(s) backed by a verified ActionEngine or LocalStateUndo lifecycle. |
 | 44 | Duplicate & Large Files | Storage & Cleanup | `ACTIONABLE` | Storage & Cleanup workspace | `RunFileAnalysisCommand` | `storage.duplicate.quarantine` | Exposes concrete UI command(s) backed by a verified ActionEngine or LocalStateUndo lifecycle. |
-| 45 | Drive Optimization | Storage & Cleanup | `OFFICIAL_HANDOFF` | Storage & Cleanup -> Drive Health & Windows dfrgui Handoff | `RunDriveOptimizeHandoffWorkflowCommand` | `diagnostic.drive-optimization` | Windows Optimize Drives defrag/TRIM UI is invoked safely through official Microsoft dfrgui.exe handoff. |
+| 45 | Drive Optimization | Storage & Cleanup | `ACTIONABLE` | Storage & Cleanup workspace | `OptimizeSelectedDriveCommand` | `storage.drive.optimize` | Exposes concrete UI command(s) backed by a verified ActionEngine or LocalStateUndo lifecycle. |
 | 46 | Network Center | Network | `ACTIONABLE` | Network workspace | `FlushDnsCacheCommand` | `network.dns.flush_cache` | Exposes concrete UI command(s) backed by a verified ActionEngine or LocalStateUndo lifecycle. |
 | 47 | DNS & Latency | Network | `ACTIONABLE` | Network workspace | `ApplyCommand` | `network.dns.set_profile` | Exposes concrete UI command(s) backed by a verified ActionEngine or LocalStateUndo lifecycle. |
 | 48 | Network Profiles | Network | `ACTIONABLE` | Network workspace | `ApplyCommand` | `network.dns.set_profile` | Exposes concrete UI command(s) backed by a verified ActionEngine or LocalStateUndo lifecycle. |

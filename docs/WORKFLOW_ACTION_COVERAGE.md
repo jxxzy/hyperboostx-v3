@@ -5,10 +5,10 @@ Generated directly from [`docs/registry/route-action-coverage.json`](registry/ro
 ## Executive Coverage Summary
 - **Total Routes:** 73
 - **Action-Only Primary Sidebar Routes:** 8 (`0` without action, `0` without rollback)
-- **Routes With Executable Actions:** 64 (`ActionEngine`: 58, `LocalStateUndo`: 6)
-- **Routes With Verified Rollback:** 64 (**`0` zero-rollback mismatch routes**)
-- **Diagnostic / Handoff / Qualification Submodule Routes:** 9
-- **Total Typed ActionIds (`runtime.json`):** 94
+- **Routes With Executable Actions:** 65 (`ActionEngine`: 59, `LocalStateUndo`: 6)
+- **Routes With Verified Rollback:** 65 (**`0` zero-rollback mismatch routes**)
+- **Diagnostic / Handoff / Qualification Submodule Routes:** 8
+- **Total Typed ActionIds (`runtime.json`):** 95
 
 ## Workspace Action Coverage (8 Primary Workspaces)
 
@@ -19,7 +19,7 @@ Generated directly from [`docs/registry/route-action-coverage.json`](registry/ro
 | Gaming & Frame Time | 7 | 7 | 7 |
 | Hardware | 8 | 8 | 8 |
 | Network | 3 | 3 | 3 |
-| Storage & Cleanup | 4 | 3 | 3 |
+| Storage & Cleanup | 4 | 4 | 4 |
 | Privacy, Startup & System | 14 | 14 | 14 |
 | Creator, Recovery & Settings | 19 | 11 | 11 |
 
@@ -71,23 +71,24 @@ Generated directly from [`docs/registry/route-action-coverage.json`](registry/ro
 | 42 | Storage Center | 1 | `ApplyCommand` | `windows.storage.storage_sense_temp.enable` | `ActionEngine` | ActionEngine DPAPI backup + read-back verification + rollback (windows.storage.storage_sense_temp.enable) |
 | 43 | Cleanup Center | 1 | `ScanCleanupCommand` | `storage.temp.quarantine` | `ActionEngine` | ActionEngine DPAPI backup + read-back verification + rollback (storage.temp.quarantine) |
 | 44 | Duplicate & Large Files | 2 | `RunFileAnalysisCommand` | `storage.duplicate.quarantine` | `ActionEngine` | ActionEngine DPAPI backup + read-back verification + rollback (storage.duplicate.quarantine) |
-| 45 | Network Center | 1 | `FlushDnsCacheCommand` | `network.dns.flush_cache` | `ActionEngine` | ActionEngine DPAPI backup + read-back verification + rollback (network.dns.flush_cache) |
-| 46 | DNS & Latency | 1 | `ApplyCommand` | `network.dns.set_profile` | `ActionEngine` | ActionEngine DPAPI backup + read-back verification + rollback (network.dns.set_profile) |
-| 47 | Network Profiles | 2 | `ApplyCommand` | `network.dns.set_profile` | `ActionEngine` | ActionEngine DPAPI backup + read-back verification + rollback (network.dns.set_profile) |
-| 48 | Audio & DJ Performance | 1 | `RefreshAudioEndpointsCommand` | `audio.communications_ducking.disable` | `ActionEngine` | ActionEngine DPAPI backup + read-back verification + rollback (audio.communications_ducking.disable) |
-| 49 | Webcam Diagnostics | 1 | `ApplyWebcamPrivacyPolicyCommand` | `creator.webcam.privacy_policy` | `ActionEngine` | ActionEngine DPAPI backup + read-back verification + rollback (creator.webcam.privacy_policy) |
-| 50 | Privacy Center | 2 | `ApplyCommand` | `windows.privacy.advertising_id.disable` | `ActionEngine` | ActionEngine DPAPI backup + read-back verification + rollback (windows.privacy.advertising_id.disable) |
-| 51 | Security Health | 1 | `ApplySecurityRemediationCommand` | `security.safe_remediation.apply` | `ActionEngine` | ActionEngine DPAPI backup + read-back verification + rollback (security.safe_remediation.apply) |
-| 52 | LCD Performance Guard | 1 | `ApplyLcdGuardPolicyCommand` | `lcd.guard.policy.apply` | `ActionEngine` | ActionEngine DPAPI backup + read-back verification + rollback (lcd.guard.policy.apply) |
-| 53 | Trust Center | 1 | `RunTrustIntegrityRepairCommand` | `trust.integrity.audit_repair` | `ActionEngine` | ActionEngine DPAPI backup + read-back verification + rollback (trust.integrity.audit_repair) |
-| 54 | Scheduled Automation | 5 | `AddAutomationRuleCommand` | `local.scheduled-automation` | `LocalStateUndo` | AutomationRules.RemoveLastRule + EmergencyStop + DPAPI DocumentStore (UndoLastAutomationChangeCommand) |
-| 55 | Task & Rule System | 4 | `AddAutomationRuleCommand` | `local.task-rule-system` | `LocalStateUndo` | AutomationRules.RemoveLastRule + RemoveAutomationRule (UndoLastAutomationChangeCommand) |
-| 56 | Backup Snapshot Center | 3 | `RestoreSnapshotCommand` | `backup.snapshot.restore` | `ActionEngine` | ActionEngine DPAPI backup + read-back verification + rollback (backup.snapshot.restore) |
-| 57 | Restore & Rollback | 2 | `VerifyCommand` | `windows.visual.transparency.disable` | `ActionEngine` | ActionEngine DPAPI backup + read-back verification + rollback (windows.visual.transparency.disable) |
-| 58 | Emergency Recovery | 3 | `RunEmergencyReconcileCommand` | `application.journal.cleanup_orphans` | `ActionEngine` | ActionEngine DPAPI backup + read-back verification + rollback (application.journal.cleanup_orphans) |
-| 59 | Benchmark Center | 1 | `AddBenchmarkCommand` | `local.benchmark-center` | `LocalStateUndo` | Benchmarks.RemoveLastEntry + DPAPI DocumentStore (RemoveLastBenchmarkCommand) |
-| 60 | Before / After Report | 1 | `CompareAndApplyBetterProfileCommand` | `score.optimize_profile` | `ActionEngine` | ActionEngine DPAPI backup + read-back verification + rollback (score.optimize_profile) |
-| 61 | Research Mode | 4 | `AddResearchTrialCommand` | `local.research-mode` | `LocalStateUndo` | ResearchExperiments.RemoveLastTrial + DPAPI DocumentStore (RemoveLastResearchTrialCommand) |
-| 62 | Application Health | 2 | `RepairAppConfigCommand` | `application.config.repair` | `ActionEngine` | ActionEngine DPAPI backup + read-back verification + rollback (application.config.repair) |
-| 63 | Update Center | 1 | `ApplyUpdateChannelPolicyCommand` | `update.channel.policy.apply` | `ActionEngine` | ActionEngine DPAPI backup + read-back verification + rollback (update.channel.policy.apply) |
-| 64 | Settings | 5 | `ApplyPrimaryActionCommand` | `settings.preferences.apply` | `ActionEngine` | ActionEngine DPAPI backup + read-back verification + rollback (settings.preferences.apply) |
+| 45 | Drive Optimization | 1 | `OptimizeSelectedDriveCommand` | `storage.drive.optimize` | `ActionEngine` | ActionEngine DPAPI backup + read-back verification + rollback (storage.drive.optimize) |
+| 46 | Network Center | 1 | `FlushDnsCacheCommand` | `network.dns.flush_cache` | `ActionEngine` | ActionEngine DPAPI backup + read-back verification + rollback (network.dns.flush_cache) |
+| 47 | DNS & Latency | 1 | `ApplyCommand` | `network.dns.set_profile` | `ActionEngine` | ActionEngine DPAPI backup + read-back verification + rollback (network.dns.set_profile) |
+| 48 | Network Profiles | 2 | `ApplyCommand` | `network.dns.set_profile` | `ActionEngine` | ActionEngine DPAPI backup + read-back verification + rollback (network.dns.set_profile) |
+| 49 | Audio & DJ Performance | 1 | `RefreshAudioEndpointsCommand` | `audio.communications_ducking.disable` | `ActionEngine` | ActionEngine DPAPI backup + read-back verification + rollback (audio.communications_ducking.disable) |
+| 50 | Webcam Diagnostics | 1 | `ApplyWebcamPrivacyPolicyCommand` | `creator.webcam.privacy_policy` | `ActionEngine` | ActionEngine DPAPI backup + read-back verification + rollback (creator.webcam.privacy_policy) |
+| 51 | Privacy Center | 2 | `ApplyCommand` | `windows.privacy.advertising_id.disable` | `ActionEngine` | ActionEngine DPAPI backup + read-back verification + rollback (windows.privacy.advertising_id.disable) |
+| 52 | Security Health | 1 | `ApplySecurityRemediationCommand` | `security.safe_remediation.apply` | `ActionEngine` | ActionEngine DPAPI backup + read-back verification + rollback (security.safe_remediation.apply) |
+| 53 | LCD Performance Guard | 1 | `ApplyLcdGuardPolicyCommand` | `lcd.guard.policy.apply` | `ActionEngine` | ActionEngine DPAPI backup + read-back verification + rollback (lcd.guard.policy.apply) |
+| 54 | Trust Center | 1 | `RunTrustIntegrityRepairCommand` | `trust.integrity.audit_repair` | `ActionEngine` | ActionEngine DPAPI backup + read-back verification + rollback (trust.integrity.audit_repair) |
+| 55 | Scheduled Automation | 5 | `AddAutomationRuleCommand` | `local.scheduled-automation` | `LocalStateUndo` | AutomationRules.RemoveLastRule + EmergencyStop + DPAPI DocumentStore (UndoLastAutomationChangeCommand) |
+| 56 | Task & Rule System | 4 | `AddAutomationRuleCommand` | `local.task-rule-system` | `LocalStateUndo` | AutomationRules.RemoveLastRule + RemoveAutomationRule (UndoLastAutomationChangeCommand) |
+| 57 | Backup Snapshot Center | 3 | `RestoreSnapshotCommand` | `backup.snapshot.restore` | `ActionEngine` | ActionEngine DPAPI backup + read-back verification + rollback (backup.snapshot.restore) |
+| 58 | Restore & Rollback | 2 | `VerifyCommand` | `windows.visual.transparency.disable` | `ActionEngine` | ActionEngine DPAPI backup + read-back verification + rollback (windows.visual.transparency.disable) |
+| 59 | Emergency Recovery | 3 | `RunEmergencyReconcileCommand` | `application.journal.cleanup_orphans` | `ActionEngine` | ActionEngine DPAPI backup + read-back verification + rollback (application.journal.cleanup_orphans) |
+| 60 | Benchmark Center | 1 | `AddBenchmarkCommand` | `local.benchmark-center` | `LocalStateUndo` | Benchmarks.RemoveLastEntry + DPAPI DocumentStore (RemoveLastBenchmarkCommand) |
+| 61 | Before / After Report | 1 | `CompareAndApplyBetterProfileCommand` | `score.optimize_profile` | `ActionEngine` | ActionEngine DPAPI backup + read-back verification + rollback (score.optimize_profile) |
+| 62 | Research Mode | 4 | `AddResearchTrialCommand` | `local.research-mode` | `LocalStateUndo` | ResearchExperiments.RemoveLastTrial + DPAPI DocumentStore (RemoveLastResearchTrialCommand) |
+| 63 | Application Health | 2 | `RepairAppConfigCommand` | `application.config.repair` | `ActionEngine` | ActionEngine DPAPI backup + read-back verification + rollback (application.config.repair) |
+| 64 | Update Center | 1 | `ApplyUpdateChannelPolicyCommand` | `update.channel.policy.apply` | `ActionEngine` | ActionEngine DPAPI backup + read-back verification + rollback (update.channel.policy.apply) |
+| 65 | Settings | 5 | `ApplyPrimaryActionCommand` | `settings.preferences.apply` | `ActionEngine` | ActionEngine DPAPI backup + read-back verification + rollback (settings.preferences.apply) |

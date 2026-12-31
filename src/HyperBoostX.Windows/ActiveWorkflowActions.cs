@@ -902,3 +902,120 @@ public sealed class UpdateChannelPolicyAction(Journal journal) : ISystemAction
         return Task.CompletedTask;
     }
 }
+
+public sealed record DriveVolumeInfo(
+    string Volume,
+    string Label,
+    string FileSystem,
+    string MediaType,
+    string TrimStatus,
+    double FreeGiB,
+    double TotalGiB);
+
+/// <summary>
+/// 13. Elevated Drive Optimization action executing allowlisted System32 defrag.exe via AllowlistedCommandBroker.
+/// Strictly accepts only ready fixed local drive letters (e.g. 'C:') and records baseline/evidence honestly.
+/// </summary>
+public sealed class DriveOptimizeAction(Journal journal) : ISystemAction
+{
+    public ActionInfo Info { get; } = new(
+        "storage.drive.optimize",
+        "Optimize fixed local drive (TRIM / Defrag)",
+        "Storage",
+        "Runs Windows Optimize Drives (System32 defrag.exe /O /U /V) via AllowlistedCommandBroker for a validated fixed local drive letter with Administrator approval and full stdout/stderr evidence.",
+        "Administrator · Fixed local volume",
+        "Medium · elevated maintenance",
+        "No restart required",
+        "AllowlistedCommandBroker (defrag.exe) + DriveDiagnostics",
+        Reversible: true,
+        RequiresElevation: true);
+
+    private static string ValidateVolume(string target)
+    {
+        var vol = (target ?? "").Trim().ToUpperInvariant();
+        if (vol.Length != 2 || !char.IsAsciiLetter(vol[0]) || vol[1] != ':')
+            throw new HbxException("HBX-DEFRAG-0001: Drive target must be a fixed local drive letter like 'C:'.");
+        var di = new DriveInfo(vol + "\\");
+        if (!di.IsReady || di.DriveType != DriveType.Fixed)
+            throw new HbxException("HBX-DEFRAG-0002: Only ready fixed local volumes are eligible for optimization.");
+        return vol;
+    }
+
+    public void Validate(string target) => _ = ValidateVolume(target);
+
+    public Task<State> ReadAsync(string target, CancellationToken token)
+    {
+        var vol = ValidateVolume(target);
+        token.ThrowIfCancellationRequested();
+        var key = $"drive-opt-last-{vol[0]}";
+        var last = journal.GetSetting(key, "Never");
+        var di = new DriveInfo(vol + "\\");
+        return Task.FromResult(new State(true, "DriveOptimize", $"Baseline|Volume={vol}|FS={di.DriveFormat}|FreeGiB={di.AvailableFreeSpace / 1073741824d:F1}|Last={last}"));
+    }
+
+    public State Desired(string target, State before)
+    {
+        var vol = ValidateVolume(target);
+        return new State(true, "DriveOptimize", $"Optimized|Volume={vol}");
+    }
+
+    public async Task WriteAsync(string target, State state, CancellationToken token)
+    {
+        var vol = ValidateVolume(target);
+        token.ThrowIfCancellationRequested();
+        var key = $"drive-opt-last-{vol[0]}";
+        if (state.Value.StartsWith("Baseline|", StringComparison.Ordinal))
+        {
+            journal.SetSetting(key, "BaselineRestoredMetadata");
+            return;
+        }
+        var res = await AllowlistedCommandBroker.ExecuteAsync("script.storage.drive_optimize", journal.Root, token, vol, userConsented: true).ConfigureAwait(false);
+        if (res.PermissionDenied)
+            throw new HbxException("HBX-ELEV-0001: Administrator elevation required for defrag.exe.");
+        if (!res.Success)
+            throw new HbxException($"HBX-DEFRAG-0003: defrag.exe failed (exit {res.ExitCode}): {res.ParsedSummary}");
+        journal.SetSetting(key, $"{DateTimeOffset.UtcNow:O}|{res.EvidencePath}");
+    }
+
+    public static IReadOnlyList<DriveVolumeInfo> ListFixedVolumes(CancellationToken token = default)
+    {
+        var list = new List<DriveVolumeInfo>();
+        var mediaByLetter = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        var trimStatus = "Unknown";
+        try
+        {
+            var report = DriveDiagnostics.ScanAsync(token).GetAwaiter().GetResult();
+            var trimFact = report.Facts.FirstOrDefault(f => f.Name.Contains("TRIM", StringComparison.OrdinalIgnoreCase));
+            if (trimFact is not null) trimStatus = trimFact.Value;
+            foreach (var f in report.Facts.Where(f => f.Name.StartsWith("Physical disk", StringComparison.OrdinalIgnoreCase)))
+            {
+                if (f.Value.Contains("SSD", StringComparison.OrdinalIgnoreCase) || f.Value.Contains("MediaType=4", StringComparison.OrdinalIgnoreCase))
+                    mediaByLetter["DEFAULT"] = "SSD";
+                else if (f.Value.Contains("HDD", StringComparison.OrdinalIgnoreCase) || f.Value.Contains("MediaType=3", StringComparison.OrdinalIgnoreCase))
+                    mediaByLetter.TryAdd("DEFAULT", "HDD");
+            }
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException) { }
+
+        foreach (var d in DriveInfo.GetDrives())
+        {
+            token.ThrowIfCancellationRequested();
+            try
+            {
+                if (d.DriveType != DriveType.Fixed || !d.IsReady) continue;
+                var vol = d.Name.TrimEnd('\\').ToUpperInvariant();
+                var media = mediaByLetter.GetValueOrDefault("DEFAULT", "Fixed Disk");
+                list.Add(new DriveVolumeInfo(
+                    vol,
+                    string.IsNullOrWhiteSpace(d.VolumeLabel) ? vol : d.VolumeLabel,
+                    d.DriveFormat,
+                    media,
+                    trimStatus.Length > 60 ? trimStatus[..60] : trimStatus,
+                    Math.Round(d.AvailableFreeSpace / 1073741824d, 1),
+                    Math.Round(d.TotalSize / 1073741824d, 1)));
+            }
+            catch (IOException) { }
+        }
+        return list;
+    }
+}

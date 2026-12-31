@@ -33,6 +33,7 @@ public sealed class AllowlistedCommandBroker
 {
     private const int MaxOutputChars = 16_384;
     private static readonly Regex SafeGuidPattern = new(@"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$", RegexOptions.Compiled);
+    private static readonly Regex SafeDriveLetterPattern = new(@"^[A-Z]:$", RegexOptions.Compiled);
 
     public static readonly HashSet<string> AllowedOptionalFeatures = new(StringComparer.OrdinalIgnoreCase)
     {
@@ -55,7 +56,8 @@ public sealed class AllowlistedCommandBroker
         new("script.optional_feature.inspect", Sys("dism.exe"), ["/Online", "/Get-Features", "/Format:Table"], true, TimeSpan.FromMinutes(2), [0], "OptionalFeatureParser", "none"),
         new("script.optional_feature.enable", Sys("dism.exe"), ["/Online", "/Enable-Feature", "/NoRestart"], true, TimeSpan.FromMinutes(5), [0, 3010], "OptionalFeatureParser", "script.optional_feature.disable"),
         new("script.optional_feature.disable", Sys("dism.exe"), ["/Online", "/Disable-Feature", "/NoRestart"], true, TimeSpan.FromMinutes(5), [0, 3010], "OptionalFeatureParser", "script.optional_feature.enable"),
-        new("script.storage.recycle_bin_cleanup", Sys("WindowsPowerShell\\v1.0\\powershell.exe"), ["-NoProfile", "-NonInteractive"], false, TimeSpan.FromSeconds(45), [0], "SecureScriptDelegate", "none")
+        new("script.storage.recycle_bin_cleanup", Sys("WindowsPowerShell\\v1.0\\powershell.exe"), ["-NoProfile", "-NonInteractive"], false, TimeSpan.FromSeconds(45), [0], "SecureScriptDelegate", "none"),
+        new("script.storage.drive_optimize", Sys("defrag.exe"), ["/O", "/U", "/V"], true, TimeSpan.FromMinutes(15), [0], "DefragParser", "none")
     ]);
 
     public static AllowlistedOperation? Find(string operationId) =>
@@ -161,6 +163,20 @@ public sealed class AllowlistedCommandBroker
             args.Add("/setactive");
             args.Add(param.Trim());
         }
+        else if (op.OperationId == "script.storage.drive_optimize")
+        {
+            var vol = (param ?? "").Trim().ToUpperInvariant();
+            if (!SafeDriveLetterPattern.IsMatch(vol))
+                throw new HbxException("HBX-DEFRAG-0001: Drive target must be a fixed local drive letter like 'C:'.");
+            var di = new DriveInfo(vol + "\\");
+            if (!di.IsReady || di.DriveType != DriveType.Fixed)
+                throw new HbxException("HBX-DEFRAG-0002: Only ready fixed local volumes are eligible for optimization.");
+            args.Clear();
+            args.Add(vol);
+            args.Add("/O");
+            args.Add("/U");
+            args.Add("/V");
+        }
         return args;
     }
 
@@ -172,6 +188,7 @@ public sealed class AllowlistedCommandBroker
         "IpconfigParser" => exitCode == 0 ? "0 (Network command completed cleanly)" : $"Exit {exitCode} (network adapter state reported error)",
         "PowerCfgParser" => exitCode == 0 ? $"0 (PowerCfg verified: {FirstLine(stdout)})" : $"Exit {exitCode}",
         "OptionalFeatureParser" => exitCode == 3010 ? "3010 (Success — Windows restart required)" : exitCode == 0 ? "0 (DISM optional feature command succeeded)" : WindowsOperations.InterpretDismExitCode(exitCode),
+        "DefragParser" => exitCode == 0 ? $"0 (Optimize Drives completed: {FirstLine(stdout)})" : $"Exit {exitCode} (defrag.exe reported error or requires elevation)",
         _ => $"Exit {exitCode}"
     };
 

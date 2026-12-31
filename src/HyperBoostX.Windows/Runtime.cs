@@ -93,7 +93,8 @@ public sealed class Runtime
             new SecuritySafeRemediationAction(),
             new LcdGuardPolicyAction(Journal),
             new WebcamPrivacyPolicyAction(Documents),
-            new UpdateChannelPolicyAction(Journal)
+            new UpdateChannelPolicyAction(Journal),
+            new DriveOptimizeAction(Journal)
         ]).ToArray();
         _owner=owner;
         Engine=new ActionEngine(_allActions,Journal,new SafetyGuard(EnvironmentBlock),owner);

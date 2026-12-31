@@ -104,7 +104,7 @@ public sealed class FullStandaloneMaturationTests : IDisposable
     [Fact]
     public async Task AllowlistedCommandBrokerEnforcesClosedAllowlist()
     {
-        Assert.Equal(10, AllowlistedCommandBroker.Operations.Count);
+        Assert.Equal(11, AllowlistedCommandBroker.Operations.Count);
         Assert.All(AllowlistedCommandBroker.Operations, op =>
         {
             Assert.True(Path.IsPathRooted(op.ExecutablePath));

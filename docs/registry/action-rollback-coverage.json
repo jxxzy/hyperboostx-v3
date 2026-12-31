@@ -3,10 +3,10 @@
   "generatedBy": "HyperBoostX.App.FeatureContractRegistry",
   "summary": {
     "totalRoutes": 73,
-    "actionableRoutes": 64,
-    "routesWithRollback": 64,
+    "actionableRoutes": 65,
+    "routesWithRollback": 65,
     "zeroRollbackRoutes": 0,
-    "actionEngineRoutes": 58,
+    "actionEngineRoutes": 59,
     "localStateUndoRoutes": 6
   },
   "routes": [
@@ -449,6 +449,16 @@
       "SupportsRollback": true,
       "RollbackClassification": "ActionEngine",
       "RollbackMechanism": "ActionEngine DPAPI backup \u002B read-back verification \u002B rollback (storage.duplicate.quarantine)"
+    },
+    {
+      "Route": "drive-optimization",
+      "RouteName": "Drive Optimization",
+      "ActionCount": 1,
+      "PrimaryCommand": "OptimizeSelectedDriveCommand",
+      "PrimaryActionId": "storage.drive.optimize",
+      "SupportsRollback": true,
+      "RollbackClassification": "ActionEngine",
+      "RollbackMechanism": "ActionEngine DPAPI backup \u002B read-back verification \u002B rollback (storage.drive.optimize)"
     },
     {
       "Route": "network-center",

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "generatedBy": "HyperBoostX.App.FeatureContractRegistry",
-  "providerCount": 287,
+  "providerCount": 289,
   "providers": [
     {
       "providerId": "actionengine-rollbackasync",
@@ -869,6 +869,18 @@
       "capability": "EmbeddedWithRollback"
     },
     {
+      "providerId": "driveoptimizeaction-allowlistedcommandbroker-defrag-exe",
+      "provider": "DriveOptimizeAction \u002B AllowlistedCommandBroker (defrag.exe)",
+      "routes": [
+        "Drive Optimization"
+      ],
+      "actionIds": [
+        "storage.drive.optimize"
+      ],
+      "supportsMutation": true,
+      "capability": "EmbeddedWithRollback"
+    },
+    {
       "providerId": "driverinventorysnapshotaction-advanceddiagnostics",
       "provider": "DriverInventorySnapshotAction \u002B AdvancedDiagnostics",
       "routes": [
@@ -1219,16 +1231,6 @@
       "capability": "EmbeddedNativeReady"
     },
     {
-      "providerId": "handoffs-dfrgui-exe",
-      "provider": "Handoffs (dfrgui.exe)",
-      "routes": [
-        "Drive Optimization"
-      ],
-      "actionIds": [],
-      "supportsMutation": false,
-      "capability": "EmbeddedNativeReady"
-    },
-    {
       "providerId": "hardwareinventorysnapshotaction-diagnostics",
       "provider": "HardwareInventorySnapshotAction \u002B Diagnostics",
       "routes": [
@@ -1384,6 +1386,16 @@
       "routes": [
         "App Load Optimizer",
         "Update Center"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "knowledgebasecatalog-offline-kb",
+      "provider": "KnowledgeBaseCatalog (Offline KB)",
+      "routes": [
+        "Knowledge Base"
       ],
       "actionIds": [],
       "supportsMutation": false,
@@ -1793,6 +1805,16 @@
       ],
       "actionIds": [],
       "supportsMutation": true,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "pluginlifecyclemanager-pluginmanifestinspection",
+      "provider": "PluginLifecycleManager \u002B PluginManifestInspection",
+      "routes": [
+        "Plugin Manager"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
       "capability": "EmbeddedNativeReady"
     },
     {
@@ -2263,16 +2285,6 @@
       "capability": "EmbeddedWithRollback"
     },
     {
-      "providerId": "shellviewmodel-assembly-metadata",
-      "provider": "ShellViewModel (Assembly metadata)",
-      "routes": [
-        "About HyperBoostX"
-      ],
-      "actionIds": [],
-      "supportsMutation": false,
-      "capability": "EmbeddedNativeReady"
-    },
-    {
       "providerId": "shellviewmodel-clear-secrets-reset-preferences",
       "provider": "ShellViewModel (Clear secrets / Reset preferences)",
       "routes": [
@@ -2303,16 +2315,6 @@
       "capability": "EmbeddedNativeReady"
     },
     {
-      "providerId": "shellviewmodel-unified-free-edition-policy",
-      "provider": "ShellViewModel (unified free edition policy)",
-      "routes": [
-        "License Center"
-      ],
-      "actionIds": [],
-      "supportsMutation": false,
-      "capability": "EmbeddedNativeReady"
-    },
-    {
       "providerId": "shellviewmodel-app-settheme-settingspreferencesaction",
       "provider": "ShellViewModel \u002B App.SetTheme \u002B SettingsPreferencesAction",
       "routes": [
@@ -2325,6 +2327,16 @@
       "capability": "EmbeddedWithRollback"
     },
     {
+      "providerId": "shellviewmodel-localselfintegritymanifest-releasepackageinspection",
+      "provider": "ShellViewModel \u002B LocalSelfIntegrityManifest \u002B ReleasePackageInspection",
+      "routes": [
+        "License Center"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
       "providerId": "shellviewmodel-sqlite-settings",
       "provider": "ShellViewModel \u002B SQLite Settings",
       "routes": [
@@ -2332,6 +2344,16 @@
       ],
       "actionIds": [],
       "supportsMutation": true,
+      "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "shellviewmodel-testcenterrunner-releasepackageinspection",
+      "provider": "ShellViewModel \u002B TestCenterRunner \u002B ReleasePackageInspection",
+      "routes": [
+        "About HyperBoostX"
+      ],
+      "actionIds": [],
+      "supportsMutation": false,
       "capability": "EmbeddedNativeReady"
     },
     {

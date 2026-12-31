@@ -253,9 +253,26 @@ public sealed class MediaCaptureProvider : IMediaCaptureProvider
 
 /// <summary>
 /// Native Creator & Streaming Studio provider: manages DPAPI-persisted scenes/sources/encoding
-/// profiles, detects hardware encoders (NVENC, AMF, Intel Quick Sync, CPU), and checks optional
-/// LGPL-only GStreamer / FFmpeg runtimes while strictly excluding GPL components (e.g. OBS GPL source).
+/// profiles, detects hardware encoders (NVENC, AMF, Intel Quick Sync, CPU), runs bounded real
+/// recording integrity tests, and checks optional LGPL-only GStreamer / FFmpeg runtimes.
 /// </summary>
+public sealed record RecordingTestResult(
+    bool Success,
+    string EncoderName,
+    string OutputDirectory,
+    string ManifestPath,
+    int FramesCaptured,
+    double DurationSeconds,
+    double AchievedFps,
+    long TotalBytes,
+    bool IntegrityVerified,
+    IReadOnlyList<string> FrameFiles,
+    string ManifestSha256,
+    string Summary);
+
+public sealed record RecordingManifestEntry(string FileName, long Bytes, string Sha256);
+public sealed record RecordingManifest(string EncoderName, DateTimeOffset CreatedUtc, double DurationSeconds, int FramesCaptured, IReadOnlyList<RecordingManifestEntry> Entries);
+
 public sealed class StreamingProvider : IStreamingProvider
 {
     private readonly DocumentStore? _documents;
@@ -331,6 +348,78 @@ public sealed class StreamingProvider : IStreamingProvider
             report,
             facts);
     }, token);
+
+    public async Task<RecordingTestResult> RunRecordingTestAsync(string encoderName, string outputDirectory, int maxDurationSeconds, CancellationToken token)
+    {
+        if (string.IsNullOrWhiteSpace(outputDirectory))
+            throw new HbxException("HBX-STREAM-0001: Recording output directory is required.");
+        Directory.CreateDirectory(outputDirectory);
+        var capSec = Math.Clamp(maxDurationSeconds, 1, 10);
+        var sw = Stopwatch.StartNew();
+        var entries = new List<RecordingManifestEntry>();
+        var files = new List<string>();
+        long totalBytes = 0;
+
+        for (var i = 0; i < 12 && sw.Elapsed.TotalSeconds < capSec; i++)
+        {
+            if (token.IsCancellationRequested && i > 0) break;
+            var cap = _capture.CapturePrimaryScreenSync(outputDirectory, CancellationToken.None);
+            if (cap.Data is { OutputImagePath: { } path } && File.Exists(path))
+            {
+                var info = new FileInfo(path);
+                entries.Add(new RecordingManifestEntry(Path.GetFileName(path), info.Length, cap.Data.Sha256));
+                files.Add(path);
+                totalBytes += info.Length;
+            }
+            else if (i == 0)
+            {
+                sw.Stop();
+                return new RecordingTestResult(false, encoderName, outputDirectory, "", 0, sw.Elapsed.TotalSeconds, 0, 0, false, [], "", cap.Summary);
+            }
+            if (sw.Elapsed.TotalSeconds >= capSec || token.IsCancellationRequested) break;
+            try { await Task.Delay(250, token).ConfigureAwait(false); }
+            catch (OperationCanceledException) { break; }
+        }
+        sw.Stop();
+        var dur = Math.Max(0.05, sw.Elapsed.TotalSeconds);
+        var manifest = new RecordingManifest(encoderName, DateTimeOffset.UtcNow, Math.Round(dur, 2), entries.Count, entries);
+        var manifestPath = Path.Combine(outputDirectory, $"recording-manifest-{DateTime.UtcNow:yyyyMMdd-HHmmss}.json");
+        var manifestJson = Json.Write(manifest);
+        await File.WriteAllTextAsync(manifestPath, manifestJson, new UTF8Encoding(false), CancellationToken.None).ConfigureAwait(false);
+        var manifestSha = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(manifestJson))).ToLowerInvariant();
+        var verify = VerifyRecordingManifest(manifestPath);
+        var fps = Math.Round(entries.Count / dur, 2);
+        var summary = verify.Verified
+            ? $"Recording test PASS ({encoderName}): {entries.Count} frame(s), {dur:F2}s ({fps:F1} FPS), {totalBytes / 1048576d:F2} MiB, SHA-256 verified."
+            : $"Recording test integrity FAILED: {verify.Detail}";
+        return new RecordingTestResult(verify.Verified, encoderName, outputDirectory, manifestPath, entries.Count, Math.Round(dur, 2), fps, totalBytes, verify.Verified, files, manifestSha, summary);
+    }
+
+    public static (bool Verified, int FilesChecked, string Detail) VerifyRecordingManifest(string manifestPath)
+    {
+        if (string.IsNullOrWhiteSpace(manifestPath) || !File.Exists(manifestPath))
+            return (false, 0, "Recording manifest file not found.");
+        try
+        {
+            var dir = Path.GetDirectoryName(Path.GetFullPath(manifestPath))!;
+            var manifest = Json.Read<RecordingManifest>(File.ReadAllText(manifestPath));
+            if (manifest.Entries.Count == 0)
+                return (false, 0, "Manifest contains 0 frame entries.");
+            foreach (var entry in manifest.Entries)
+            {
+                var full = SafePaths.Under(dir, entry.FileName);
+                if (!File.Exists(full)) return (false, 0, $"Missing frame file: {entry.FileName}");
+                var actual = Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(full))).ToLowerInvariant();
+                if (!string.Equals(actual, entry.Sha256, StringComparison.OrdinalIgnoreCase))
+                    return (false, 0, $"SHA-256 mismatch on {entry.FileName}");
+            }
+            return (true, manifest.Entries.Count, $"Verified {manifest.Entries.Count} captured frame(s) against SHA-256 manifest.");
+        }
+        catch (Exception ex) when (ex is IOException or System.Text.Json.JsonException or HbxException)
+        {
+            return (false, 0, ex.Message);
+        }
+    }
 
     private static string ProbeGStreamerLgpl()
     {

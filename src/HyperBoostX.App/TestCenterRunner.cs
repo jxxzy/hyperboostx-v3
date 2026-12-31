@@ -10,9 +10,31 @@ public static class TestCenterRunner
 {
     private sealed record Check(string Result,string Evidence,string? ErrorCode=null);
 
-    public static async Task<SafeTestRun> RunAsync(Runtime runtime,CancellationToken token,Func<bool> isBusy)
+    public static async Task<SafeTestRun> RunAsync(
+        Runtime runtime,
+        CancellationToken token,
+        Func<bool> isBusy,
+        string suite = "AllSuites",
+        IProgress<(int Done, int Total, string CheckName)>? progress = null)
     {
-        var started=DateTimeOffset.UtcNow;var timer=Stopwatch.StartNew();var results=new List<SafeTestResult>();var cancelled=false;
+        var started = DateTimeOffset.UtcNow; var timer = Stopwatch.StartNew(); var results = new List<SafeTestResult>(); var cancelled = false;
+        var activeSuite = string.IsNullOrWhiteSpace(suite) ? "AllSuites" : suite;
+        var estimatedTotal = activeSuite switch
+        {
+            "SafeCore" => 6,
+            "IntegrityAndRecovery" => 5,
+            "NetworkAndAudio" => 3,
+            "SecurityAndBroker" => 5,
+            _ => 20
+        };
+        bool Include(string id) => activeSuite switch
+        {
+            "SafeCore" => id is "application.runtime" or "ui.route-bindings" or "actions.registry" or "backend.diagnostics" or "permissions.current-user" or "dependencies.runtime",
+            "IntegrityAndRecovery" => id is "repair.safe-workflows" or "database.integrity" or "configuration.integrity" or "recovery.journal" or "backup.integrity",
+            "NetworkAndAudio" => id is "telemetry.sample" or "ai.connection" or "webhook.connection",
+            "SecurityAndBroker" => id is "privileged-worker.ipc" or "privileged-worker.audit" or "application.file-integrity" or "script.backend.integrity" or "repair.safe-workflows",
+            _ => true
+        };
         await Add("application.runtime","Application runtime",_ =>
         {
             var executable=Process.GetCurrentProcess().MainModule?.FileName;
@@ -204,11 +226,13 @@ public static class TestCenterRunner
 
         async Task Add(string id,string name,Func<CancellationToken,Task<Check>> test)
         {
+            if(!Include(id))return;
             var testStarted=DateTimeOffset.UtcNow;var stopwatch=Stopwatch.StartNew();
             if(cancelled||token.IsCancellationRequested)
             {
                 cancelled=true;
                 results.Add(new SafeTestResult(id,name,"NOT RUN",testStarted,0,"Not executed because the test run was cancelled.","HBX-TEST-CANCELLED"));
+                progress?.Report((results.Count,estimatedTotal,name));
                 return;
             }
             Check check;
@@ -228,6 +252,30 @@ public static class TestCenterRunner
             }
             stopwatch.Stop();
             results.Add(new SafeTestResult(id,name,check.Result,testStarted,stopwatch.ElapsedMilliseconds,check.Evidence,check.ErrorCode));
+            progress?.Report((results.Count,Math.Max(estimatedTotal,results.Count),name));
         }
+    }
+
+    public static DiagnosticReport CompareRuns(SafeTestRun previous, SafeTestRun current)
+    {
+        var prevMap = previous.Results.ToDictionary(r => r.TestId, StringComparer.Ordinal);
+        var currMap = current.Results.ToDictionary(r => r.TestId, StringComparer.Ordinal);
+        var facts = new List<Fact>
+        {
+            new("Previous Run", $"{previous.StartedAt.ToLocalTime():G} · {previous.Summary}", previous.Id, "Direct", "Available"),
+            new("Current Run", $"{current.StartedAt.ToLocalTime():G} · {current.Summary}", current.Id, "Direct", "Available")
+        };
+        var regressions = 0; var fixedCount = 0; var unchanged = 0;
+        foreach (var id in prevMap.Keys.Union(currMap.Keys, StringComparer.Ordinal).OrderBy(x => x, StringComparer.Ordinal))
+        {
+            var p = prevMap.TryGetValue(id, out var pr) ? pr.Result : "ABSENT";
+            var c = currMap.TryGetValue(id, out var cr) ? cr.Result : "ABSENT";
+            if (p == c) { unchanged++; continue; }
+            if (p == "PASS" && c != "PASS") { regressions++; facts.Add(new($"Regression · {id}", $"{p} -> {c}", "TestCenterRunner.CompareRuns", "Derived", "Limited")); }
+            else if (p != "PASS" && c == "PASS") { fixedCount++; facts.Add(new($"Fixed · {id}", $"{p} -> {c}", "TestCenterRunner.CompareRuns", "Derived", "Available")); }
+            else facts.Add(new($"Changed · {id}", $"{p} -> {c}", "TestCenterRunner.CompareRuns", "Derived", "Available"));
+        }
+        facts.Insert(2, new("Summary", $"{fixedCount} fixed, {regressions} regression(s), {unchanged} unchanged", "TestCenterRunner.CompareRuns", "Derived", "Available"));
+        return new DiagnosticReport("Test Center Run Comparison", DateTimeOffset.UtcNow, facts, []);
     }
 }

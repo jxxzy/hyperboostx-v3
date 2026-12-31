@@ -108,9 +108,9 @@ public sealed class ActiveWorkflow28RoutesTests : IDisposable
     {
         var meta = FeatureContractRegistry.RouteActionCoverageAll;
         Assert.Equal(73, meta.Count);
-        Assert.Equal(64, meta.Count(m => m.ActiveWorkflowClass == ActiveWorkflowClass.ACTIVE_MUTATION_WORKFLOW));
+        Assert.Equal(65, meta.Count(m => m.ActiveWorkflowClass == ActiveWorkflowClass.ACTIVE_MUTATION_WORKFLOW));
         Assert.Equal(8, meta.Count(m => m.ActiveWorkflowClass == ActiveWorkflowClass.ACTIVE_DIAGNOSTIC_WORKFLOW));
-        Assert.Equal(1, meta.Count(m => m.ActiveWorkflowClass == ActiveWorkflowClass.ACTIVE_HANDOFF_WORKFLOW));
+        Assert.Equal(0, meta.Count(m => m.ActiveWorkflowClass == ActiveWorkflowClass.ACTIVE_HANDOFF_WORKFLOW));
 
         var vmType = typeof(ShellViewModel);
         var bannedPassive = new HashSet<string>(StringComparer.Ordinal) { "ScanCommand", "AboutCommand", "HelpCommand" };

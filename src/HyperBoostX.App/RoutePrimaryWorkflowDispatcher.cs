@@ -1106,6 +1106,14 @@ public sealed partial class ShellViewModel
                 var nextCh = curCh == "Stable" ? "LocalAudit" : "Stable";
                 return await PreviewActionPlanAsync(routeName, "update.channel.policy.apply", $"{nextCh}|True", token);
             }
+            case "Drive Optimization":
+            {
+                var protectedBlocked = false;
+                try { _ = await Runtime.Workflow.PreviewAsync(new FeatureRequest("storage.drive.optimize", @"..\INVALID"), token); }
+                catch (HbxException) { protectedBlocked = true; }
+                return new PendingRoutePlan(routeName, "storage.drive.optimize", "C:", "Baseline (Elevated UAC required)", "Optimized via defrag.exe /O /U /V",
+                    IsLocalUndo: false, IsElevationBoundary: true, ProtectedTargetBlocked: protectedBlocked, PreviewToken: null);
+            }
             // 5 LocalStateUndo routes
             case "Game Library":
             {

@@ -27,8 +27,8 @@ public sealed class WorkflowMaturationTests : IDisposable
     public void RuntimeRegistersAll70TypedActionsWhileKeepingWorkerElevatedOnly()
     {
         var rt = new Runtime(_tempDir);
-        Assert.Equal(94, rt.Engine.Actions.Count);
-        Assert.Equal(94, rt.Engine.Actions.Select(a => a.Id).Distinct(StringComparer.Ordinal).Count());
+        Assert.Equal(95, rt.Engine.Actions.Count);
+        Assert.Equal(95, rt.Engine.Actions.Select(a => a.Id).Distinct(StringComparer.Ordinal).Count());
         Assert.Contains(rt.Engine.Actions, a => a.Id == "graphics.gpu_preference.set");
         Assert.Contains(rt.Engine.Actions, a => a.Id == "audio.communications_ducking.disable");
         Assert.Contains(rt.Engine.Actions, a => a.Id == "cpu.processor.boost_mode.set");
@@ -47,9 +47,9 @@ public sealed class WorkflowMaturationTests : IDisposable
         Assert.Contains(rt.Engine.Actions, a => a.Id == "trust.integrity.audit_repair");
         Assert.Contains(rt.Engine.Actions, a => a.Id == "windows.task.restore_xml");
 
-        // Elevated worker MUST contain ONLY the 13 elevated actions (least privilege preserved!)
+        // Elevated worker MUST contain ONLY the 14 elevated actions (least privilege preserved!)
         var elevatedOnly = rt.CreateElevatedOnlyEngine();
-        Assert.Equal(13, elevatedOnly.Actions.Count);
+        Assert.Equal(14, elevatedOnly.Actions.Count);
         Assert.All(elevatedOnly.Actions, a => Assert.True(a.RequiresElevation));
         Assert.Contains(elevatedOnly.Actions, a => a.Id == "windows.task.restore_xml");
         Assert.DoesNotContain(elevatedOnly.Actions, a => a.Id == "graphics.gpu_preference.set");
@@ -398,7 +398,7 @@ public sealed class WorkflowMaturationTests : IDisposable
         var ruleRb = await rtIso.Workflow.RollbackAsync(ruleApply.TransactionId, CancellationToken.None);
         Assert.True(ruleRb.RolledBack);
         Assert.Equal(beforeSnaps, rtIso.Snapshots.List().Count);
-        Assert.Equal(64, FeatureContractRegistry.RollbackCoverageAll.Count);
+        Assert.Equal(65, FeatureContractRegistry.RollbackCoverageAll.Count);
     }
 
     [Fact]

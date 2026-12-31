@@ -5,10 +5,10 @@ Generated directly from [`docs/registry/feature-contracts.json`](registry/featur
 ## Summary Counts
 - **Total Routes:** 73 (73 Implemented, 0 Limited, 0 Unsupported)
 - **Total Subfeatures:** 371 (371 Implemented, 0 Limited, 0 Unsupported)
-- **Registered Reversible ActionIds:** 94 (`docs/registry/runtime.json`)
-- **Subfeature Maturity Breakdown:** `M2_RealAnalysis`=242, `M6_CompleteWorkflow`=129
-- **Subfeature Honest Status Breakdown:** `COMPLETE_WORKFLOW`=33, `REAL_ANALYSIS`=242, `REVERSIBLE_WORKFLOW`=96
-- **Route Maturity Breakdown:** `M2_RealAnalysis`=9, `M6_CompleteWorkflow`=64
+- **Registered Reversible ActionIds:** 95 (`docs/registry/runtime.json`)
+- **Subfeature Maturity Breakdown:** `M2_RealAnalysis`=241, `M6_CompleteWorkflow`=130
+- **Subfeature Honest Status Breakdown:** `COMPLETE_WORKFLOW`=33, `REAL_ANALYSIS`=241, `REVERSIBLE_WORKFLOW`=97
+- **Route Maturity Breakdown:** `M2_RealAnalysis`=8, `M6_CompleteWorkflow`=65
 
 ## Per-Route Maturity Table (All 73 Routes)
 
@@ -58,11 +58,11 @@ Generated directly from [`docs/registry/feature-contracts.json`](registry/featur
 | 42 | `ui.storage.storage-center` | Storage Center | `Implemented` | `M6_CompleteWorkflow` | 6 | 3 test(s) |
 | 43 | `ui.storage.cleanup-center` | Cleanup Center | `Implemented` | `M6_CompleteWorkflow` | 5 | 3 test(s) |
 | 44 | `ui.storage.duplicate-large-files` | Duplicate & Large Files | `Implemented` | `M6_CompleteWorkflow` | 4 | 7 test(s) |
-| 45 | `ui.storage.drive-optimization` | Drive Optimization | `Implemented` | `M2_RealAnalysis` | 5 | 2 test(s) |
+| 45 | `ui.storage.drive-optimization` | Drive Optimization | `Implemented` | `M6_CompleteWorkflow` | 5 | 3 test(s) |
 | 46 | `ui.network.network-center` | Network Center | `Implemented` | `M6_CompleteWorkflow` | 5 | 4 test(s) |
 | 47 | `ui.network.dns-latency` | DNS & Latency | `Implemented` | `M6_CompleteWorkflow` | 5 | 3 test(s) |
 | 48 | `ui.network.network-profiles` | Network Profiles | `Implemented` | `M6_CompleteWorkflow` | 4 | 2 test(s) |
-| 49 | `ui.creator.streaming-center` | Streaming Center | `Implemented` | `M2_RealAnalysis` | 6 | 2 test(s) |
+| 49 | `ui.creator.streaming-center` | Streaming Center | `Implemented` | `M2_RealAnalysis` | 6 | 3 test(s) |
 | 50 | `ui.creator.audio-dj-performance` | Audio & DJ Performance | `Implemented` | `M6_CompleteWorkflow` | 6 | 3 test(s) |
 | 51 | `ui.creator.webcam-diagnostics` | Webcam Diagnostics | `Implemented` | `M6_CompleteWorkflow` | 4 | 3 test(s) |
 | 52 | `ui.privacy-security.privacy-center` | Privacy Center | `Implemented` | `M6_CompleteWorkflow` | 4 | 3 test(s) |
@@ -77,13 +77,13 @@ Generated directly from [`docs/registry/feature-contracts.json`](registry/featur
 | 61 | `ui.reports-tests.benchmark-center` | Benchmark Center | `Implemented` | `M6_CompleteWorkflow` | 6 | 6 test(s) |
 | 62 | `ui.reports-tests.before-after-report` | Before / After Report | `Implemented` | `M6_CompleteWorkflow` | 6 | 2 test(s) |
 | 63 | `ui.reports-tests.research-mode` | Research Mode | `Implemented` | `M6_CompleteWorkflow` | 5 | 2 test(s) |
-| 64 | `ui.reports-tests.reports-center` | Reports Center | `Implemented` | `M2_RealAnalysis` | 6 | 1 test(s) |
-| 65 | `ui.reports-tests.test-center` | Test Center | `Implemented` | `M2_RealAnalysis` | 8 | 3 test(s) |
+| 64 | `ui.reports-tests.reports-center` | Reports Center | `Implemented` | `M2_RealAnalysis` | 6 | 2 test(s) |
+| 65 | `ui.reports-tests.test-center` | Test Center | `Implemented` | `M2_RealAnalysis` | 8 | 4 test(s) |
 | 66 | `ui.reports-tests.application-health` | Application Health | `Implemented` | `M6_CompleteWorkflow` | 5 | 6 test(s) |
-| 67 | `ui.tools-settings.plugin-manager` | Plugin Manager | `Implemented` | `M2_RealAnalysis` | 4 | 1 test(s) |
-| 68 | `ui.tools-settings.discord-webhook` | Discord Webhook | `Implemented` | `M2_RealAnalysis` | 5 | 2 test(s) |
-| 69 | `ui.tools-settings.license-center` | License Center | `Implemented` | `M2_RealAnalysis` | 4 | 3 test(s) |
+| 67 | `ui.tools-settings.plugin-manager` | Plugin Manager | `Implemented` | `M2_RealAnalysis` | 4 | 2 test(s) |
+| 68 | `ui.tools-settings.discord-webhook` | Discord Webhook | `Implemented` | `M2_RealAnalysis` | 5 | 3 test(s) |
+| 69 | `ui.tools-settings.license-center` | License Center | `Implemented` | `M2_RealAnalysis` | 4 | 4 test(s) |
 | 70 | `ui.tools-settings.update-center` | Update Center | `Implemented` | `M6_CompleteWorkflow` | 4 | 2 test(s) |
-| 71 | `ui.tools-settings.knowledge-base` | Knowledge Base | `Implemented` | `M2_RealAnalysis` | 4 | 1 test(s) |
+| 71 | `ui.tools-settings.knowledge-base` | Knowledge Base | `Implemented` | `M2_RealAnalysis` | 4 | 2 test(s) |
 | 72 | `ui.tools-settings.settings` | Settings | `Implemented` | `M6_CompleteWorkflow` | 5 | 4 test(s) |
-| 73 | `ui.tools-settings.about-hyperboostx` | About HyperBoostX | `Implemented` | `M2_RealAnalysis` | 4 | 2 test(s) |
+| 73 | `ui.tools-settings.about-hyperboostx` | About HyperBoostX | `Implemented` | `M2_RealAnalysis` | 4 | 3 test(s) |

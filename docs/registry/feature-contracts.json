@@ -12,13 +12,13 @@
     "limitedSubfeatures": 0,
     "unsupportedSubfeatures": 0,
     "maturityCounts": {
-      "M2_RealAnalysis": 242,
-      "M6_CompleteWorkflow": 129
+      "M2_RealAnalysis": 241,
+      "M6_CompleteWorkflow": 130
     },
     "honestStatusCounts": {
       "COMPLETE_WORKFLOW": 33,
-      "REAL_ANALYSIS": 242,
-      "REVERSIBLE_WORKFLOW": 96
+      "REAL_ANALYSIS": 241,
+      "REVERSIBLE_WORKFLOW": 97
     },
     "routesWithHiddenLimitedSubfeatures": []
   },
@@ -7031,7 +7031,7 @@
           "Id": "ui.storage.drive-optimization.media-type-001",
           "Name": "Media type",
           "Provider": "DriveDiagnostics (MSFT_PhysicalDisk)",
-          "Command": "ScanCommand",
+          "Command": "ScanDriveVolumesCommand",
           "ReadOnly": true,
           "ActionId": null,
           "RequiredPermission": "Standard user (read-only)",
@@ -7057,7 +7057,7 @@
           "Id": "ui.storage.drive-optimization.trim-002",
           "Name": "TRIM",
           "Provider": "DriveDiagnostics (fsutil DisableDeleteNotify)",
-          "Command": "ScanCommand",
+          "Command": "ScanDriveVolumesCommand",
           "ReadOnly": true,
           "ActionId": null,
           "RequiredPermission": "Standard user (read-only)",
@@ -7082,34 +7082,35 @@
         {
           "Id": "ui.storage.drive-optimization.optimize-drives-003",
           "Name": "Optimize drives",
-          "Provider": "Handoffs (dfrgui.exe)",
-          "Command": "OpenToolCommand",
-          "ReadOnly": true,
-          "ActionId": null,
-          "RequiredPermission": "Standard user (read-only)",
+          "Provider": "DriveOptimizeAction \u002B AllowlistedCommandBroker (defrag.exe)",
+          "Command": "OptimizeSelectedDriveCommand / OpenOfficialOptimizeDrivesCommand",
+          "ReadOnly": false,
+          "ActionId": "storage.drive.optimize",
+          "RequiredPermission": "Current user (explicit preview \u0026 approval)",
           "SupportedWindows": "Windows 10/11 x64; provider availability observed at runtime",
-          "Verification": "Explicit user-invoked handoff to Windows Optimize Drives without background maintenance.",
-          "Recovery": "Read-only; no Windows mutation performed; unavailable providers reported explicitly.",
+          "Verification": "Executes allowlisted System32 defrag.exe /O /U /V on a validated fixed local drive letter with Administrator approval, stdout/stderr capture, and JSON evidence.",
+          "Recovery": "Elevated worker preview, DPAPI backup, read-back verification, and rollback (VM qualification pending).",
           "Evidence": {
-            "VerificationMethod": "Explicit user-invoked handoff to Windows Optimize Drives without background maintenance.",
+            "VerificationMethod": "Executes allowlisted System32 defrag.exe /O /U /V on a validated fixed local drive letter with Administrator approval, stdout/stderr capture, and JSON evidence.",
             "TestIds": [
+              "NineRoutesDeepeningTests.DriveOptimizationBrokerAndActionEnforceVolumeAllowlist",
               "ShellTests.DriveOptimizationExposesReadOnlyDiagnosticsAndWindowsOptimizeDrivesHandoff"
             ],
             "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
             "VerifiedAt": null
           },
           "Status": "Implemented",
-          "Handler": "Handoffs.Open",
+          "Handler": "DriveOptimizeAction / AllowlistedCommandBroker",
           "Limitation": null,
-          "Capability": "EmbeddedNativeReady",
-          "Maturity": "M2_RealAnalysis",
-          "HonestStatus": "REAL_ANALYSIS"
+          "Capability": "EmbeddedWithRollback",
+          "Maturity": "M6_CompleteWorkflow",
+          "HonestStatus": "REVERSIBLE_WORKFLOW"
         },
         {
           "Id": "ui.storage.drive-optimization.schedule-004",
           "Name": "Schedule",
           "Provider": "DriveDiagnostics (ScheduledDefrag task)",
-          "Command": "ScanCommand",
+          "Command": "ScanDriveVolumesCommand",
           "ReadOnly": true,
           "ActionId": null,
           "RequiredPermission": "Standard user (read-only)",
@@ -7135,7 +7136,7 @@
           "Id": "ui.storage.drive-optimization.health-005",
           "Name": "Health",
           "Provider": "DriveDiagnostics (MSFT_PhysicalDisk \u002B MSFT_Volume)",
-          "Command": "ScanCommand",
+          "Command": "ScanDriveVolumesCommand",
           "ReadOnly": true,
           "ActionId": null,
           "RequiredPermission": "Standard user (read-only)",
@@ -7163,13 +7164,14 @@
         "VerificationMethod": "Verified via concrete provider/behavioral tests and route subfeature contracts.",
         "TestIds": [
           "IntegrationProviderTests.DriveDiagnosticsReturnsMediaVolumeScheduleAndTrimEvidenceWithoutMutation",
+          "NineRoutesDeepeningTests.DriveOptimizationBrokerAndActionEnforceVolumeAllowlist",
           "ShellTests.DriveOptimizationExposesReadOnlyDiagnosticsAndWindowsOptimizeDrivesHandoff"
         ],
         "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
         "VerifiedAt": null
       },
-      "Maturity": "M2_RealAnalysis",
-      "HonestStatus": "REAL_ANALYSIS",
+      "Maturity": "M6_CompleteWorkflow",
+      "HonestStatus": "REVERSIBLE_WORKFLOW",
       "HasLimitedSubfeatures": false,
       "ActiveWorkflowClass": "ACTIVE_DIAGNOSTIC_WORKFLOW"
     },
@@ -7747,23 +7749,24 @@
           "Id": "ui.creator.streaming-center.cpu-encoder-006",
           "Name": "CPU encoder",
           "Provider": "Diagnostics (Win32_Processor \u002B Creator)",
-          "Command": "ScanCommand / ExportCreatorProfileCommand",
+          "Command": "StartStopRecordingTestCommand / RunStreamingValidationWorkflowCommand",
           "ReadOnly": true,
           "ActionId": null,
           "RequiredPermission": "Standard user (read-only)",
           "SupportedWindows": "Windows 10/11 x64; provider availability observed at runtime",
-          "Verification": "Reports CPU core count and memory headroom for x264/software encoding plus profile export.",
+          "Verification": "Reports CPU headroom, runs bounded start/stop recording integrity test, and verifies SHA-256 frame manifest.",
           "Recovery": "Read-only; no Windows mutation performed; unavailable providers reported explicitly.",
           "Evidence": {
-            "VerificationMethod": "Reports CPU core count and memory headroom for x264/software encoding plus profile export.",
+            "VerificationMethod": "Reports CPU headroom, runs bounded start/stop recording integrity test, and verifies SHA-256 frame manifest.",
             "TestIds": [
-              "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations"
+              "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations",
+              "NineRoutesDeepeningTests.StreamingRecordingTestCapturesVerifiesIntegrityAndCancelsCleanly"
             ],
             "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
             "VerifiedAt": null
           },
           "Status": "Implemented",
-          "Handler": "StorageAndCreatorDiagnostics.ReadCreatorCapabilities",
+          "Handler": "StreamingProvider.RunRecordingTestAsync / StorageAndCreatorDiagnostics.ReadCreatorCapabilities",
           "Limitation": null,
           "Capability": "EmbeddedNativeReady",
           "Maturity": "M2_RealAnalysis",
@@ -7775,7 +7778,8 @@
         "VerificationMethod": "Verified via concrete provider/behavioral tests and route subfeature contracts.",
         "TestIds": [
           "NativeEmbeddedCapabilitiesTests.NativeCreatorProvidersReadAsioAndObsProfilesReadOnly",
-          "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations"
+          "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations",
+          "NineRoutesDeepeningTests.StreamingRecordingTestCapturesVerifiesIntegrityAndCancelsCleanly"
         ],
         "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
         "VerifiedAt": null
@@ -10054,23 +10058,24 @@
           "Id": "ui.reports-tests.reports-center.action-history-006",
           "Name": "Action history",
           "Provider": "Journal.History \u002B SupportCommand",
-          "Command": "ExportActionLogCommand / SupportCommand",
+          "Command": "ExportReportPdfCommand / DeleteSelectedReportCommand / RestoreDeletedReportCommand / ExportActionLogCommand",
           "ReadOnly": true,
           "ActionId": null,
           "RequiredPermission": "Standard user (read-only)",
           "SupportedWindows": "Windows 10/11 x64; provider availability observed at runtime",
-          "Verification": "Exports action history JSON and redacted ZIP support bundle.",
+          "Verification": "Exports HTML/PDF/CSV/JSON, archives, compares, deletes/restores metadata via DPAPI trash, opens evidence folder, and shares redacted summaries.",
           "Recovery": "Read-only; no Windows mutation performed; unavailable providers reported explicitly.",
           "Evidence": {
-            "VerificationMethod": "Exports action history JSON and redacted ZIP support bundle.",
+            "VerificationMethod": "Exports HTML/PDF/CSV/JSON, archives, compares, deletes/restores metadata via DPAPI trash, opens evidence folder, and shares redacted summaries.",
             "TestIds": [
-              "TelemetryBenchmarkTests.HtmlExportEscapesUntrustedContentAndRedactsTokens"
+              "TelemetryBenchmarkTests.HtmlExportEscapesUntrustedContentAndRedactsTokens",
+              "NineRoutesDeepeningTests.ReportsCenterPdfDeleteAndRestoreMetadataRoundTrip"
             ],
             "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
             "VerifiedAt": null
           },
           "Status": "Implemented",
-          "Handler": "Journal.History / ShellViewModel.Support",
+          "Handler": "ReportExport.Pdf / Journal.DeleteReportByObservedAt / ShellViewModel.Support",
           "Limitation": null,
           "Capability": "EmbeddedNativeReady",
           "Maturity": "M2_RealAnalysis",
@@ -10081,7 +10086,8 @@
       "Evidence": {
         "VerificationMethod": "Verified via concrete provider/behavioral tests and route subfeature contracts.",
         "TestIds": [
-          "TelemetryBenchmarkTests.HtmlExportEscapesUntrustedContentAndRedactsTokens"
+          "TelemetryBenchmarkTests.HtmlExportEscapesUntrustedContentAndRedactsTokens",
+          "NineRoutesDeepeningTests.ReportsCenterPdfDeleteAndRestoreMetadataRoundTrip"
         ],
         "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
         "VerifiedAt": null
@@ -10231,23 +10237,24 @@
           "Id": "ui.reports-tests.test-center.runtime-006",
           "Name": "Runtime",
           "Provider": "TestCenterRunner (application.runtime \u002B dependencies \u002B telemetry)",
-          "Command": "RunSafeTestsCommand",
+          "Command": "RunSelectedTestProfileCommand / CancelTestRunCommand / ComparePreviousTestRunCommand",
           "ReadOnly": true,
           "ActionId": null,
           "RequiredPermission": "Standard user (read-only)",
           "SupportedWindows": "Windows 10/11 x64; provider availability observed at runtime",
-          "Verification": "Verifies executable, .NET runtime, System.Management, and live telemetry sample.",
+          "Verification": "Runs selectable suites with live progress, cancellation, run comparison, safe repair, and JSON export.",
           "Recovery": "Read-only; no Windows mutation performed; unavailable providers reported explicitly.",
           "Evidence": {
-            "VerificationMethod": "Verifies executable, .NET runtime, System.Management, and live telemetry sample.",
+            "VerificationMethod": "Runs selectable suites with live progress, cancellation, run comparison, safe repair, and JSON export.",
             "TestIds": [
-              "ShellTests.SafeTestCenterRunsAndPersistsHonestTimestampedResults"
+              "ShellTests.SafeTestCenterRunsAndPersistsHonestTimestampedResults",
+              "NineRoutesDeepeningTests.TestCenterSuiteFilterProgressCancelAndCompareRunsWork"
             ],
             "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
             "VerifiedAt": null
           },
           "Status": "Implemented",
-          "Handler": "TestCenterRunner.RunAsync",
+          "Handler": "TestCenterRunner.RunAsync / TestCenterRunner.CompareRuns",
           "Limitation": null,
           "Capability": "EmbeddedNativeReady",
           "Maturity": "M2_RealAnalysis",
@@ -10313,6 +10320,7 @@
         "TestIds": [
           "ShellTests.SafeTestCenterRunsAndPersistsHonestTimestampedResults",
           "EngineTests.DatabaseAndEncryptedDocumentsExposeReadOnlyIntegrityChecks",
+          "NineRoutesDeepeningTests.TestCenterSuiteFilterProgressCancelAndCompareRunsWork",
           "FullStandaloneMaturationTests.LocalAiGatewayValidatesLoopbackAndBuiltInAdvisor"
         ],
         "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
@@ -10463,7 +10471,7 @@
           "HonestStatus": "REVERSIBLE_WORKFLOW"
         }
       ],
-      "Limitation": "Reports actual runtime, 73-route bindings, 94-action registry, database, configuration, recovery, telemetry, and packaged worker health checks.",
+      "Limitation": "Reports actual runtime, 73-route bindings, 95-action registry, database, configuration, recovery, telemetry, and packaged worker health checks.",
       "Evidence": {
         "VerificationMethod": "Verified via concrete provider/behavioral tests and route subfeature contracts.",
         "TestIds": [
@@ -10491,24 +10499,25 @@
         {
           "Id": "ui.tools-settings.plugin-manager.plugin-inventory-001",
           "Name": "Plugin inventory",
-          "Provider": "PluginManifestInspection.ReviewDirectory",
-          "Command": "ReviewPluginsCommand",
+          "Provider": "PluginLifecycleManager \u002B PluginManifestInspection",
+          "Command": "VerifySignedPluginAllowlistCommand / StageAllowlistedPluginCommand / RemoveStagedPluginCommand / RollbackLastPluginChangeCommand",
           "ReadOnly": true,
           "ActionId": null,
           "RequiredPermission": "Standard user (read-only)",
           "SupportedWindows": "Windows 10/11 x64; provider availability observed at runtime",
-          "Verification": "Scans bounded local Plugins directory without loading any assemblies.",
+          "Verification": "Scans plugins fail-closed, verifies SHA-256 \u0026 Authenticode, rejects unsigned DLLs, and supports disable/remove/rollback without Assembly.Load.",
           "Recovery": "Read-only; no Windows mutation performed; unavailable providers reported explicitly.",
           "Evidence": {
-            "VerificationMethod": "Scans bounded local Plugins directory without loading any assemblies.",
+            "VerificationMethod": "Scans plugins fail-closed, verifies SHA-256 \u0026 Authenticode, rejects unsigned DLLs, and supports disable/remove/rollback without Assembly.Load.",
             "TestIds": [
-              "IntegrationProviderTests.PluginManifestInspectionValidatesHashPermissionsCompatibilityAndNeverLoadsCode"
+              "IntegrationProviderTests.PluginManifestInspectionValidatesHashPermissionsCompatibilityAndNeverLoadsCode",
+              "NineRoutesDeepeningTests.PluginLifecycleManagerRejectsUnsignedDllAndSupportsRollback"
             ],
             "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
             "VerifiedAt": null
           },
           "Status": "Implemented",
-          "Handler": "PluginManifestInspection.ReviewDirectory",
+          "Handler": "PluginLifecycleManager.InstallOrUpdateSignedPlugin / PluginManifestInspection.ScanAsync",
           "Limitation": null,
           "Capability": "EmbeddedNativeReady",
           "Maturity": "M2_RealAnalysis",
@@ -10597,7 +10606,8 @@
       "Evidence": {
         "VerificationMethod": "Verified via concrete provider/behavioral tests and route subfeature contracts.",
         "TestIds": [
-          "IntegrationProviderTests.PluginManifestInspectionValidatesHashPermissionsCompatibilityAndNeverLoadsCode"
+          "IntegrationProviderTests.PluginManifestInspectionValidatesHashPermissionsCompatibilityAndNeverLoadsCode",
+          "NineRoutesDeepeningTests.PluginLifecycleManagerRejectsUnsignedDllAndSupportsRollback"
         ],
         "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
         "VerifiedAt": null
@@ -10721,23 +10731,24 @@
           "Id": "ui.tools-settings.discord-webhook.local-fallback-005",
           "Name": "Local fallback",
           "Provider": "Notifications.History (DPAPI)",
-          "Command": "RefreshActivityCommand",
+          "Command": "SendReportToWebhookCommand / SendBenchmarkToWebhookCommand / RotateOrDeleteWebhookCommand / ExportWebhookAuditCommand",
           "ReadOnly": true,
           "ActionId": null,
           "RequiredPermission": "Standard user (read-only)",
           "SupportedWindows": "Windows 10/11 x64; provider availability observed at runtime",
-          "Verification": "Persists all alerts locally even when webhook delivery is disabled or offline.",
+          "Verification": "Supports DPAPI webhook test/send/rotate/delete and redacted audit export with zero token leakage.",
           "Recovery": "Read-only; no Windows mutation performed; unavailable providers reported explicitly.",
           "Evidence": {
-            "VerificationMethod": "Persists all alerts locally even when webhook delivery is disabled or offline.",
+            "VerificationMethod": "Supports DPAPI webhook test/send/rotate/delete and redacted audit export with zero token leakage.",
             "TestIds": [
-              "IntegrationProviderTests.NotificationsSuppressMentionsAndEnforceLocalRateLimit"
+              "IntegrationProviderTests.NotificationsSuppressMentionsAndEnforceLocalRateLimit",
+              "NineRoutesDeepeningTests.KnowledgeBaseSearchErrorMatchingAndAboutLicenseSelfChecksWork"
             ],
             "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
             "VerifiedAt": null
           },
           "Status": "Implemented",
-          "Handler": "Notifications.History",
+          "Handler": "Notifications.History / ReportExport.Redact",
           "Limitation": null,
           "Capability": "EmbeddedNativeReady",
           "Maturity": "M2_RealAnalysis",
@@ -10749,7 +10760,8 @@
         "VerificationMethod": "Verified via concrete provider/behavioral tests and route subfeature contracts.",
         "TestIds": [
           "IntegrationProviderTests.NotificationsSuppressMentionsAndEnforceLocalRateLimit",
-          "LimitedRoutesMaturationTests.ActivityNotificationsSupportsFilterMarkReadDetailClearAndRedactedExport"
+          "LimitedRoutesMaturationTests.ActivityNotificationsSupportsFilterMarkReadDetailClearAndRedactedExport",
+          "NineRoutesDeepeningTests.KnowledgeBaseSearchErrorMatchingAndAboutLicenseSelfChecksWork"
         ],
         "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
         "VerifiedAt": null
@@ -10768,25 +10780,25 @@
         {
           "Id": "ui.tools-settings.license-center.edition-001",
           "Name": "Edition",
-          "Provider": "ShellViewModel (unified free edition policy)",
-          "Command": "AboutCommand",
+          "Provider": "ShellViewModel \u002B LocalSelfIntegrityManifest \u002B ReleasePackageInspection",
+          "Command": "ValidateEditionAndIntegrityCommand / VerifyLicenseSbomCommand / CheckUpdateSigningStatusCommand / ExportLicenseBundleCommand",
           "ReadOnly": true,
           "ActionId": null,
           "RequiredPermission": "Standard user (read-only)",
           "SupportedWindows": "Windows 10/11 x64; provider availability observed at runtime",
-          "Verification": "Discloses unified free edition with zero paywalls, keys, or Pro/VIP tiers.",
+          "Verification": "Verifies Complete Standalone Edition, binary SHA-256, honest Authenticode status, SBOM, and exports license bundle.",
           "Recovery": "Read-only; no Windows mutation performed; unavailable providers reported explicitly.",
           "Evidence": {
-            "VerificationMethod": "Discloses unified free edition with zero paywalls, keys, or Pro/VIP tiers.",
+            "VerificationMethod": "Verifies Complete Standalone Edition, binary SHA-256, honest Authenticode status, SBOM, and exports license bundle.",
             "TestIds": [
               "ShellTests.EveryNavigationPageHasItsExpectedCommands",
-              "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations"
+              "NineRoutesDeepeningTests.KnowledgeBaseSearchErrorMatchingAndAboutLicenseSelfChecksWork"
             ],
             "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
             "VerifiedAt": null
           },
           "Status": "Implemented",
-          "Handler": "ShellViewModel.LoadLegacyPage",
+          "Handler": "LocalSelfIntegrityManifest.GenerateOrVerify / ReleasePackageInspection.InspectCurrentAsync",
           "Limitation": null,
           "Capability": "EmbeddedNativeReady",
           "Maturity": "M2_RealAnalysis",
@@ -10876,8 +10888,9 @@
         "VerificationMethod": "Verified via concrete provider/behavioral tests and route subfeature contracts.",
         "TestIds": [
           "ShellTests.EveryNavigationPageHasItsExpectedCommands",
-          "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations",
-          "MaturationWaveTests.ThirdPartyComplianceDocumentsExistAndDeclareZeroBundledExternalTools"
+          "NineRoutesDeepeningTests.KnowledgeBaseSearchErrorMatchingAndAboutLicenseSelfChecksWork",
+          "MaturationWaveTests.ThirdPartyComplianceDocumentsExistAndDeclareZeroBundledExternalTools",
+          "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations"
         ],
         "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
         "VerifiedAt": null
@@ -11075,24 +11088,25 @@
         {
           "Id": "ui.tools-settings.knowledge-base.troubleshooting-003",
           "Name": "Troubleshooting",
-          "Provider": "ShellViewModel.LoadKnowledge (Offline KB v1)",
-          "Command": "HelpCommand",
+          "Provider": "KnowledgeBaseCatalog (Offline KB)",
+          "Command": "MatchDiagnosticsToKbCommand / RunKbRecommendedFixCommand / SaveKbTroubleshootingSessionCommand",
           "ReadOnly": true,
           "ActionId": null,
           "RequiredPermission": "Standard user (read-only)",
           "SupportedWindows": "Windows 10/11 x64; provider availability observed at runtime",
-          "Verification": "Explains shader cache stutter, Unknown/Unavailable semantics, and measurement comparability.",
+          "Verification": "Searches 12\u002B error-code articles, matches active diagnostics, links typed ActionIds, and persists DPAPI troubleshooting sessions.",
           "Recovery": "Read-only; no Windows mutation performed; unavailable providers reported explicitly.",
           "Evidence": {
-            "VerificationMethod": "Explains shader cache stutter, Unknown/Unavailable semantics, and measurement comparability.",
+            "VerificationMethod": "Searches 12\u002B error-code articles, matches active diagnostics, links typed ActionIds, and persists DPAPI troubleshooting sessions.",
             "TestIds": [
-              "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations"
+              "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations",
+              "NineRoutesDeepeningTests.KnowledgeBaseSearchErrorMatchingAndAboutLicenseSelfChecksWork"
             ],
             "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
             "VerifiedAt": null
           },
           "Status": "Implemented",
-          "Handler": "ShellViewModel.LoadKnowledge",
+          "Handler": "KnowledgeBaseCatalog.Search / MatchFromDiagnostics",
           "Limitation": null,
           "Capability": "EmbeddedNativeReady",
           "Maturity": "M2_RealAnalysis",
@@ -11129,7 +11143,8 @@
       "Evidence": {
         "VerificationMethod": "Verified via concrete provider/behavioral tests and route subfeature contracts.",
         "TestIds": [
-          "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations"
+          "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations",
+          "NineRoutesDeepeningTests.KnowledgeBaseSearchErrorMatchingAndAboutLicenseSelfChecksWork"
         ],
         "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
         "VerifiedAt": null
@@ -11303,24 +11318,25 @@
         {
           "Id": "ui.tools-settings.about-hyperboostx.hyperboostx-v3-001",
           "Name": "HyperBoostX V3",
-          "Provider": "ShellViewModel (Assembly metadata)",
-          "Command": "AboutCommand",
+          "Provider": "ShellViewModel \u002B TestCenterRunner \u002B ReleasePackageInspection",
+          "Command": "RunAboutSelfCheckCommand / CheckAboutUpdateCommand / RepairAboutConfigCommand / ExportAboutDiagnosticsBundleCommand",
           "ReadOnly": true,
           "ActionId": null,
           "RequiredPermission": "Standard user (read-only)",
           "SupportedWindows": "Windows 10/11 x64; provider availability observed at runtime",
-          "Verification": "Displays assembly version, .NET 10 runtime target, and honest development status.",
+          "Verification": "Runs full app, worker, SQLite, script manifest, and package self-checks, repairs config, checks update signing, and exports redacted bundle.",
           "Recovery": "Read-only; no Windows mutation performed; unavailable providers reported explicitly.",
           "Evidence": {
-            "VerificationMethod": "Displays assembly version, .NET 10 runtime target, and honest development status.",
+            "VerificationMethod": "Runs full app, worker, SQLite, script manifest, and package self-checks, repairs config, checks update signing, and exports redacted bundle.",
             "TestIds": [
-              "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations"
+              "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations",
+              "NineRoutesDeepeningTests.KnowledgeBaseSearchErrorMatchingAndAboutLicenseSelfChecksWork"
             ],
             "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
             "VerifiedAt": null
           },
           "Status": "Implemented",
-          "Handler": "ShellViewModel.LoadLegacyPage",
+          "Handler": "TestCenterRunner.RunAsync / ReleasePackageInspection.InspectCurrentAsync",
           "Limitation": null,
           "Capability": "EmbeddedNativeReady",
           "Maturity": "M2_RealAnalysis",
@@ -11410,6 +11426,7 @@
         "VerificationMethod": "Verified via concrete provider/behavioral tests and route subfeature contracts.",
         "TestIds": [
           "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations",
+          "NineRoutesDeepeningTests.KnowledgeBaseSearchErrorMatchingAndAboutLicenseSelfChecksWork",
           "MaturationWaveTests.ThirdPartyComplianceDocumentsExistAndDeclareZeroBundledExternalTools"
         ],
         "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",

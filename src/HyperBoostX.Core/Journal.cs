@@ -216,6 +216,13 @@ public sealed class Journal
         while(reader.Read())reports.Add(Json.Read<DiagnosticReport>(Encoding.UTF8.GetString(_protector.Unprotect((byte[])reader[0]))));
         return reports;
     }
+    public bool DeleteReportByObservedAt(DateTimeOffset observedAt)
+    {
+        using var c=Open();using var cmd=c.CreateCommand();
+        cmd.CommandText="DELETE FROM reports WHERE utc=$utc";
+        cmd.Parameters.AddWithValue("$utc",observedAt.ToString("O"));
+        return cmd.ExecuteNonQuery()>0;
+    }
     public WorkerAuditRecord SaveWorkerAudit(string operation,string subject,bool success,string code)
     {
         if(string.IsNullOrWhiteSpace(operation)||operation.Length>128||string.IsNullOrWhiteSpace(code)||code.Length>128)
