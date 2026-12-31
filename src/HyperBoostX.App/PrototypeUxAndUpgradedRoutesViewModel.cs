@@ -91,6 +91,29 @@ public sealed partial class ShellViewModel
     public string[] UsbSuspendModes { get; } = ["0", "1"];
     public string SelectedUsbSuspendMode { get => _selectedUsbSuspendMode; set { _selectedUsbSuspendMode = UsbSuspendModes.Contains(value) ? value : "0"; Notify(); } }
     public ObservableCollection<HardwareSensorSample> HardwareSensors { get; } = [];
+    private bool _showVirtualNetworkSensors;
+    private IReadOnlyList<HardwareSensorSample> _lastRawHardwareSensors = [];
+    public bool ShowVirtualNetworkSensors
+    {
+        get => _showVirtualNetworkSensors;
+        set { if (_showVirtualNetworkSensors == value) return; _showVirtualNetworkSensors = value; Notify(); ApplyHardwareSensorFilter(); }
+    }
+    public static bool IsVirtualNetworkFilterSensor(HardwareSensorSample sample) =>
+        string.Equals(sample.HardwareType, "Network", StringComparison.OrdinalIgnoreCase) &&
+        (sample.HardwareName.Contains("WFP", StringComparison.OrdinalIgnoreCase) ||
+         sample.HardwareName.Contains("QoS Packet Scheduler", StringComparison.OrdinalIgnoreCase) ||
+         sample.HardwareName.Contains("Kernel Debugger", StringComparison.OrdinalIgnoreCase) ||
+         sample.HardwareName.Contains("Local Area Connection*", StringComparison.OrdinalIgnoreCase) ||
+         sample.HardwareName.Contains("Native WiFi Filter", StringComparison.OrdinalIgnoreCase) ||
+         sample.HardwareName.Contains("Virtual WiFi Filter", StringComparison.OrdinalIgnoreCase));
+    private void ApplyHardwareSensorFilter()
+    {
+        HardwareSensors.Clear();
+        var filtered = _showVirtualNetworkSensors
+            ? _lastRawHardwareSensors
+            : _lastRawHardwareSensors.Where(s => !IsVirtualNetworkFilterSensor(s));
+        foreach (var s in filtered.Take(80)) HardwareSensors.Add(s);
+    }
 
     public ObservableCollection<PerCoreTurboRow> PerCoreTurboRows { get; } = [];
     public string CpuThrottleIndicator { get => _cpuThrottleIndicator; private set { _cpuThrottleIndicator = value; Notify(); } }
@@ -254,9 +277,8 @@ public sealed partial class ShellViewModel
             GpuPreferences.Clear();
             foreach (var p in prefs) GpuPreferences.Add(p);
             var sens = await new HardwareSensorProvider().SampleAsync(token);
-            HardwareSensors.Clear();
-            if (sens.Data?.Sensors is {} samples)
-                foreach (var s in samples.Where(x => x.Value.HasValue).Take(80)) HardwareSensors.Add(s);
+            _lastRawHardwareSensors = sens.Data?.Sensors?.Where(x => x.Value.HasValue).ToArray() ?? [];
+            ApplyHardwareSensorFilter();
             Status = $"Hardware Tuner refreshed: {prefs.Count} GPU preference(s), {HardwareSensors.Count} live sensor(s).";
         }), () => !Busy && IsHardwareTuner);
 

@@ -14,6 +14,6 @@
     "LocalStateUndo routes persist DPAPI records inside DocumentStore and restore exact prior count/state.",
     "Read-only diagnostic routes report SupportsRollback=false honestly without fabricating rollback claims."
   ],
-  "actionableRoutesWithRollback": 45,
+  "actionableRoutesWithRollback": 64,
   "actionableRoutesWithoutRollback": 0
 }

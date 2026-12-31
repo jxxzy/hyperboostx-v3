@@ -81,7 +81,19 @@ public sealed class Runtime
             new WindowsUpdateBaselineAction(Journal),
             new WindowsUpdateActiveHoursAction(),
             new OptionalFeatureAction(true,Journal.Root),
-            new OptionalFeatureAction(false,Journal.Root)
+            new OptionalFeatureAction(false,Journal.Root),
+            new SmartScanApplyRecommendedAction(),
+            new ScoreOptimizeProfileAction(),
+            new AiProviderConfigAction(Journal),
+            new OverlayConflictMitigationAction(),
+            new HardwareInventorySnapshotAction(Journal),
+            new WindowsDeviceToggleAction(),
+            new RgbConflictPolicyAction(Documents),
+            new MsiSafePresetAction(),
+            new SecuritySafeRemediationAction(),
+            new LcdGuardPolicyAction(Journal),
+            new WebcamPrivacyPolicyAction(Documents),
+            new UpdateChannelPolicyAction(Journal)
         ]).ToArray();
         _owner=owner;
         Engine=new ActionEngine(_allActions,Journal,new SafetyGuard(EnvironmentBlock),owner);

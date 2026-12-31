@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "generatedBy": "scripts/generate_disposition_ledger.py",
-  "generatedAtUtc": "2026-12-30T10:09:25.915836+00:00",
+  "generatedAtUtc": "2026-12-31T10:10:28.251597+00:00",
   "policy": "Zero requirements deleted; zero items falsely promoted to IMPLEMENTED_VERIFIED. EXTERNAL_QUALIFICATION_REQUIRED items fail validate_stable_gate.py until their BlockerId is CLOSED & verified in evidence/closure-manifest.json.",
   "summary": {
     "totalDisposed": 2822,
@@ -31022,7 +31022,7 @@
     {
       "requirementId": "implementation.application-health.background-operations",
       "source": "V3 native application",
-      "priorStatus": "EXTERNAL_QUALIFICATION_REQUIRED",
+      "priorStatus": "DUPLICATE_SPECIFICATION",
       "dispositionStatus": "DUPLICATE_SPECIFICATION",
       "canonicalTarget": "ui.command-center.application-health",
       "blockerId": null,
@@ -31055,7 +31055,7 @@
     {
       "requirementId": "implementation.storage.file-analysis.coverage",
       "source": "V3 native application",
-      "priorStatus": "EXTERNAL_QUALIFICATION_REQUIRED",
+      "priorStatus": "DUPLICATE_SPECIFICATION",
       "dispositionStatus": "DUPLICATE_SPECIFICATION",
       "canonicalTarget": "ui.storage.duplicate-large-files",
       "blockerId": null,

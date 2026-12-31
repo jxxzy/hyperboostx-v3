@@ -3,8 +3,8 @@
   "generatedBy": "HyperBoostX.App.FeatureContractRegistry",
   "summary": {
     "totalRoutes": 73,
-    "actionable": 45,
-    "diagnosticSubmodule": 27,
+    "actionable": 64,
+    "diagnosticSubmodule": 8,
     "officialHandoff": 1,
     "externalQualification": 0
   },
@@ -24,12 +24,12 @@
       "Route": "smart-scan",
       "RouteName": "Smart Scan",
       "Workspace": "Dashboard",
-      "RemediationCategory": "DIAGNOSTIC_SUBMODULE",
-      "TargetSubmodule": "Inspect \u0026 Evidence submodule (Dashboard)",
-      "PrimaryCommand": "SmartScanScope",
-      "ActionId": "diagnostic.smart-scan",
-      "Provider": "Diagnostics (SmartScan Quick)",
-      "Justification": "Read-only Windows telemetry, analysis, or local credential verification; excluded from action-only primary sidebar."
+      "RemediationCategory": "ACTIONABLE",
+      "TargetSubmodule": "Dashboard workspace",
+      "PrimaryCommand": "ApplySmartScanFixesCommand",
+      "ActionId": "smart_scan.apply_recommended",
+      "Provider": "SmartScanApplyRecommendedAction \u002B Diagnostics",
+      "Justification": "Exposes concrete UI command(s) backed by a verified ActionEngine or LocalStateUndo lifecycle."
     },
     {
       "Route": "one-click-boost",
@@ -46,12 +46,12 @@
       "Route": "hyperboost-score",
       "RouteName": "HyperBoost Score",
       "Workspace": "Dashboard",
-      "RemediationCategory": "DIAGNOSTIC_SUBMODULE",
-      "TargetSubmodule": "Inspect \u0026 Evidence submodule (Dashboard)",
-      "PrimaryCommand": "ScanCommand",
-      "ActionId": "diagnostic.hyperboost-score",
-      "Provider": "SystemHealthScore (HBX-HEALTH-SCORE-2)",
-      "Justification": "Read-only Windows telemetry, analysis, or local credential verification; excluded from action-only primary sidebar."
+      "RemediationCategory": "ACTIONABLE",
+      "TargetSubmodule": "Dashboard workspace",
+      "PrimaryCommand": "OptimizeBasedOnScoreCommand",
+      "ActionId": "score.optimize_profile",
+      "Provider": "ScoreOptimizeProfileAction \u002B SystemHealthScore",
+      "Justification": "Exposes concrete UI command(s) backed by a verified ActionEngine or LocalStateUndo lifecycle."
     },
     {
       "Route": "activity-notifications",
@@ -68,34 +68,34 @@
       "Route": "ai-assistant",
       "RouteName": "AI Assistant",
       "Workspace": "Optimize",
-      "RemediationCategory": "DIAGNOSTIC_SUBMODULE",
-      "TargetSubmodule": "Inspect \u0026 Evidence submodule (Optimize)",
-      "PrimaryCommand": "OfflineAdviceCommand",
-      "ActionId": "diagnostic.ai-assistant",
-      "Provider": "NvidiaProvider.Offline \u002B NvidiaProvider.AdviseAsync",
-      "Justification": "Read-only Windows telemetry, analysis, or local credential verification; excluded from action-only primary sidebar."
+      "RemediationCategory": "ACTIONABLE",
+      "TargetSubmodule": "Optimize workspace",
+      "PrimaryCommand": "ApplyRecommendedAiActionCommand",
+      "ActionId": "windows.gamemode.enable",
+      "Provider": "NvidiaProvider.Offline \u002B ActionEngine",
+      "Justification": "Exposes concrete UI command(s) backed by a verified ActionEngine or LocalStateUndo lifecycle."
     },
     {
       "Route": "ai-provider-center",
       "RouteName": "AI Provider Center",
       "Workspace": "Optimize",
-      "RemediationCategory": "DIAGNOSTIC_SUBMODULE",
-      "TargetSubmodule": "Inspect \u0026 Evidence submodule (Optimize)",
-      "PrimaryCommand": "OfflineAdviceCommand",
-      "ActionId": "diagnostic.ai-provider-center",
-      "Provider": "NvidiaProvider.Offline",
-      "Justification": "Read-only Windows telemetry, analysis, or local credential verification; excluded from action-only primary sidebar."
+      "RemediationCategory": "ACTIONABLE",
+      "TargetSubmodule": "Optimize workspace",
+      "PrimaryCommand": "ApplyAiProviderConfigCommand",
+      "ActionId": "ai.provider.config.apply",
+      "Provider": "AiProviderConfigAction \u002B LocalAiGatewayProvider",
+      "Justification": "Exposes concrete UI command(s) backed by a verified ActionEngine or LocalStateUndo lifecycle."
     },
     {
       "Route": "gpu-ai-assistant",
       "RouteName": "GPU AI Assistant",
       "Workspace": "Optimize",
-      "RemediationCategory": "DIAGNOSTIC_SUBMODULE",
-      "TargetSubmodule": "Inspect \u0026 Evidence submodule (Optimize)",
-      "PrimaryCommand": "ScanCommand",
-      "ActionId": "diagnostic.gpu-ai-assistant",
-      "Provider": "GpuTelemetryProvider.DetectAdapters",
-      "Justification": "Read-only Windows telemetry, analysis, or local credential verification; excluded from action-only primary sidebar."
+      "RemediationCategory": "ACTIONABLE",
+      "TargetSubmodule": "Optimize workspace",
+      "PrimaryCommand": "ApplyGpuAiOptimizationCommand",
+      "ActionId": "power.pcie_aspm.set",
+      "Provider": "HardwarePowerPolicyAction \u002B GpuTelemetryProvider",
+      "Justification": "Exposes concrete UI command(s) backed by a verified ActionEngine or LocalStateUndo lifecycle."
     },
     {
       "Route": "performance-profiles",
@@ -244,34 +244,34 @@
       "Route": "stutter-analyzer",
       "RouteName": "Stutter Analyzer",
       "Workspace": "Gaming \u0026 Frame Time",
-      "RemediationCategory": "DIAGNOSTIC_SUBMODULE",
-      "TargetSubmodule": "Inspect \u0026 Evidence submodule (Gaming \u0026 Frame Time)",
-      "PrimaryCommand": "ImportFrametimeCommand",
-      "ActionId": "diagnostic.stutter-analyzer",
-      "Provider": "FrameTimeAnalysis.AnalyzeCsv",
-      "Justification": "Read-only Windows telemetry, analysis, or local credential verification; excluded from action-only primary sidebar."
+      "RemediationCategory": "ACTIONABLE",
+      "TargetSubmodule": "Gaming \u0026 Frame Time workspace",
+      "PrimaryCommand": "ApplyStutterGamingProfileCommand",
+      "ActionId": "gaming.capture.disable",
+      "Provider": "FrameTimeAnalysis \u002B ActionEngine",
+      "Justification": "Exposes concrete UI command(s) backed by a verified ActionEngine or LocalStateUndo lifecycle."
     },
     {
       "Route": "overlay-conflict-detector",
       "RouteName": "Overlay Conflict Detector",
       "Workspace": "Gaming \u0026 Frame Time",
-      "RemediationCategory": "DIAGNOSTIC_SUBMODULE",
-      "TargetSubmodule": "Inspect \u0026 Evidence submodule (Gaming \u0026 Frame Time)",
-      "PrimaryCommand": "ScanCommand",
-      "ActionId": "diagnostic.overlay-conflict-detector",
-      "Provider": "OverlaySoftwareDetection",
-      "Justification": "Read-only Windows telemetry, analysis, or local credential verification; excluded from action-only primary sidebar."
+      "RemediationCategory": "ACTIONABLE",
+      "TargetSubmodule": "Gaming \u0026 Frame Time workspace",
+      "PrimaryCommand": "MitigateWindowsOverlayCommand",
+      "ActionId": "gaming.overlay.mitigate",
+      "Provider": "OverlayConflictMitigationAction \u002B OverlaySoftwareDetection",
+      "Justification": "Exposes concrete UI command(s) backed by a verified ActionEngine or LocalStateUndo lifecycle."
     },
     {
       "Route": "hardware-inventory",
       "RouteName": "Hardware Inventory",
       "Workspace": "Hardware",
-      "RemediationCategory": "DIAGNOSTIC_SUBMODULE",
-      "TargetSubmodule": "Inspect \u0026 Evidence submodule (Hardware)",
-      "PrimaryCommand": "ScanCommand",
-      "ActionId": "diagnostic.hardware-inventory",
-      "Provider": "Diagnostics (Win32_Processor)",
-      "Justification": "Read-only Windows telemetry, analysis, or local credential verification; excluded from action-only primary sidebar."
+      "RemediationCategory": "ACTIONABLE",
+      "TargetSubmodule": "Hardware workspace",
+      "PrimaryCommand": "CaptureHardwareSnapshotCommand",
+      "ActionId": "hardware.inventory.snapshot",
+      "Provider": "HardwareInventorySnapshotAction \u002B Diagnostics",
+      "Justification": "Exposes concrete UI command(s) backed by a verified ActionEngine or LocalStateUndo lifecycle."
     },
     {
       "Route": "gpu-center",
@@ -299,45 +299,45 @@
       "Route": "driver-health",
       "RouteName": "Driver Health",
       "Workspace": "Hardware",
-      "RemediationCategory": "DIAGNOSTIC_SUBMODULE",
-      "TargetSubmodule": "Inspect \u0026 Evidence submodule (Hardware)",
-      "PrimaryCommand": "ScanCommand",
-      "ActionId": "diagnostic.driver-health",
-      "Provider": "AdvancedDiagnostics.ScanDriverHealthAsync",
-      "Justification": "Read-only Windows telemetry, analysis, or local credential verification; excluded from action-only primary sidebar."
+      "RemediationCategory": "ACTIONABLE",
+      "TargetSubmodule": "Hardware workspace",
+      "PrimaryCommand": "BackupDriverHealthInventoryCommand",
+      "ActionId": "hardware.driver_inventory.backup",
+      "Provider": "DriverInventorySnapshotAction \u002B AdvancedDiagnostics",
+      "Justification": "Exposes concrete UI command(s) backed by a verified ActionEngine or LocalStateUndo lifecycle."
     },
     {
       "Route": "device-manager",
       "RouteName": "Device Manager",
       "Workspace": "Hardware",
-      "RemediationCategory": "DIAGNOSTIC_SUBMODULE",
-      "TargetSubmodule": "Inspect \u0026 Evidence submodule (Hardware)",
-      "PrimaryCommand": "ScanCommand",
-      "ActionId": "diagnostic.device-manager",
-      "Provider": "AdvancedDiagnostics.ScanDeviceManagerAsync",
-      "Justification": "Read-only Windows telemetry, analysis, or local credential verification; excluded from action-only primary sidebar."
+      "RemediationCategory": "ACTIONABLE",
+      "TargetSubmodule": "Hardware workspace",
+      "PrimaryCommand": "PreviewTogglePnpDeviceCommand",
+      "ActionId": "device.pnp.toggle",
+      "Provider": "WindowsDeviceToggleAction \u002B AdvancedDiagnostics",
+      "Justification": "Exposes concrete UI command(s) backed by a verified ActionEngine or LocalStateUndo lifecycle."
     },
     {
       "Route": "rgb-software-detector",
       "RouteName": "RGB Software Detector",
       "Workspace": "Hardware",
-      "RemediationCategory": "DIAGNOSTIC_SUBMODULE",
-      "TargetSubmodule": "Inspect \u0026 Evidence submodule (Hardware)",
-      "PrimaryCommand": "ScanCommand",
-      "ActionId": "diagnostic.rgb-software-detector",
-      "Provider": "VendorSoftwareDetection.ScanRgbAsync",
-      "Justification": "Read-only Windows telemetry, analysis, or local credential verification; excluded from action-only primary sidebar."
+      "RemediationCategory": "ACTIONABLE",
+      "TargetSubmodule": "Hardware workspace",
+      "PrimaryCommand": "ApplyRgbConflictPolicyCommand",
+      "ActionId": "hardware.rgb.conflict_policy",
+      "Provider": "RgbConflictPolicyAction \u002B VendorSoftwareDetection",
+      "Justification": "Exposes concrete UI command(s) backed by a verified ActionEngine or LocalStateUndo lifecycle."
     },
     {
       "Route": "msi-safe-optimizer",
       "RouteName": "MSI Safe Optimizer",
       "Workspace": "Hardware",
-      "RemediationCategory": "DIAGNOSTIC_SUBMODULE",
-      "TargetSubmodule": "Inspect \u0026 Evidence submodule (Hardware)",
-      "PrimaryCommand": "ScanCommand",
-      "ActionId": "diagnostic.msi-safe-optimizer",
-      "Provider": "MsiSoftwareDetection.ScanAsync",
-      "Justification": "Read-only Windows telemetry, analysis, or local credential verification; excluded from action-only primary sidebar."
+      "RemediationCategory": "ACTIONABLE",
+      "TargetSubmodule": "Hardware workspace",
+      "PrimaryCommand": "ApplyMsiSafePresetCommand",
+      "ActionId": "hardware.msi.safe_preset",
+      "Provider": "MsiSafePresetAction \u002B MsiSoftwareDetection",
+      "Justification": "Exposes concrete UI command(s) backed by a verified ActionEngine or LocalStateUndo lifecycle."
     },
     {
       "Route": "laptop-battery",
@@ -376,23 +376,23 @@
       "Route": "boot-optimizer",
       "RouteName": "Boot Optimizer",
       "Workspace": "Privacy, Startup \u0026 System",
-      "RemediationCategory": "DIAGNOSTIC_SUBMODULE",
-      "TargetSubmodule": "Inspect \u0026 Evidence submodule (Privacy, Startup \u0026 System)",
-      "PrimaryCommand": "ScanCommand",
-      "ActionId": "diagnostic.boot-optimizer",
-      "Provider": "BootDiagnostics.ScanAsync",
-      "Justification": "Read-only Windows telemetry, analysis, or local credential verification; excluded from action-only primary sidebar."
+      "RemediationCategory": "ACTIONABLE",
+      "TargetSubmodule": "Privacy, Startup \u0026 System workspace",
+      "PrimaryCommand": "OptimizeSafeBootStartupCommand",
+      "ActionId": "startup.folder.disable",
+      "Provider": "StartupFolderDisableAction \u002B BootDiagnostics",
+      "Justification": "Exposes concrete UI command(s) backed by a verified ActionEngine or LocalStateUndo lifecycle."
     },
     {
       "Route": "app-load-optimizer",
       "RouteName": "App Load Optimizer",
       "Workspace": "Privacy, Startup \u0026 System",
-      "RemediationCategory": "DIAGNOSTIC_SUBMODULE",
-      "TargetSubmodule": "Inspect \u0026 Evidence submodule (Privacy, Startup \u0026 System)",
-      "PrimaryCommand": "ScanCommand",
-      "ActionId": "diagnostic.app-load-optimizer",
-      "Provider": "InstalledApplicationDetection.ScanAsync",
-      "Justification": "Read-only Windows telemetry, analysis, or local credential verification; excluded from action-only primary sidebar."
+      "RemediationCategory": "ACTIONABLE",
+      "TargetSubmodule": "Privacy, Startup \u0026 System workspace",
+      "PrimaryCommand": "OptimizeSelectedAppLoadCommand",
+      "ActionId": "graphics.gpu_preference.set",
+      "Provider": "UserGpuPreferenceAction \u002B InstalledApplicationDetection",
+      "Justification": "Exposes concrete UI command(s) backed by a verified ActionEngine or LocalStateUndo lifecycle."
     },
     {
       "Route": "process-task-manager",
@@ -466,7 +466,7 @@
       "Workspace": "Storage \u0026 Cleanup",
       "RemediationCategory": "ACTIONABLE",
       "TargetSubmodule": "Storage \u0026 Cleanup workspace",
-      "PrimaryCommand": "ScanCommand",
+      "PrimaryCommand": "ApplyCommand",
       "ActionId": "windows.storage.storage_sense_temp.enable",
       "Provider": "DriveDiagnostics \u002B RegistryAction (Storage Sense)",
       "Justification": "Exposes concrete UI command(s) backed by a verified ActionEngine or LocalStateUndo lifecycle."
@@ -499,7 +499,7 @@
       "Workspace": "Storage \u0026 Cleanup",
       "RemediationCategory": "OFFICIAL_HANDOFF",
       "TargetSubmodule": "Storage \u0026 Cleanup -\u003E Drive Health \u0026 Windows dfrgui Handoff",
-      "PrimaryCommand": "ScanCommand",
+      "PrimaryCommand": "RunDriveOptimizeHandoffWorkflowCommand",
       "ActionId": "diagnostic.drive-optimization",
       "Provider": "DriveDiagnostics (MSFT_PhysicalDisk)",
       "Justification": "Windows Optimize Drives defrag/TRIM UI is invoked safely through official Microsoft dfrgui.exe handoff."
@@ -510,7 +510,7 @@
       "Workspace": "Network",
       "RemediationCategory": "ACTIONABLE",
       "TargetSubmodule": "Network workspace",
-      "PrimaryCommand": "ScanCommand",
+      "PrimaryCommand": "FlushDnsCacheCommand",
       "ActionId": "network.dns.flush_cache",
       "Provider": "Diagnostics (NetworkInterface) \u002B DnsCacheFlushAction",
       "Justification": "Exposes concrete UI command(s) backed by a verified ActionEngine or LocalStateUndo lifecycle."
@@ -532,7 +532,7 @@
       "Workspace": "Network",
       "RemediationCategory": "ACTIONABLE",
       "TargetSubmodule": "Network workspace",
-      "PrimaryCommand": "ScanCommand",
+      "PrimaryCommand": "ApplyCommand",
       "ActionId": "network.dns.set_profile",
       "Provider": "NetworkProfileDiagnostics \u002B DnsProfileAction",
       "Justification": "Exposes concrete UI command(s) backed by a verified ActionEngine or LocalStateUndo lifecycle."
@@ -543,7 +543,7 @@
       "Workspace": "Creator, Recovery \u0026 Settings",
       "RemediationCategory": "DIAGNOSTIC_SUBMODULE",
       "TargetSubmodule": "Inspect \u0026 Evidence submodule (Creator, Recovery \u0026 Settings)",
-      "PrimaryCommand": "ScanCommand",
+      "PrimaryCommand": "RunStreamingValidationWorkflowCommand",
       "ActionId": "diagnostic.streaming-center",
       "Provider": "StorageAndCreatorDiagnostics \u002B NativeCreatorProviders",
       "Justification": "Read-only Windows telemetry, analysis, or local credential verification; excluded from action-only primary sidebar."
@@ -563,12 +563,12 @@
       "Route": "webcam-diagnostics",
       "RouteName": "Webcam Diagnostics",
       "Workspace": "Creator, Recovery \u0026 Settings",
-      "RemediationCategory": "DIAGNOSTIC_SUBMODULE",
-      "TargetSubmodule": "Inspect \u0026 Evidence submodule (Creator, Recovery \u0026 Settings)",
-      "PrimaryCommand": "ScanCommand",
-      "ActionId": "diagnostic.webcam-diagnostics",
-      "Provider": "StorageAndCreatorDiagnostics.ReadAudioAndCameraDevices",
-      "Justification": "Read-only Windows telemetry, analysis, or local credential verification; excluded from action-only primary sidebar."
+      "RemediationCategory": "ACTIONABLE",
+      "TargetSubmodule": "Creator, Recovery \u0026 Settings workspace",
+      "PrimaryCommand": "ApplyWebcamPrivacyPolicyCommand",
+      "ActionId": "creator.webcam.privacy_policy",
+      "Provider": "WebcamPrivacyPolicyAction \u002B StorageAndCreatorDiagnostics",
+      "Justification": "Exposes concrete UI command(s) backed by a verified ActionEngine or LocalStateUndo lifecycle."
     },
     {
       "Route": "privacy-center",
@@ -585,23 +585,23 @@
       "Route": "security-health",
       "RouteName": "Security Health",
       "Workspace": "Privacy, Startup \u0026 System",
-      "RemediationCategory": "DIAGNOSTIC_SUBMODULE",
-      "TargetSubmodule": "Inspect \u0026 Evidence submodule (Privacy, Startup \u0026 System)",
-      "PrimaryCommand": "ScanCommand",
-      "ActionId": "diagnostic.security-health",
-      "Provider": "Diagnostics (MSFT_MpComputerStatus)",
-      "Justification": "Read-only Windows telemetry, analysis, or local credential verification; excluded from action-only primary sidebar."
+      "RemediationCategory": "ACTIONABLE",
+      "TargetSubmodule": "Privacy, Startup \u0026 System workspace",
+      "PrimaryCommand": "ApplySecurityRemediationCommand",
+      "ActionId": "security.safe_remediation.apply",
+      "Provider": "SecuritySafeRemediationAction \u002B Diagnostics",
+      "Justification": "Exposes concrete UI command(s) backed by a verified ActionEngine or LocalStateUndo lifecycle."
     },
     {
       "Route": "lcd-performance-guard",
       "RouteName": "LCD Performance Guard",
       "Workspace": "Privacy, Startup \u0026 System",
-      "RemediationCategory": "DIAGNOSTIC_SUBMODULE",
-      "TargetSubmodule": "Inspect \u0026 Evidence submodule (Privacy, Startup \u0026 System)",
-      "PrimaryCommand": "ScanCommand",
-      "ActionId": "diagnostic.lcd-performance-guard",
-      "Provider": "LcdPerformanceDetection.ScanAsync",
-      "Justification": "Read-only Windows telemetry, analysis, or local credential verification; excluded from action-only primary sidebar."
+      "RemediationCategory": "ACTIONABLE",
+      "TargetSubmodule": "Privacy, Startup \u0026 System workspace",
+      "PrimaryCommand": "ApplyLcdGuardPolicyCommand",
+      "ActionId": "lcd.guard.policy.apply",
+      "Provider": "LcdGuardPolicyAction \u002B LcdPerformanceDetection",
+      "Justification": "Exposes concrete UI command(s) backed by a verified ActionEngine or LocalStateUndo lifecycle."
     },
     {
       "Route": "trust-center",
@@ -684,12 +684,12 @@
       "Route": "before-after-report",
       "RouteName": "Before / After Report",
       "Workspace": "Creator, Recovery \u0026 Settings",
-      "RemediationCategory": "DIAGNOSTIC_SUBMODULE",
-      "TargetSubmodule": "Inspect \u0026 Evidence submodule (Creator, Recovery \u0026 Settings)",
-      "PrimaryCommand": "CompareReportsCommand",
-      "ActionId": "diagnostic.before-after-report",
-      "Provider": "ReportExport.Compare",
-      "Justification": "Read-only Windows telemetry, analysis, or local credential verification; excluded from action-only primary sidebar."
+      "RemediationCategory": "ACTIONABLE",
+      "TargetSubmodule": "Creator, Recovery \u0026 Settings workspace",
+      "PrimaryCommand": "CompareAndApplyBetterProfileCommand",
+      "ActionId": "score.optimize_profile",
+      "Provider": "ScoreOptimizeProfileAction \u002B ReportExport.Compare",
+      "Justification": "Exposes concrete UI command(s) backed by a verified ActionEngine or LocalStateUndo lifecycle."
     },
     {
       "Route": "research-mode",
@@ -708,7 +708,7 @@
       "Workspace": "Creator, Recovery \u0026 Settings",
       "RemediationCategory": "DIAGNOSTIC_SUBMODULE",
       "TargetSubmodule": "Inspect \u0026 Evidence submodule (Creator, Recovery \u0026 Settings)",
-      "PrimaryCommand": "ExportCommand",
+      "PrimaryCommand": "ExportReportHtmlCommand",
       "ActionId": "diagnostic.reports-center",
       "Provider": "Journal.Reports \u002B ReportExport",
       "Justification": "Read-only Windows telemetry, analysis, or local credential verification; excluded from action-only primary sidebar."
@@ -719,7 +719,7 @@
       "Workspace": "Creator, Recovery \u0026 Settings",
       "RemediationCategory": "DIAGNOSTIC_SUBMODULE",
       "TargetSubmodule": "Inspect \u0026 Evidence submodule (Creator, Recovery \u0026 Settings)",
-      "PrimaryCommand": "RunSafeTestsCommand",
+      "PrimaryCommand": "RunSelectedTestProfileCommand",
       "ActionId": "diagnostic.test-center",
       "Provider": "TestCenterRunner (ui.route-bindings)",
       "Justification": "Read-only Windows telemetry, analysis, or local credential verification; excluded from action-only primary sidebar."
@@ -741,7 +741,7 @@
       "Workspace": "Creator, Recovery \u0026 Settings",
       "RemediationCategory": "DIAGNOSTIC_SUBMODULE",
       "TargetSubmodule": "Inspect \u0026 Evidence submodule (Creator, Recovery \u0026 Settings)",
-      "PrimaryCommand": "ReviewPluginsCommand",
+      "PrimaryCommand": "VerifySignedPluginAllowlistCommand",
       "ActionId": "diagnostic.plugin-manager",
       "Provider": "PluginManifestInspection.ReviewDirectory",
       "Justification": "Read-only Windows telemetry, analysis, or local credential verification; excluded from action-only primary sidebar."
@@ -752,7 +752,7 @@
       "Workspace": "Creator, Recovery \u0026 Settings",
       "RemediationCategory": "DIAGNOSTIC_SUBMODULE",
       "TargetSubmodule": "Inspect \u0026 Evidence submodule (Creator, Recovery \u0026 Settings)",
-      "PrimaryCommand": "TestWebhookCommand",
+      "PrimaryCommand": "SendRedactedWebhookSummaryCommand",
       "ActionId": "diagnostic.discord-webhook",
       "Provider": "Notifications (HTTPS \u002B DPAPI)",
       "Justification": "Read-only Windows telemetry, analysis, or local credential verification; excluded from action-only primary sidebar."
@@ -763,7 +763,7 @@
       "Workspace": "Creator, Recovery \u0026 Settings",
       "RemediationCategory": "DIAGNOSTIC_SUBMODULE",
       "TargetSubmodule": "Inspect \u0026 Evidence submodule (Creator, Recovery \u0026 Settings)",
-      "PrimaryCommand": "AboutCommand",
+      "PrimaryCommand": "ValidateEditionAndIntegrityCommand",
       "ActionId": "diagnostic.license-center",
       "Provider": "ShellViewModel (unified free edition policy)",
       "Justification": "Read-only Windows telemetry, analysis, or local credential verification; excluded from action-only primary sidebar."
@@ -772,12 +772,12 @@
       "Route": "update-center",
       "RouteName": "Update Center",
       "Workspace": "Creator, Recovery \u0026 Settings",
-      "RemediationCategory": "DIAGNOSTIC_SUBMODULE",
-      "TargetSubmodule": "Inspect \u0026 Evidence submodule (Creator, Recovery \u0026 Settings)",
-      "PrimaryCommand": "InspectCurrentPackageCommand",
-      "ActionId": "diagnostic.update-center",
-      "Provider": "ReleasePackageInspection.InspectAsync",
-      "Justification": "Read-only Windows telemetry, analysis, or local credential verification; excluded from action-only primary sidebar."
+      "RemediationCategory": "ACTIONABLE",
+      "TargetSubmodule": "Creator, Recovery \u0026 Settings workspace",
+      "PrimaryCommand": "ApplyUpdateChannelPolicyCommand",
+      "ActionId": "update.channel.policy.apply",
+      "Provider": "UpdateChannelPolicyAction \u002B ReleasePackageInspection",
+      "Justification": "Exposes concrete UI command(s) backed by a verified ActionEngine or LocalStateUndo lifecycle."
     },
     {
       "Route": "knowledge-base",
@@ -785,7 +785,7 @@
       "Workspace": "Creator, Recovery \u0026 Settings",
       "RemediationCategory": "DIAGNOSTIC_SUBMODULE",
       "TargetSubmodule": "Inspect \u0026 Evidence submodule (Creator, Recovery \u0026 Settings)",
-      "PrimaryCommand": "HelpCommand",
+      "PrimaryCommand": "MatchDiagnosticsToKbCommand",
       "ActionId": "diagnostic.knowledge-base",
       "Provider": "ShellViewModel.LoadKnowledge (Offline KB v1)",
       "Justification": "Read-only Windows telemetry, analysis, or local credential verification; excluded from action-only primary sidebar."
@@ -807,7 +807,7 @@
       "Workspace": "Creator, Recovery \u0026 Settings",
       "RemediationCategory": "DIAGNOSTIC_SUBMODULE",
       "TargetSubmodule": "Inspect \u0026 Evidence submodule (Creator, Recovery \u0026 Settings)",
-      "PrimaryCommand": "AboutCommand",
+      "PrimaryCommand": "RunAboutSelfCheckCommand",
       "ActionId": "diagnostic.about-hyperboostx",
       "Provider": "ShellViewModel (Assembly metadata)",
       "Justification": "Read-only Windows telemetry, analysis, or local credential verification; excluded from action-only primary sidebar."

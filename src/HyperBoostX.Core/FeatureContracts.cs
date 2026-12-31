@@ -57,6 +57,13 @@ public enum HonestFeatureStatus
     COMPLETE_WORKFLOW
 }
 
+public enum ActiveWorkflowClass
+{
+    ACTIVE_MUTATION_WORKFLOW,
+    ACTIVE_DIAGNOSTIC_WORKFLOW,
+    ACTIVE_HANDOFF_WORKFLOW
+}
+
 public enum ToolIntegrationTier
 {
     EMBEDDED_NATIVE,
@@ -111,7 +118,8 @@ public sealed record FeatureContract(
     FeatureEvidence Evidence,
     FeatureMaturityLevel Maturity = FeatureMaturityLevel.M2_RealAnalysis,
     HonestFeatureStatus HonestStatus = HonestFeatureStatus.REAL_ANALYSIS,
-    bool HasLimitedSubfeatures = false);
+    bool HasLimitedSubfeatures = false,
+    ActiveWorkflowClass ActiveWorkflowClass = ActiveWorkflowClass.ACTIVE_DIAGNOSTIC_WORKFLOW);
 
 public sealed record IntegrationContract(
     string ToolId,
@@ -207,7 +215,8 @@ public sealed record RouteActionMetadata(
     string UiPanel = "",
     string IntegrationTest = "",
     string SecurityPolicy = "SafetyGuard + DPAPI",
-    string WorkflowKind = "ActiveDiagnosticWorkflow");
+    string WorkflowKind = "ActiveDiagnosticWorkflow",
+    ActiveWorkflowClass ActiveWorkflowClass = ActiveWorkflowClass.ACTIVE_DIAGNOSTIC_WORKFLOW);
 
 public sealed record ReadOnlyRouteRemediationEntry(
     string Route,

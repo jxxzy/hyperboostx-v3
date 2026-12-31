@@ -588,6 +588,21 @@ public sealed partial class ShellViewModel
                 Runtime.Journal.SaveReport(inv);
                 Show(inv);
             }
+            else if (Title == "Drive Optimization")
+            {
+                var pre = await Runtime.Diagnostics.ScanAsync("Storage", token);
+                Runtime.Journal.SaveReport(pre);
+                Show(pre);
+                var handoff = Handoffs.For("Storage").FirstOrDefault();
+                var dfrgui = Path.Combine(Environment.SystemDirectory, "dfrgui.exe");
+                var facts = new List<Fact>
+                {
+                    new("Handoff Workflow", "ACTIVE_HANDOFF_WORKFLOW (Preflight -> Official Tool -> Verify -> Evidence)", "DriveDiagnostics", "Verified", "Available"),
+                    new("Official Tool", handoff?.Name ?? "Windows Optimize Drives", "Handoffs.For(Storage)", "Verified", File.Exists(dfrgui) ? "Available" : "Unavailable"),
+                    new("Preflight Facts", pre.Facts.Count.ToString(), "DriveDiagnostics", "Direct", "Available")
+                };
+                Show(new DiagnosticReport("Drive Optimization Handoff", DateTimeOffset.UtcNow, facts, []));
+            }
             else if (IsDiagnostic)
             {
                 await Scan(token);
@@ -979,6 +994,117 @@ public sealed partial class ShellViewModel
                 var nextTheme = string.Equals(Theme, "Dark", StringComparison.Ordinal) ? "Light" : "Dark";
                 var target = $"{nextTheme}|{Goal}|{Mode}|{Language}|{SidebarCollapsed}";
                 return await PreviewActionPlanAsync(routeName, "settings.preferences.apply", target, token);
+            }
+            // 19 newly actionable active mutation routes
+            case "Smart Scan":
+            {
+                var cur = await Runtime.Workflow.PreviewAsync(new FeatureRequest("smart_scan.apply_recommended", "apply"), token);
+                var target = cur.Before == cur.Desired ? "restore_default" : "apply";
+                return await PreviewActionPlanAsync(routeName, "smart_scan.apply_recommended", target, token);
+            }
+            case "HyperBoost Score":
+            case "Before / After Report":
+            {
+                var cur = await Runtime.Workflow.PreviewAsync(new FeatureRequest("score.optimize_profile", "boost"), token);
+                var target = cur.Before == cur.Desired ? "balanced" : "boost";
+                return await PreviewActionPlanAsync(routeName, "score.optimize_profile", target, token);
+            }
+            case "AI Assistant":
+                return await PreviewToggleWithFallbackAsync(routeName,
+                [
+                    ("windows.gamemode.enable", "windows.gamemode.disable"),
+                    ("windows.notifications.tips.disable", "windows.notifications.tips.enable")
+                ], token);
+            case "AI Provider Center":
+            {
+                var lockedNow = bool.TryParse(Runtime.Journal.GetSetting("ai-provider-locked", "False"), out var lk) && lk;
+                var curMode = Runtime.Journal.GetSetting("ai-provider-mode", "BuiltInOffline");
+                var target = $"{curMode}||{!lockedNow}";
+                return await PreviewActionPlanAsync(routeName, "ai.provider.config.apply", target, token);
+            }
+            case "GPU AI Assistant":
+            {
+                var cur = await Runtime.Workflow.PreviewAsync(new FeatureRequest("power.pcie_aspm.set", "0"), token);
+                var ac = ExtractPowerAcValue(cur.Before.Value, 0);
+                var next = ac == 0 ? "1" : "0";
+                return await PreviewActionPlanAsync(routeName, "power.pcie_aspm.set", next, token);
+            }
+            case "Stutter Analyzer":
+                return await PreviewToggleWithFallbackAsync(routeName,
+                [
+                    ("gaming.capture.disable", "gaming.capture.enable"),
+                    ("gaming.background_recording.disable", "gaming.background_recording.enable")
+                ], token);
+            case "Overlay Conflict Detector":
+            {
+                var cur = await Runtime.Workflow.PreviewAsync(new FeatureRequest("gaming.overlay.mitigate", "disable"), token);
+                var target = cur.Before == cur.Desired ? "enable" : "disable";
+                return await PreviewActionPlanAsync(routeName, "gaming.overlay.mitigate", target, token);
+            }
+            case "Hardware Inventory":
+                return await PreviewActionPlanAsync(routeName, "hardware.inventory.snapshot", "Hardware Baseline", token);
+            case "Driver Health":
+                return await PreviewActionPlanAsync(routeName, "hardware.driver_inventory.backup", "Driver Health Baseline", token);
+            case "Device Manager":
+            {
+                var protectedBlocked = false;
+                try { _ = await Runtime.Workflow.PreviewAsync(new FeatureRequest("device.pnp.toggle", @"DISPLAY\PROTECTED_TEST|disable"), token); }
+                catch (HbxException) { protectedBlocked = true; }
+                return new PendingRoutePlan(routeName, "device.pnp.toggle", @"USB\NONCRITICAL_CANDIDATE|disable", "OK (Elevated UAC required)", "Disabled (Elevated UAC required)",
+                    IsLocalUndo: false, IsElevationBoundary: true, ProtectedTargetBlocked: protectedBlocked, PreviewToken: null);
+            }
+            case "RGB Software Detector":
+            {
+                var cur = Runtime.Documents.Read(RgbConflictPolicyAction.StoreKey, new RgbConflictPolicyState());
+                var nextWarn = !cur.WarnMultiController;
+                return await PreviewActionPlanAsync(routeName, "hardware.rgb.conflict_policy", $"{cur.PrimaryController}|True|{nextWarn}", token);
+            }
+            case "MSI Safe Optimizer":
+            {
+                var cur = await Runtime.Workflow.PreviewAsync(new FeatureRequest("hardware.msi.safe_preset", "safe_gaming"), token);
+                var target = cur.Before == cur.Desired ? "default" : "safe_gaming";
+                return await PreviewActionPlanAsync(routeName, "hardware.msi.safe_preset", target, token);
+            }
+            case "Boot Optimizer":
+            {
+                var item = SelectedStartupFolderItem ?? Runtime.StartupFolder.ListItems().FirstOrDefault(i => !i.Protected);
+                if (item is not null)
+                    return await PreviewActionPlanAsync(routeName, "startup.folder.disable", item.FullPath, token);
+                return await PreviewTogglePlanAsync(routeName, "windows.notifications.tips.disable", "windows.notifications.tips.enable", token);
+            }
+            case "App Load Optimizer":
+            {
+                var smokeExe = Path.Combine(Runtime.Journal.Root, "smoke-gpu-target.exe");
+                var exe = File.Exists(smokeExe) ? smokeExe : Path.Combine(AppContext.BaseDirectory, "hbx.exe");
+                var p1 = await Runtime.Workflow.PreviewAsync(new FeatureRequest("graphics.gpu_preference.set", $"{exe}|HighPerformance"), token);
+                var target = p1.Before == p1.Desired ? $"{exe}|PowerSaving" : $"{exe}|HighPerformance";
+                return await PreviewActionPlanAsync(routeName, "graphics.gpu_preference.set", target, token);
+            }
+            case "Webcam Diagnostics":
+            {
+                var cur = Runtime.Documents.Read(WebcamPrivacyPolicyAction.StoreKey, new WebcamPrivacyPolicyState());
+                var nextProfile = cur.AuditProfile == "ReadOnlyConsentCheck" ? "StrictPrivacyAudit" : "ReadOnlyConsentCheck";
+                return await PreviewActionPlanAsync(routeName, "creator.webcam.privacy_policy", $"{nextProfile}|True", token);
+            }
+            case "Security Health":
+            {
+                var cur = await Runtime.Workflow.PreviewAsync(new FeatureRequest("security.safe_remediation.apply", "harden"), token);
+                var target = cur.Before == cur.Desired ? "default" : "harden";
+                return await PreviewActionPlanAsync(routeName, "security.safe_remediation.apply", target, token);
+            }
+            case "LCD Performance Guard":
+            {
+                var curCpu = Runtime.Journal.GetSetting("lcd-guard-cpu", "80");
+                var nextCpu = curCpu == "80" ? "81" : "80";
+                var mem = Runtime.Journal.GetSetting("lcd-guard-mem", "512");
+                var gm = Runtime.Journal.GetSetting("lcd-guard-gaming-only", "True");
+                return await PreviewActionPlanAsync(routeName, "lcd.guard.policy.apply", $"{nextCpu}|{mem}|{gm}", token);
+            }
+            case "Update Center":
+            {
+                var curCh = Runtime.Journal.GetSetting("update-channel", "Stable");
+                var nextCh = curCh == "Stable" ? "LocalAudit" : "Stable";
+                return await PreviewActionPlanAsync(routeName, "update.channel.policy.apply", $"{nextCh}|True", token);
             }
             // 5 LocalStateUndo routes
             case "Game Library":

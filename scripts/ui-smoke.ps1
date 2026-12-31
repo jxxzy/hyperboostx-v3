@@ -968,7 +968,7 @@ if(![string]::IsNullOrWhiteSpace($ActionCoverageOutput)){
 }
 if(@($actionResults | Where-Object { -not $_.verified }).Count -gt 0){throw 'One or more UI action invocations failed verification.'}
 if($allRouteWorkflowChecks.Count -ne 73 -or $allRoutePassedCount -ne 73 -or $deadMenuCount -ne 0){throw "73/73 route workflow smoke incomplete: $allRoutePassedCount/73 passed, deadMenuCount=$deadMenuCount."}
-if($actionableMap.Count -lt 45 -or $routePassedCount -ne $actionableMap.Count){throw "Actionable route smoke incomplete: $routePassedCount/$($actionableMap.Count) passed."}
+if($actionableMap.Count -lt 64 -or $routePassedCount -ne $actionableMap.Count){throw "Actionable route smoke incomplete: $routePassedCount/$($actionableMap.Count) passed."}
 Write-Output 'Settings workflows passed: export/privacy, import cancel/approval, reset decline/approval, persistence after restart.'
 Write-Output 'Single-instance workflows passed: duplicate launch activated existing window; distinct data directory launched separately and was stopped by test cleanup.'
 Write-Output ('UI smoke passed: '+$results.Count+' reference routes; '+$allRoutePassedCount+'/73 ALL route workflows (deadMenuCount='+$deadMenuCount+'); '+$routePassedCount+'/'+$actionableMap.Count+' actionable route workflows (rollback='+$fullRbCount+', alreadyDesired='+$alreadyDesiredCount+', elevBoundary='+$elevBoundaryCount+'); exit code '+$p.ExitCode)

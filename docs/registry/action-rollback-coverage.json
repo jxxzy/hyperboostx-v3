@@ -3,10 +3,10 @@
   "generatedBy": "HyperBoostX.App.FeatureContractRegistry",
   "summary": {
     "totalRoutes": 73,
-    "actionableRoutes": 45,
-    "routesWithRollback": 45,
+    "actionableRoutes": 64,
+    "routesWithRollback": 64,
     "zeroRollbackRoutes": 0,
-    "actionEngineRoutes": 39,
+    "actionEngineRoutes": 58,
     "localStateUndoRoutes": 6
   },
   "routes": [
@@ -21,6 +21,16 @@
       "RollbackMechanism": "ActionEngine DPAPI backup \u002B read-back verification \u002B rollback (application.snapshot.create)"
     },
     {
+      "Route": "smart-scan",
+      "RouteName": "Smart Scan",
+      "ActionCount": 1,
+      "PrimaryCommand": "ApplySmartScanFixesCommand",
+      "PrimaryActionId": "smart_scan.apply_recommended",
+      "SupportsRollback": true,
+      "RollbackClassification": "ActionEngine",
+      "RollbackMechanism": "ActionEngine DPAPI backup \u002B read-back verification \u002B rollback (smart_scan.apply_recommended)"
+    },
+    {
       "Route": "one-click-boost",
       "RouteName": "One Click Boost",
       "ActionCount": 5,
@@ -31,6 +41,16 @@
       "RollbackMechanism": "ActionEngine DPAPI backup \u002B read-back verification \u002B rollback (windows.visual.transparency.disable)"
     },
     {
+      "Route": "hyperboost-score",
+      "RouteName": "HyperBoost Score",
+      "ActionCount": 1,
+      "PrimaryCommand": "OptimizeBasedOnScoreCommand",
+      "PrimaryActionId": "score.optimize_profile",
+      "SupportsRollback": true,
+      "RollbackClassification": "ActionEngine",
+      "RollbackMechanism": "ActionEngine DPAPI backup \u002B read-back verification \u002B rollback (score.optimize_profile)"
+    },
+    {
       "Route": "activity-notifications",
       "RouteName": "Activity \u0026 Notifications",
       "ActionCount": 1,
@@ -39,6 +59,36 @@
       "SupportsRollback": true,
       "RollbackClassification": "ActionEngine",
       "RollbackMechanism": "ActionEngine DPAPI backup \u002B read-back verification \u002B rollback (notifications.rule.apply)"
+    },
+    {
+      "Route": "ai-assistant",
+      "RouteName": "AI Assistant",
+      "ActionCount": 1,
+      "PrimaryCommand": "ApplyRecommendedAiActionCommand",
+      "PrimaryActionId": "windows.gamemode.enable",
+      "SupportsRollback": true,
+      "RollbackClassification": "ActionEngine",
+      "RollbackMechanism": "ActionEngine DPAPI backup \u002B read-back verification \u002B rollback (windows.gamemode.enable)"
+    },
+    {
+      "Route": "ai-provider-center",
+      "RouteName": "AI Provider Center",
+      "ActionCount": 1,
+      "PrimaryCommand": "ApplyAiProviderConfigCommand",
+      "PrimaryActionId": "ai.provider.config.apply",
+      "SupportsRollback": true,
+      "RollbackClassification": "ActionEngine",
+      "RollbackMechanism": "ActionEngine DPAPI backup \u002B read-back verification \u002B rollback (ai.provider.config.apply)"
+    },
+    {
+      "Route": "gpu-ai-assistant",
+      "RouteName": "GPU AI Assistant",
+      "ActionCount": 1,
+      "PrimaryCommand": "ApplyGpuAiOptimizationCommand",
+      "PrimaryActionId": "power.pcie_aspm.set",
+      "SupportsRollback": true,
+      "RollbackClassification": "ActionEngine",
+      "RollbackMechanism": "ActionEngine DPAPI backup \u002B read-back verification \u002B rollback (power.pcie_aspm.set)"
     },
     {
       "Route": "performance-profiles",
@@ -171,6 +221,36 @@
       "RollbackMechanism": "FrameLabSessionStore.RemoveLastSession \u002B DPAPI DocumentStore (RemoveLastFrameLabSessionCommand)"
     },
     {
+      "Route": "stutter-analyzer",
+      "RouteName": "Stutter Analyzer",
+      "ActionCount": 1,
+      "PrimaryCommand": "ApplyStutterGamingProfileCommand",
+      "PrimaryActionId": "gaming.capture.disable",
+      "SupportsRollback": true,
+      "RollbackClassification": "ActionEngine",
+      "RollbackMechanism": "ActionEngine DPAPI backup \u002B read-back verification \u002B rollback (gaming.capture.disable)"
+    },
+    {
+      "Route": "overlay-conflict-detector",
+      "RouteName": "Overlay Conflict Detector",
+      "ActionCount": 1,
+      "PrimaryCommand": "MitigateWindowsOverlayCommand",
+      "PrimaryActionId": "gaming.overlay.mitigate",
+      "SupportsRollback": true,
+      "RollbackClassification": "ActionEngine",
+      "RollbackMechanism": "ActionEngine DPAPI backup \u002B read-back verification \u002B rollback (gaming.overlay.mitigate)"
+    },
+    {
+      "Route": "hardware-inventory",
+      "RouteName": "Hardware Inventory",
+      "ActionCount": 1,
+      "PrimaryCommand": "CaptureHardwareSnapshotCommand",
+      "PrimaryActionId": "hardware.inventory.snapshot",
+      "SupportsRollback": true,
+      "RollbackClassification": "ActionEngine",
+      "RollbackMechanism": "ActionEngine DPAPI backup \u002B read-back verification \u002B rollback (hardware.inventory.snapshot)"
+    },
+    {
       "Route": "gpu-center",
       "RouteName": "GPU Center",
       "ActionCount": 1,
@@ -189,6 +269,46 @@
       "SupportsRollback": true,
       "RollbackClassification": "ActionEngine",
       "RollbackMechanism": "ActionEngine DPAPI backup \u002B read-back verification \u002B rollback (hardware.driver_inventory.backup)"
+    },
+    {
+      "Route": "driver-health",
+      "RouteName": "Driver Health",
+      "ActionCount": 1,
+      "PrimaryCommand": "BackupDriverHealthInventoryCommand",
+      "PrimaryActionId": "hardware.driver_inventory.backup",
+      "SupportsRollback": true,
+      "RollbackClassification": "ActionEngine",
+      "RollbackMechanism": "ActionEngine DPAPI backup \u002B read-back verification \u002B rollback (hardware.driver_inventory.backup)"
+    },
+    {
+      "Route": "device-manager",
+      "RouteName": "Device Manager",
+      "ActionCount": 1,
+      "PrimaryCommand": "PreviewTogglePnpDeviceCommand",
+      "PrimaryActionId": "device.pnp.toggle",
+      "SupportsRollback": true,
+      "RollbackClassification": "ActionEngine",
+      "RollbackMechanism": "ActionEngine DPAPI backup \u002B read-back verification \u002B rollback (device.pnp.toggle)"
+    },
+    {
+      "Route": "rgb-software-detector",
+      "RouteName": "RGB Software Detector",
+      "ActionCount": 1,
+      "PrimaryCommand": "ApplyRgbConflictPolicyCommand",
+      "PrimaryActionId": "hardware.rgb.conflict_policy",
+      "SupportsRollback": true,
+      "RollbackClassification": "ActionEngine",
+      "RollbackMechanism": "ActionEngine DPAPI backup \u002B read-back verification \u002B rollback (hardware.rgb.conflict_policy)"
+    },
+    {
+      "Route": "msi-safe-optimizer",
+      "RouteName": "MSI Safe Optimizer",
+      "ActionCount": 1,
+      "PrimaryCommand": "ApplyMsiSafePresetCommand",
+      "PrimaryActionId": "hardware.msi.safe_preset",
+      "SupportsRollback": true,
+      "RollbackClassification": "ActionEngine",
+      "RollbackMechanism": "ActionEngine DPAPI backup \u002B read-back verification \u002B rollback (hardware.msi.safe_preset)"
     },
     {
       "Route": "laptop-battery",
@@ -219,6 +339,26 @@
       "SupportsRollback": true,
       "RollbackClassification": "ActionEngine",
       "RollbackMechanism": "ActionEngine DPAPI backup \u002B read-back verification \u002B rollback (startup.folder.disable)"
+    },
+    {
+      "Route": "boot-optimizer",
+      "RouteName": "Boot Optimizer",
+      "ActionCount": 1,
+      "PrimaryCommand": "OptimizeSafeBootStartupCommand",
+      "PrimaryActionId": "startup.folder.disable",
+      "SupportsRollback": true,
+      "RollbackClassification": "ActionEngine",
+      "RollbackMechanism": "ActionEngine DPAPI backup \u002B read-back verification \u002B rollback (startup.folder.disable)"
+    },
+    {
+      "Route": "app-load-optimizer",
+      "RouteName": "App Load Optimizer",
+      "ActionCount": 1,
+      "PrimaryCommand": "OptimizeSelectedAppLoadCommand",
+      "PrimaryActionId": "graphics.gpu_preference.set",
+      "SupportsRollback": true,
+      "RollbackClassification": "ActionEngine",
+      "RollbackMechanism": "ActionEngine DPAPI backup \u002B read-back verification \u002B rollback (graphics.gpu_preference.set)"
     },
     {
       "Route": "process-task-manager",
@@ -284,7 +424,7 @@
       "Route": "storage-center",
       "RouteName": "Storage Center",
       "ActionCount": 1,
-      "PrimaryCommand": "ScanCommand",
+      "PrimaryCommand": "ApplyCommand",
       "PrimaryActionId": "windows.storage.storage_sense_temp.enable",
       "SupportsRollback": true,
       "RollbackClassification": "ActionEngine",
@@ -314,7 +454,7 @@
       "Route": "network-center",
       "RouteName": "Network Center",
       "ActionCount": 1,
-      "PrimaryCommand": "ScanCommand",
+      "PrimaryCommand": "FlushDnsCacheCommand",
       "PrimaryActionId": "network.dns.flush_cache",
       "SupportsRollback": true,
       "RollbackClassification": "ActionEngine",
@@ -334,7 +474,7 @@
       "Route": "network-profiles",
       "RouteName": "Network Profiles",
       "ActionCount": 2,
-      "PrimaryCommand": "ScanCommand",
+      "PrimaryCommand": "ApplyCommand",
       "PrimaryActionId": "network.dns.set_profile",
       "SupportsRollback": true,
       "RollbackClassification": "ActionEngine",
@@ -351,6 +491,16 @@
       "RollbackMechanism": "ActionEngine DPAPI backup \u002B read-back verification \u002B rollback (audio.communications_ducking.disable)"
     },
     {
+      "Route": "webcam-diagnostics",
+      "RouteName": "Webcam Diagnostics",
+      "ActionCount": 1,
+      "PrimaryCommand": "ApplyWebcamPrivacyPolicyCommand",
+      "PrimaryActionId": "creator.webcam.privacy_policy",
+      "SupportsRollback": true,
+      "RollbackClassification": "ActionEngine",
+      "RollbackMechanism": "ActionEngine DPAPI backup \u002B read-back verification \u002B rollback (creator.webcam.privacy_policy)"
+    },
+    {
       "Route": "privacy-center",
       "RouteName": "Privacy Center",
       "ActionCount": 2,
@@ -359,6 +509,26 @@
       "SupportsRollback": true,
       "RollbackClassification": "ActionEngine",
       "RollbackMechanism": "ActionEngine DPAPI backup \u002B read-back verification \u002B rollback (windows.privacy.advertising_id.disable)"
+    },
+    {
+      "Route": "security-health",
+      "RouteName": "Security Health",
+      "ActionCount": 1,
+      "PrimaryCommand": "ApplySecurityRemediationCommand",
+      "PrimaryActionId": "security.safe_remediation.apply",
+      "SupportsRollback": true,
+      "RollbackClassification": "ActionEngine",
+      "RollbackMechanism": "ActionEngine DPAPI backup \u002B read-back verification \u002B rollback (security.safe_remediation.apply)"
+    },
+    {
+      "Route": "lcd-performance-guard",
+      "RouteName": "LCD Performance Guard",
+      "ActionCount": 1,
+      "PrimaryCommand": "ApplyLcdGuardPolicyCommand",
+      "PrimaryActionId": "lcd.guard.policy.apply",
+      "SupportsRollback": true,
+      "RollbackClassification": "ActionEngine",
+      "RollbackMechanism": "ActionEngine DPAPI backup \u002B read-back verification \u002B rollback (lcd.guard.policy.apply)"
     },
     {
       "Route": "trust-center",
@@ -431,6 +601,16 @@
       "RollbackMechanism": "Benchmarks.RemoveLastEntry \u002B DPAPI DocumentStore (RemoveLastBenchmarkCommand)"
     },
     {
+      "Route": "before-after-report",
+      "RouteName": "Before / After Report",
+      "ActionCount": 1,
+      "PrimaryCommand": "CompareAndApplyBetterProfileCommand",
+      "PrimaryActionId": "score.optimize_profile",
+      "SupportsRollback": true,
+      "RollbackClassification": "ActionEngine",
+      "RollbackMechanism": "ActionEngine DPAPI backup \u002B read-back verification \u002B rollback (score.optimize_profile)"
+    },
+    {
       "Route": "research-mode",
       "RouteName": "Research Mode",
       "ActionCount": 4,
@@ -449,6 +629,16 @@
       "SupportsRollback": true,
       "RollbackClassification": "ActionEngine",
       "RollbackMechanism": "ActionEngine DPAPI backup \u002B read-back verification \u002B rollback (application.config.repair)"
+    },
+    {
+      "Route": "update-center",
+      "RouteName": "Update Center",
+      "ActionCount": 1,
+      "PrimaryCommand": "ApplyUpdateChannelPolicyCommand",
+      "PrimaryActionId": "update.channel.policy.apply",
+      "SupportsRollback": true,
+      "RollbackClassification": "ActionEngine",
+      "RollbackMechanism": "ActionEngine DPAPI backup \u002B read-back verification \u002B rollback (update.channel.policy.apply)"
     },
     {
       "Route": "settings",

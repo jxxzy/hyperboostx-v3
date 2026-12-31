@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "generatedBy": "HyperBoostX.App.FeatureContractRegistry",
-  "providerCount": 277,
+  "providerCount": 287,
   "providers": [
     {
       "providerId": "actionengine-rollbackasync",
@@ -66,6 +66,18 @@
       "actionIds": [],
       "supportsMutation": false,
       "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "aiproviderconfigaction-localaigatewayprovider",
+      "provider": "AiProviderConfigAction \u002B LocalAiGatewayProvider",
+      "routes": [
+        "AI Provider Center"
+      ],
+      "actionIds": [
+        "ai.provider.config.apply"
+      ],
+      "supportsMutation": true,
+      "capability": "EmbeddedWithRollback"
     },
     {
       "providerId": "allowlistedcommandbroker-chkdsk-read-only-drivediagnostics",
@@ -454,16 +466,6 @@
       "capability": "EmbeddedNativeReady"
     },
     {
-      "providerId": "diagnostics-msft-mpcomputerstatus",
-      "provider": "Diagnostics (MSFT_MpComputerStatus)",
-      "routes": [
-        "Security Health"
-      ],
-      "actionIds": [],
-      "supportsMutation": false,
-      "capability": "EmbeddedNativeReady"
-    },
-    {
       "providerId": "diagnostics-msft-physicaldisk-msft-storagereliabilitycounter",
       "provider": "Diagnostics (MSFT_PhysicalDisk \u002B MSFT_StorageReliabilityCounter)",
       "routes": [
@@ -587,16 +589,6 @@
       "capability": "EmbeddedNativeReady"
     },
     {
-      "providerId": "diagnostics-smartscan-quick",
-      "provider": "Diagnostics (SmartScan Quick)",
-      "routes": [
-        "Smart Scan"
-      ],
-      "actionIds": [],
-      "supportsMutation": false,
-      "capability": "EmbeddedNativeReady"
-    },
-    {
       "providerId": "diagnostics-wsearch-systemmanagementproviders",
       "provider": "Diagnostics (WSearch) \u002B SystemManagementProviders",
       "routes": [
@@ -651,16 +643,6 @@
       "provider": "Diagnostics (Win32_Processor \u002B Creator)",
       "routes": [
         "Streaming Center"
-      ],
-      "actionIds": [],
-      "supportsMutation": false,
-      "capability": "EmbeddedNativeReady"
-    },
-    {
-      "providerId": "diagnostics-win32-processor",
-      "provider": "Diagnostics (Win32_Processor)",
-      "routes": [
-        "Hardware Inventory"
       ],
       "actionIds": [],
       "supportsMutation": false,
@@ -887,6 +869,18 @@
       "capability": "EmbeddedWithRollback"
     },
     {
+      "providerId": "driverinventorysnapshotaction-advanceddiagnostics",
+      "provider": "DriverInventorySnapshotAction \u002B AdvancedDiagnostics",
+      "routes": [
+        "Driver Health"
+      ],
+      "actionIds": [
+        "hardware.driver_inventory.backup"
+      ],
+      "supportsMutation": true,
+      "capability": "EmbeddedWithRollback"
+    },
+    {
       "providerId": "driverinventorysnapshotaction-vendorsoftwaredetection",
       "provider": "DriverInventorySnapshotAction \u002B VendorSoftwareDetection",
       "routes": [
@@ -949,6 +943,18 @@
       "actionIds": [],
       "supportsMutation": true,
       "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "frametimeanalysis-actionengine",
+      "provider": "FrameTimeAnalysis \u002B ActionEngine",
+      "routes": [
+        "Stutter Analyzer"
+      ],
+      "actionIds": [
+        "gaming.capture.disable"
+      ],
+      "supportsMutation": true,
+      "capability": "EmbeddedWithRollback"
     },
     {
       "providerId": "frametimeanalysis-framelabsessionstore",
@@ -1203,16 +1209,6 @@
       "capability": "EmbeddedNativeReady"
     },
     {
-      "providerId": "gputelemetryprovider-detectadapters",
-      "provider": "GpuTelemetryProvider.DetectAdapters",
-      "routes": [
-        "GPU AI Assistant"
-      ],
-      "actionIds": [],
-      "supportsMutation": false,
-      "capability": "EmbeddedNativeReady"
-    },
-    {
       "providerId": "gputelemetryprovider-scanshadercaches-tempcleanupaction",
       "provider": "GpuTelemetryProvider.ScanShaderCaches \u002B TempCleanupAction",
       "routes": [
@@ -1233,10 +1229,34 @@
       "capability": "EmbeddedNativeReady"
     },
     {
+      "providerId": "hardwareinventorysnapshotaction-diagnostics",
+      "provider": "HardwareInventorySnapshotAction \u002B Diagnostics",
+      "routes": [
+        "Hardware Inventory"
+      ],
+      "actionIds": [
+        "hardware.inventory.snapshot"
+      ],
+      "supportsMutation": true,
+      "capability": "EmbeddedWithRollback"
+    },
+    {
       "providerId": "hardwarepowerpolicyaction-powrprof",
       "provider": "HardwarePowerPolicyAction (PowrProf)",
       "routes": [
         "Hardware Tuner"
+      ],
+      "actionIds": [
+        "power.pcie_aspm.set"
+      ],
+      "supportsMutation": true,
+      "capability": "EmbeddedWithRollback"
+    },
+    {
+      "providerId": "hardwarepowerpolicyaction-gputelemetryprovider",
+      "provider": "HardwarePowerPolicyAction \u002B GpuTelemetryProvider",
+      "routes": [
+        "GPU AI Assistant"
       ],
       "actionIds": [
         "power.pcie_aspm.set"
@@ -1269,16 +1289,6 @@
       "provider": "InstalledApplicationDetection \u002B SystemManagementProviders",
       "routes": [
         "Debloat Center"
-      ],
-      "actionIds": [],
-      "supportsMutation": false,
-      "capability": "EmbeddedNativeReady"
-    },
-    {
-      "providerId": "installedapplicationdetection-scanasync",
-      "provider": "InstalledApplicationDetection.ScanAsync",
-      "routes": [
-        "App Load Optimizer"
       ],
       "actionIds": [],
       "supportsMutation": false,
@@ -1378,6 +1388,18 @@
       "actionIds": [],
       "supportsMutation": false,
       "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "lcdguardpolicyaction-lcdperformancedetection",
+      "provider": "LcdGuardPolicyAction \u002B LcdPerformanceDetection",
+      "routes": [
+        "LCD Performance Guard"
+      ],
+      "actionIds": [
+        "lcd.guard.policy.apply"
+      ],
+      "supportsMutation": true,
+      "capability": "EmbeddedWithRollback"
     },
     {
       "providerId": "lcdperformancedetection-scanasync",
@@ -1500,6 +1522,18 @@
       ],
       "actionIds": [
         "memory.guard.policy.apply"
+      ],
+      "supportsMutation": true,
+      "capability": "EmbeddedWithRollback"
+    },
+    {
+      "providerId": "msisafepresetaction-msisoftwaredetection",
+      "provider": "MsiSafePresetAction \u002B MsiSoftwareDetection",
+      "routes": [
+        "MSI Safe Optimizer"
+      ],
+      "actionIds": [
+        "hardware.msi.safe_preset"
       ],
       "supportsMutation": true,
       "capability": "EmbeddedWithRollback"
@@ -1649,14 +1683,16 @@
       "capability": "EmbeddedNativeReady"
     },
     {
-      "providerId": "nvidiaprovider-offline",
-      "provider": "NvidiaProvider.Offline",
+      "providerId": "nvidiaprovider-offline-actionengine",
+      "provider": "NvidiaProvider.Offline \u002B ActionEngine",
       "routes": [
-        "AI Provider Center"
+        "AI Assistant"
       ],
-      "actionIds": [],
-      "supportsMutation": false,
-      "capability": "EmbeddedNativeReady"
+      "actionIds": [
+        "windows.gamemode.enable"
+      ],
+      "supportsMutation": true,
+      "capability": "EmbeddedWithRollback"
     },
     {
       "providerId": "nvidiaprovider-offline-actionengine-catalog",
@@ -1679,16 +1715,6 @@
       "capability": "EmbeddedNativeReady"
     },
     {
-      "providerId": "nvidiaprovider-offline-nvidiaprovider-adviseasync",
-      "provider": "NvidiaProvider.Offline \u002B NvidiaProvider.AdviseAsync",
-      "routes": [
-        "AI Assistant"
-      ],
-      "actionIds": [],
-      "supportsMutation": false,
-      "capability": "EmbeddedNativeReady"
-    },
-    {
       "providerId": "nvidiaprovider-offline-reportexport-redact",
       "provider": "NvidiaProvider.Offline \u002B ReportExport.Redact",
       "routes": [
@@ -1697,6 +1723,18 @@
       "actionIds": [],
       "supportsMutation": false,
       "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "overlayconflictmitigationaction-overlaysoftwaredetection",
+      "provider": "OverlayConflictMitigationAction \u002B OverlaySoftwareDetection",
+      "routes": [
+        "Overlay Conflict Detector"
+      ],
+      "actionIds": [
+        "gaming.overlay.mitigate"
+      ],
+      "supportsMutation": true,
+      "capability": "EmbeddedWithRollback"
     },
     {
       "providerId": "overlaysoftwaredetection",
@@ -2053,16 +2091,6 @@
       "capability": "EmbeddedNativeReady"
     },
     {
-      "providerId": "releasepackageinspection-inspectasync",
-      "provider": "ReleasePackageInspection.InspectAsync",
-      "routes": [
-        "Update Center"
-      ],
-      "actionIds": [],
-      "supportsMutation": false,
-      "capability": "EmbeddedNativeReady"
-    },
-    {
       "providerId": "releasepackageinspection-verifyauthenticode",
       "provider": "ReleasePackageInspection.VerifyAuthenticode",
       "routes": [
@@ -2133,6 +2161,18 @@
       "capability": "EmbeddedNativeReady"
     },
     {
+      "providerId": "rgbconflictpolicyaction-vendorsoftwaredetection",
+      "provider": "RgbConflictPolicyAction \u002B VendorSoftwareDetection",
+      "routes": [
+        "RGB Software Detector"
+      ],
+      "actionIds": [
+        "hardware.rgb.conflict_policy"
+      ],
+      "supportsMutation": true,
+      "capability": "EmbeddedWithRollback"
+    },
+    {
       "providerId": "safetyguard-gamelibrary",
       "provider": "SafetyGuard \u002B GameLibrary",
       "routes": [
@@ -2170,6 +2210,42 @@
       ],
       "actionIds": [
         "windows.task.backup_xml"
+      ],
+      "supportsMutation": true,
+      "capability": "EmbeddedWithRollback"
+    },
+    {
+      "providerId": "scoreoptimizeprofileaction-reportexport-compare",
+      "provider": "ScoreOptimizeProfileAction \u002B ReportExport.Compare",
+      "routes": [
+        "Before / After Report"
+      ],
+      "actionIds": [
+        "score.optimize_profile"
+      ],
+      "supportsMutation": true,
+      "capability": "EmbeddedWithRollback"
+    },
+    {
+      "providerId": "scoreoptimizeprofileaction-systemhealthscore",
+      "provider": "ScoreOptimizeProfileAction \u002B SystemHealthScore",
+      "routes": [
+        "HyperBoost Score"
+      ],
+      "actionIds": [
+        "score.optimize_profile"
+      ],
+      "supportsMutation": true,
+      "capability": "EmbeddedWithRollback"
+    },
+    {
+      "providerId": "securitysaferemediationaction-diagnostics",
+      "provider": "SecuritySafeRemediationAction \u002B Diagnostics",
+      "routes": [
+        "Security Health"
+      ],
+      "actionIds": [
+        "security.safe_remediation.apply"
       ],
       "supportsMutation": true,
       "capability": "EmbeddedWithRollback"
@@ -2299,6 +2375,18 @@
       "capability": "EmbeddedNativeReady"
     },
     {
+      "providerId": "smartscanapplyrecommendedaction-diagnostics",
+      "provider": "SmartScanApplyRecommendedAction \u002B Diagnostics",
+      "routes": [
+        "Smart Scan"
+      ],
+      "actionIds": [
+        "smart_scan.apply_recommended"
+      ],
+      "supportsMutation": true,
+      "capability": "EmbeddedWithRollback"
+    },
+    {
       "providerId": "startupdisableaction-diagnostics-startupentries",
       "provider": "StartupDisableAction \u002B Diagnostics.StartupEntries",
       "routes": [
@@ -2315,6 +2403,18 @@
       "provider": "StartupFolderDisableAction",
       "routes": [
         "Startup Manager"
+      ],
+      "actionIds": [
+        "startup.folder.disable"
+      ],
+      "supportsMutation": true,
+      "capability": "EmbeddedWithRollback"
+    },
+    {
+      "providerId": "startupfolderdisableaction-bootdiagnostics",
+      "provider": "StartupFolderDisableAction \u002B BootDiagnostics",
+      "routes": [
+        "Boot Optimizer"
       ],
       "actionIds": [
         "startup.folder.disable"
@@ -2387,16 +2487,6 @@
       "provider": "StorageAndCreatorDiagnostics.QueryRecycleBin",
       "routes": [
         "Cleanup Center"
-      ],
-      "actionIds": [],
-      "supportsMutation": false,
-      "capability": "EmbeddedNativeReady"
-    },
-    {
-      "providerId": "storageandcreatordiagnostics-readaudioandcameradevices",
-      "provider": "StorageAndCreatorDiagnostics.ReadAudioAndCameraDevices",
-      "routes": [
-        "Webcam Diagnostics"
       ],
       "actionIds": [],
       "supportsMutation": false,
@@ -2776,6 +2866,30 @@
       "capability": "EmbeddedWithRollback"
     },
     {
+      "providerId": "updatechannelpolicyaction-releasepackageinspection",
+      "provider": "UpdateChannelPolicyAction \u002B ReleasePackageInspection",
+      "routes": [
+        "Update Center"
+      ],
+      "actionIds": [
+        "update.channel.policy.apply"
+      ],
+      "supportsMutation": true,
+      "capability": "EmbeddedWithRollback"
+    },
+    {
+      "providerId": "usergpupreferenceaction-installedapplicationdetection",
+      "provider": "UserGpuPreferenceAction \u002B InstalledApplicationDetection",
+      "routes": [
+        "App Load Optimizer"
+      ],
+      "actionIds": [
+        "graphics.gpu_preference.set"
+      ],
+      "supportsMutation": true,
+      "capability": "EmbeddedWithRollback"
+    },
+    {
       "providerId": "usergpupreferenceaction-systemmanagementproviders-scanhardwaretunerasync",
       "provider": "UserGpuPreferenceAction \u002B SystemManagementProviders.ScanHardwareTunerAsync",
       "routes": [
@@ -2818,6 +2932,18 @@
       "capability": "EmbeddedNativeReady"
     },
     {
+      "providerId": "webcamprivacypolicyaction-storageandcreatordiagnostics",
+      "provider": "WebcamPrivacyPolicyAction \u002B StorageAndCreatorDiagnostics",
+      "routes": [
+        "Webcam Diagnostics"
+      ],
+      "actionIds": [
+        "creator.webcam.privacy_policy"
+      ],
+      "supportsMutation": true,
+      "capability": "EmbeddedWithRollback"
+    },
+    {
       "providerId": "win32-processor-advanceddiagnostics",
       "provider": "Win32_Processor \u002B AdvancedDiagnostics",
       "routes": [
@@ -2837,6 +2963,18 @@
       "actionIds": [],
       "supportsMutation": false,
       "capability": "EmbeddedNativeReady"
+    },
+    {
+      "providerId": "windowsdevicetoggleaction-advanceddiagnostics",
+      "provider": "WindowsDeviceToggleAction \u002B AdvancedDiagnostics",
+      "routes": [
+        "Device Manager"
+      ],
+      "actionIds": [
+        "device.pnp.toggle"
+      ],
+      "supportsMutation": true,
+      "capability": "EmbeddedWithRollback"
     },
     {
       "providerId": "windowsoperations-readstructuredupdateinventoryasync",

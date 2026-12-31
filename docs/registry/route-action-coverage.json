@@ -16,33 +16,39 @@
     "primaryNavigationRoutes": 8,
     "primaryRoutesWithoutAction": 0,
     "primaryRoutesWithoutRollback": 0,
-    "routesWithExecutableActions": 45,
-    "routesWithRollback": 45,
+    "routesWithExecutableActions": 64,
+    "routesWithRollback": 64,
     "actionableRoutesWithoutRollback": 0,
     "routesWithPreviewAndVerify": 73,
-    "routesReadOnlyDiagnostic": 28,
-    "actionEngineRoutes": 39,
+    "routesReadOnlyDiagnostic": 9,
+    "actionEngineRoutes": 58,
     "localStateUndoRoutes": 6,
+    "activeWorkflowTotal": 73,
+    "byActiveWorkflowClass": {
+      "ACTIVE_MUTATION_WORKFLOW": 64,
+      "ACTIVE_DIAGNOSTIC_WORKFLOW": 8,
+      "ACTIVE_HANDOFF_WORKFLOW": 1
+    },
     "byWorkspace": {
       "Dashboard": {
         "routes": 5,
-        "actionableRoutes": 3,
-        "rollbackRoutes": 3
-      },
-      "Optimize": {
-        "routes": 13,
-        "actionableRoutes": 10,
-        "rollbackRoutes": 10
-      },
-      "Gaming \u0026 Frame Time": {
-        "routes": 7,
         "actionableRoutes": 5,
         "rollbackRoutes": 5
       },
+      "Optimize": {
+        "routes": 13,
+        "actionableRoutes": 13,
+        "rollbackRoutes": 13
+      },
+      "Gaming \u0026 Frame Time": {
+        "routes": 7,
+        "actionableRoutes": 7,
+        "rollbackRoutes": 7
+      },
       "Hardware": {
         "routes": 8,
-        "actionableRoutes": 3,
-        "rollbackRoutes": 3
+        "actionableRoutes": 8,
+        "rollbackRoutes": 8
       },
       "Network": {
         "routes": 3,
@@ -56,13 +62,13 @@
       },
       "Privacy, Startup \u0026 System": {
         "routes": 14,
-        "actionableRoutes": 10,
-        "rollbackRoutes": 10
+        "actionableRoutes": 14,
+        "rollbackRoutes": 14
       },
       "Creator, Recovery \u0026 Settings": {
         "routes": 19,
-        "actionableRoutes": 8,
-        "rollbackRoutes": 8
+        "actionableRoutes": 11,
+        "rollbackRoutes": 11
       }
     }
   },
@@ -97,29 +103,30 @@
       "UiPanel": "DashboardHero8Kpi",
       "IntegrationTest": "TelemetryBenchmarkTests.WindowsTelemetryReportsMeasuredMemoryAndBoundedCpu",
       "SecurityPolicy": "SafetyGuard \u002B DPAPI \u002B ReportExport.Redact",
-      "WorkflowKind": "ActionEngineWorkflow"
+      "WorkflowKind": "ActionEngineWorkflow",
+      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW"
     },
     {
       "Route": "smart-scan",
       "RouteName": "Smart Scan",
       "Workspace": "Dashboard",
-      "PrimaryAction": "Scan \u0026 export Smart Scan diagnostics",
-      "PrimaryCommand": "SmartScanScope",
-      "ActionCount": 0,
-      "Provider": "Diagnostics (SmartScan Quick)",
+      "PrimaryAction": "Apply \u0026 verify Quick scan (reversible)",
+      "PrimaryCommand": "ApplySmartScanFixesCommand",
+      "ActionCount": 1,
+      "Provider": "SmartScanApplyRecommendedAction \u002B Diagnostics",
       "SupportsPreview": true,
       "SupportsVerification": true,
-      "SupportsRollback": false,
+      "SupportsRollback": true,
       "UiTest": "MasterFeatureAcceptanceTests.SmartScanScopesAndActionFilterAreBoundOnShell",
-      "HonestStatus": "REAL_ANALYSIS",
-      "PrimaryActionId": "diagnostic.smart-scan",
-      "RollbackClassification": "None",
-      "RemediationCategory": "DIAGNOSTIC_SUBMODULE",
+      "HonestStatus": "REVERSIBLE_WORKFLOW",
+      "PrimaryActionId": "smart_scan.apply_recommended",
+      "RollbackClassification": "ActionEngine",
+      "RemediationCategory": "ACTIONABLE",
       "IsPrimaryNavigation": false,
       "RouteId": "ui.command-center.smart-scan",
       "DisplayName": "Smart Scan",
       "Description": "Inspect hardware, configuration, and performance findings",
-      "ProviderId": "diagnostics-smartscan-quick",
+      "ProviderId": "smartscanapplyrecommendedaction-diagnostics",
       "CapabilityRequirements": "Windows 10/11 x64 standard user",
       "RequiresElevation": false,
       "RequiresHardware": false,
@@ -129,7 +136,8 @@
       "UiPanel": "Smart ScanWorkspacePanel",
       "IntegrationTest": "MasterFeatureAcceptanceTests.SmartScanScopesAndActionFilterAreBoundOnShell",
       "SecurityPolicy": "SafetyGuard \u002B DPAPI \u002B ReportExport.Redact",
-      "WorkflowKind": "ActiveDiagnosticWorkflow"
+      "WorkflowKind": "ActionEngineWorkflow",
+      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW"
     },
     {
       "Route": "one-click-boost",
@@ -161,29 +169,30 @@
       "UiPanel": "OptimizeWorkspacePanel",
       "IntegrationTest": "EnhancementsTests.BuiltInProfilesUseRegisteredNonConflictingActionsAndCustomProfilesValidate",
       "SecurityPolicy": "SafetyGuard \u002B DPAPI \u002B ReportExport.Redact",
-      "WorkflowKind": "ActionEngineWorkflow"
+      "WorkflowKind": "ActionEngineWorkflow",
+      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW"
     },
     {
       "Route": "hyperboost-score",
       "RouteName": "HyperBoost Score",
       "Workspace": "Dashboard",
-      "PrimaryAction": "Scan \u0026 export HyperBoost Score diagnostics",
-      "PrimaryCommand": "ScanCommand",
-      "ActionCount": 0,
-      "Provider": "SystemHealthScore (HBX-HEALTH-SCORE-2)",
+      "PrimaryAction": "Apply \u0026 verify CPU readiness (reversible)",
+      "PrimaryCommand": "OptimizeBasedOnScoreCommand",
+      "ActionCount": 1,
+      "Provider": "ScoreOptimizeProfileAction \u002B SystemHealthScore",
       "SupportsPreview": true,
       "SupportsVerification": true,
-      "SupportsRollback": false,
+      "SupportsRollback": true,
       "UiTest": "ShellTests.HyperBoostScoreProvidesMeasuredSixComponentScan",
-      "HonestStatus": "REAL_ANALYSIS",
-      "PrimaryActionId": "diagnostic.hyperboost-score",
-      "RollbackClassification": "None",
-      "RemediationCategory": "DIAGNOSTIC_SUBMODULE",
+      "HonestStatus": "REVERSIBLE_WORKFLOW",
+      "PrimaryActionId": "score.optimize_profile",
+      "RollbackClassification": "ActionEngine",
+      "RemediationCategory": "ACTIONABLE",
       "IsPrimaryNavigation": false,
       "RouteId": "ui.command-center.hyperboost-score",
       "DisplayName": "HyperBoost Score",
       "Description": "Explain readiness scores, measurement sources and confidence",
-      "ProviderId": "systemhealthscore-hbx-health-score-2",
+      "ProviderId": "scoreoptimizeprofileaction-systemhealthscore",
       "CapabilityRequirements": "Windows 10/11 x64 standard user",
       "RequiresElevation": false,
       "RequiresHardware": false,
@@ -193,7 +202,8 @@
       "UiPanel": "DashboardWorkspacePanel",
       "IntegrationTest": "ShellTests.HyperBoostScoreProvidesMeasuredSixComponentScan",
       "SecurityPolicy": "SafetyGuard \u002B DPAPI \u002B ReportExport.Redact",
-      "WorkflowKind": "ActiveDiagnosticWorkflow"
+      "WorkflowKind": "ActionEngineWorkflow",
+      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW"
     },
     {
       "Route": "activity-notifications",
@@ -225,29 +235,30 @@
       "UiPanel": "NotificationsWorkspacePanel",
       "IntegrationTest": "LimitedRoutesMaturationTests.ActivityNotificationsSupportsFilterMarkReadDetailClearAndRedactedExport",
       "SecurityPolicy": "SafetyGuard \u002B DPAPI \u002B ReportExport.Redact",
-      "WorkflowKind": "ActionEngineWorkflow"
+      "WorkflowKind": "ActionEngineWorkflow",
+      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW"
     },
     {
       "Route": "ai-assistant",
       "RouteName": "AI Assistant",
       "Workspace": "Optimize",
-      "PrimaryAction": "Scan \u0026 export AI Assistant diagnostics",
-      "PrimaryCommand": "OfflineAdviceCommand",
-      "ActionCount": 0,
-      "Provider": "NvidiaProvider.Offline \u002B NvidiaProvider.AdviseAsync",
+      "PrimaryAction": "Apply \u0026 verify System diagnosis (reversible)",
+      "PrimaryCommand": "ApplyRecommendedAiActionCommand",
+      "ActionCount": 1,
+      "Provider": "NvidiaProvider.Offline \u002B ActionEngine",
       "SupportsPreview": true,
       "SupportsVerification": true,
-      "SupportsRollback": false,
+      "SupportsRollback": true,
       "UiTest": "FeatureContractRegistryTests.AiAssistantOfflineAdvisorDiagnosesExplainsAndSuggestsOnlyRegisteredActions",
-      "HonestStatus": "REAL_ANALYSIS",
-      "PrimaryActionId": "diagnostic.ai-assistant",
-      "RollbackClassification": "None",
-      "RemediationCategory": "DIAGNOSTIC_SUBMODULE",
+      "HonestStatus": "REVERSIBLE_WORKFLOW",
+      "PrimaryActionId": "windows.gamemode.enable",
+      "RollbackClassification": "ActionEngine",
+      "RemediationCategory": "ACTIONABLE",
       "IsPrimaryNavigation": false,
       "RouteId": "ui.ai-intelligence.ai-assistant",
       "DisplayName": "AI Assistant",
       "Description": "Hardware-aware assistance and safe action plans",
-      "ProviderId": "nvidiaprovider-offline-nvidiaprovider-adviseasync",
+      "ProviderId": "nvidiaprovider-offline-actionengine",
       "CapabilityRequirements": "Windows 10/11 x64 standard user",
       "RequiresElevation": false,
       "RequiresHardware": false,
@@ -257,29 +268,30 @@
       "UiPanel": "AI CenterWorkspacePanel",
       "IntegrationTest": "FeatureContractRegistryTests.AiAssistantOfflineAdvisorDiagnosesExplainsAndSuggestsOnlyRegisteredActions",
       "SecurityPolicy": "SafetyGuard \u002B DPAPI \u002B ReportExport.Redact",
-      "WorkflowKind": "ActiveDiagnosticWorkflow"
+      "WorkflowKind": "ActionEngineWorkflow",
+      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW"
     },
     {
       "Route": "ai-provider-center",
       "RouteName": "AI Provider Center",
       "Workspace": "Optimize",
-      "PrimaryAction": "Scan \u0026 export AI Provider Center diagnostics",
-      "PrimaryCommand": "OfflineAdviceCommand",
-      "ActionCount": 0,
-      "Provider": "NvidiaProvider.Offline",
+      "PrimaryAction": "Apply \u0026 verify Offline rules (reversible)",
+      "PrimaryCommand": "ApplyAiProviderConfigCommand",
+      "ActionCount": 1,
+      "Provider": "AiProviderConfigAction \u002B LocalAiGatewayProvider",
       "SupportsPreview": true,
       "SupportsVerification": true,
-      "SupportsRollback": false,
+      "SupportsRollback": true,
       "UiTest": "FeatureContractRegistryTests.AiAssistantOfflineAdvisorDiagnosesExplainsAndSuggestsOnlyRegisteredActions",
-      "HonestStatus": "REAL_ANALYSIS",
-      "PrimaryActionId": "diagnostic.ai-provider-center",
-      "RollbackClassification": "None",
-      "RemediationCategory": "DIAGNOSTIC_SUBMODULE",
+      "HonestStatus": "REVERSIBLE_WORKFLOW",
+      "PrimaryActionId": "ai.provider.config.apply",
+      "RollbackClassification": "ActionEngine",
+      "RemediationCategory": "ACTIONABLE",
       "IsPrimaryNavigation": false,
       "RouteId": "ui.ai-intelligence.ai-provider-center",
       "DisplayName": "AI Provider Center",
       "Description": "Configure NVIDIA AI, local rules or an authorized gateway",
-      "ProviderId": "nvidiaprovider-offline",
+      "ProviderId": "aiproviderconfigaction-localaigatewayprovider",
       "CapabilityRequirements": "Windows 10/11 x64 standard user",
       "RequiresElevation": false,
       "RequiresHardware": false,
@@ -289,29 +301,30 @@
       "UiPanel": "AI CenterWorkspacePanel",
       "IntegrationTest": "FeatureContractRegistryTests.AiAssistantOfflineAdvisorDiagnosesExplainsAndSuggestsOnlyRegisteredActions",
       "SecurityPolicy": "SafetyGuard \u002B DPAPI \u002B ReportExport.Redact",
-      "WorkflowKind": "ActiveDiagnosticWorkflow"
+      "WorkflowKind": "ActionEngineWorkflow",
+      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW"
     },
     {
       "Route": "gpu-ai-assistant",
       "RouteName": "GPU AI Assistant",
       "Workspace": "Optimize",
-      "PrimaryAction": "Scan \u0026 export GPU AI Assistant diagnostics",
-      "PrimaryCommand": "ScanCommand",
-      "ActionCount": 0,
-      "Provider": "GpuTelemetryProvider.DetectAdapters",
+      "PrimaryAction": "Apply \u0026 verify Vendor detection (reversible)",
+      "PrimaryCommand": "ApplyGpuAiOptimizationCommand",
+      "ActionCount": 1,
+      "Provider": "HardwarePowerPolicyAction \u002B GpuTelemetryProvider",
       "SupportsPreview": true,
       "SupportsVerification": true,
-      "SupportsRollback": false,
+      "SupportsRollback": true,
       "UiTest": "EnhancementsTests.GpuTelemetryClassifiesVendorsAndParsesNvidiaSmiWithoutFabrication",
-      "HonestStatus": "REAL_ANALYSIS",
-      "PrimaryActionId": "diagnostic.gpu-ai-assistant",
-      "RollbackClassification": "None",
-      "RemediationCategory": "DIAGNOSTIC_SUBMODULE",
+      "HonestStatus": "REVERSIBLE_WORKFLOW",
+      "PrimaryActionId": "power.pcie_aspm.set",
+      "RollbackClassification": "ActionEngine",
+      "RemediationCategory": "ACTIONABLE",
       "IsPrimaryNavigation": false,
       "RouteId": "ui.ai-intelligence.gpu-ai-assistant",
       "DisplayName": "GPU AI Assistant",
       "Description": "Analyze graphics workloads and configuration options",
-      "ProviderId": "gputelemetryprovider-detectadapters",
+      "ProviderId": "hardwarepowerpolicyaction-gputelemetryprovider",
       "CapabilityRequirements": "Windows 10/11 x64 standard user",
       "RequiresElevation": false,
       "RequiresHardware": false,
@@ -321,7 +334,8 @@
       "UiPanel": "GPUWorkspacePanel",
       "IntegrationTest": "EnhancementsTests.GpuTelemetryClassifiesVendorsAndParsesNvidiaSmiWithoutFabrication",
       "SecurityPolicy": "SafetyGuard \u002B DPAPI \u002B ReportExport.Redact",
-      "WorkflowKind": "ActiveDiagnosticWorkflow"
+      "WorkflowKind": "ActionEngineWorkflow",
+      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW"
     },
     {
       "Route": "performance-profiles",
@@ -353,7 +367,8 @@
       "UiPanel": "Game LibraryWorkspacePanel",
       "IntegrationTest": "EnhancementsTests.BuiltInProfilesUseRegisteredNonConflictingActionsAndCustomProfilesValidate",
       "SecurityPolicy": "SafetyGuard \u002B DPAPI \u002B ReportExport.Redact",
-      "WorkflowKind": "ActionEngineWorkflow"
+      "WorkflowKind": "ActionEngineWorkflow",
+      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW"
     },
     {
       "Route": "safe-tweak-library",
@@ -385,7 +400,8 @@
       "UiPanel": "OptimizeWorkspacePanel",
       "IntegrationTest": "EnhancementsTests.ProcessPriorityActionVerifiesAndRollsBackSafeChildProcessAndRejectsPidReuse",
       "SecurityPolicy": "SafetyGuard \u002B DPAPI \u002B ReportExport.Redact",
-      "WorkflowKind": "ActionEngineWorkflow"
+      "WorkflowKind": "ActionEngineWorkflow",
+      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW"
     },
     {
       "Route": "advanced-tweaks",
@@ -417,7 +433,8 @@
       "UiPanel": "LazyPanel_IsAdvancedTweaks_49",
       "IntegrationTest": "MasterFeatureAcceptanceTests.AdvancedTweaksAndHardwareTunerUseDedicatedCapabilityReports",
       "SecurityPolicy": "SafetyGuard \u002B DPAPI \u002B ReportExport.Redact",
-      "WorkflowKind": "ActionEngineWorkflow"
+      "WorkflowKind": "ActionEngineWorkflow",
+      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW"
     },
     {
       "Route": "cpu-optimization",
@@ -449,7 +466,8 @@
       "UiPanel": "ProcessesWorkspacePanel",
       "IntegrationTest": "MasterFeatureAcceptanceTests.CpuTurboDiagnosticsIncludesBoundedClockLoadTimelineWithoutOverclaiming",
       "SecurityPolicy": "SafetyGuard \u002B DPAPI \u002B ReportExport.Redact",
-      "WorkflowKind": "ActionEngineWorkflow"
+      "WorkflowKind": "ActionEngineWorkflow",
+      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW"
     },
     {
       "Route": "cpu-turbo-diagnostics",
@@ -481,7 +499,8 @@
       "UiPanel": "LazyPanel_IsCpuTurboDiagnostics_25",
       "IntegrationTest": "MasterFeatureAcceptanceTests.CpuTurboDiagnosticsIncludesBoundedClockLoadTimelineWithoutOverclaiming",
       "SecurityPolicy": "SafetyGuard \u002B DPAPI \u002B ReportExport.Redact",
-      "WorkflowKind": "ActionEngineWorkflow"
+      "WorkflowKind": "ActionEngineWorkflow",
+      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW"
     },
     {
       "Route": "smart-memory-guard",
@@ -513,7 +532,8 @@
       "UiPanel": "DashboardWorkspacePanel",
       "IntegrationTest": "EnhancementsTests.ShellExposesCommandPaletteProfilesAndNewRouteWorkflows",
       "SecurityPolicy": "SafetyGuard \u002B DPAPI \u002B ReportExport.Redact",
-      "WorkflowKind": "ActionEngineWorkflow"
+      "WorkflowKind": "ActionEngineWorkflow",
+      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW"
     },
     {
       "Route": "power-optimization",
@@ -545,7 +565,8 @@
       "UiPanel": "PowerWorkspacePanel",
       "IntegrationTest": "MaturationWaveTests.PowerPolicyDiagnosticsReadsEppAndPowerSourceFacts",
       "SecurityPolicy": "SafetyGuard \u002B DPAPI \u002B ReportExport.Redact",
-      "WorkflowKind": "ActionEngineWorkflow"
+      "WorkflowKind": "ActionEngineWorkflow",
+      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW"
     },
     {
       "Route": "hardware-tuner",
@@ -577,7 +598,8 @@
       "UiPanel": "LazyPanel_IsHardwareTuner_50",
       "IntegrationTest": "MasterFeatureAcceptanceTests.AdvancedTweaksAndHardwareTunerUseDedicatedCapabilityReports",
       "SecurityPolicy": "SafetyGuard \u002B DPAPI \u002B ReportExport.Redact",
-      "WorkflowKind": "ActionEngineWorkflow"
+      "WorkflowKind": "ActionEngineWorkflow",
+      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW"
     },
     {
       "Route": "game-boost-engine",
@@ -609,7 +631,8 @@
       "UiPanel": "GamingWorkspacePanel",
       "IntegrationTest": "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations",
       "SecurityPolicy": "SafetyGuard \u002B DPAPI \u002B ReportExport.Redact",
-      "WorkflowKind": "ActionEngineWorkflow"
+      "WorkflowKind": "ActionEngineWorkflow",
+      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW"
     },
     {
       "Route": "game-library",
@@ -641,7 +664,8 @@
       "UiPanel": "Game LibraryWorkspacePanel",
       "IntegrationTest": "EnhancementsTests.GameDiscoveryParsersHandleSteamAndEpicFormats",
       "SecurityPolicy": "SafetyGuard \u002B DPAPI \u002B ReportExport.Redact",
-      "WorkflowKind": "LocalStateUndoWorkflow"
+      "WorkflowKind": "LocalStateUndoWorkflow",
+      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW"
     },
     {
       "Route": "per-game-profiles",
@@ -673,7 +697,8 @@
       "UiPanel": "Game LibraryWorkspacePanel",
       "IntegrationTest": "LegacyFeatureTests.SessionAppliesAndRestoresThroughSharedJournalAcrossRestart",
       "SecurityPolicy": "SafetyGuard \u002B DPAPI \u002B ReportExport.Redact",
-      "WorkflowKind": "ActionEngineWorkflow"
+      "WorkflowKind": "ActionEngineWorkflow",
+      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW"
     },
     {
       "Route": "auto-gaming-mode",
@@ -705,7 +730,8 @@
       "UiPanel": "GamingWorkspacePanel",
       "IntegrationTest": "LegacyFeatureTests.SessionAppliesAndRestoresThroughSharedJournalAcrossRestart",
       "SecurityPolicy": "SafetyGuard \u002B DPAPI \u002B ReportExport.Redact",
-      "WorkflowKind": "ActionEngineWorkflow"
+      "WorkflowKind": "ActionEngineWorkflow",
+      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW"
     },
     {
       "Route": "fps-frame-time",
@@ -737,29 +763,30 @@
       "UiPanel": "LazyPanel_ShowFrameCapturePanel_11",
       "IntegrationTest": "NativeEmbeddedCapabilitiesTests.NativeDwmFrameTimingWorksWithoutExternalTools",
       "SecurityPolicy": "SafetyGuard \u002B DPAPI \u002B ReportExport.Redact",
-      "WorkflowKind": "LocalStateUndoWorkflow"
+      "WorkflowKind": "LocalStateUndoWorkflow",
+      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW"
     },
     {
       "Route": "stutter-analyzer",
       "RouteName": "Stutter Analyzer",
       "Workspace": "Gaming \u0026 Frame Time",
-      "PrimaryAction": "Scan \u0026 export Stutter Analyzer diagnostics",
-      "PrimaryCommand": "ImportFrametimeCommand",
-      "ActionCount": 0,
-      "Provider": "FrameTimeAnalysis.AnalyzeCsv",
+      "PrimaryAction": "Apply \u0026 verify Frame-time spikes (reversible)",
+      "PrimaryCommand": "ApplyStutterGamingProfileCommand",
+      "ActionCount": 1,
+      "Provider": "FrameTimeAnalysis \u002B ActionEngine",
       "SupportsPreview": true,
       "SupportsVerification": true,
-      "SupportsRollback": false,
+      "SupportsRollback": true,
       "UiTest": "EngineTests.FrametimeCsvCalculatesLowsSpikesAndOptionalCorrelations",
-      "HonestStatus": "REAL_ANALYSIS",
-      "PrimaryActionId": "diagnostic.stutter-analyzer",
-      "RollbackClassification": "None",
-      "RemediationCategory": "DIAGNOSTIC_SUBMODULE",
+      "HonestStatus": "REVERSIBLE_WORKFLOW",
+      "PrimaryActionId": "gaming.capture.disable",
+      "RollbackClassification": "ActionEngine",
+      "RemediationCategory": "ACTIONABLE",
       "IsPrimaryNavigation": false,
       "RouteId": "ui.gaming.stutter-analyzer",
       "DisplayName": "Stutter Analyzer",
       "Description": "Correlate frame spikes with CPU GPU memory and disk",
-      "ProviderId": "frametimeanalysis-analyzecsv",
+      "ProviderId": "frametimeanalysis-actionengine",
       "CapabilityRequirements": "Windows 10/11 x64 standard user",
       "RequiresElevation": false,
       "RequiresHardware": false,
@@ -769,29 +796,30 @@
       "UiPanel": "Benchmark LabWorkspacePanel",
       "IntegrationTest": "EngineTests.FrametimeCsvCalculatesLowsSpikesAndOptionalCorrelations",
       "SecurityPolicy": "SafetyGuard \u002B DPAPI \u002B ReportExport.Redact",
-      "WorkflowKind": "ActiveDiagnosticWorkflow"
+      "WorkflowKind": "ActionEngineWorkflow",
+      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW"
     },
     {
       "Route": "overlay-conflict-detector",
       "RouteName": "Overlay Conflict Detector",
       "Workspace": "Gaming \u0026 Frame Time",
-      "PrimaryAction": "Scan \u0026 export Overlay Conflict Detector diagnostics",
-      "PrimaryCommand": "ScanCommand",
-      "ActionCount": 0,
-      "Provider": "OverlaySoftwareDetection",
+      "PrimaryAction": "Apply \u0026 verify Discord (reversible)",
+      "PrimaryCommand": "MitigateWindowsOverlayCommand",
+      "ActionCount": 1,
+      "Provider": "OverlayConflictMitigationAction \u002B OverlaySoftwareDetection",
       "SupportsPreview": true,
       "SupportsVerification": true,
-      "SupportsRollback": false,
+      "SupportsRollback": true,
       "UiTest": "IntegrationProviderTests.OverlayInventoryMeasuresRunningProcessAndCombinedLoad",
-      "HonestStatus": "REAL_ANALYSIS",
-      "PrimaryActionId": "diagnostic.overlay-conflict-detector",
-      "RollbackClassification": "None",
-      "RemediationCategory": "DIAGNOSTIC_SUBMODULE",
+      "HonestStatus": "REVERSIBLE_WORKFLOW",
+      "PrimaryActionId": "gaming.overlay.mitigate",
+      "RollbackClassification": "ActionEngine",
+      "RemediationCategory": "ACTIONABLE",
       "IsPrimaryNavigation": false,
       "RouteId": "ui.gaming.overlay-conflict-detector",
       "DisplayName": "Overlay Conflict Detector",
       "Description": "Detect overlay software and inspect resource correlations",
-      "ProviderId": "overlaysoftwaredetection",
+      "ProviderId": "overlayconflictmitigationaction-overlaysoftwaredetection",
       "CapabilityRequirements": "Windows 10/11 x64 standard user",
       "RequiresElevation": false,
       "RequiresHardware": false,
@@ -801,29 +829,30 @@
       "UiPanel": "GamingWorkspacePanel",
       "IntegrationTest": "IntegrationProviderTests.OverlayInventoryMeasuresRunningProcessAndCombinedLoad",
       "SecurityPolicy": "SafetyGuard \u002B DPAPI \u002B ReportExport.Redact",
-      "WorkflowKind": "ActiveDiagnosticWorkflow"
+      "WorkflowKind": "ActionEngineWorkflow",
+      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW"
     },
     {
       "Route": "hardware-inventory",
       "RouteName": "Hardware Inventory",
       "Workspace": "Hardware",
-      "PrimaryAction": "Scan \u0026 export Hardware Inventory diagnostics",
-      "PrimaryCommand": "ScanCommand",
-      "ActionCount": 0,
-      "Provider": "Diagnostics (Win32_Processor)",
+      "PrimaryAction": "Apply \u0026 verify Processor (reversible)",
+      "PrimaryCommand": "CaptureHardwareSnapshotCommand",
+      "ActionCount": 1,
+      "Provider": "HardwareInventorySnapshotAction \u002B Diagnostics",
       "SupportsPreview": true,
       "SupportsVerification": true,
-      "SupportsRollback": false,
+      "SupportsRollback": true,
       "UiTest": "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations",
-      "HonestStatus": "REAL_ANALYSIS",
-      "PrimaryActionId": "diagnostic.hardware-inventory",
-      "RollbackClassification": "None",
-      "RemediationCategory": "DIAGNOSTIC_SUBMODULE",
+      "HonestStatus": "REVERSIBLE_WORKFLOW",
+      "PrimaryActionId": "hardware.inventory.snapshot",
+      "RollbackClassification": "ActionEngine",
+      "RemediationCategory": "ACTIONABLE",
       "IsPrimaryNavigation": false,
       "RouteId": "ui.hardware.hardware-inventory",
       "DisplayName": "Hardware Inventory",
       "Description": "Identify system components, topology and capabilities",
-      "ProviderId": "diagnostics-win32-processor",
+      "ProviderId": "hardwareinventorysnapshotaction-diagnostics",
       "CapabilityRequirements": "Windows 10/11 x64 standard user",
       "RequiresElevation": false,
       "RequiresHardware": false,
@@ -833,7 +862,8 @@
       "UiPanel": "HardwareWorkspacePanel",
       "IntegrationTest": "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations",
       "SecurityPolicy": "SafetyGuard \u002B DPAPI \u002B ReportExport.Redact",
-      "WorkflowKind": "ActiveDiagnosticWorkflow"
+      "WorkflowKind": "ActionEngineWorkflow",
+      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW"
     },
     {
       "Route": "gpu-center",
@@ -865,7 +895,8 @@
       "UiPanel": "GPUWorkspacePanel",
       "IntegrationTest": "EnhancementsTests.GpuTelemetryClassifiesVendorsAndParsesNvidiaSmiWithoutFabrication",
       "SecurityPolicy": "SafetyGuard \u002B DPAPI \u002B ReportExport.Redact",
-      "WorkflowKind": "ActionEngineWorkflow"
+      "WorkflowKind": "ActionEngineWorkflow",
+      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW"
     },
     {
       "Route": "hardware-vendor-center",
@@ -897,29 +928,30 @@
       "UiPanel": "LazyPanel_IsHardwareVendorCenter_21",
       "IntegrationTest": "MaturationWaveTests.HardwareVendorScanCoversAllEightVendorsWithCoolingProtectionAndHttpsLinks",
       "SecurityPolicy": "SafetyGuard \u002B DPAPI \u002B ReportExport.Redact",
-      "WorkflowKind": "ActionEngineWorkflow"
+      "WorkflowKind": "ActionEngineWorkflow",
+      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW"
     },
     {
       "Route": "driver-health",
       "RouteName": "Driver Health",
       "Workspace": "Hardware",
-      "PrimaryAction": "Scan \u0026 export Driver Health diagnostics",
-      "PrimaryCommand": "ScanCommand",
-      "ActionCount": 0,
-      "Provider": "AdvancedDiagnostics.ScanDriverHealthAsync",
+      "PrimaryAction": "Apply \u0026 verify Graphics (reversible)",
+      "PrimaryCommand": "BackupDriverHealthInventoryCommand",
+      "ActionCount": 1,
+      "Provider": "DriverInventorySnapshotAction \u002B AdvancedDiagnostics",
       "SupportsPreview": true,
       "SupportsVerification": true,
-      "SupportsRollback": false,
+      "SupportsRollback": true,
       "UiTest": "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations",
-      "HonestStatus": "REAL_ANALYSIS",
-      "PrimaryActionId": "diagnostic.driver-health",
-      "RollbackClassification": "None",
-      "RemediationCategory": "DIAGNOSTIC_SUBMODULE",
+      "HonestStatus": "REVERSIBLE_WORKFLOW",
+      "PrimaryActionId": "hardware.driver_inventory.backup",
+      "RollbackClassification": "ActionEngine",
+      "RemediationCategory": "ACTIONABLE",
       "IsPrimaryNavigation": false,
       "RouteId": "ui.hardware.driver-health",
       "DisplayName": "Driver Health",
       "Description": "Identify device errors and verified driver information",
-      "ProviderId": "advanceddiagnostics-scandriverhealthasync",
+      "ProviderId": "driverinventorysnapshotaction-advanceddiagnostics",
       "CapabilityRequirements": "Windows 10/11 x64 standard user",
       "RequiresElevation": false,
       "RequiresHardware": false,
@@ -929,61 +961,63 @@
       "UiPanel": "HardwareWorkspacePanel",
       "IntegrationTest": "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations",
       "SecurityPolicy": "SafetyGuard \u002B DPAPI \u002B ReportExport.Redact",
-      "WorkflowKind": "ActiveDiagnosticWorkflow"
+      "WorkflowKind": "ActionEngineWorkflow",
+      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW"
     },
     {
       "Route": "device-manager",
       "RouteName": "Device Manager",
       "Workspace": "Hardware",
-      "PrimaryAction": "Scan \u0026 export Device Manager diagnostics",
-      "PrimaryCommand": "ScanCommand",
-      "ActionCount": 0,
-      "Provider": "AdvancedDiagnostics.ScanDeviceManagerAsync",
+      "PrimaryAction": "Apply \u0026 verify Device inventory (reversible)",
+      "PrimaryCommand": "PreviewTogglePnpDeviceCommand",
+      "ActionCount": 1,
+      "Provider": "WindowsDeviceToggleAction \u002B AdvancedDiagnostics",
       "SupportsPreview": true,
       "SupportsVerification": true,
-      "SupportsRollback": false,
+      "SupportsRollback": true,
       "UiTest": "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations",
-      "HonestStatus": "REAL_ANALYSIS",
-      "PrimaryActionId": "diagnostic.device-manager",
-      "RollbackClassification": "None",
-      "RemediationCategory": "DIAGNOSTIC_SUBMODULE",
+      "HonestStatus": "REVERSIBLE_WORKFLOW",
+      "PrimaryActionId": "device.pnp.toggle",
+      "RollbackClassification": "ActionEngine",
+      "RemediationCategory": "ACTIONABLE",
       "IsPrimaryNavigation": false,
       "RouteId": "ui.hardware.device-manager",
       "DisplayName": "Device Manager",
       "Description": "Inspect device state and open supported controls",
-      "ProviderId": "advanceddiagnostics-scandevicemanagerasync",
-      "CapabilityRequirements": "Windows 10/11 x64 standard user",
-      "RequiresElevation": false,
+      "ProviderId": "windowsdevicetoggleaction-advanceddiagnostics",
+      "CapabilityRequirements": "Administrator UAC via HyperBoostX.Worker.exe (preview \u0026 safe backup run non-elevated)",
+      "RequiresElevation": true,
       "RequiresHardware": false,
       "RequiresReboot": false,
       "SupportsApply": true,
       "EvidenceType": "JSON",
       "UiPanel": "HardwareWorkspacePanel",
       "IntegrationTest": "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations",
-      "SecurityPolicy": "SafetyGuard \u002B DPAPI \u002B ReportExport.Redact",
-      "WorkflowKind": "ActiveDiagnosticWorkflow"
+      "SecurityPolicy": "LeastPrivilegeWorker \u002B ACL \u002B Authenticode \u002B SafetyGuard",
+      "WorkflowKind": "ElevatedBoundaryWorkflow",
+      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW"
     },
     {
       "Route": "rgb-software-detector",
       "RouteName": "RGB Software Detector",
       "Workspace": "Hardware",
-      "PrimaryAction": "Scan \u0026 export RGB Software Detector diagnostics",
-      "PrimaryCommand": "ScanCommand",
-      "ActionCount": 0,
-      "Provider": "VendorSoftwareDetection.ScanRgbAsync",
+      "PrimaryAction": "Apply \u0026 verify SignalRGB (reversible)",
+      "PrimaryCommand": "ApplyRgbConflictPolicyCommand",
+      "ActionCount": 1,
+      "Provider": "RgbConflictPolicyAction \u002B VendorSoftwareDetection",
       "SupportsPreview": true,
       "SupportsVerification": true,
-      "SupportsRollback": false,
+      "SupportsRollback": true,
       "UiTest": "IntegrationProviderTests.RgbInventoryMeasuresRunningControllerCpuAndMemory",
-      "HonestStatus": "REAL_ANALYSIS",
-      "PrimaryActionId": "diagnostic.rgb-software-detector",
-      "RollbackClassification": "None",
-      "RemediationCategory": "DIAGNOSTIC_SUBMODULE",
+      "HonestStatus": "REVERSIBLE_WORKFLOW",
+      "PrimaryActionId": "hardware.rgb.conflict_policy",
+      "RollbackClassification": "ActionEngine",
+      "RemediationCategory": "ACTIONABLE",
       "IsPrimaryNavigation": false,
       "RouteId": "ui.hardware.rgb-software-detector",
       "DisplayName": "RGB Software Detector",
       "Description": "Measure overhead from vendor lighting applications",
-      "ProviderId": "vendorsoftwaredetection-scanrgbasync",
+      "ProviderId": "rgbconflictpolicyaction-vendorsoftwaredetection",
       "CapabilityRequirements": "Windows 10/11 x64 standard user",
       "RequiresElevation": false,
       "RequiresHardware": false,
@@ -993,29 +1027,30 @@
       "UiPanel": "DevicesWorkspacePanel",
       "IntegrationTest": "IntegrationProviderTests.RgbInventoryMeasuresRunningControllerCpuAndMemory",
       "SecurityPolicy": "SafetyGuard \u002B DPAPI \u002B ReportExport.Redact",
-      "WorkflowKind": "ActiveDiagnosticWorkflow"
+      "WorkflowKind": "ActionEngineWorkflow",
+      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW"
     },
     {
       "Route": "msi-safe-optimizer",
       "RouteName": "MSI Safe Optimizer",
       "Workspace": "Hardware",
-      "PrimaryAction": "Scan \u0026 export MSI Safe Optimizer diagnostics",
-      "PrimaryCommand": "ScanCommand",
-      "ActionCount": 0,
-      "Provider": "MsiSoftwareDetection.ScanAsync",
+      "PrimaryAction": "Apply \u0026 verify MSI Center (reversible)",
+      "PrimaryCommand": "ApplyMsiSafePresetCommand",
+      "ActionCount": 1,
+      "Provider": "MsiSafePresetAction \u002B MsiSoftwareDetection",
       "SupportsPreview": true,
       "SupportsVerification": true,
-      "SupportsRollback": false,
+      "SupportsRollback": true,
       "UiTest": "IntegrationProviderTests.MsiSafeOptimizerMeasuresARealNamedProcessWithoutStoppingIt",
-      "HonestStatus": "REAL_ANALYSIS",
-      "PrimaryActionId": "diagnostic.msi-safe-optimizer",
-      "RollbackClassification": "None",
-      "RemediationCategory": "DIAGNOSTIC_SUBMODULE",
+      "HonestStatus": "REVERSIBLE_WORKFLOW",
+      "PrimaryActionId": "hardware.msi.safe_preset",
+      "RollbackClassification": "ActionEngine",
+      "RemediationCategory": "ACTIONABLE",
       "IsPrimaryNavigation": false,
       "RouteId": "ui.hardware.msi-safe-optimizer",
       "DisplayName": "MSI Safe Optimizer",
       "Description": "Inspect MSI utilities without disrupting cooling services",
-      "ProviderId": "msisoftwaredetection-scanasync",
+      "ProviderId": "msisafepresetaction-msisoftwaredetection",
       "CapabilityRequirements": "Windows 10/11 x64 standard user",
       "RequiresElevation": false,
       "RequiresHardware": false,
@@ -1025,7 +1060,8 @@
       "UiPanel": "DevicesWorkspacePanel",
       "IntegrationTest": "IntegrationProviderTests.MsiSafeOptimizerMeasuresARealNamedProcessWithoutStoppingIt",
       "SecurityPolicy": "SafetyGuard \u002B DPAPI \u002B ReportExport.Redact",
-      "WorkflowKind": "ActiveDiagnosticWorkflow"
+      "WorkflowKind": "ActionEngineWorkflow",
+      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW"
     },
     {
       "Route": "laptop-battery",
@@ -1057,7 +1093,8 @@
       "UiPanel": "PowerWorkspacePanel",
       "IntegrationTest": "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations",
       "SecurityPolicy": "SafetyGuard \u002B DPAPI \u002B ReportExport.Redact",
-      "WorkflowKind": "ActionEngineWorkflow"
+      "WorkflowKind": "ActionEngineWorkflow",
+      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW"
     },
     {
       "Route": "windows-optimization",
@@ -1089,7 +1126,8 @@
       "UiPanel": "OptimizeWorkspacePanel",
       "IntegrationTest": "RuntimeRegistryTests.RuntimeActionRegistryMatchesTheExecutableActionHandlers",
       "SecurityPolicy": "SafetyGuard \u002B DPAPI \u002B ReportExport.Redact",
-      "WorkflowKind": "ActionEngineWorkflow"
+      "WorkflowKind": "ActionEngineWorkflow",
+      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW"
     },
     {
       "Route": "startup-manager",
@@ -1121,29 +1159,30 @@
       "UiPanel": "StartupWorkspacePanel",
       "IntegrationTest": "MasterFeatureAcceptanceTests.StartupFolderDisableActionQuarantinesAndRestoresWithSha256Verification",
       "SecurityPolicy": "SafetyGuard \u002B DPAPI \u002B ReportExport.Redact",
-      "WorkflowKind": "ActionEngineWorkflow"
+      "WorkflowKind": "ActionEngineWorkflow",
+      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW"
     },
     {
       "Route": "boot-optimizer",
       "RouteName": "Boot Optimizer",
       "Workspace": "Privacy, Startup \u0026 System",
-      "PrimaryAction": "Scan \u0026 export Boot Optimizer diagnostics",
-      "PrimaryCommand": "ScanCommand",
-      "ActionCount": 0,
-      "Provider": "BootDiagnostics.ScanAsync",
+      "PrimaryAction": "Apply \u0026 verify Boot events (reversible)",
+      "PrimaryCommand": "OptimizeSafeBootStartupCommand",
+      "ActionCount": 1,
+      "Provider": "StartupFolderDisableAction \u002B BootDiagnostics",
       "SupportsPreview": true,
       "SupportsVerification": true,
-      "SupportsRollback": false,
+      "SupportsRollback": true,
       "UiTest": "IntegrationProviderTests.BootDiagnosticsReturnsHistoryImpactAndDependencyEvidenceOrExplicitAvailability",
-      "HonestStatus": "REAL_ANALYSIS",
-      "PrimaryActionId": "diagnostic.boot-optimizer",
-      "RollbackClassification": "None",
-      "RemediationCategory": "DIAGNOSTIC_SUBMODULE",
+      "HonestStatus": "REVERSIBLE_WORKFLOW",
+      "PrimaryActionId": "startup.folder.disable",
+      "RollbackClassification": "ActionEngine",
+      "RemediationCategory": "ACTIONABLE",
       "IsPrimaryNavigation": false,
       "RouteId": "ui.windows.boot-optimizer",
       "DisplayName": "Boot Optimizer",
       "Description": "Analyze recorded boot duration and startup impact",
-      "ProviderId": "bootdiagnostics-scanasync",
+      "ProviderId": "startupfolderdisableaction-bootdiagnostics",
       "CapabilityRequirements": "Windows 10/11 x64 standard user",
       "RequiresElevation": false,
       "RequiresHardware": false,
@@ -1153,29 +1192,30 @@
       "UiPanel": "StartupWorkspacePanel",
       "IntegrationTest": "IntegrationProviderTests.BootDiagnosticsReturnsHistoryImpactAndDependencyEvidenceOrExplicitAvailability",
       "SecurityPolicy": "SafetyGuard \u002B DPAPI \u002B ReportExport.Redact",
-      "WorkflowKind": "ActiveDiagnosticWorkflow"
+      "WorkflowKind": "ActionEngineWorkflow",
+      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW"
     },
     {
       "Route": "app-load-optimizer",
       "RouteName": "App Load Optimizer",
       "Workspace": "Privacy, Startup \u0026 System",
-      "PrimaryAction": "Scan \u0026 export App Load Optimizer diagnostics",
-      "PrimaryCommand": "ScanCommand",
-      "ActionCount": 0,
-      "Provider": "InstalledApplicationDetection.ScanAsync",
+      "PrimaryAction": "Apply \u0026 verify App inventory (reversible)",
+      "PrimaryCommand": "OptimizeSelectedAppLoadCommand",
+      "ActionCount": 1,
+      "Provider": "UserGpuPreferenceAction \u002B InstalledApplicationDetection",
       "SupportsPreview": true,
       "SupportsVerification": true,
-      "SupportsRollback": false,
+      "SupportsRollback": true,
       "UiTest": "IntegrationProviderTests.InstalledApplicationInventoryIsBoundedAndReportsCoverage",
-      "HonestStatus": "REAL_ANALYSIS",
-      "PrimaryActionId": "diagnostic.app-load-optimizer",
-      "RollbackClassification": "None",
-      "RemediationCategory": "DIAGNOSTIC_SUBMODULE",
+      "HonestStatus": "REVERSIBLE_WORKFLOW",
+      "PrimaryActionId": "graphics.gpu_preference.set",
+      "RollbackClassification": "ActionEngine",
+      "RemediationCategory": "ACTIONABLE",
       "IsPrimaryNavigation": false,
       "RouteId": "ui.windows.app-load-optimizer",
       "DisplayName": "App Load Optimizer",
       "Description": "Measure application launch times under comparable conditions",
-      "ProviderId": "installedapplicationdetection-scanasync",
+      "ProviderId": "usergpupreferenceaction-installedapplicationdetection",
       "CapabilityRequirements": "Windows 10/11 x64 standard user",
       "RequiresElevation": false,
       "RequiresHardware": false,
@@ -1185,7 +1225,8 @@
       "UiPanel": "WindowsWorkspacePanel",
       "IntegrationTest": "IntegrationProviderTests.InstalledApplicationInventoryIsBoundedAndReportsCoverage",
       "SecurityPolicy": "SafetyGuard \u002B DPAPI \u002B ReportExport.Redact",
-      "WorkflowKind": "ActiveDiagnosticWorkflow"
+      "WorkflowKind": "ActionEngineWorkflow",
+      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW"
     },
     {
       "Route": "process-task-manager",
@@ -1217,7 +1258,8 @@
       "UiPanel": "ProcessesWorkspacePanel",
       "IntegrationTest": "TelemetryBenchmarkTests.ProcessCpuDeltaIsNormalizedToLogicalProcessorsAndClamped",
       "SecurityPolicy": "SafetyGuard \u002B DPAPI \u002B ReportExport.Redact",
-      "WorkflowKind": "ActionEngineWorkflow"
+      "WorkflowKind": "ActionEngineWorkflow",
+      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW"
     },
     {
       "Route": "windows-services",
@@ -1249,7 +1291,8 @@
       "UiPanel": "LazyPanel_IsWindowsServices_19",
       "IntegrationTest": "LimitedRoutesMaturationTests.WindowsServicesAndTasksEnforceProtectedGuardsAndElevationBoundary",
       "SecurityPolicy": "LeastPrivilegeWorker \u002B ACL \u002B Authenticode \u002B SafetyGuard",
-      "WorkflowKind": "ElevatedBoundaryWorkflow"
+      "WorkflowKind": "ElevatedBoundaryWorkflow",
+      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW"
     },
     {
       "Route": "scheduled-tasks",
@@ -1281,7 +1324,8 @@
       "UiPanel": "LazyPanel_IsScheduledTasks_20",
       "IntegrationTest": "LimitedRoutesMaturationTests.WindowsServicesAndTasksEnforceProtectedGuardsAndElevationBoundary",
       "SecurityPolicy": "SafetyGuard \u002B DPAPI \u002B ReportExport.Redact",
-      "WorkflowKind": "ActionEngineWorkflow"
+      "WorkflowKind": "ActionEngineWorkflow",
+      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW"
     },
     {
       "Route": "debloat-center",
@@ -1313,7 +1357,8 @@
       "UiPanel": "LazyPanel_IsDebloat_18",
       "IntegrationTest": "LimitedRoutesMaturationTests.DebloatClassificationExclusionsAndDependencyPreviewWorkHonesty",
       "SecurityPolicy": "SafetyGuard \u002B DPAPI \u002B ReportExport.Redact",
-      "WorkflowKind": "ActionEngineWorkflow"
+      "WorkflowKind": "ActionEngineWorkflow",
+      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW"
     },
     {
       "Route": "windows-update",
@@ -1345,7 +1390,8 @@
       "UiPanel": "LazyPanel_IsWindowsUpdate_24",
       "IntegrationTest": "LimitedRoutesMaturationTests.WindowsUpdateDistinguishesWuaQfeChannelsAndRestartState",
       "SecurityPolicy": "LeastPrivilegeWorker \u002B ACL \u002B Authenticode \u002B SafetyGuard",
-      "WorkflowKind": "ElevatedBoundaryWorkflow"
+      "WorkflowKind": "ElevatedBoundaryWorkflow",
+      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW"
     },
     {
       "Route": "repair-troubleshooting",
@@ -1377,14 +1423,15 @@
       "UiPanel": "LazyPanel_IsRepair_44",
       "IntegrationTest": "LimitedRoutesMaturationTests.RepairExitCodeInterpreterAndCbsTailCorrelationWorkOnFixtures",
       "SecurityPolicy": "SafetyGuard \u002B DPAPI \u002B ReportExport.Redact",
-      "WorkflowKind": "ActionEngineWorkflow"
+      "WorkflowKind": "ActionEngineWorkflow",
+      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW"
     },
     {
       "Route": "storage-center",
       "RouteName": "Storage Center",
       "Workspace": "Storage \u0026 Cleanup",
       "PrimaryAction": "Apply \u0026 verify TRIM (reversible)",
-      "PrimaryCommand": "ScanCommand",
+      "PrimaryCommand": "ApplyCommand",
       "ActionCount": 1,
       "Provider": "DriveDiagnostics \u002B RegistryAction (Storage Sense)",
       "SupportsPreview": true,
@@ -1409,7 +1456,8 @@
       "UiPanel": "StorageWorkspacePanel",
       "IntegrationTest": "IntegrationProviderTests.DriveDiagnosticsReturnsMediaVolumeScheduleAndTrimEvidenceWithoutMutation",
       "SecurityPolicy": "SafetyGuard \u002B DPAPI \u002B ReportExport.Redact",
-      "WorkflowKind": "ActionEngineWorkflow"
+      "WorkflowKind": "ActionEngineWorkflow",
+      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW"
     },
     {
       "Route": "cleanup-center",
@@ -1441,7 +1489,8 @@
       "UiPanel": "CleanupWorkspacePanel",
       "IntegrationTest": "CleanupTests.RealFileQuarantineAndRestorePreserveBytesAndTimestamp",
       "SecurityPolicy": "SafetyGuard \u002B DPAPI \u002B ReportExport.Redact",
-      "WorkflowKind": "ActionEngineWorkflow"
+      "WorkflowKind": "ActionEngineWorkflow",
+      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW"
     },
     {
       "Route": "duplicate-large-files",
@@ -1473,14 +1522,15 @@
       "UiPanel": "StorageWorkspacePanel",
       "IntegrationTest": "ShellTests.DuplicateAndLargeFileRouteRunsRealReadOnlyAnalysis",
       "SecurityPolicy": "SafetyGuard \u002B DPAPI \u002B ReportExport.Redact",
-      "WorkflowKind": "ActionEngineWorkflow"
+      "WorkflowKind": "ActionEngineWorkflow",
+      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW"
     },
     {
       "Route": "drive-optimization",
       "RouteName": "Drive Optimization",
       "Workspace": "Storage \u0026 Cleanup",
-      "PrimaryAction": "Scan \u0026 export Drive Optimization diagnostics",
-      "PrimaryCommand": "ScanCommand",
+      "PrimaryAction": "Preflight \u0026 verified official Optimize Drives handoff",
+      "PrimaryCommand": "RunDriveOptimizeHandoffWorkflowCommand",
       "ActionCount": 0,
       "Provider": "DriveDiagnostics (MSFT_PhysicalDisk)",
       "SupportsPreview": true,
@@ -1505,14 +1555,15 @@
       "UiPanel": "StorageWorkspacePanel",
       "IntegrationTest": "IntegrationProviderTests.DriveDiagnosticsReturnsMediaVolumeScheduleAndTrimEvidenceWithoutMutation",
       "SecurityPolicy": "SafetyGuard \u002B DPAPI \u002B ReportExport.Redact",
-      "WorkflowKind": "OfficialHandoffWorkflow"
+      "WorkflowKind": "OfficialHandoffWorkflow",
+      "ActiveWorkflowClass": "ACTIVE_HANDOFF_WORKFLOW"
     },
     {
       "Route": "network-center",
       "RouteName": "Network Center",
       "Workspace": "Network",
       "PrimaryAction": "Apply \u0026 verify Adapters (reversible)",
-      "PrimaryCommand": "ScanCommand",
+      "PrimaryCommand": "FlushDnsCacheCommand",
       "ActionCount": 1,
       "Provider": "Diagnostics (NetworkInterface) \u002B DnsCacheFlushAction",
       "SupportsPreview": true,
@@ -1537,7 +1588,8 @@
       "UiPanel": "NetworkWorkspacePanel",
       "IntegrationTest": "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations",
       "SecurityPolicy": "SafetyGuard \u002B DPAPI \u002B ReportExport.Redact",
-      "WorkflowKind": "ActionEngineWorkflow"
+      "WorkflowKind": "ActionEngineWorkflow",
+      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW"
     },
     {
       "Route": "dns-latency",
@@ -1569,14 +1621,15 @@
       "UiPanel": "NetworkWorkspacePanel",
       "IntegrationTest": "ShellTests.DnsDiagnosticsHandleIpInputsAndRejectUrls",
       "SecurityPolicy": "LeastPrivilegeWorker \u002B ACL \u002B Authenticode \u002B SafetyGuard",
-      "WorkflowKind": "ElevatedBoundaryWorkflow"
+      "WorkflowKind": "ElevatedBoundaryWorkflow",
+      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW"
     },
     {
       "Route": "network-profiles",
       "RouteName": "Network Profiles",
       "Workspace": "Network",
       "PrimaryAction": "Apply \u0026 verify DNS policy (reversible)",
-      "PrimaryCommand": "ScanCommand",
+      "PrimaryCommand": "ApplyCommand",
       "ActionCount": 2,
       "Provider": "NetworkProfileDiagnostics \u002B DnsProfileAction",
       "SupportsPreview": true,
@@ -1601,14 +1654,15 @@
       "UiPanel": "NetworkWorkspacePanel",
       "IntegrationTest": "IntegrationProviderTests.NetworkProfilePreviewReturnsAdaptersDnsPolicyProfilesAndExplicitNoChangeState",
       "SecurityPolicy": "LeastPrivilegeWorker \u002B ACL \u002B Authenticode \u002B SafetyGuard",
-      "WorkflowKind": "ElevatedBoundaryWorkflow"
+      "WorkflowKind": "ElevatedBoundaryWorkflow",
+      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW"
     },
     {
       "Route": "streaming-center",
       "RouteName": "Streaming Center",
       "Workspace": "Creator, Recovery \u0026 Settings",
-      "PrimaryAction": "Scan \u0026 export Streaming Center diagnostics",
-      "PrimaryCommand": "ScanCommand",
+      "PrimaryAction": "Execute active Streaming Center verification \u0026 export evidence",
+      "PrimaryCommand": "RunStreamingValidationWorkflowCommand",
       "ActionCount": 0,
       "Provider": "StorageAndCreatorDiagnostics \u002B NativeCreatorProviders",
       "SupportsPreview": true,
@@ -1633,7 +1687,8 @@
       "UiPanel": "CreatorWorkspacePanel",
       "IntegrationTest": "NativeEmbeddedCapabilitiesTests.NativeCreatorProvidersReadAsioAndObsProfilesReadOnly",
       "SecurityPolicy": "SafetyGuard \u002B DPAPI \u002B ReportExport.Redact",
-      "WorkflowKind": "ActiveDiagnosticWorkflow"
+      "WorkflowKind": "ActiveDiagnosticWorkflow",
+      "ActiveWorkflowClass": "ACTIVE_DIAGNOSTIC_WORKFLOW"
     },
     {
       "Route": "audio-dj-performance",
@@ -1665,29 +1720,30 @@
       "UiPanel": "CreatorWorkspacePanel",
       "IntegrationTest": "MasterFeatureAcceptanceTests.HighMemoryProcessScanAndAudioDjDetectionReturnReadOnlyEvidence",
       "SecurityPolicy": "SafetyGuard \u002B DPAPI \u002B ReportExport.Redact",
-      "WorkflowKind": "ActionEngineWorkflow"
+      "WorkflowKind": "ActionEngineWorkflow",
+      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW"
     },
     {
       "Route": "webcam-diagnostics",
       "RouteName": "Webcam Diagnostics",
       "Workspace": "Creator, Recovery \u0026 Settings",
-      "PrimaryAction": "Scan \u0026 export Webcam Diagnostics diagnostics",
-      "PrimaryCommand": "ScanCommand",
-      "ActionCount": 0,
-      "Provider": "StorageAndCreatorDiagnostics.ReadAudioAndCameraDevices",
+      "PrimaryAction": "Apply \u0026 verify Webcam inventory (reversible)",
+      "PrimaryCommand": "ApplyWebcamPrivacyPolicyCommand",
+      "ActionCount": 1,
+      "Provider": "WebcamPrivacyPolicyAction \u002B StorageAndCreatorDiagnostics",
       "SupportsPreview": true,
       "SupportsVerification": true,
-      "SupportsRollback": false,
+      "SupportsRollback": true,
       "UiTest": "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations",
-      "HonestStatus": "REAL_ANALYSIS",
-      "PrimaryActionId": "diagnostic.webcam-diagnostics",
-      "RollbackClassification": "None",
-      "RemediationCategory": "DIAGNOSTIC_SUBMODULE",
+      "HonestStatus": "REVERSIBLE_WORKFLOW",
+      "PrimaryActionId": "creator.webcam.privacy_policy",
+      "RollbackClassification": "ActionEngine",
+      "RemediationCategory": "ACTIONABLE",
       "IsPrimaryNavigation": false,
       "RouteId": "ui.creator.webcam-diagnostics",
       "DisplayName": "Webcam Diagnostics",
       "Description": "Inspect camera and microphone device readiness",
-      "ProviderId": "storageandcreatordiagnostics-readaudioandcameradevices",
+      "ProviderId": "webcamprivacypolicyaction-storageandcreatordiagnostics",
       "CapabilityRequirements": "Windows 10/11 x64 standard user",
       "RequiresElevation": false,
       "RequiresHardware": false,
@@ -1697,7 +1753,8 @@
       "UiPanel": "CreatorWorkspacePanel",
       "IntegrationTest": "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations",
       "SecurityPolicy": "SafetyGuard \u002B DPAPI \u002B ReportExport.Redact",
-      "WorkflowKind": "ActiveDiagnosticWorkflow"
+      "WorkflowKind": "ActionEngineWorkflow",
+      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW"
     },
     {
       "Route": "privacy-center",
@@ -1729,29 +1786,30 @@
       "UiPanel": "SecurityWorkspacePanel",
       "IntegrationTest": "RuntimeRegistryTests.RuntimeActionRegistryMatchesTheExecutableActionHandlers",
       "SecurityPolicy": "SafetyGuard \u002B DPAPI \u002B ReportExport.Redact",
-      "WorkflowKind": "ActionEngineWorkflow"
+      "WorkflowKind": "ActionEngineWorkflow",
+      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW"
     },
     {
       "Route": "security-health",
       "RouteName": "Security Health",
       "Workspace": "Privacy, Startup \u0026 System",
-      "PrimaryAction": "Scan \u0026 export Security Health diagnostics",
-      "PrimaryCommand": "ScanCommand",
-      "ActionCount": 0,
-      "Provider": "Diagnostics (MSFT_MpComputerStatus)",
+      "PrimaryAction": "Apply \u0026 verify Defender (reversible)",
+      "PrimaryCommand": "ApplySecurityRemediationCommand",
+      "ActionCount": 1,
+      "Provider": "SecuritySafeRemediationAction \u002B Diagnostics",
       "SupportsPreview": true,
       "SupportsVerification": true,
-      "SupportsRollback": false,
+      "SupportsRollback": true,
       "UiTest": "ShellTests.SecurityHealthIsImplementedAsReadOnlyProtectionEvidence",
-      "HonestStatus": "REAL_ANALYSIS",
-      "PrimaryActionId": "diagnostic.security-health",
-      "RollbackClassification": "None",
-      "RemediationCategory": "DIAGNOSTIC_SUBMODULE",
+      "HonestStatus": "REVERSIBLE_WORKFLOW",
+      "PrimaryActionId": "security.safe_remediation.apply",
+      "RollbackClassification": "ActionEngine",
+      "RemediationCategory": "ACTIONABLE",
       "IsPrimaryNavigation": false,
       "RouteId": "ui.privacy-security.security-health",
       "DisplayName": "Security Health",
       "Description": "Read security state without weakening protections",
-      "ProviderId": "diagnostics-msft-mpcomputerstatus",
+      "ProviderId": "securitysaferemediationaction-diagnostics",
       "CapabilityRequirements": "Windows 10/11 x64 standard user",
       "RequiresElevation": false,
       "RequiresHardware": false,
@@ -1761,29 +1819,30 @@
       "UiPanel": "SecurityWorkspacePanel",
       "IntegrationTest": "ShellTests.SecurityHealthIsImplementedAsReadOnlyProtectionEvidence",
       "SecurityPolicy": "SafetyGuard \u002B DPAPI \u002B ReportExport.Redact",
-      "WorkflowKind": "ActiveDiagnosticWorkflow"
+      "WorkflowKind": "ActionEngineWorkflow",
+      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW"
     },
     {
       "Route": "lcd-performance-guard",
       "RouteName": "LCD Performance Guard",
       "Workspace": "Privacy, Startup \u0026 System",
-      "PrimaryAction": "Scan \u0026 export LCD Performance Guard diagnostics",
-      "PrimaryCommand": "ScanCommand",
-      "ActionCount": 0,
-      "Provider": "LcdPerformanceDetection.ScanAsync",
+      "PrimaryAction": "Apply \u0026 verify Monitor only (reversible)",
+      "PrimaryCommand": "ApplyLcdGuardPolicyCommand",
+      "ActionCount": 1,
+      "Provider": "LcdGuardPolicyAction \u002B LcdPerformanceDetection",
       "SupportsPreview": true,
       "SupportsVerification": true,
-      "SupportsRollback": false,
+      "SupportsRollback": true,
       "UiTest": "IntegrationProviderTests.LcdGuardMeasuresARealUtilityNamedProcessAndHonorsGamingAlertGate",
-      "HonestStatus": "REAL_ANALYSIS",
-      "PrimaryActionId": "diagnostic.lcd-performance-guard",
-      "RollbackClassification": "None",
-      "RemediationCategory": "DIAGNOSTIC_SUBMODULE",
+      "HonestStatus": "REVERSIBLE_WORKFLOW",
+      "PrimaryActionId": "lcd.guard.policy.apply",
+      "RollbackClassification": "ActionEngine",
+      "RemediationCategory": "ACTIONABLE",
       "IsPrimaryNavigation": false,
       "RouteId": "ui.privacy-security.lcd-performance-guard",
       "DisplayName": "LCD Performance Guard",
       "Description": "Measure LCD utility overhead without interrupting cooling",
-      "ProviderId": "lcdperformancedetection-scanasync",
+      "ProviderId": "lcdguardpolicyaction-lcdperformancedetection",
       "CapabilityRequirements": "Windows 10/11 x64 standard user",
       "RequiresElevation": false,
       "RequiresHardware": false,
@@ -1793,7 +1852,8 @@
       "UiPanel": "SecurityWorkspacePanel",
       "IntegrationTest": "IntegrationProviderTests.LcdGuardMeasuresARealUtilityNamedProcessAndHonorsGamingAlertGate",
       "SecurityPolicy": "SafetyGuard \u002B DPAPI \u002B ReportExport.Redact",
-      "WorkflowKind": "ActiveDiagnosticWorkflow"
+      "WorkflowKind": "ActionEngineWorkflow",
+      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW"
     },
     {
       "Route": "trust-center",
@@ -1825,7 +1885,8 @@
       "UiPanel": "LazyPanel_IsTrustCenter_05",
       "IntegrationTest": "MaturationWaveTests.TrustAuditReports37ActionIdsAnd21ExternalToolsAndSqliteIntegrity",
       "SecurityPolicy": "SafetyGuard \u002B DPAPI \u002B ReportExport.Redact",
-      "WorkflowKind": "ActionEngineWorkflow"
+      "WorkflowKind": "ActionEngineWorkflow",
+      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW"
     },
     {
       "Route": "scheduled-automation",
@@ -1857,7 +1918,8 @@
       "UiPanel": "SettingsWorkspacePanel",
       "IntegrationTest": "EngineTests.AutomationRulesAreOptInAllowlistedDueAndEmergencyStoppable",
       "SecurityPolicy": "SafetyGuard \u002B DPAPI \u002B ReportExport.Redact",
-      "WorkflowKind": "LocalStateUndoWorkflow"
+      "WorkflowKind": "LocalStateUndoWorkflow",
+      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW"
     },
     {
       "Route": "task-rule-system",
@@ -1889,7 +1951,8 @@
       "UiPanel": "SettingsWorkspacePanel",
       "IntegrationTest": "EngineTests.AutomationRulesAreOptInAllowlistedDueAndEmergencyStoppable",
       "SecurityPolicy": "SafetyGuard \u002B DPAPI \u002B ReportExport.Redact",
-      "WorkflowKind": "LocalStateUndoWorkflow"
+      "WorkflowKind": "LocalStateUndoWorkflow",
+      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW"
     },
     {
       "Route": "backup-snapshot-center",
@@ -1921,7 +1984,8 @@
       "UiPanel": "RestoreWorkspacePanel",
       "IntegrationTest": "MasterFeatureAcceptanceTests.ConfigurationSnapshotsPersistAndDiffAgainstLiveState",
       "SecurityPolicy": "SafetyGuard \u002B DPAPI \u002B ReportExport.Redact",
-      "WorkflowKind": "ActionEngineWorkflow"
+      "WorkflowKind": "ActionEngineWorkflow",
+      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW"
     },
     {
       "Route": "restore-rollback",
@@ -1953,7 +2017,8 @@
       "UiPanel": "RestoreWorkspacePanel",
       "IntegrationTest": "EngineTests.ApplyPersistsBeforeAndVerifiesRollback",
       "SecurityPolicy": "SafetyGuard \u002B DPAPI \u002B ReportExport.Redact",
-      "WorkflowKind": "ActionEngineWorkflow"
+      "WorkflowKind": "ActionEngineWorkflow",
+      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW"
     },
     {
       "Route": "emergency-recovery",
@@ -1985,7 +2050,8 @@
       "UiPanel": "RestoreWorkspacePanel",
       "IntegrationTest": "EngineTests.DatabaseAndEncryptedDocumentsExposeReadOnlyIntegrityChecks",
       "SecurityPolicy": "SafetyGuard \u002B DPAPI \u002B ReportExport.Redact",
-      "WorkflowKind": "ActionEngineWorkflow"
+      "WorkflowKind": "ActionEngineWorkflow",
+      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW"
     },
     {
       "Route": "benchmark-center",
@@ -2017,29 +2083,30 @@
       "UiPanel": "Benchmark LabWorkspacePanel",
       "IntegrationTest": "TelemetryBenchmarkTests.StorageBenchmarkUsesAndRemovesOnlyItsScratchFile",
       "SecurityPolicy": "SafetyGuard \u002B DPAPI \u002B ReportExport.Redact",
-      "WorkflowKind": "LocalStateUndoWorkflow"
+      "WorkflowKind": "LocalStateUndoWorkflow",
+      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW"
     },
     {
       "Route": "before-after-report",
       "RouteName": "Before / After Report",
       "Workspace": "Creator, Recovery \u0026 Settings",
-      "PrimaryAction": "Scan \u0026 export Before / After Report diagnostics",
-      "PrimaryCommand": "CompareReportsCommand",
-      "ActionCount": 0,
-      "Provider": "ReportExport.Compare",
+      "PrimaryAction": "Apply \u0026 verify CPU idle (reversible)",
+      "PrimaryCommand": "CompareAndApplyBetterProfileCommand",
+      "ActionCount": 1,
+      "Provider": "ScoreOptimizeProfileAction \u002B ReportExport.Compare",
       "SupportsPreview": true,
       "SupportsVerification": true,
-      "SupportsRollback": false,
+      "SupportsRollback": true,
       "UiTest": "EnhancementsTests.ReportComparisonIdentifiesChangedAndUnchangedObservations",
-      "HonestStatus": "REAL_ANALYSIS",
-      "PrimaryActionId": "diagnostic.before-after-report",
-      "RollbackClassification": "None",
-      "RemediationCategory": "DIAGNOSTIC_SUBMODULE",
+      "HonestStatus": "REVERSIBLE_WORKFLOW",
+      "PrimaryActionId": "score.optimize_profile",
+      "RollbackClassification": "ActionEngine",
+      "RemediationCategory": "ACTIONABLE",
       "IsPrimaryNavigation": false,
       "RouteId": "ui.reports-tests.before-after-report",
       "DisplayName": "Before / After Report",
       "Description": "Compare comparable measurements with observed regressions",
-      "ProviderId": "reportexport-compare",
+      "ProviderId": "scoreoptimizeprofileaction-reportexport-compare",
       "CapabilityRequirements": "Windows 10/11 x64 standard user",
       "RequiresElevation": false,
       "RequiresHardware": false,
@@ -2049,7 +2116,8 @@
       "UiPanel": "ReportsWorkspacePanel",
       "IntegrationTest": "EnhancementsTests.ReportComparisonIdentifiesChangedAndUnchangedObservations",
       "SecurityPolicy": "SafetyGuard \u002B DPAPI \u002B ReportExport.Redact",
-      "WorkflowKind": "ActiveDiagnosticWorkflow"
+      "WorkflowKind": "ActionEngineWorkflow",
+      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW"
     },
     {
       "Route": "research-mode",
@@ -2081,14 +2149,15 @@
       "UiPanel": "Benchmark LabWorkspacePanel",
       "IntegrationTest": "EngineTests.ResearchTrialsPersistRepeatVariantsAndCalculateDeltaAgainstA",
       "SecurityPolicy": "SafetyGuard \u002B DPAPI \u002B ReportExport.Redact",
-      "WorkflowKind": "LocalStateUndoWorkflow"
+      "WorkflowKind": "LocalStateUndoWorkflow",
+      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW"
     },
     {
       "Route": "reports-center",
       "RouteName": "Reports Center",
       "Workspace": "Creator, Recovery \u0026 Settings",
-      "PrimaryAction": "Scan \u0026 export Reports Center diagnostics",
-      "PrimaryCommand": "ExportCommand",
+      "PrimaryAction": "Execute active Reports Center verification \u0026 export evidence",
+      "PrimaryCommand": "ExportReportHtmlCommand",
       "ActionCount": 0,
       "Provider": "Journal.Reports \u002B ReportExport",
       "SupportsPreview": true,
@@ -2113,14 +2182,15 @@
       "UiPanel": "ReportsWorkspacePanel",
       "IntegrationTest": "TelemetryBenchmarkTests.HtmlExportEscapesUntrustedContentAndRedactsTokens",
       "SecurityPolicy": "SafetyGuard \u002B DPAPI \u002B ReportExport.Redact",
-      "WorkflowKind": "ActiveDiagnosticWorkflow"
+      "WorkflowKind": "ActiveDiagnosticWorkflow",
+      "ActiveWorkflowClass": "ACTIVE_DIAGNOSTIC_WORKFLOW"
     },
     {
       "Route": "test-center",
       "RouteName": "Test Center",
       "Workspace": "Creator, Recovery \u0026 Settings",
-      "PrimaryAction": "Scan \u0026 export Test Center diagnostics",
-      "PrimaryCommand": "RunSafeTestsCommand",
+      "PrimaryAction": "Execute active Test Center verification \u0026 export evidence",
+      "PrimaryCommand": "RunSelectedTestProfileCommand",
       "ActionCount": 0,
       "Provider": "TestCenterRunner (ui.route-bindings)",
       "SupportsPreview": true,
@@ -2145,7 +2215,8 @@
       "UiPanel": "Test CenterWorkspacePanel",
       "IntegrationTest": "ShellTests.SafeTestCenterRunsAndPersistsHonestTimestampedResults",
       "SecurityPolicy": "SafetyGuard \u002B DPAPI \u002B ReportExport.Redact",
-      "WorkflowKind": "ActiveDiagnosticWorkflow"
+      "WorkflowKind": "ActiveDiagnosticWorkflow",
+      "ActiveWorkflowClass": "ACTIVE_DIAGNOSTIC_WORKFLOW"
     },
     {
       "Route": "application-health",
@@ -2177,14 +2248,15 @@
       "UiPanel": "Application HealthWorkspacePanel",
       "IntegrationTest": "ShellTests.SafeTestCenterRunsAndPersistsHonestTimestampedResults",
       "SecurityPolicy": "SafetyGuard \u002B DPAPI \u002B ReportExport.Redact",
-      "WorkflowKind": "ActionEngineWorkflow"
+      "WorkflowKind": "ActionEngineWorkflow",
+      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW"
     },
     {
       "Route": "plugin-manager",
       "RouteName": "Plugin Manager",
       "Workspace": "Creator, Recovery \u0026 Settings",
-      "PrimaryAction": "Scan \u0026 export Plugin Manager diagnostics",
-      "PrimaryCommand": "ReviewPluginsCommand",
+      "PrimaryAction": "Execute active Plugin Manager verification \u0026 export evidence",
+      "PrimaryCommand": "VerifySignedPluginAllowlistCommand",
       "ActionCount": 0,
       "Provider": "PluginManifestInspection.ReviewDirectory",
       "SupportsPreview": true,
@@ -2209,14 +2281,15 @@
       "UiPanel": "License CenterWorkspacePanel",
       "IntegrationTest": "IntegrationProviderTests.PluginManifestInspectionValidatesHashPermissionsCompatibilityAndNeverLoadsCode",
       "SecurityPolicy": "SafetyGuard \u002B DPAPI \u002B ReportExport.Redact",
-      "WorkflowKind": "ActiveDiagnosticWorkflow"
+      "WorkflowKind": "ActiveDiagnosticWorkflow",
+      "ActiveWorkflowClass": "ACTIVE_DIAGNOSTIC_WORKFLOW"
     },
     {
       "Route": "discord-webhook",
       "RouteName": "Discord Webhook",
       "Workspace": "Creator, Recovery \u0026 Settings",
-      "PrimaryAction": "Scan \u0026 export Discord Webhook diagnostics",
-      "PrimaryCommand": "TestWebhookCommand",
+      "PrimaryAction": "Execute active Discord Webhook verification \u0026 export evidence",
+      "PrimaryCommand": "SendRedactedWebhookSummaryCommand",
       "ActionCount": 0,
       "Provider": "Notifications (HTTPS \u002B DPAPI)",
       "SupportsPreview": true,
@@ -2241,14 +2314,15 @@
       "UiPanel": "NotificationsWorkspacePanel",
       "IntegrationTest": "IntegrationProviderTests.NotificationsSuppressMentionsAndEnforceLocalRateLimit",
       "SecurityPolicy": "SafetyGuard \u002B DPAPI \u002B ReportExport.Redact",
-      "WorkflowKind": "ActiveDiagnosticWorkflow"
+      "WorkflowKind": "ActiveDiagnosticWorkflow",
+      "ActiveWorkflowClass": "ACTIVE_DIAGNOSTIC_WORKFLOW"
     },
     {
       "Route": "license-center",
       "RouteName": "License Center",
       "Workspace": "Creator, Recovery \u0026 Settings",
-      "PrimaryAction": "Scan \u0026 export License Center diagnostics",
-      "PrimaryCommand": "AboutCommand",
+      "PrimaryAction": "Execute active License Center verification \u0026 export evidence",
+      "PrimaryCommand": "ValidateEditionAndIntegrityCommand",
       "ActionCount": 0,
       "Provider": "ShellViewModel (unified free edition policy)",
       "SupportsPreview": true,
@@ -2273,29 +2347,30 @@
       "UiPanel": "License CenterWorkspacePanel",
       "IntegrationTest": "ShellTests.EveryNavigationPageHasItsExpectedCommands",
       "SecurityPolicy": "SafetyGuard \u002B DPAPI \u002B ReportExport.Redact",
-      "WorkflowKind": "ActiveDiagnosticWorkflow"
+      "WorkflowKind": "ActiveDiagnosticWorkflow",
+      "ActiveWorkflowClass": "ACTIVE_DIAGNOSTIC_WORKFLOW"
     },
     {
       "Route": "update-center",
       "RouteName": "Update Center",
       "Workspace": "Creator, Recovery \u0026 Settings",
-      "PrimaryAction": "Scan \u0026 export Update Center diagnostics",
-      "PrimaryCommand": "InspectCurrentPackageCommand",
-      "ActionCount": 0,
-      "Provider": "ReleasePackageInspection.InspectAsync",
+      "PrimaryAction": "Apply \u0026 verify Current version (reversible)",
+      "PrimaryCommand": "ApplyUpdateChannelPolicyCommand",
+      "ActionCount": 1,
+      "Provider": "UpdateChannelPolicyAction \u002B ReleasePackageInspection",
       "SupportsPreview": true,
       "SupportsVerification": true,
-      "SupportsRollback": false,
+      "SupportsRollback": true,
       "UiTest": "IntegrationProviderTests.ReleasePackageInspectionHashesAndTrustChecksWithoutExecutingTheCandidate",
-      "HonestStatus": "REAL_ANALYSIS",
-      "PrimaryActionId": "diagnostic.update-center",
-      "RollbackClassification": "None",
-      "RemediationCategory": "DIAGNOSTIC_SUBMODULE",
+      "HonestStatus": "REVERSIBLE_WORKFLOW",
+      "PrimaryActionId": "update.channel.policy.apply",
+      "RollbackClassification": "ActionEngine",
+      "RemediationCategory": "ACTIONABLE",
       "IsPrimaryNavigation": false,
       "RouteId": "ui.tools-settings.update-center",
       "DisplayName": "Update Center",
       "Description": "Inspect signed release packages and update history",
-      "ProviderId": "releasepackageinspection-inspectasync",
+      "ProviderId": "updatechannelpolicyaction-releasepackageinspection",
       "CapabilityRequirements": "Windows 10/11 x64 standard user",
       "RequiresElevation": false,
       "RequiresHardware": false,
@@ -2305,14 +2380,15 @@
       "UiPanel": "License CenterWorkspacePanel",
       "IntegrationTest": "IntegrationProviderTests.ReleasePackageInspectionHashesAndTrustChecksWithoutExecutingTheCandidate",
       "SecurityPolicy": "SafetyGuard \u002B DPAPI \u002B ReportExport.Redact",
-      "WorkflowKind": "ActiveDiagnosticWorkflow"
+      "WorkflowKind": "ActionEngineWorkflow",
+      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW"
     },
     {
       "Route": "knowledge-base",
       "RouteName": "Knowledge Base",
       "Workspace": "Creator, Recovery \u0026 Settings",
-      "PrimaryAction": "Scan \u0026 export Knowledge Base diagnostics",
-      "PrimaryCommand": "HelpCommand",
+      "PrimaryAction": "Execute active Knowledge Base verification \u0026 export evidence",
+      "PrimaryCommand": "MatchDiagnosticsToKbCommand",
       "ActionCount": 0,
       "Provider": "ShellViewModel.LoadKnowledge (Offline KB v1)",
       "SupportsPreview": true,
@@ -2337,7 +2413,8 @@
       "UiPanel": "Knowledge BaseWorkspacePanel",
       "IntegrationTest": "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations",
       "SecurityPolicy": "SafetyGuard \u002B DPAPI \u002B ReportExport.Redact",
-      "WorkflowKind": "ActiveDiagnosticWorkflow"
+      "WorkflowKind": "ActiveDiagnosticWorkflow",
+      "ActiveWorkflowClass": "ACTIVE_DIAGNOSTIC_WORKFLOW"
     },
     {
       "Route": "settings",
@@ -2369,14 +2446,15 @@
       "UiPanel": "SettingsWorkspacePanel",
       "IntegrationTest": "ShellTests.VersionedSettingsDocumentsValidateBeforeImport",
       "SecurityPolicy": "SafetyGuard \u002B DPAPI \u002B ReportExport.Redact",
-      "WorkflowKind": "ActionEngineWorkflow"
+      "WorkflowKind": "ActionEngineWorkflow",
+      "ActiveWorkflowClass": "ACTIVE_MUTATION_WORKFLOW"
     },
     {
       "Route": "about-hyperboostx",
       "RouteName": "About HyperBoostX",
       "Workspace": "Creator, Recovery \u0026 Settings",
-      "PrimaryAction": "Scan \u0026 export About HyperBoostX diagnostics",
-      "PrimaryCommand": "AboutCommand",
+      "PrimaryAction": "Execute active About HyperBoostX verification \u0026 export evidence",
+      "PrimaryCommand": "RunAboutSelfCheckCommand",
       "ActionCount": 0,
       "Provider": "ShellViewModel (Assembly metadata)",
       "SupportsPreview": true,
@@ -2401,7 +2479,8 @@
       "UiPanel": "License CenterWorkspacePanel",
       "IntegrationTest": "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations",
       "SecurityPolicy": "SafetyGuard \u002B DPAPI \u002B ReportExport.Redact",
-      "WorkflowKind": "ActiveDiagnosticWorkflow"
+      "WorkflowKind": "ActiveDiagnosticWorkflow",
+      "ActiveWorkflowClass": "ACTIVE_DIAGNOSTIC_WORKFLOW"
     }
   ]
 }

@@ -148,7 +148,7 @@ public sealed partial class ShellViewModel:INotifyPropertyChanged
             RefreshIdleRouteWorkflowStatus();
             SidebarNavigationView.Refresh();
             NavigationView.Refresh();
-            foreach(var name in new[]{nameof(RouteStatus),nameof(LocalizedTitle),nameof(LocalizedSubtitle),nameof(LocalizedRouteDetail),nameof(LocalizedRouteFeatures),nameof(LocalizedBreadcrumb),nameof(SafeRecoveryModeLabel),nameof(SelectedRouteExternalToolFormatsSummary),nameof(SidebarModeLabel),nameof(RouteBehaviorBadge),nameof(RouteSubfeatureBreakdown),nameof(RouteActionMetaSummary),nameof(RouteWorkflowStatus),nameof(HostCapabilityBadge),nameof(WorkflowStateBadge),nameof(SafetyStatus),nameof(SafetyDetail),nameof(ActionDescription),nameof(ObservationSummary),nameof(FactDetails),nameof(LiveCpu),nameof(LiveMemory),nameof(LiveNetwork),nameof(LiveUptime),nameof(UptimeText),nameof(TelemetryStatus)})Notify(name);
+            foreach(var name in new[]{nameof(RouteStatus),nameof(LocalizedTitle),nameof(LocalizedSubtitle),nameof(LocalizedRouteDetail),nameof(LocalizedRouteFeatures),nameof(LocalizedBreadcrumb),nameof(SafeRecoveryModeLabel),nameof(SelectedRouteExternalToolFormatsSummary),nameof(SidebarModeLabel),nameof(RouteBehaviorBadge),nameof(RouteSubfeatureBreakdown),nameof(RouteActionMetaSummary),nameof(RouteWorkflowStatus),nameof(HostCapabilityBadge),nameof(WorkflowStateBadge),nameof(ActiveWorkflowClassBadge),nameof(SafetyStatus),nameof(SafetyDetail),nameof(ActionDescription),nameof(ObservationSummary),nameof(FactDetails),nameof(LiveCpu),nameof(LiveMemory),nameof(LiveNetwork),nameof(LiveUptime),nameof(UptimeText),nameof(TelemetryStatus)})Notify(name);
         }
     }
     public bool Expert=>Mode=="Expert";
@@ -449,6 +449,7 @@ public sealed partial class ShellViewModel:INotifyPropertyChanged
         InitializeStandaloneStudio();
         InitializeRouteWorkflows();
         InitializePrototypeUxAndUpgradedRoutes();
+        InitializeActiveRoutesWorkflows();
         _selected=AllNavigation.FirstOrDefault(page=>page.FeatureId==runtime.Journal.GetSetting("last-feature"))??
                   AllNavigation.FirstOrDefault(page=>page.Name==runtime.Journal.GetSetting("last-page"))??AllNavigation[0];LoadPage();
         if(runtime.Journal.RecoveryNotice!="")Status=runtime.Journal.RecoveryNotice;
@@ -525,6 +526,7 @@ public sealed partial class ShellViewModel:INotifyPropertyChanged
         LoadExternalToolsPage();
         LoadRouteWorkflowState();
         LoadPrototypeUxPage();
+        LoadActiveRoutesWorkflowPage();
         WorkspaceSubRoutes.Clear();
         foreach(var subRoute in FeatureContractRegistry.RoutesInWorkspace(ActiveWorkspace))WorkspaceSubRoutes.Add(subRoute);
         Notify(nameof(Selected));

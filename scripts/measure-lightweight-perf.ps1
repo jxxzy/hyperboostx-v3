@@ -53,18 +53,50 @@ try {
     $cycleSw = [System.Diagnostics.Stopwatch]::StartNew()
     $rootEl = [System.Windows.Automation.AutomationElement]::RootElement
     $pidCond = New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ProcessIdProperty, $proc.Id)
-    $mainWin = $rootEl.FindFirst([System.Windows.Automation.TreeScope]::Children, $pidCond)
+    $mainWin = $null
+    $winCond = New-Object System.Windows.Automation.AndCondition(
+        $pidCond,
+        (New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::AutomationIdProperty, 'HyperBoostXMain'))
+    )
+    $okCond = New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty, 'OK')
+    $winDeadline = [DateTime]::UtcNow.AddSeconds(10)
+    while ([DateTime]::UtcNow -lt $winDeadline -and !$mainWin) {
+        $wins = $rootEl.FindAll([System.Windows.Automation.TreeScope]::Children, $pidCond)
+        foreach ($cand in $wins) {
+            if ($cand.Current.AutomationId -eq 'HyperBoostXMain') { $mainWin = $cand; continue }
+            foreach ($ok in $cand.FindAll([System.Windows.Automation.TreeScope]::Descendants, $okCond)) {
+                $inv = $null
+                if ($ok.TryGetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern, [ref]$inv)) { $inv.Invoke(); break }
+            }
+        }
+        if (!$mainWin) { Start-Sleep -Milliseconds 150 }
+    }
+    if (!$mainWin) { $mainWin = $rootEl.FindFirst([System.Windows.Automation.TreeScope]::Children, $winCond) }
     $routesVisited = 0
     if ($mainWin) {
+        $listItemCond = New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ControlTypeProperty, [System.Windows.Automation.ControlType]::ListItem)
         $primaryRoutes = @('One Click Boost','Game Boost Engine','GPU Center','Network Center','Cleanup Center','Startup Manager','Audio & DJ Performance','Dashboard')
         foreach ($rName in $primaryRoutes) {
-            $itemCond = New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty, $rName)
-            $el = $mainWin.FindFirst([System.Windows.Automation.TreeScope]::Descendants, $itemCond)
-            $sel = $null
-            if ($el -and $el.TryGetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern, [ref]$sel)) {
-                $sel.Select()
-                $routesVisited++
-                Start-Sleep -Milliseconds 120
+            $itemCond = New-Object System.Windows.Automation.AndCondition(
+                $listItemCond,
+                (New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty, $rName))
+            )
+            $rDeadline = [DateTime]::UtcNow.AddSeconds(8)
+            while ([DateTime]::UtcNow -lt $rDeadline) {
+                $el = $mainWin.FindFirst([System.Windows.Automation.TreeScope]::Descendants, $itemCond)
+                $sel = $null
+                if ($el -and $el.Current.IsEnabled -and $el.TryGetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern, [ref]$sel)) {
+                    try {
+                        $sel.Select()
+                        $routesVisited++
+                        Start-Sleep -Milliseconds 120
+                        break
+                    } catch [System.Windows.Automation.ElementNotEnabledException] {
+                        Start-Sleep -Milliseconds 120
+                    }
+                } else {
+                    Start-Sleep -Milliseconds 120
+                }
             }
         }
     }

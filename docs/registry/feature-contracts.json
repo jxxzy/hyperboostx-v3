@@ -12,13 +12,13 @@
     "limitedSubfeatures": 0,
     "unsupportedSubfeatures": 0,
     "maturityCounts": {
-      "M2_RealAnalysis": 261,
-      "M6_CompleteWorkflow": 110
+      "M2_RealAnalysis": 242,
+      "M6_CompleteWorkflow": 129
     },
     "honestStatusCounts": {
       "COMPLETE_WORKFLOW": 33,
-      "REAL_ANALYSIS": 261,
-      "REVERSIBLE_WORKFLOW": 77
+      "REAL_ANALYSIS": 242,
+      "REVERSIBLE_WORKFLOW": 96
     },
     "routesWithHiddenLimitedSubfeatures": []
   },
@@ -151,7 +151,8 @@
       },
       "Maturity": "M6_CompleteWorkflow",
       "HonestStatus": "REVERSIBLE_WORKFLOW",
-      "HasLimitedSubfeatures": false
+      "HasLimitedSubfeatures": false,
+      "ActiveWorkflowClass": "ACTIVE_DIAGNOSTIC_WORKFLOW"
     },
     {
       "FeatureId": "ui.command-center.smart-scan",
@@ -162,28 +163,29 @@
         {
           "Id": "ui.command-center.smart-scan.quick-scan-001",
           "Name": "Quick scan",
-          "Provider": "Diagnostics (SmartScan Quick)",
-          "Command": "SmartScanScope / ScanCommand",
-          "ReadOnly": true,
-          "ActionId": null,
-          "RequiredPermission": "Standard user (read-only)",
+          "Provider": "SmartScanApplyRecommendedAction \u002B Diagnostics",
+          "Command": "ApplySmartScanFixesCommand / SmartScanScope",
+          "ReadOnly": false,
+          "ActionId": "smart_scan.apply_recommended",
+          "RequiredPermission": "Current user (explicit preview \u0026 approval)",
           "SupportedWindows": "Windows 10/11 x64; provider availability observed at runtime",
-          "Verification": "Runs Quick scope read-only Dashboard diagnostics.",
-          "Recovery": "Read-only; no Windows mutation performed; unavailable providers reported explicitly.",
+          "Verification": "Runs Quick scope diagnostics and previews/applies safe HKCU tips recommendation bundle with rollback.",
+          "Recovery": "ActionEngine DPAPI backup, read-back verification, and conflict-aware rollback.",
           "Evidence": {
-            "VerificationMethod": "Runs Quick scope read-only Dashboard diagnostics.",
+            "VerificationMethod": "Runs Quick scope diagnostics and previews/applies safe HKCU tips recommendation bundle with rollback.",
             "TestIds": [
-              "MasterFeatureAcceptanceTests.SmartScanScopesAndActionFilterAreBoundOnShell"
+              "MasterFeatureAcceptanceTests.SmartScanScopesAndActionFilterAreBoundOnShell",
+              "ActiveWorkflow28RoutesTests.NewActiveActionsPreviewApplyVerifyAndRollback"
             ],
             "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
             "VerifiedAt": null
           },
           "Status": "Implemented",
-          "Handler": "Diagnostics.ScanSmartAsync",
+          "Handler": "SmartScanApplyRecommendedAction / Diagnostics.ScanSmartAsync",
           "Limitation": null,
-          "Capability": "EmbeddedNativeReady",
-          "Maturity": "M2_RealAnalysis",
-          "HonestStatus": "REAL_ANALYSIS"
+          "Capability": "EmbeddedWithRollback",
+          "Maturity": "M6_CompleteWorkflow",
+          "HonestStatus": "REVERSIBLE_WORKFLOW"
         },
         {
           "Id": "ui.command-center.smart-scan.deep-scan-002",
@@ -320,14 +322,16 @@
       "Evidence": {
         "VerificationMethod": "Verified via concrete provider/behavioral tests and route subfeature contracts.",
         "TestIds": [
-          "MasterFeatureAcceptanceTests.SmartScanScopesAndActionFilterAreBoundOnShell"
+          "MasterFeatureAcceptanceTests.SmartScanScopesAndActionFilterAreBoundOnShell",
+          "ActiveWorkflow28RoutesTests.NewActiveActionsPreviewApplyVerifyAndRollback"
         ],
         "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
         "VerifiedAt": null
       },
-      "Maturity": "M2_RealAnalysis",
-      "HonestStatus": "REAL_ANALYSIS",
-      "HasLimitedSubfeatures": false
+      "Maturity": "M6_CompleteWorkflow",
+      "HonestStatus": "REVERSIBLE_WORKFLOW",
+      "HasLimitedSubfeatures": false,
+      "ActiveWorkflowClass": "ACTIVE_DIAGNOSTIC_WORKFLOW"
     },
     {
       "FeatureId": "ui.command-center.one-click-boost",
@@ -478,7 +482,8 @@
       },
       "Maturity": "M6_CompleteWorkflow",
       "HonestStatus": "REVERSIBLE_WORKFLOW",
-      "HasLimitedSubfeatures": false
+      "HasLimitedSubfeatures": false,
+      "ActiveWorkflowClass": "ACTIVE_DIAGNOSTIC_WORKFLOW"
     },
     {
       "FeatureId": "ui.command-center.hyperboost-score",
@@ -489,28 +494,29 @@
         {
           "Id": "ui.command-center.hyperboost-score.cpu-readiness-001",
           "Name": "CPU readiness",
-          "Provider": "SystemHealthScore (HBX-HEALTH-SCORE-2)",
-          "Command": "ScanCommand",
-          "ReadOnly": true,
-          "ActionId": null,
-          "RequiredPermission": "Standard user (read-only)",
+          "Provider": "ScoreOptimizeProfileAction \u002B SystemHealthScore",
+          "Command": "OptimizeBasedOnScoreCommand / ScanCommand",
+          "ReadOnly": false,
+          "ActionId": "score.optimize_profile",
+          "RequiredPermission": "Current user (explicit preview \u0026 approval)",
           "SupportedWindows": "Windows 10/11 x64; provider availability observed at runtime",
-          "Verification": "Measured CPU headroom component from GetSystemTimes.",
-          "Recovery": "Read-only; no Windows mutation performed; unavailable providers reported explicitly.",
+          "Verification": "Measures six-component health headroom and applies safe reversible Game Mode/animation profile with before/after comparison.",
+          "Recovery": "ActionEngine DPAPI backup, read-back verification, and conflict-aware rollback.",
           "Evidence": {
-            "VerificationMethod": "Measured CPU headroom component from GetSystemTimes.",
+            "VerificationMethod": "Measures six-component health headroom and applies safe reversible Game Mode/animation profile with before/after comparison.",
             "TestIds": [
-              "ShellTests.HyperBoostScoreProvidesMeasuredSixComponentScan"
+              "ShellTests.HyperBoostScoreProvidesMeasuredSixComponentScan",
+              "ActiveWorkflow28RoutesTests.NewActiveActionsPreviewApplyVerifyAndRollback"
             ],
             "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
             "VerifiedAt": null
           },
           "Status": "Implemented",
-          "Handler": "SystemHealthScore.MeasureAsync",
+          "Handler": "ScoreOptimizeProfileAction / SystemHealthScore.MeasureAsync",
           "Limitation": null,
-          "Capability": "EmbeddedNativeReady",
-          "Maturity": "M2_RealAnalysis",
-          "HonestStatus": "REAL_ANALYSIS"
+          "Capability": "EmbeddedWithRollback",
+          "Maturity": "M6_CompleteWorkflow",
+          "HonestStatus": "REVERSIBLE_WORKFLOW"
         },
         {
           "Id": "ui.command-center.hyperboost-score.ram-readiness-002",
@@ -647,14 +653,16 @@
       "Evidence": {
         "VerificationMethod": "Verified via concrete provider/behavioral tests and route subfeature contracts.",
         "TestIds": [
-          "ShellTests.HyperBoostScoreProvidesMeasuredSixComponentScan"
+          "ShellTests.HyperBoostScoreProvidesMeasuredSixComponentScan",
+          "ActiveWorkflow28RoutesTests.NewActiveActionsPreviewApplyVerifyAndRollback"
         ],
         "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
         "VerifiedAt": null
       },
-      "Maturity": "M2_RealAnalysis",
-      "HonestStatus": "REAL_ANALYSIS",
-      "HasLimitedSubfeatures": false
+      "Maturity": "M6_CompleteWorkflow",
+      "HonestStatus": "REVERSIBLE_WORKFLOW",
+      "HasLimitedSubfeatures": false,
+      "ActiveWorkflowClass": "ACTIVE_DIAGNOSTIC_WORKFLOW"
     },
     {
       "FeatureId": "ui.command-center.activity-notifications",
@@ -784,7 +792,8 @@
       },
       "Maturity": "M6_CompleteWorkflow",
       "HonestStatus": "REVERSIBLE_WORKFLOW",
-      "HasLimitedSubfeatures": false
+      "HasLimitedSubfeatures": false,
+      "ActiveWorkflowClass": "ACTIVE_DIAGNOSTIC_WORKFLOW"
     },
     {
       "FeatureId": "ui.ai-intelligence.ai-assistant",
@@ -795,16 +804,16 @@
         {
           "Id": "ui.ai-intelligence.ai-assistant.system-diagnosis-001",
           "Name": "System diagnosis",
-          "Provider": "NvidiaProvider.Offline \u002B NvidiaProvider.AdviseAsync",
-          "Command": "OfflineAdviceCommand / AskAiCommand",
-          "ReadOnly": true,
-          "ActionId": null,
-          "RequiredPermission": "Standard user (read-only)",
+          "Provider": "NvidiaProvider.Offline \u002B ActionEngine",
+          "Command": "ApplyRecommendedAiActionCommand / OfflineAdviceCommand / AskAiCommand",
+          "ReadOnly": false,
+          "ActionId": "windows.gamemode.enable",
+          "RequiredPermission": "Current user (explicit preview \u0026 approval)",
           "SupportedWindows": "Windows 10/11 x64; provider availability observed at runtime",
-          "Verification": "Diagnoses latest scan report offline or via consented BYOK HTTPS gateway.",
-          "Recovery": "Read-only; no Windows mutation performed; unavailable providers reported explicitly.",
+          "Verification": "Diagnoses scan findings and applies allowlisted safe recommendation (Game Mode) via ActionEngine with rollback.",
+          "Recovery": "ActionEngine DPAPI backup, read-back verification, and conflict-aware rollback.",
           "Evidence": {
-            "VerificationMethod": "Diagnoses latest scan report offline or via consented BYOK HTTPS gateway.",
+            "VerificationMethod": "Diagnoses scan findings and applies allowlisted safe recommendation (Game Mode) via ActionEngine with rollback.",
             "TestIds": [
               "FeatureContractRegistryTests.AiAssistantOfflineAdvisorDiagnosesExplainsAndSuggestsOnlyRegisteredActions"
             ],
@@ -812,11 +821,11 @@
             "VerifiedAt": null
           },
           "Status": "Implemented",
-          "Handler": "NvidiaProvider.Offline / ShellViewModel.AskAi",
+          "Handler": "NvidiaProvider.Offline / ActionEngine",
           "Limitation": null,
-          "Capability": "EmbeddedNativeReady",
-          "Maturity": "M2_RealAnalysis",
-          "HonestStatus": "REAL_ANALYSIS"
+          "Capability": "EmbeddedWithRollback",
+          "Maturity": "M6_CompleteWorkflow",
+          "HonestStatus": "REVERSIBLE_WORKFLOW"
         },
         {
           "Id": "ui.ai-intelligence.ai-assistant.game-recommendations-002",
@@ -906,9 +915,10 @@
         "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
         "VerifiedAt": null
       },
-      "Maturity": "M2_RealAnalysis",
-      "HonestStatus": "REAL_ANALYSIS",
-      "HasLimitedSubfeatures": false
+      "Maturity": "M6_CompleteWorkflow",
+      "HonestStatus": "REVERSIBLE_WORKFLOW",
+      "HasLimitedSubfeatures": false,
+      "ActiveWorkflowClass": "ACTIVE_DIAGNOSTIC_WORKFLOW"
     },
     {
       "FeatureId": "ui.ai-intelligence.ai-provider-center",
@@ -919,28 +929,29 @@
         {
           "Id": "ui.ai-intelligence.ai-provider-center.offline-rules-001",
           "Name": "Offline rules",
-          "Provider": "NvidiaProvider.Offline",
-          "Command": "OfflineAdviceCommand",
-          "ReadOnly": true,
-          "ActionId": null,
-          "RequiredPermission": "Standard user (read-only)",
+          "Provider": "AiProviderConfigAction \u002B LocalAiGatewayProvider",
+          "Command": "ApplyAiProviderConfigCommand / ProbeLocalAiGatewayCommand",
+          "ReadOnly": false,
+          "ActionId": "ai.provider.config.apply",
+          "RequiredPermission": "Current user (explicit preview \u0026 approval)",
           "SupportedWindows": "Windows 10/11 x64; provider availability observed at runtime",
-          "Verification": "Deterministic local rule advisor works with zero network or API key.",
-          "Recovery": "Read-only; no Windows mutation performed; unavailable providers reported explicitly.",
+          "Verification": "Configures BuiltInOffline, LocalLoopback, ManagedProxy, or ByokHttps mode and UI lock flag without hardcoded keys, with full rollback.",
+          "Recovery": "Encrypted local DPAPI DocumentStore / SQLite state; reversible without mutating Windows.",
           "Evidence": {
-            "VerificationMethod": "Deterministic local rule advisor works with zero network or API key.",
+            "VerificationMethod": "Configures BuiltInOffline, LocalLoopback, ManagedProxy, or ByokHttps mode and UI lock flag without hardcoded keys, with full rollback.",
             "TestIds": [
-              "FeatureContractRegistryTests.AiAssistantOfflineAdvisorDiagnosesExplainsAndSuggestsOnlyRegisteredActions"
+              "FeatureContractRegistryTests.AiAssistantOfflineAdvisorDiagnosesExplainsAndSuggestsOnlyRegisteredActions",
+              "ActiveWorkflow28RoutesTests.NewActiveActionsPreviewApplyVerifyAndRollback"
             ],
             "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
             "VerifiedAt": null
           },
           "Status": "Implemented",
-          "Handler": "NvidiaProvider.Offline",
+          "Handler": "AiProviderConfigAction / LocalAiGatewayProvider",
           "Limitation": null,
-          "Capability": "EmbeddedNativeReady",
-          "Maturity": "M2_RealAnalysis",
-          "HonestStatus": "REAL_ANALYSIS"
+          "Capability": "EmbeddedWithRollback",
+          "Maturity": "M6_CompleteWorkflow",
+          "HonestStatus": "REVERSIBLE_WORKFLOW"
         },
         {
           "Id": "ui.ai-intelligence.ai-provider-center.nvidia-byok-002",
@@ -1026,15 +1037,17 @@
         "VerificationMethod": "Verified via concrete provider/behavioral tests and route subfeature contracts.",
         "TestIds": [
           "FeatureContractRegistryTests.AiAssistantOfflineAdvisorDiagnosesExplainsAndSuggestsOnlyRegisteredActions",
+          "ActiveWorkflow28RoutesTests.NewActiveActionsPreviewApplyVerifyAndRollback",
           "IntegrationProviderTests.UnsafeProviderEndpointsAreRejected",
           "FullStandaloneMaturationTests.LocalAiGatewayValidatesLoopbackAndBuiltInAdvisor"
         ],
         "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
         "VerifiedAt": null
       },
-      "Maturity": "M2_RealAnalysis",
-      "HonestStatus": "REAL_ANALYSIS",
-      "HasLimitedSubfeatures": false
+      "Maturity": "M6_CompleteWorkflow",
+      "HonestStatus": "REVERSIBLE_WORKFLOW",
+      "HasLimitedSubfeatures": false,
+      "ActiveWorkflowClass": "ACTIVE_DIAGNOSTIC_WORKFLOW"
     },
     {
       "FeatureId": "ui.ai-intelligence.gpu-ai-assistant",
@@ -1045,29 +1058,29 @@
         {
           "Id": "ui.ai-intelligence.gpu-ai-assistant.vendor-detection-001",
           "Name": "Vendor detection",
-          "Provider": "GpuTelemetryProvider.DetectAdapters",
-          "Command": "ScanCommand / RefreshGpuAdaptersCommand",
-          "ReadOnly": true,
-          "ActionId": null,
-          "RequiredPermission": "Standard user (read-only)",
+          "Provider": "HardwarePowerPolicyAction \u002B GpuTelemetryProvider",
+          "Command": "ApplyGpuAiOptimizationCommand / RefreshGpuAdaptersCommand",
+          "ReadOnly": false,
+          "ActionId": "power.pcie_aspm.set",
+          "RequiredPermission": "Current user (explicit preview \u0026 approval)",
           "SupportedWindows": "Windows 10/11 x64; provider availability observed at runtime",
-          "Verification": "Detects NVIDIA/AMD/Intel GPUs via Win32_VideoController and PCI vendor ID.",
-          "Recovery": "Read-only; no Windows mutation performed; unavailable providers reported explicitly.",
+          "Verification": "Detects GPU adapters and applies reversible PCIe ASPM power policy paired with GPU advisory evidence.",
+          "Recovery": "ActionEngine DPAPI backup, read-back verification, and conflict-aware rollback.",
           "Evidence": {
-            "VerificationMethod": "Detects NVIDIA/AMD/Intel GPUs via Win32_VideoController and PCI vendor ID.",
+            "VerificationMethod": "Detects GPU adapters and applies reversible PCIe ASPM power policy paired with GPU advisory evidence.",
             "TestIds": [
               "EnhancementsTests.GpuTelemetryClassifiesVendorsAndParsesNvidiaSmiWithoutFabrication",
-              "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations"
+              "FullStandaloneMaturationTests.NewWorkflowActionsPreviewApplyVerifyRollbackAndExportEvidence"
             ],
             "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
             "VerifiedAt": null
           },
           "Status": "Implemented",
-          "Handler": "AdvancedDiagnostics.ScanGpuWorkloadAdvisoryAsync",
+          "Handler": "HardwarePowerPolicyAction / GpuTelemetryProvider.DetectAdapters",
           "Limitation": null,
-          "Capability": "EmbeddedNativeReady",
-          "Maturity": "M2_RealAnalysis",
-          "HonestStatus": "REAL_ANALYSIS"
+          "Capability": "EmbeddedWithRollback",
+          "Maturity": "M6_CompleteWorkflow",
+          "HonestStatus": "REVERSIBLE_WORKFLOW"
         },
         {
           "Id": "ui.ai-intelligence.gpu-ai-assistant.driver-health-002",
@@ -1153,15 +1166,17 @@
         "VerificationMethod": "Verified via concrete provider/behavioral tests and route subfeature contracts.",
         "TestIds": [
           "EnhancementsTests.GpuTelemetryClassifiesVendorsAndParsesNvidiaSmiWithoutFabrication",
+          "FullStandaloneMaturationTests.NewWorkflowActionsPreviewApplyVerifyRollbackAndExportEvidence",
           "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations",
           "MasterFeatureAcceptanceTests.DxgiCoreAudioWindowsOpsAndNotificationDedupWorkSafely"
         ],
         "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
         "VerifiedAt": null
       },
-      "Maturity": "M2_RealAnalysis",
-      "HonestStatus": "REAL_ANALYSIS",
-      "HasLimitedSubfeatures": false
+      "Maturity": "M6_CompleteWorkflow",
+      "HonestStatus": "REVERSIBLE_WORKFLOW",
+      "HasLimitedSubfeatures": false,
+      "ActiveWorkflowClass": "ACTIVE_DIAGNOSTIC_WORKFLOW"
     },
     {
       "FeatureId": "ui.optimization.performance-profiles",
@@ -1442,7 +1457,8 @@
       },
       "Maturity": "M6_CompleteWorkflow",
       "HonestStatus": "REVERSIBLE_WORKFLOW",
-      "HasLimitedSubfeatures": false
+      "HasLimitedSubfeatures": false,
+      "ActiveWorkflowClass": "ACTIVE_DIAGNOSTIC_WORKFLOW"
     },
     {
       "FeatureId": "ui.optimization.safe-tweak-library",
@@ -1706,7 +1722,8 @@
       },
       "Maturity": "M6_CompleteWorkflow",
       "HonestStatus": "REVERSIBLE_WORKFLOW",
-      "HasLimitedSubfeatures": false
+      "HasLimitedSubfeatures": false,
+      "ActiveWorkflowClass": "ACTIVE_DIAGNOSTIC_WORKFLOW"
     },
     {
       "FeatureId": "ui.optimization.advanced-tweaks",
@@ -1838,7 +1855,8 @@
       },
       "Maturity": "M6_CompleteWorkflow",
       "HonestStatus": "REVERSIBLE_WORKFLOW",
-      "HasLimitedSubfeatures": false
+      "HasLimitedSubfeatures": false,
+      "ActiveWorkflowClass": "ACTIVE_DIAGNOSTIC_WORKFLOW"
     },
     {
       "FeatureId": "ui.optimization.cpu-optimization",
@@ -1992,7 +2010,8 @@
       },
       "Maturity": "M6_CompleteWorkflow",
       "HonestStatus": "REVERSIBLE_WORKFLOW",
-      "HasLimitedSubfeatures": false
+      "HasLimitedSubfeatures": false,
+      "ActiveWorkflowClass": "ACTIVE_DIAGNOSTIC_WORKFLOW"
     },
     {
       "FeatureId": "ui.optimization.cpu-turbo-diagnostics",
@@ -2121,7 +2140,8 @@
       },
       "Maturity": "M6_CompleteWorkflow",
       "HonestStatus": "REVERSIBLE_WORKFLOW",
-      "HasLimitedSubfeatures": false
+      "HasLimitedSubfeatures": false,
+      "ActiveWorkflowClass": "ACTIVE_DIAGNOSTIC_WORKFLOW"
     },
     {
       "FeatureId": "ui.optimization.smart-memory-guard",
@@ -2276,7 +2296,8 @@
       },
       "Maturity": "M6_CompleteWorkflow",
       "HonestStatus": "REVERSIBLE_WORKFLOW",
-      "HasLimitedSubfeatures": false
+      "HasLimitedSubfeatures": false,
+      "ActiveWorkflowClass": "ACTIVE_DIAGNOSTIC_WORKFLOW"
     },
     {
       "FeatureId": "ui.optimization.power-optimization",
@@ -2428,7 +2449,8 @@
       },
       "Maturity": "M6_CompleteWorkflow",
       "HonestStatus": "REVERSIBLE_WORKFLOW",
-      "HasLimitedSubfeatures": false
+      "HasLimitedSubfeatures": false,
+      "ActiveWorkflowClass": "ACTIVE_DIAGNOSTIC_WORKFLOW"
     },
     {
       "FeatureId": "ui.optimization.hardware-tuner",
@@ -2556,7 +2578,8 @@
       },
       "Maturity": "M6_CompleteWorkflow",
       "HonestStatus": "REVERSIBLE_WORKFLOW",
-      "HasLimitedSubfeatures": false
+      "HasLimitedSubfeatures": false,
+      "ActiveWorkflowClass": "ACTIVE_DIAGNOSTIC_WORKFLOW"
     },
     {
       "FeatureId": "ui.gaming.game-boost-engine",
@@ -2735,7 +2758,8 @@
       },
       "Maturity": "M6_CompleteWorkflow",
       "HonestStatus": "REVERSIBLE_WORKFLOW",
-      "HasLimitedSubfeatures": false
+      "HasLimitedSubfeatures": false,
+      "ActiveWorkflowClass": "ACTIVE_DIAGNOSTIC_WORKFLOW"
     },
     {
       "FeatureId": "ui.gaming.game-library",
@@ -2941,7 +2965,8 @@
       },
       "Maturity": "M6_CompleteWorkflow",
       "HonestStatus": "COMPLETE_WORKFLOW",
-      "HasLimitedSubfeatures": false
+      "HasLimitedSubfeatures": false,
+      "ActiveWorkflowClass": "ACTIVE_DIAGNOSTIC_WORKFLOW"
     },
     {
       "FeatureId": "ui.gaming.per-game-profiles",
@@ -3119,7 +3144,8 @@
       },
       "Maturity": "M6_CompleteWorkflow",
       "HonestStatus": "REVERSIBLE_WORKFLOW",
-      "HasLimitedSubfeatures": false
+      "HasLimitedSubfeatures": false,
+      "ActiveWorkflowClass": "ACTIVE_DIAGNOSTIC_WORKFLOW"
     },
     {
       "FeatureId": "ui.gaming.auto-gaming-mode",
@@ -3245,7 +3271,8 @@
       },
       "Maturity": "M6_CompleteWorkflow",
       "HonestStatus": "REVERSIBLE_WORKFLOW",
-      "HasLimitedSubfeatures": false
+      "HasLimitedSubfeatures": false,
+      "ActiveWorkflowClass": "ACTIVE_DIAGNOSTIC_WORKFLOW"
     },
     {
       "FeatureId": "ui.gaming.fps-frame-time",
@@ -3398,7 +3425,8 @@
       },
       "Maturity": "M6_CompleteWorkflow",
       "HonestStatus": "COMPLETE_WORKFLOW",
-      "HasLimitedSubfeatures": false
+      "HasLimitedSubfeatures": false,
+      "ActiveWorkflowClass": "ACTIVE_DIAGNOSTIC_WORKFLOW"
     },
     {
       "FeatureId": "ui.gaming.stutter-analyzer",
@@ -3409,16 +3437,16 @@
         {
           "Id": "ui.gaming.stutter-analyzer.frame-time-spikes-001",
           "Name": "Frame-time spikes",
-          "Provider": "FrameTimeAnalysis.AnalyzeCsv",
-          "Command": "ImportFrametimeCommand / ExportFrametimeTemplateCommand",
-          "ReadOnly": true,
-          "ActionId": null,
-          "RequiredPermission": "Standard user (read-only)",
+          "Provider": "FrameTimeAnalysis \u002B ActionEngine",
+          "Command": "ApplyStutterGamingProfileCommand / ImportFrametimeCommand",
+          "ReadOnly": false,
+          "ActionId": "gaming.capture.disable",
+          "RequiredPermission": "Current user (explicit preview \u0026 approval)",
           "SupportedWindows": "Windows 10/11 x64; provider availability observed at runtime",
-          "Verification": "Detects spikes \u003E= max(33.333ms, 1.5*median) with exact counts and percentages.",
-          "Recovery": "Read-only; no Windows mutation performed; unavailable providers reported explicitly.",
+          "Verification": "Analyzes frame-time spikes and applies reversible safe gaming capture profile with rollback.",
+          "Recovery": "ActionEngine DPAPI backup, read-back verification, and conflict-aware rollback.",
           "Evidence": {
-            "VerificationMethod": "Detects spikes \u003E= max(33.333ms, 1.5*median) with exact counts and percentages.",
+            "VerificationMethod": "Analyzes frame-time spikes and applies reversible safe gaming capture profile with rollback.",
             "TestIds": [
               "EngineTests.FrametimeCsvCalculatesLowsSpikesAndOptionalCorrelations"
             ],
@@ -3426,11 +3454,11 @@
             "VerifiedAt": null
           },
           "Status": "Implemented",
-          "Handler": "FrameTimeAnalysis.AnalyzeCsv",
+          "Handler": "FrameTimeAnalysis.AnalyzeCsv / ActionEngine",
           "Limitation": null,
-          "Capability": "EmbeddedNativeReady",
-          "Maturity": "M2_RealAnalysis",
-          "HonestStatus": "REAL_ANALYSIS"
+          "Capability": "EmbeddedWithRollback",
+          "Maturity": "M6_CompleteWorkflow",
+          "HonestStatus": "REVERSIBLE_WORKFLOW"
         },
         {
           "Id": "ui.gaming.stutter-analyzer.gpu-correlation-002",
@@ -3546,9 +3574,10 @@
         "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
         "VerifiedAt": null
       },
-      "Maturity": "M2_RealAnalysis",
-      "HonestStatus": "REAL_ANALYSIS",
-      "HasLimitedSubfeatures": false
+      "Maturity": "M6_CompleteWorkflow",
+      "HonestStatus": "REVERSIBLE_WORKFLOW",
+      "HasLimitedSubfeatures": false,
+      "ActiveWorkflowClass": "ACTIVE_DIAGNOSTIC_WORKFLOW"
     },
     {
       "FeatureId": "ui.gaming.overlay-conflict-detector",
@@ -3559,28 +3588,29 @@
         {
           "Id": "ui.gaming.overlay-conflict-detector.discord-001",
           "Name": "Discord",
-          "Provider": "OverlaySoftwareDetection",
-          "Command": "ScanCommand",
-          "ReadOnly": true,
-          "ActionId": null,
-          "RequiredPermission": "Standard user (read-only)",
+          "Provider": "OverlayConflictMitigationAction \u002B OverlaySoftwareDetection",
+          "Command": "MitigateWindowsOverlayCommand / ScanCommand",
+          "ReadOnly": false,
+          "ActionId": "gaming.overlay.mitigate",
+          "RequiredPermission": "Current user (explicit preview \u0026 approval)",
           "SupportedWindows": "Windows 10/11 x64; provider availability observed at runtime",
-          "Verification": "Detects Discord overlay processes and measures 500ms interval CPU/memory.",
-          "Recovery": "Read-only; no Windows mutation performed; unavailable providers reported explicitly.",
+          "Verification": "Detects overlay processes and reversibly toggles Windows built-in GameDVR overlay flag without touching anti-cheat.",
+          "Recovery": "ActionEngine DPAPI backup, read-back verification, and conflict-aware rollback.",
           "Evidence": {
-            "VerificationMethod": "Detects Discord overlay processes and measures 500ms interval CPU/memory.",
+            "VerificationMethod": "Detects overlay processes and reversibly toggles Windows built-in GameDVR overlay flag without touching anti-cheat.",
             "TestIds": [
-              "IntegrationProviderTests.OverlayInventoryMeasuresRunningProcessAndCombinedLoad"
+              "IntegrationProviderTests.OverlayInventoryMeasuresRunningProcessAndCombinedLoad",
+              "ActiveWorkflow28RoutesTests.NewActiveActionsPreviewApplyVerifyAndRollback"
             ],
             "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
             "VerifiedAt": null
           },
           "Status": "Implemented",
-          "Handler": "OverlaySoftwareDetection.ScanAsync",
+          "Handler": "OverlayConflictMitigationAction / OverlaySoftwareDetection.ScanAsync",
           "Limitation": null,
-          "Capability": "EmbeddedNativeReady",
-          "Maturity": "M2_RealAnalysis",
-          "HonestStatus": "REAL_ANALYSIS"
+          "Capability": "EmbeddedWithRollback",
+          "Maturity": "M6_CompleteWorkflow",
+          "HonestStatus": "REVERSIBLE_WORKFLOW"
         },
         {
           "Id": "ui.gaming.overlay-conflict-detector.steam-002",
@@ -3717,14 +3747,16 @@
       "Evidence": {
         "VerificationMethod": "Verified via concrete provider/behavioral tests and route subfeature contracts.",
         "TestIds": [
-          "IntegrationProviderTests.OverlayInventoryMeasuresRunningProcessAndCombinedLoad"
+          "IntegrationProviderTests.OverlayInventoryMeasuresRunningProcessAndCombinedLoad",
+          "ActiveWorkflow28RoutesTests.NewActiveActionsPreviewApplyVerifyAndRollback"
         ],
         "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
         "VerifiedAt": null
       },
-      "Maturity": "M2_RealAnalysis",
-      "HonestStatus": "REAL_ANALYSIS",
-      "HasLimitedSubfeatures": false
+      "Maturity": "M6_CompleteWorkflow",
+      "HonestStatus": "REVERSIBLE_WORKFLOW",
+      "HasLimitedSubfeatures": false,
+      "ActiveWorkflowClass": "ACTIVE_DIAGNOSTIC_WORKFLOW"
     },
     {
       "FeatureId": "ui.hardware.hardware-inventory",
@@ -3735,28 +3767,29 @@
         {
           "Id": "ui.hardware.hardware-inventory.processor-001",
           "Name": "Processor",
-          "Provider": "Diagnostics (Win32_Processor)",
-          "Command": "ScanCommand",
-          "ReadOnly": true,
-          "ActionId": null,
-          "RequiredPermission": "Standard user (read-only)",
+          "Provider": "HardwareInventorySnapshotAction \u002B Diagnostics",
+          "Command": "CaptureHardwareSnapshotCommand / CompareHardwareSnapshotsCommand",
+          "ReadOnly": false,
+          "ActionId": "hardware.inventory.snapshot",
+          "RequiredPermission": "Current user (explicit preview \u0026 approval)",
           "SupportedWindows": "Windows 10/11 x64; provider availability observed at runtime",
-          "Verification": "Reads processor name, cores, logical processors, and nominal clocks.",
-          "Recovery": "Read-only; no Windows mutation performed; unavailable providers reported explicitly.",
+          "Verification": "Captures SHA-256 verified hardware baseline snapshot with drift comparison and rollback.",
+          "Recovery": "Encrypted local DPAPI DocumentStore / SQLite state; reversible without mutating Windows.",
           "Evidence": {
-            "VerificationMethod": "Reads processor name, cores, logical processors, and nominal clocks.",
+            "VerificationMethod": "Captures SHA-256 verified hardware baseline snapshot with drift comparison and rollback.",
             "TestIds": [
-              "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations"
+              "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations",
+              "ActiveWorkflow28RoutesTests.NewActiveActionsPreviewApplyVerifyAndRollback"
             ],
             "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
             "VerifiedAt": null
           },
           "Status": "Implemented",
-          "Handler": "Diagnostics.ScanAsync",
+          "Handler": "HardwareInventorySnapshotAction / Diagnostics.ScanAsync",
           "Limitation": null,
-          "Capability": "EmbeddedNativeReady",
-          "Maturity": "M2_RealAnalysis",
-          "HonestStatus": "REAL_ANALYSIS"
+          "Capability": "EmbeddedWithRollback",
+          "Maturity": "M6_CompleteWorkflow",
+          "HonestStatus": "REVERSIBLE_WORKFLOW"
         },
         {
           "Id": "ui.hardware.hardware-inventory.gpu-002",
@@ -3894,15 +3927,17 @@
         "VerificationMethod": "Verified via concrete provider/behavioral tests and route subfeature contracts.",
         "TestIds": [
           "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations",
+          "ActiveWorkflow28RoutesTests.NewActiveActionsPreviewApplyVerifyAndRollback",
           "EnhancementsTests.GpuTelemetryClassifiesVendorsAndParsesNvidiaSmiWithoutFabrication",
           "IntegrationProviderTests.DriveDiagnosticsReturnsMediaVolumeScheduleAndTrimEvidenceWithoutMutation"
         ],
         "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
         "VerifiedAt": null
       },
-      "Maturity": "M2_RealAnalysis",
-      "HonestStatus": "REAL_ANALYSIS",
-      "HasLimitedSubfeatures": false
+      "Maturity": "M6_CompleteWorkflow",
+      "HonestStatus": "REVERSIBLE_WORKFLOW",
+      "HasLimitedSubfeatures": false,
+      "ActiveWorkflowClass": "ACTIVE_DIAGNOSTIC_WORKFLOW"
     },
     {
       "FeatureId": "ui.hardware.gpu-center",
@@ -4081,7 +4116,8 @@
       },
       "Maturity": "M6_CompleteWorkflow",
       "HonestStatus": "REVERSIBLE_WORKFLOW",
-      "HasLimitedSubfeatures": false
+      "HasLimitedSubfeatures": false,
+      "ActiveWorkflowClass": "ACTIVE_DIAGNOSTIC_WORKFLOW"
     },
     {
       "FeatureId": "ui.hardware.hardware-vendor-center",
@@ -4261,7 +4297,8 @@
       },
       "Maturity": "M6_CompleteWorkflow",
       "HonestStatus": "REVERSIBLE_WORKFLOW",
-      "HasLimitedSubfeatures": false
+      "HasLimitedSubfeatures": false,
+      "ActiveWorkflowClass": "ACTIVE_DIAGNOSTIC_WORKFLOW"
     },
     {
       "FeatureId": "ui.hardware.driver-health",
@@ -4272,28 +4309,29 @@
         {
           "Id": "ui.hardware.driver-health.graphics-001",
           "Name": "Graphics",
-          "Provider": "AdvancedDiagnostics.ScanDriverHealthAsync",
-          "Command": "ScanCommand",
-          "ReadOnly": true,
-          "ActionId": null,
-          "RequiredPermission": "Standard user (read-only)",
+          "Provider": "DriverInventorySnapshotAction \u002B AdvancedDiagnostics",
+          "Command": "BackupDriverHealthInventoryCommand / ScanCommand",
+          "ReadOnly": false,
+          "ActionId": "hardware.driver_inventory.backup",
+          "RequiredPermission": "Current user (explicit preview \u0026 approval)",
           "SupportedWindows": "Windows 10/11 x64; provider availability observed at runtime",
-          "Verification": "Audits WMI PnP display/graphics driver version, signing, INF, and errors.",
-          "Recovery": "Read-only; no Windows mutation performed; unavailable providers reported explicitly.",
+          "Verification": "Audits WMI PnP display/graphics drivers and captures reversible DPAPI baseline backup snapshot.",
+          "Recovery": "Encrypted local DPAPI DocumentStore / SQLite state; reversible without mutating Windows.",
           "Evidence": {
-            "VerificationMethod": "Audits WMI PnP display/graphics driver version, signing, INF, and errors.",
+            "VerificationMethod": "Audits WMI PnP display/graphics drivers and captures reversible DPAPI baseline backup snapshot.",
             "TestIds": [
-              "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations"
+              "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations",
+              "FullStandaloneMaturationTests.NewWorkflowActionsPreviewApplyVerifyRollbackAndExportEvidence"
             ],
             "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
             "VerifiedAt": null
           },
           "Status": "Implemented",
-          "Handler": "AdvancedDiagnostics.ScanDriverHealthAsync",
+          "Handler": "DriverInventorySnapshotAction / AdvancedDiagnostics.ScanDriverHealthAsync",
           "Limitation": null,
-          "Capability": "EmbeddedNativeReady",
-          "Maturity": "M2_RealAnalysis",
-          "HonestStatus": "REAL_ANALYSIS"
+          "Capability": "EmbeddedWithRollback",
+          "Maturity": "M6_CompleteWorkflow",
+          "HonestStatus": "REVERSIBLE_WORKFLOW"
         },
         {
           "Id": "ui.hardware.driver-health.chipset-002",
@@ -4456,14 +4494,16 @@
       "Evidence": {
         "VerificationMethod": "Verified via concrete provider/behavioral tests and route subfeature contracts.",
         "TestIds": [
-          "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations"
+          "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations",
+          "FullStandaloneMaturationTests.NewWorkflowActionsPreviewApplyVerifyRollbackAndExportEvidence"
         ],
         "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
         "VerifiedAt": null
       },
-      "Maturity": "M2_RealAnalysis",
-      "HonestStatus": "REAL_ANALYSIS",
-      "HasLimitedSubfeatures": false
+      "Maturity": "M6_CompleteWorkflow",
+      "HonestStatus": "REVERSIBLE_WORKFLOW",
+      "HasLimitedSubfeatures": false,
+      "ActiveWorkflowClass": "ACTIVE_DIAGNOSTIC_WORKFLOW"
     },
     {
       "FeatureId": "ui.hardware.device-manager",
@@ -4474,28 +4514,29 @@
         {
           "Id": "ui.hardware.device-manager.device-inventory-001",
           "Name": "Device inventory",
-          "Provider": "AdvancedDiagnostics.ScanDeviceManagerAsync",
-          "Command": "ScanCommand",
-          "ReadOnly": true,
-          "ActionId": null,
-          "RequiredPermission": "Standard user (read-only)",
+          "Provider": "WindowsDeviceToggleAction \u002B AdvancedDiagnostics",
+          "Command": "PreviewTogglePnpDeviceCommand / ScanPnpDevicesCommand",
+          "ReadOnly": false,
+          "ActionId": "device.pnp.toggle",
+          "RequiredPermission": "Current user (explicit preview \u0026 approval)",
           "SupportedWindows": "Windows 10/11 x64; provider availability observed at runtime",
-          "Verification": "Summarizes Win32_PnPEntity devices across all device classes.",
-          "Recovery": "Read-only; no Windows mutation performed; unavailable providers reported explicitly.",
+          "Verification": "Lists PnP devices and exposes elevated-only non-critical toggle guarded against critical classes with rollback.",
+          "Recovery": "Elevated worker preview, DPAPI backup, read-back verification, and rollback (VM qualification pending).",
           "Evidence": {
-            "VerificationMethod": "Summarizes Win32_PnPEntity devices across all device classes.",
+            "VerificationMethod": "Lists PnP devices and exposes elevated-only non-critical toggle guarded against critical classes with rollback.",
             "TestIds": [
-              "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations"
+              "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations",
+              "ActiveWorkflow28RoutesTests.DeviceToggleProtectsCriticalClassesAndRequiresElevation"
             ],
             "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
             "VerifiedAt": null
           },
           "Status": "Implemented",
-          "Handler": "AdvancedDiagnostics.ScanDeviceManagerAsync",
+          "Handler": "WindowsDeviceToggleAction / AdvancedDiagnostics.ScanDeviceManagerAsync",
           "Limitation": null,
-          "Capability": "EmbeddedNativeReady",
-          "Maturity": "M2_RealAnalysis",
-          "HonestStatus": "REAL_ANALYSIS"
+          "Capability": "EmbeddedWithRollback",
+          "Maturity": "M6_CompleteWorkflow",
+          "HonestStatus": "REVERSIBLE_WORKFLOW"
         },
         {
           "Id": "ui.hardware.device-manager.device-errors-002",
@@ -4632,14 +4673,16 @@
       "Evidence": {
         "VerificationMethod": "Verified via concrete provider/behavioral tests and route subfeature contracts.",
         "TestIds": [
-          "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations"
+          "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations",
+          "ActiveWorkflow28RoutesTests.DeviceToggleProtectsCriticalClassesAndRequiresElevation"
         ],
         "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
         "VerifiedAt": null
       },
-      "Maturity": "M2_RealAnalysis",
-      "HonestStatus": "REAL_ANALYSIS",
-      "HasLimitedSubfeatures": false
+      "Maturity": "M6_CompleteWorkflow",
+      "HonestStatus": "REVERSIBLE_WORKFLOW",
+      "HasLimitedSubfeatures": false,
+      "ActiveWorkflowClass": "ACTIVE_DIAGNOSTIC_WORKFLOW"
     },
     {
       "FeatureId": "ui.hardware.rgb-software-detector",
@@ -4650,28 +4693,29 @@
         {
           "Id": "ui.hardware.rgb-software-detector.signalrgb-001",
           "Name": "SignalRGB",
-          "Provider": "VendorSoftwareDetection.ScanRgbAsync",
-          "Command": "ScanCommand",
-          "ReadOnly": true,
-          "ActionId": null,
-          "RequiredPermission": "Standard user (read-only)",
+          "Provider": "RgbConflictPolicyAction \u002B VendorSoftwareDetection",
+          "Command": "ApplyRgbConflictPolicyCommand / ScanCommand",
+          "ReadOnly": false,
+          "ActionId": "hardware.rgb.conflict_policy",
+          "RequiredPermission": "Current user (explicit preview \u0026 approval)",
           "SupportedWindows": "Windows 10/11 x64; provider availability observed at runtime",
-          "Verification": "Detects SignalRGB processes/services/uninstall entries and samples overhead.",
-          "Recovery": "Read-only; no Windows mutation performed; unavailable providers reported explicitly.",
+          "Verification": "Detects RGB controllers and saves conflict resolution policy preserving fan/pump/cooling with rollback.",
+          "Recovery": "Encrypted local DPAPI DocumentStore / SQLite state; reversible without mutating Windows.",
           "Evidence": {
-            "VerificationMethod": "Detects SignalRGB processes/services/uninstall entries and samples overhead.",
+            "VerificationMethod": "Detects RGB controllers and saves conflict resolution policy preserving fan/pump/cooling with rollback.",
             "TestIds": [
-              "IntegrationProviderTests.RgbInventoryMeasuresRunningControllerCpuAndMemory"
+              "IntegrationProviderTests.RgbInventoryMeasuresRunningControllerCpuAndMemory",
+              "ActiveWorkflow28RoutesTests.NewActiveActionsPreviewApplyVerifyAndRollback"
             ],
             "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
             "VerifiedAt": null
           },
           "Status": "Implemented",
-          "Handler": "VendorSoftwareDetection.ScanRgbAsync",
+          "Handler": "RgbConflictPolicyAction / VendorSoftwareDetection.ScanRgbAsync",
           "Limitation": null,
-          "Capability": "EmbeddedNativeReady",
-          "Maturity": "M2_RealAnalysis",
-          "HonestStatus": "REAL_ANALYSIS"
+          "Capability": "EmbeddedWithRollback",
+          "Maturity": "M6_CompleteWorkflow",
+          "HonestStatus": "REVERSIBLE_WORKFLOW"
         },
         {
           "Id": "ui.hardware.rgb-software-detector.mystic-light-002",
@@ -4782,14 +4826,16 @@
       "Evidence": {
         "VerificationMethod": "Verified via concrete provider/behavioral tests and route subfeature contracts.",
         "TestIds": [
-          "IntegrationProviderTests.RgbInventoryMeasuresRunningControllerCpuAndMemory"
+          "IntegrationProviderTests.RgbInventoryMeasuresRunningControllerCpuAndMemory",
+          "ActiveWorkflow28RoutesTests.NewActiveActionsPreviewApplyVerifyAndRollback"
         ],
         "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
         "VerifiedAt": null
       },
-      "Maturity": "M2_RealAnalysis",
-      "HonestStatus": "REAL_ANALYSIS",
-      "HasLimitedSubfeatures": false
+      "Maturity": "M6_CompleteWorkflow",
+      "HonestStatus": "REVERSIBLE_WORKFLOW",
+      "HasLimitedSubfeatures": false,
+      "ActiveWorkflowClass": "ACTIVE_DIAGNOSTIC_WORKFLOW"
     },
     {
       "FeatureId": "ui.hardware.msi-safe-optimizer",
@@ -4800,28 +4846,29 @@
         {
           "Id": "ui.hardware.msi-safe-optimizer.msi-center-001",
           "Name": "MSI Center",
-          "Provider": "MsiSoftwareDetection.ScanAsync",
-          "Command": "ScanCommand",
-          "ReadOnly": true,
-          "ActionId": null,
-          "RequiredPermission": "Standard user (read-only)",
+          "Provider": "MsiSafePresetAction \u002B MsiSoftwareDetection",
+          "Command": "ApplyMsiSafePresetCommand / ScanCommand",
+          "ReadOnly": false,
+          "ActionId": "hardware.msi.safe_preset",
+          "RequiredPermission": "Current user (explicit preview \u0026 approval)",
           "SupportedWindows": "Windows 10/11 x64; provider availability observed at runtime",
-          "Verification": "Inventories MSI Center processes, services, and installed apps with CPU/RAM sample.",
-          "Recovery": "Read-only; no Windows mutation performed; unavailable providers reported explicitly.",
+          "Verification": "Applies reversible safe Windows gaming preset while strictly excluding MSI fan/pump/cooling components.",
+          "Recovery": "ActionEngine DPAPI backup, read-back verification, and conflict-aware rollback.",
           "Evidence": {
-            "VerificationMethod": "Inventories MSI Center processes, services, and installed apps with CPU/RAM sample.",
+            "VerificationMethod": "Applies reversible safe Windows gaming preset while strictly excluding MSI fan/pump/cooling components.",
             "TestIds": [
-              "IntegrationProviderTests.MsiSafeOptimizerMeasuresARealNamedProcessWithoutStoppingIt"
+              "IntegrationProviderTests.MsiSafeOptimizerMeasuresARealNamedProcessWithoutStoppingIt",
+              "ActiveWorkflow28RoutesTests.NewActiveActionsPreviewApplyVerifyAndRollback"
             ],
             "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
             "VerifiedAt": null
           },
           "Status": "Implemented",
-          "Handler": "MsiSoftwareDetection.ScanAsync",
+          "Handler": "MsiSafePresetAction / MsiSoftwareDetection.ScanAsync",
           "Limitation": null,
-          "Capability": "EmbeddedNativeReady",
-          "Maturity": "M2_RealAnalysis",
-          "HonestStatus": "REAL_ANALYSIS"
+          "Capability": "EmbeddedWithRollback",
+          "Maturity": "M6_CompleteWorkflow",
+          "HonestStatus": "REVERSIBLE_WORKFLOW"
         },
         {
           "Id": "ui.hardware.msi-safe-optimizer.mystic-light-002",
@@ -4906,14 +4953,16 @@
       "Evidence": {
         "VerificationMethod": "Verified via concrete provider/behavioral tests and route subfeature contracts.",
         "TestIds": [
-          "IntegrationProviderTests.MsiSafeOptimizerMeasuresARealNamedProcessWithoutStoppingIt"
+          "IntegrationProviderTests.MsiSafeOptimizerMeasuresARealNamedProcessWithoutStoppingIt",
+          "ActiveWorkflow28RoutesTests.NewActiveActionsPreviewApplyVerifyAndRollback"
         ],
         "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
         "VerifiedAt": null
       },
-      "Maturity": "M2_RealAnalysis",
-      "HonestStatus": "REAL_ANALYSIS",
-      "HasLimitedSubfeatures": false
+      "Maturity": "M6_CompleteWorkflow",
+      "HonestStatus": "REVERSIBLE_WORKFLOW",
+      "HasLimitedSubfeatures": false,
+      "ActiveWorkflowClass": "ACTIVE_DIAGNOSTIC_WORKFLOW"
     },
     {
       "FeatureId": "ui.hardware.laptop-battery",
@@ -5064,7 +5113,8 @@
       },
       "Maturity": "M6_CompleteWorkflow",
       "HonestStatus": "REVERSIBLE_WORKFLOW",
-      "HasLimitedSubfeatures": false
+      "HasLimitedSubfeatures": false,
+      "ActiveWorkflowClass": "ACTIVE_DIAGNOSTIC_WORKFLOW"
     },
     {
       "FeatureId": "ui.windows.windows-optimization",
@@ -5215,7 +5265,8 @@
       },
       "Maturity": "M6_CompleteWorkflow",
       "HonestStatus": "REVERSIBLE_WORKFLOW",
-      "HasLimitedSubfeatures": false
+      "HasLimitedSubfeatures": false,
+      "ActiveWorkflowClass": "ACTIVE_DIAGNOSTIC_WORKFLOW"
     },
     {
       "FeatureId": "ui.windows.startup-manager",
@@ -5341,7 +5392,8 @@
       },
       "Maturity": "M6_CompleteWorkflow",
       "HonestStatus": "REVERSIBLE_WORKFLOW",
-      "HasLimitedSubfeatures": false
+      "HasLimitedSubfeatures": false,
+      "ActiveWorkflowClass": "ACTIVE_DIAGNOSTIC_WORKFLOW"
     },
     {
       "FeatureId": "ui.windows.boot-optimizer",
@@ -5352,28 +5404,29 @@
         {
           "Id": "ui.windows.boot-optimizer.boot-events-001",
           "Name": "Boot events",
-          "Provider": "BootDiagnostics.ScanAsync",
-          "Command": "ScanCommand",
-          "ReadOnly": true,
-          "ActionId": null,
-          "RequiredPermission": "Standard user (read-only)",
+          "Provider": "StartupFolderDisableAction \u002B BootDiagnostics",
+          "Command": "OptimizeSafeBootStartupCommand / ScanCommand",
+          "ReadOnly": false,
+          "ActionId": "startup.folder.disable",
+          "RequiredPermission": "Current user (explicit preview \u0026 approval)",
           "SupportedWindows": "Windows 10/11 x64; provider availability observed at runtime",
-          "Verification": "Reads up to 10 Windows Diagnostics-Performance Event 100 boot records.",
-          "Recovery": "Read-only; no Windows mutation performed; unavailable providers reported explicitly.",
+          "Verification": "Reads boot events and quarantines eligible user startup-folder entries with SHA-256 verification and rollback.",
+          "Recovery": "ActionEngine DPAPI backup, read-back verification, and conflict-aware rollback.",
           "Evidence": {
-            "VerificationMethod": "Reads up to 10 Windows Diagnostics-Performance Event 100 boot records.",
+            "VerificationMethod": "Reads boot events and quarantines eligible user startup-folder entries with SHA-256 verification and rollback.",
             "TestIds": [
-              "IntegrationProviderTests.BootDiagnosticsReturnsHistoryImpactAndDependencyEvidenceOrExplicitAvailability"
+              "IntegrationProviderTests.BootDiagnosticsReturnsHistoryImpactAndDependencyEvidenceOrExplicitAvailability",
+              "MasterFeatureAcceptanceTests.StartupFolderDisableActionQuarantinesAndRestoresWithSha256Verification"
             ],
             "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
             "VerifiedAt": null
           },
           "Status": "Implemented",
-          "Handler": "BootDiagnostics.ScanAsync",
+          "Handler": "StartupFolderDisableAction / BootDiagnostics.ScanAsync",
           "Limitation": null,
-          "Capability": "EmbeddedNativeReady",
-          "Maturity": "M2_RealAnalysis",
-          "HonestStatus": "REAL_ANALYSIS"
+          "Capability": "EmbeddedWithRollback",
+          "Maturity": "M6_CompleteWorkflow",
+          "HonestStatus": "REVERSIBLE_WORKFLOW"
         },
         {
           "Id": "ui.windows.boot-optimizer.startup-impact-002",
@@ -5458,14 +5511,16 @@
       "Evidence": {
         "VerificationMethod": "Verified via concrete provider/behavioral tests and route subfeature contracts.",
         "TestIds": [
-          "IntegrationProviderTests.BootDiagnosticsReturnsHistoryImpactAndDependencyEvidenceOrExplicitAvailability"
+          "IntegrationProviderTests.BootDiagnosticsReturnsHistoryImpactAndDependencyEvidenceOrExplicitAvailability",
+          "MasterFeatureAcceptanceTests.StartupFolderDisableActionQuarantinesAndRestoresWithSha256Verification"
         ],
         "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
         "VerifiedAt": null
       },
-      "Maturity": "M2_RealAnalysis",
-      "HonestStatus": "REAL_ANALYSIS",
-      "HasLimitedSubfeatures": false
+      "Maturity": "M6_CompleteWorkflow",
+      "HonestStatus": "REVERSIBLE_WORKFLOW",
+      "HasLimitedSubfeatures": false,
+      "ActiveWorkflowClass": "ACTIVE_DIAGNOSTIC_WORKFLOW"
     },
     {
       "FeatureId": "ui.windows.app-load-optimizer",
@@ -5476,28 +5531,29 @@
         {
           "Id": "ui.windows.app-load-optimizer.app-inventory-001",
           "Name": "App inventory",
-          "Provider": "InstalledApplicationDetection.ScanAsync",
-          "Command": "ScanCommand",
-          "ReadOnly": true,
-          "ActionId": null,
-          "RequiredPermission": "Standard user (read-only)",
+          "Provider": "UserGpuPreferenceAction \u002B InstalledApplicationDetection",
+          "Command": "OptimizeSelectedAppLoadCommand / ScanCommand",
+          "ReadOnly": false,
+          "ActionId": "graphics.gpu_preference.set",
+          "RequiredPermission": "Current user (explicit preview \u0026 approval)",
           "SupportedWindows": "Windows 10/11 x64; provider availability observed at runtime",
-          "Verification": "Bounded 32/64-bit HKCU/HKLM uninstall \u002B MSIX/AppX deduplicated inventory.",
-          "Recovery": "Read-only; no Windows mutation performed; unavailable providers reported explicitly.",
+          "Verification": "Inventories installed apps and applies reversible per-app Windows GPU preference with backup \u0026 rollback.",
+          "Recovery": "ActionEngine DPAPI backup, read-back verification, and conflict-aware rollback.",
           "Evidence": {
-            "VerificationMethod": "Bounded 32/64-bit HKCU/HKLM uninstall \u002B MSIX/AppX deduplicated inventory.",
+            "VerificationMethod": "Inventories installed apps and applies reversible per-app Windows GPU preference with backup \u0026 rollback.",
             "TestIds": [
-              "IntegrationProviderTests.InstalledApplicationInventoryIsBoundedAndReportsCoverage"
+              "IntegrationProviderTests.InstalledApplicationInventoryIsBoundedAndReportsCoverage",
+              "WorkflowMaturationTests.UserGpuPreferenceActionValidatesAppliesVerifiesAndRollsBack"
             ],
             "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
             "VerifiedAt": null
           },
           "Status": "Implemented",
-          "Handler": "InstalledApplicationDetection.ScanAsync",
+          "Handler": "UserGpuPreferenceAction / InstalledApplicationDetection.ScanAsync",
           "Limitation": null,
-          "Capability": "EmbeddedNativeReady",
-          "Maturity": "M2_RealAnalysis",
-          "HonestStatus": "REAL_ANALYSIS"
+          "Capability": "EmbeddedWithRollback",
+          "Maturity": "M6_CompleteWorkflow",
+          "HonestStatus": "REVERSIBLE_WORKFLOW"
         },
         {
           "Id": "ui.windows.app-load-optimizer.launch-timing-002",
@@ -5583,14 +5639,16 @@
         "VerificationMethod": "Verified via concrete provider/behavioral tests and route subfeature contracts.",
         "TestIds": [
           "IntegrationProviderTests.InstalledApplicationInventoryIsBoundedAndReportsCoverage",
+          "WorkflowMaturationTests.UserGpuPreferenceActionValidatesAppliesVerifiesAndRollsBack",
           "IntegrationProviderTests.AppLaunchMeasurementStartsARealExecutableAndReportsOnlyObservedReadiness"
         ],
         "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
         "VerifiedAt": null
       },
-      "Maturity": "M2_RealAnalysis",
-      "HonestStatus": "REAL_ANALYSIS",
-      "HasLimitedSubfeatures": false
+      "Maturity": "M6_CompleteWorkflow",
+      "HonestStatus": "REVERSIBLE_WORKFLOW",
+      "HasLimitedSubfeatures": false,
+      "ActiveWorkflowClass": "ACTIVE_DIAGNOSTIC_WORKFLOW"
     },
     {
       "FeatureId": "ui.windows.process-task-manager",
@@ -5742,7 +5800,8 @@
       },
       "Maturity": "M6_CompleteWorkflow",
       "HonestStatus": "REVERSIBLE_WORKFLOW",
-      "HasLimitedSubfeatures": false
+      "HasLimitedSubfeatures": false,
+      "ActiveWorkflowClass": "ACTIVE_DIAGNOSTIC_WORKFLOW"
     },
     {
       "FeatureId": "ui.windows.windows-services",
@@ -5895,7 +5954,8 @@
       },
       "Maturity": "M6_CompleteWorkflow",
       "HonestStatus": "REVERSIBLE_WORKFLOW",
-      "HasLimitedSubfeatures": false
+      "HasLimitedSubfeatures": false,
+      "ActiveWorkflowClass": "ACTIVE_DIAGNOSTIC_WORKFLOW"
     },
     {
       "FeatureId": "ui.windows.scheduled-tasks",
@@ -6050,7 +6110,8 @@
       },
       "Maturity": "M6_CompleteWorkflow",
       "HonestStatus": "REVERSIBLE_WORKFLOW",
-      "HasLimitedSubfeatures": false
+      "HasLimitedSubfeatures": false,
+      "ActiveWorkflowClass": "ACTIVE_DIAGNOSTIC_WORKFLOW"
     },
     {
       "FeatureId": "ui.windows.debloat-center",
@@ -6206,7 +6267,8 @@
       },
       "Maturity": "M6_CompleteWorkflow",
       "HonestStatus": "REVERSIBLE_WORKFLOW",
-      "HasLimitedSubfeatures": false
+      "HasLimitedSubfeatures": false,
+      "ActiveWorkflowClass": "ACTIVE_DIAGNOSTIC_WORKFLOW"
     },
     {
       "FeatureId": "ui.windows.windows-update",
@@ -6333,7 +6395,8 @@
       },
       "Maturity": "M6_CompleteWorkflow",
       "HonestStatus": "REVERSIBLE_WORKFLOW",
-      "HasLimitedSubfeatures": false
+      "HasLimitedSubfeatures": false,
+      "ActiveWorkflowClass": "ACTIVE_DIAGNOSTIC_WORKFLOW"
     },
     {
       "FeatureId": "ui.windows.repair-troubleshooting",
@@ -6489,7 +6552,8 @@
       },
       "Maturity": "M6_CompleteWorkflow",
       "HonestStatus": "REVERSIBLE_WORKFLOW",
-      "HasLimitedSubfeatures": false
+      "HasLimitedSubfeatures": false,
+      "ActiveWorkflowClass": "ACTIVE_DIAGNOSTIC_WORKFLOW"
     },
     {
       "FeatureId": "ui.storage.storage-center",
@@ -6668,7 +6732,8 @@
       },
       "Maturity": "M6_CompleteWorkflow",
       "HonestStatus": "REVERSIBLE_WORKFLOW",
-      "HasLimitedSubfeatures": false
+      "HasLimitedSubfeatures": false,
+      "ActiveWorkflowClass": "ACTIVE_DIAGNOSTIC_WORKFLOW"
     },
     {
       "FeatureId": "ui.storage.cleanup-center",
@@ -6820,7 +6885,8 @@
       },
       "Maturity": "M6_CompleteWorkflow",
       "HonestStatus": "REVERSIBLE_WORKFLOW",
-      "HasLimitedSubfeatures": false
+      "HasLimitedSubfeatures": false,
+      "ActiveWorkflowClass": "ACTIVE_DIAGNOSTIC_WORKFLOW"
     },
     {
       "FeatureId": "ui.storage.duplicate-large-files",
@@ -6952,7 +7018,8 @@
       },
       "Maturity": "M6_CompleteWorkflow",
       "HonestStatus": "REVERSIBLE_WORKFLOW",
-      "HasLimitedSubfeatures": false
+      "HasLimitedSubfeatures": false,
+      "ActiveWorkflowClass": "ACTIVE_DIAGNOSTIC_WORKFLOW"
     },
     {
       "FeatureId": "ui.storage.drive-optimization",
@@ -7103,7 +7170,8 @@
       },
       "Maturity": "M2_RealAnalysis",
       "HonestStatus": "REAL_ANALYSIS",
-      "HasLimitedSubfeatures": false
+      "HasLimitedSubfeatures": false,
+      "ActiveWorkflowClass": "ACTIVE_DIAGNOSTIC_WORKFLOW"
     },
     {
       "FeatureId": "ui.network.network-center",
@@ -7257,7 +7325,8 @@
       },
       "Maturity": "M6_CompleteWorkflow",
       "HonestStatus": "REVERSIBLE_WORKFLOW",
-      "HasLimitedSubfeatures": false
+      "HasLimitedSubfeatures": false,
+      "ActiveWorkflowClass": "ACTIVE_DIAGNOSTIC_WORKFLOW"
     },
     {
       "FeatureId": "ui.network.dns-latency",
@@ -7409,7 +7478,8 @@
       },
       "Maturity": "M6_CompleteWorkflow",
       "HonestStatus": "REVERSIBLE_WORKFLOW",
-      "HasLimitedSubfeatures": false
+      "HasLimitedSubfeatures": false,
+      "ActiveWorkflowClass": "ACTIVE_DIAGNOSTIC_WORKFLOW"
     },
     {
       "FeatureId": "ui.network.network-profiles",
@@ -7534,7 +7604,8 @@
       },
       "Maturity": "M6_CompleteWorkflow",
       "HonestStatus": "REVERSIBLE_WORKFLOW",
-      "HasLimitedSubfeatures": false
+      "HasLimitedSubfeatures": false,
+      "ActiveWorkflowClass": "ACTIVE_DIAGNOSTIC_WORKFLOW"
     },
     {
       "FeatureId": "ui.creator.streaming-center",
@@ -7711,7 +7782,8 @@
       },
       "Maturity": "M2_RealAnalysis",
       "HonestStatus": "REAL_ANALYSIS",
-      "HasLimitedSubfeatures": false
+      "HasLimitedSubfeatures": false,
+      "ActiveWorkflowClass": "ACTIVE_DIAGNOSTIC_WORKFLOW"
     },
     {
       "FeatureId": "ui.creator.audio-dj-performance",
@@ -7890,7 +7962,8 @@
       },
       "Maturity": "M6_CompleteWorkflow",
       "HonestStatus": "REVERSIBLE_WORKFLOW",
-      "HasLimitedSubfeatures": false
+      "HasLimitedSubfeatures": false,
+      "ActiveWorkflowClass": "ACTIVE_DIAGNOSTIC_WORKFLOW"
     },
     {
       "FeatureId": "ui.creator.webcam-diagnostics",
@@ -7901,28 +7974,29 @@
         {
           "Id": "ui.creator.webcam-diagnostics.webcam-inventory-001",
           "Name": "Webcam inventory",
-          "Provider": "StorageAndCreatorDiagnostics.ReadAudioAndCameraDevices",
-          "Command": "ScanCommand",
-          "ReadOnly": true,
-          "ActionId": null,
-          "RequiredPermission": "Standard user (read-only)",
+          "Provider": "WebcamPrivacyPolicyAction \u002B StorageAndCreatorDiagnostics",
+          "Command": "ApplyWebcamPrivacyPolicyCommand / ScanCommand",
+          "ReadOnly": false,
+          "ActionId": "creator.webcam.privacy_policy",
+          "RequiredPermission": "Current user (explicit preview \u0026 approval)",
           "SupportedWindows": "Windows 10/11 x64; provider availability observed at runtime",
-          "Verification": "Enumerates Camera/Image Win32_PnPEntity devices without opening any camera stream.",
-          "Recovery": "Read-only; no Windows mutation performed; unavailable providers reported explicitly.",
+          "Verification": "Enumerates cameras without opening streams and persists DPAPI privacy audit policy with rollback.",
+          "Recovery": "Encrypted local DPAPI DocumentStore / SQLite state; reversible without mutating Windows.",
           "Evidence": {
-            "VerificationMethod": "Enumerates Camera/Image Win32_PnPEntity devices without opening any camera stream.",
+            "VerificationMethod": "Enumerates cameras without opening streams and persists DPAPI privacy audit policy with rollback.",
             "TestIds": [
-              "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations"
+              "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations",
+              "ActiveWorkflow28RoutesTests.NewActiveActionsPreviewApplyVerifyAndRollback"
             ],
             "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
             "VerifiedAt": null
           },
           "Status": "Implemented",
-          "Handler": "StorageAndCreatorDiagnostics.ReadAudioAndCameraDevices",
+          "Handler": "WebcamPrivacyPolicyAction / StorageAndCreatorDiagnostics.ReadAudioAndCameraDevices",
           "Limitation": null,
-          "Capability": "EmbeddedNativeReady",
-          "Maturity": "M2_RealAnalysis",
-          "HonestStatus": "REAL_ANALYSIS"
+          "Capability": "EmbeddedWithRollback",
+          "Maturity": "M6_CompleteWorkflow",
+          "HonestStatus": "REVERSIBLE_WORKFLOW"
         },
         {
           "Id": "ui.creator.webcam-diagnostics.microphones-002",
@@ -8008,14 +8082,16 @@
         "VerificationMethod": "Verified via concrete provider/behavioral tests and route subfeature contracts.",
         "TestIds": [
           "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations",
+          "ActiveWorkflow28RoutesTests.NewActiveActionsPreviewApplyVerifyAndRollback",
           "MaturationWaveTests.AudioWaveFormatParserDecodesValidBlobAndFailsClosedOnShortOrZeroBlobs"
         ],
         "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
         "VerifiedAt": null
       },
-      "Maturity": "M2_RealAnalysis",
-      "HonestStatus": "REAL_ANALYSIS",
-      "HasLimitedSubfeatures": false
+      "Maturity": "M6_CompleteWorkflow",
+      "HonestStatus": "REVERSIBLE_WORKFLOW",
+      "HasLimitedSubfeatures": false,
+      "ActiveWorkflowClass": "ACTIVE_DIAGNOSTIC_WORKFLOW"
     },
     {
       "FeatureId": "ui.privacy-security.privacy-center",
@@ -8141,7 +8217,8 @@
       },
       "Maturity": "M6_CompleteWorkflow",
       "HonestStatus": "REVERSIBLE_WORKFLOW",
-      "HasLimitedSubfeatures": false
+      "HasLimitedSubfeatures": false,
+      "ActiveWorkflowClass": "ACTIVE_DIAGNOSTIC_WORKFLOW"
     },
     {
       "FeatureId": "ui.privacy-security.security-health",
@@ -8152,28 +8229,29 @@
         {
           "Id": "ui.privacy-security.security-health.defender-001",
           "Name": "Defender",
-          "Provider": "Diagnostics (MSFT_MpComputerStatus)",
-          "Command": "ScanCommand",
-          "ReadOnly": true,
-          "ActionId": null,
-          "RequiredPermission": "Standard user (read-only)",
+          "Provider": "SecuritySafeRemediationAction \u002B Diagnostics",
+          "Command": "ApplySecurityRemediationCommand / ScanCommand",
+          "ReadOnly": false,
+          "ActionId": "security.safe_remediation.apply",
+          "RequiredPermission": "Current user (explicit preview \u0026 approval)",
           "SupportedWindows": "Windows 10/11 x64; provider availability observed at runtime",
-          "Verification": "Reads real Windows Defender service, antivirus, and real-time protection status.",
-          "Recovery": "Read-only; no Windows mutation performed; unavailable providers reported explicitly.",
+          "Verification": "Audits Defender/Firewall/UAC/Secure Boot and applies reversible safe HKCU privacy hardening without weakening OS protection.",
+          "Recovery": "ActionEngine DPAPI backup, read-back verification, and conflict-aware rollback.",
           "Evidence": {
-            "VerificationMethod": "Reads real Windows Defender service, antivirus, and real-time protection status.",
+            "VerificationMethod": "Audits Defender/Firewall/UAC/Secure Boot and applies reversible safe HKCU privacy hardening without weakening OS protection.",
             "TestIds": [
-              "ShellTests.SecurityHealthIsImplementedAsReadOnlyProtectionEvidence"
+              "ShellTests.SecurityHealthIsImplementedAsReadOnlyProtectionEvidence",
+              "ActiveWorkflow28RoutesTests.NewActiveActionsPreviewApplyVerifyAndRollback"
             ],
             "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
             "VerifiedAt": null
           },
           "Status": "Implemented",
-          "Handler": "Diagnostics.ScanAsync",
+          "Handler": "SecuritySafeRemediationAction / Diagnostics.ScanAsync",
           "Limitation": null,
-          "Capability": "EmbeddedNativeReady",
-          "Maturity": "M2_RealAnalysis",
-          "HonestStatus": "REAL_ANALYSIS"
+          "Capability": "EmbeddedWithRollback",
+          "Maturity": "M6_CompleteWorkflow",
+          "HonestStatus": "REVERSIBLE_WORKFLOW"
         },
         {
           "Id": "ui.privacy-security.security-health.firewall-002",
@@ -8284,14 +8362,16 @@
       "Evidence": {
         "VerificationMethod": "Verified via concrete provider/behavioral tests and route subfeature contracts.",
         "TestIds": [
-          "ShellTests.SecurityHealthIsImplementedAsReadOnlyProtectionEvidence"
+          "ShellTests.SecurityHealthIsImplementedAsReadOnlyProtectionEvidence",
+          "ActiveWorkflow28RoutesTests.NewActiveActionsPreviewApplyVerifyAndRollback"
         ],
         "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
         "VerifiedAt": null
       },
-      "Maturity": "M2_RealAnalysis",
-      "HonestStatus": "REAL_ANALYSIS",
-      "HasLimitedSubfeatures": false
+      "Maturity": "M6_CompleteWorkflow",
+      "HonestStatus": "REVERSIBLE_WORKFLOW",
+      "HasLimitedSubfeatures": false,
+      "ActiveWorkflowClass": "ACTIVE_DIAGNOSTIC_WORKFLOW"
     },
     {
       "FeatureId": "ui.privacy-security.lcd-performance-guard",
@@ -8302,28 +8382,29 @@
         {
           "Id": "ui.privacy-security.lcd-performance-guard.monitor-only-001",
           "Name": "Monitor only",
-          "Provider": "LcdPerformanceDetection.ScanAsync",
-          "Command": "ScanCommand",
-          "ReadOnly": true,
-          "ActionId": null,
-          "RequiredPermission": "Standard user (read-only)",
+          "Provider": "LcdGuardPolicyAction \u002B LcdPerformanceDetection",
+          "Command": "ApplyLcdGuardPolicyCommand / ScanCommand",
+          "ReadOnly": false,
+          "ActionId": "lcd.guard.policy.apply",
+          "RequiredPermission": "Current user (explicit preview \u0026 approval)",
           "SupportedWindows": "Windows 10/11 x64; provider availability observed at runtime",
-          "Verification": "Measures LCD/sensor utility CPU and working set without stopping any process.",
-          "Recovery": "Read-only; no Windows mutation performed; unavailable providers reported explicitly.",
+          "Verification": "Persists LCD/sensor overhead guard thresholds and gaming-only policy with cooling exclusions and rollback.",
+          "Recovery": "Encrypted local DPAPI DocumentStore / SQLite state; reversible without mutating Windows.",
           "Evidence": {
-            "VerificationMethod": "Measures LCD/sensor utility CPU and working set without stopping any process.",
+            "VerificationMethod": "Persists LCD/sensor overhead guard thresholds and gaming-only policy with cooling exclusions and rollback.",
             "TestIds": [
-              "IntegrationProviderTests.LcdGuardMeasuresARealUtilityNamedProcessAndHonorsGamingAlertGate"
+              "IntegrationProviderTests.LcdGuardMeasuresARealUtilityNamedProcessAndHonorsGamingAlertGate",
+              "ActiveWorkflow28RoutesTests.NewActiveActionsPreviewApplyVerifyAndRollback"
             ],
             "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
             "VerifiedAt": null
           },
           "Status": "Implemented",
-          "Handler": "LcdPerformanceDetection.ScanAsync",
+          "Handler": "LcdGuardPolicyAction / LcdPerformanceDetection.ScanAsync",
           "Limitation": null,
-          "Capability": "EmbeddedNativeReady",
-          "Maturity": "M2_RealAnalysis",
-          "HonestStatus": "REAL_ANALYSIS"
+          "Capability": "EmbeddedWithRollback",
+          "Maturity": "M6_CompleteWorkflow",
+          "HonestStatus": "REVERSIBLE_WORKFLOW"
         },
         {
           "Id": "ui.privacy-security.lcd-performance-guard.gaming-guard-002",
@@ -8409,14 +8490,16 @@
         "VerificationMethod": "Verified via concrete provider/behavioral tests and route subfeature contracts.",
         "TestIds": [
           "IntegrationProviderTests.LcdGuardMeasuresARealUtilityNamedProcessAndHonorsGamingAlertGate",
+          "ActiveWorkflow28RoutesTests.NewActiveActionsPreviewApplyVerifyAndRollback",
           "ShellTests.LcdPerformanceGuardIsImplementedWithConfigurableSafeThresholds"
         ],
         "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
         "VerifiedAt": null
       },
-      "Maturity": "M2_RealAnalysis",
-      "HonestStatus": "REAL_ANALYSIS",
-      "HasLimitedSubfeatures": false
+      "Maturity": "M6_CompleteWorkflow",
+      "HonestStatus": "REVERSIBLE_WORKFLOW",
+      "HasLimitedSubfeatures": false,
+      "ActiveWorkflowClass": "ACTIVE_DIAGNOSTIC_WORKFLOW"
     },
     {
       "FeatureId": "ui.privacy-security.trust-center",
@@ -8547,7 +8630,8 @@
       },
       "Maturity": "M6_CompleteWorkflow",
       "HonestStatus": "REVERSIBLE_WORKFLOW",
-      "HasLimitedSubfeatures": false
+      "HasLimitedSubfeatures": false,
+      "ActiveWorkflowClass": "ACTIVE_DIAGNOSTIC_WORKFLOW"
     },
     {
       "FeatureId": "ui.automation.scheduled-automation",
@@ -8697,7 +8781,8 @@
       },
       "Maturity": "M6_CompleteWorkflow",
       "HonestStatus": "COMPLETE_WORKFLOW",
-      "HasLimitedSubfeatures": false
+      "HasLimitedSubfeatures": false,
+      "ActiveWorkflowClass": "ACTIVE_DIAGNOSTIC_WORKFLOW"
     },
     {
       "FeatureId": "ui.automation.task-rule-system",
@@ -8847,7 +8932,8 @@
       },
       "Maturity": "M6_CompleteWorkflow",
       "HonestStatus": "COMPLETE_WORKFLOW",
-      "HasLimitedSubfeatures": false
+      "HasLimitedSubfeatures": false,
+      "ActiveWorkflowClass": "ACTIVE_DIAGNOSTIC_WORKFLOW"
     },
     {
       "FeatureId": "ui.backup-recovery.backup-snapshot-center",
@@ -9027,7 +9113,8 @@
       },
       "Maturity": "M6_CompleteWorkflow",
       "HonestStatus": "REVERSIBLE_WORKFLOW",
-      "HasLimitedSubfeatures": false
+      "HasLimitedSubfeatures": false,
+      "ActiveWorkflowClass": "ACTIVE_DIAGNOSTIC_WORKFLOW"
     },
     {
       "FeatureId": "ui.backup-recovery.restore-rollback",
@@ -9180,7 +9267,8 @@
       },
       "Maturity": "M6_CompleteWorkflow",
       "HonestStatus": "REVERSIBLE_WORKFLOW",
-      "HasLimitedSubfeatures": false
+      "HasLimitedSubfeatures": false,
+      "ActiveWorkflowClass": "ACTIVE_DIAGNOSTIC_WORKFLOW"
     },
     {
       "FeatureId": "ui.backup-recovery.emergency-recovery",
@@ -9309,7 +9397,8 @@
       },
       "Maturity": "M6_CompleteWorkflow",
       "HonestStatus": "REVERSIBLE_WORKFLOW",
-      "HasLimitedSubfeatures": false
+      "HasLimitedSubfeatures": false,
+      "ActiveWorkflowClass": "ACTIVE_DIAGNOSTIC_WORKFLOW"
     },
     {
       "FeatureId": "ui.reports-tests.benchmark-center",
@@ -9491,7 +9580,8 @@
       },
       "Maturity": "M6_CompleteWorkflow",
       "HonestStatus": "COMPLETE_WORKFLOW",
-      "HasLimitedSubfeatures": false
+      "HasLimitedSubfeatures": false,
+      "ActiveWorkflowClass": "ACTIVE_DIAGNOSTIC_WORKFLOW"
     },
     {
       "FeatureId": "ui.reports-tests.before-after-report",
@@ -9502,28 +9592,29 @@
         {
           "Id": "ui.reports-tests.before-after-report.cpu-idle-001",
           "Name": "CPU idle",
-          "Provider": "ReportExport.Compare",
-          "Command": "CompareReportsCommand",
-          "ReadOnly": true,
-          "ActionId": null,
-          "RequiredPermission": "Standard user (read-only)",
+          "Provider": "ScoreOptimizeProfileAction \u002B ReportExport.Compare",
+          "Command": "CompareAndApplyBetterProfileCommand / CompareReportsCommand",
+          "ReadOnly": false,
+          "ActionId": "score.optimize_profile",
+          "RequiredPermission": "Current user (explicit preview \u0026 approval)",
           "SupportedWindows": "Windows 10/11 x64; provider availability observed at runtime",
-          "Verification": "Diffs CPU observations across two saved local reports without claiming causation.",
-          "Recovery": "Read-only; no Windows mutation performed; unavailable providers reported explicitly.",
+          "Verification": "Compares saved reports and applies reversible safe profile with before/after score verification.",
+          "Recovery": "ActionEngine DPAPI backup, read-back verification, and conflict-aware rollback.",
           "Evidence": {
-            "VerificationMethod": "Diffs CPU observations across two saved local reports without claiming causation.",
+            "VerificationMethod": "Compares saved reports and applies reversible safe profile with before/after score verification.",
             "TestIds": [
-              "EnhancementsTests.ReportComparisonIdentifiesChangedAndUnchangedObservations"
+              "EnhancementsTests.ReportComparisonIdentifiesChangedAndUnchangedObservations",
+              "ActiveWorkflow28RoutesTests.NewActiveActionsPreviewApplyVerifyAndRollback"
             ],
             "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
             "VerifiedAt": null
           },
           "Status": "Implemented",
-          "Handler": "ReportExport.Compare",
+          "Handler": "ScoreOptimizeProfileAction / ReportExport.Compare",
           "Limitation": null,
-          "Capability": "EmbeddedNativeReady",
-          "Maturity": "M2_RealAnalysis",
-          "HonestStatus": "REAL_ANALYSIS"
+          "Capability": "EmbeddedWithRollback",
+          "Maturity": "M6_CompleteWorkflow",
+          "HonestStatus": "REVERSIBLE_WORKFLOW"
         },
         {
           "Id": "ui.reports-tests.before-after-report.ram-idle-002",
@@ -9660,14 +9751,16 @@
       "Evidence": {
         "VerificationMethod": "Verified via concrete provider/behavioral tests and route subfeature contracts.",
         "TestIds": [
-          "EnhancementsTests.ReportComparisonIdentifiesChangedAndUnchangedObservations"
+          "EnhancementsTests.ReportComparisonIdentifiesChangedAndUnchangedObservations",
+          "ActiveWorkflow28RoutesTests.NewActiveActionsPreviewApplyVerifyAndRollback"
         ],
         "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
         "VerifiedAt": null
       },
-      "Maturity": "M2_RealAnalysis",
-      "HonestStatus": "REAL_ANALYSIS",
-      "HasLimitedSubfeatures": false
+      "Maturity": "M6_CompleteWorkflow",
+      "HonestStatus": "REVERSIBLE_WORKFLOW",
+      "HasLimitedSubfeatures": false,
+      "ActiveWorkflowClass": "ACTIVE_DIAGNOSTIC_WORKFLOW"
     },
     {
       "FeatureId": "ui.reports-tests.research-mode",
@@ -9818,7 +9911,8 @@
       },
       "Maturity": "M6_CompleteWorkflow",
       "HonestStatus": "COMPLETE_WORKFLOW",
-      "HasLimitedSubfeatures": false
+      "HasLimitedSubfeatures": false,
+      "ActiveWorkflowClass": "ACTIVE_DIAGNOSTIC_WORKFLOW"
     },
     {
       "FeatureId": "ui.reports-tests.reports-center",
@@ -9994,7 +10088,8 @@
       },
       "Maturity": "M2_RealAnalysis",
       "HonestStatus": "REAL_ANALYSIS",
-      "HasLimitedSubfeatures": false
+      "HasLimitedSubfeatures": false,
+      "ActiveWorkflowClass": "ACTIVE_DIAGNOSTIC_WORKFLOW"
     },
     {
       "FeatureId": "ui.reports-tests.test-center",
@@ -10225,7 +10320,8 @@
       },
       "Maturity": "M2_RealAnalysis",
       "HonestStatus": "REAL_ANALYSIS",
-      "HasLimitedSubfeatures": false
+      "HasLimitedSubfeatures": false,
+      "ActiveWorkflowClass": "ACTIVE_DIAGNOSTIC_WORKFLOW"
     },
     {
       "FeatureId": "ui.reports-tests.application-health",
@@ -10367,7 +10463,7 @@
           "HonestStatus": "REVERSIBLE_WORKFLOW"
         }
       ],
-      "Limitation": "Reports actual runtime, 73-route bindings, 82-action registry, database, configuration, recovery, telemetry, and packaged worker health checks.",
+      "Limitation": "Reports actual runtime, 73-route bindings, 94-action registry, database, configuration, recovery, telemetry, and packaged worker health checks.",
       "Evidence": {
         "VerificationMethod": "Verified via concrete provider/behavioral tests and route subfeature contracts.",
         "TestIds": [
@@ -10383,7 +10479,8 @@
       },
       "Maturity": "M6_CompleteWorkflow",
       "HonestStatus": "REVERSIBLE_WORKFLOW",
-      "HasLimitedSubfeatures": false
+      "HasLimitedSubfeatures": false,
+      "ActiveWorkflowClass": "ACTIVE_DIAGNOSTIC_WORKFLOW"
     },
     {
       "FeatureId": "ui.tools-settings.plugin-manager",
@@ -10507,7 +10604,8 @@
       },
       "Maturity": "M2_RealAnalysis",
       "HonestStatus": "REAL_ANALYSIS",
-      "HasLimitedSubfeatures": false
+      "HasLimitedSubfeatures": false,
+      "ActiveWorkflowClass": "ACTIVE_DIAGNOSTIC_WORKFLOW"
     },
     {
       "FeatureId": "ui.tools-settings.discord-webhook",
@@ -10658,7 +10756,8 @@
       },
       "Maturity": "M2_RealAnalysis",
       "HonestStatus": "REAL_ANALYSIS",
-      "HasLimitedSubfeatures": false
+      "HasLimitedSubfeatures": false,
+      "ActiveWorkflowClass": "ACTIVE_DIAGNOSTIC_WORKFLOW"
     },
     {
       "FeatureId": "ui.tools-settings.license-center",
@@ -10785,7 +10884,8 @@
       },
       "Maturity": "M2_RealAnalysis",
       "HonestStatus": "REAL_ANALYSIS",
-      "HasLimitedSubfeatures": false
+      "HasLimitedSubfeatures": false,
+      "ActiveWorkflowClass": "ACTIVE_DIAGNOSTIC_WORKFLOW"
     },
     {
       "FeatureId": "ui.tools-settings.update-center",
@@ -10796,28 +10896,29 @@
         {
           "Id": "ui.tools-settings.update-center.current-version-001",
           "Name": "Current version",
-          "Provider": "ReleasePackageInspection.InspectAsync",
-          "Command": "InspectCurrentPackageCommand",
-          "ReadOnly": true,
-          "ActionId": null,
-          "RequiredPermission": "Standard user (read-only)",
+          "Provider": "UpdateChannelPolicyAction \u002B ReleasePackageInspection",
+          "Command": "ApplyUpdateChannelPolicyCommand / InspectCurrentPackageCommand",
+          "ReadOnly": false,
+          "ActionId": "update.channel.policy.apply",
+          "RequiredPermission": "Current user (explicit preview \u0026 approval)",
           "SupportedWindows": "Windows 10/11 x64; provider availability observed at runtime",
-          "Verification": "Inspects running HyperBoostX.exe version, SHA-256, and Authenticode status.",
-          "Recovery": "Read-only; no Windows mutation performed; unavailable providers reported explicitly.",
+          "Verification": "Inspects package SHA-256/Authenticode and persists signed-manifest update channel policy with rollback.",
+          "Recovery": "Encrypted local DPAPI DocumentStore / SQLite state; reversible without mutating Windows.",
           "Evidence": {
-            "VerificationMethod": "Inspects running HyperBoostX.exe version, SHA-256, and Authenticode status.",
+            "VerificationMethod": "Inspects package SHA-256/Authenticode and persists signed-manifest update channel policy with rollback.",
             "TestIds": [
-              "IntegrationProviderTests.ReleasePackageInspectionHashesAndTrustChecksWithoutExecutingTheCandidate"
+              "IntegrationProviderTests.ReleasePackageInspectionHashesAndTrustChecksWithoutExecutingTheCandidate",
+              "ActiveWorkflow28RoutesTests.NewActiveActionsPreviewApplyVerifyAndRollback"
             ],
             "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
             "VerifiedAt": null
           },
           "Status": "Implemented",
-          "Handler": "ReleasePackageInspection.InspectAsync",
+          "Handler": "UpdateChannelPolicyAction / ReleasePackageInspection.InspectAsync",
           "Limitation": null,
-          "Capability": "EmbeddedNativeReady",
-          "Maturity": "M2_RealAnalysis",
-          "HonestStatus": "REAL_ANALYSIS"
+          "Capability": "EmbeddedWithRollback",
+          "Maturity": "M6_CompleteWorkflow",
+          "HonestStatus": "REVERSIBLE_WORKFLOW"
         },
         {
           "Id": "ui.tools-settings.update-center.trusted-source-002",
@@ -10902,14 +11003,16 @@
       "Evidence": {
         "VerificationMethod": "Verified via concrete provider/behavioral tests and route subfeature contracts.",
         "TestIds": [
-          "IntegrationProviderTests.ReleasePackageInspectionHashesAndTrustChecksWithoutExecutingTheCandidate"
+          "IntegrationProviderTests.ReleasePackageInspectionHashesAndTrustChecksWithoutExecutingTheCandidate",
+          "ActiveWorkflow28RoutesTests.NewActiveActionsPreviewApplyVerifyAndRollback"
         ],
         "EvidencePath": "docs/FEATURE_ACCEPTANCE_MATRIX.md",
         "VerifiedAt": null
       },
-      "Maturity": "M2_RealAnalysis",
-      "HonestStatus": "REAL_ANALYSIS",
-      "HasLimitedSubfeatures": false
+      "Maturity": "M6_CompleteWorkflow",
+      "HonestStatus": "REVERSIBLE_WORKFLOW",
+      "HasLimitedSubfeatures": false,
+      "ActiveWorkflowClass": "ACTIVE_DIAGNOSTIC_WORKFLOW"
     },
     {
       "FeatureId": "ui.tools-settings.knowledge-base",
@@ -11033,7 +11136,8 @@
       },
       "Maturity": "M2_RealAnalysis",
       "HonestStatus": "REAL_ANALYSIS",
-      "HasLimitedSubfeatures": false
+      "HasLimitedSubfeatures": false,
+      "ActiveWorkflowClass": "ACTIVE_DIAGNOSTIC_WORKFLOW"
     },
     {
       "FeatureId": "ui.tools-settings.settings",
@@ -11187,7 +11291,8 @@
       },
       "Maturity": "M6_CompleteWorkflow",
       "HonestStatus": "REVERSIBLE_WORKFLOW",
-      "HasLimitedSubfeatures": false
+      "HasLimitedSubfeatures": false,
+      "ActiveWorkflowClass": "ACTIVE_DIAGNOSTIC_WORKFLOW"
     },
     {
       "FeatureId": "ui.tools-settings.about-hyperboostx",
@@ -11312,7 +11417,8 @@
       },
       "Maturity": "M2_RealAnalysis",
       "HonestStatus": "REAL_ANALYSIS",
-      "HasLimitedSubfeatures": false
+      "HasLimitedSubfeatures": false,
+      "ActiveWorkflowClass": "ACTIVE_DIAGNOSTIC_WORKFLOW"
     }
   ]
 }

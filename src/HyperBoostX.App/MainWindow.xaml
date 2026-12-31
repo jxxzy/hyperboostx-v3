@@ -781,7 +781,10 @@
         <ComboBox ItemsSource="{Binding UsbSuspendModes}" SelectedItem="{Binding SelectedUsbSuspendMode}" Width="66" Margin="0,0,6,0" AutomationProperties.Name="{Binding Localization[UsbSuspendLabel]}" AutomationProperties.AutomationId="UsbSuspendModeSelector"/>
         <Button Content="{Binding Localization[ApplyUsbSuspend]}" Command="{Binding ApplyUsbSuspendCommand}" AutomationProperties.AutomationId="ApplyUsbSuspendButton"/>
        </WrapPanel>
-       <TextBlock Text="{Binding Localization[LiveSensorsTitle]}" FontWeight="SemiBold" Margin="0,4,0,6"/>
+       <DockPanel Margin="0,4,0,6">
+        <CheckBox DockPanel.Dock="Right" Content="{Binding Localization[ShowVirtualNetworkSensors]}" IsChecked="{Binding ShowVirtualNetworkSensors}" Foreground="{DynamicResource MutedBrush}" FontSize="11" VerticalAlignment="Center" AutomationProperties.AutomationId="ShowVirtualNetworkSensorsToggle"/>
+        <TextBlock Text="{Binding Localization[LiveSensorsTitle]}" FontWeight="SemiBold" VerticalAlignment="Center"/>
+       </DockPanel>
        <DataGrid ItemsSource="{Binding HardwareSensors}" Height="160" AutomationProperties.Name="{Binding Localization[LiveSensorsTitle]}" AutomationProperties.AutomationId="HardwareSensorsGrid">
         <DataGrid.Columns>
          <DataGridTextColumn Binding="{Binding HardwareName}" Width="210"><DataGridTextColumn.HeaderTemplate><DataTemplate><TextBlock Text="{Binding DataContext.Localization[ColComponent],RelativeSource={RelativeSource AncestorType=DataGrid}}"/></DataTemplate></DataGridTextColumn.HeaderTemplate></DataGridTextColumn>
@@ -790,6 +793,33 @@
          <DataGridTextColumn Binding="{Binding Unit}" Width="75"><DataGridTextColumn.HeaderTemplate><DataTemplate><TextBlock Text="{Binding DataContext.Localization[ColFormat],RelativeSource={RelativeSource AncestorType=DataGrid}}"/></DataTemplate></DataGridTextColumn.HeaderTemplate></DataGridTextColumn>
         </DataGrid.Columns>
        </DataGrid>
+      </StackPanel>
+     </Border>
+  </DataTemplate>
+  <DataTemplate x:Key="LazyPanel_ActiveRouteTools_51">
+     <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1" CornerRadius="10" Padding="14" Margin="0,0,0,14">
+      <StackPanel>
+       <TextBlock Text="{Binding Localization[ActiveWorkflowToolsTitle]}" FontSize="14" FontWeight="SemiBold" Margin="0,0,0,8"/>
+       <WrapPanel>
+        <Button Content="{Binding Localization[ActBtnAiApplyConfig]}" Command="{Binding ApplyAiProviderConfigCommand}" Visibility="{Binding IsAiProviderCenter,Converter={StaticResource BoolVisibility}}" AutomationProperties.AutomationId="ApplyAiProviderConfigButton"/>
+        <ComboBox ItemsSource="{Binding AiProviderModes}" SelectedItem="{Binding SelectedAiProviderMode}" Width="140" Margin="0,0,6,0" Visibility="{Binding IsAiProviderCenter,Converter={StaticResource BoolVisibility}}" AutomationProperties.Name="{Binding Localization[ActBtnAiApplyConfig]}" AutomationProperties.AutomationId="AiProviderModeSelector"/>
+        <CheckBox Content="{Binding Localization[ActLblAiLock]}" IsChecked="{Binding AiProviderLocked}" VerticalAlignment="Center" Margin="0,0,10,0" Visibility="{Binding IsAiProviderCenter,Converter={StaticResource BoolVisibility}}" AutomationProperties.AutomationId="AiProviderLockedToggle"/>
+        <Button Content="{Binding Localization[ActBtnHwSnapshot]}" Command="{Binding CaptureHardwareSnapshotCommand}" Visibility="{Binding IsHardwareInventoryRoute,Converter={StaticResource BoolVisibility}}" AutomationProperties.AutomationId="CaptureHardwareSnapshotButton"/>
+        <Button Content="{Binding Localization[ActBtnHwCompare]}" Command="{Binding CompareHardwareSnapshotsCommand}" Visibility="{Binding IsHardwareInventoryRoute,Converter={StaticResource BoolVisibility}}" AutomationProperties.AutomationId="CompareHardwareSnapshotsButton"/>
+        <Button Content="{Binding Localization[ActBtnScanPnp]}" Command="{Binding ScanPnpDevicesCommand}" Visibility="{Binding IsDeviceManager,Converter={StaticResource BoolVisibility}}" AutomationProperties.AutomationId="ScanPnpDevicesButton"/>
+        <Button Content="{Binding Localization[ActBtnPreviewPnp]}" Command="{Binding PreviewTogglePnpDeviceCommand}" Visibility="{Binding IsDeviceManager,Converter={StaticResource BoolVisibility}}" AutomationProperties.AutomationId="PreviewTogglePnpDeviceButton"/>
+        <Button Content="{Binding Localization[ActBtnDrivePreflight]}" Command="{Binding RunDriveOptimizeHandoffWorkflowCommand}" Visibility="{Binding IsDriveOptimization,Converter={StaticResource BoolVisibility}}" AutomationProperties.AutomationId="RunDriveOptimizeHandoffButton"/>
+        <Button Content="{Binding Localization[ActBtnExportHtml]}" Command="{Binding ExportReportHtmlCommand}" Visibility="{Binding IsReportsCenter,Converter={StaticResource BoolVisibility}}" AutomationProperties.AutomationId="ExportReportHtmlButton"/>
+        <Button Content="{Binding Localization[ActBtnArchiveReports]}" Command="{Binding ArchiveReportEvidenceCommand}" Visibility="{Binding IsReportsCenter,Converter={StaticResource BoolVisibility}}" AutomationProperties.AutomationId="ArchiveReportEvidenceButton"/>
+        <Button Content="{Binding Localization[ActBtnKbMatch]}" Command="{Binding MatchDiagnosticsToKbCommand}" Visibility="{Binding IsKnowledgeBase,Converter={StaticResource BoolVisibility}}" AutomationProperties.AutomationId="MatchDiagnosticsToKbButton"/>
+        <Button Content="{Binding Localization[ActBtnKbFix]}" Command="{Binding RunKbRecommendedFixCommand}" Visibility="{Binding IsKnowledgeBase,Converter={StaticResource BoolVisibility}}" AutomationProperties.AutomationId="RunKbRecommendedFixButton"/>
+        <Button Content="{Binding Localization[ActBtnKbExport]}" Command="{Binding ExportKbGuideCommand}" Visibility="{Binding IsKnowledgeBase,Converter={StaticResource BoolVisibility}}" AutomationProperties.AutomationId="ExportKbGuideButton"/>
+        <Button Content="{Binding Localization[ActBtnSelfCheck]}" Command="{Binding RunAboutSelfCheckCommand}" Visibility="{Binding IsAboutOrLicense,Converter={StaticResource BoolVisibility}}" AutomationProperties.AutomationId="RunAboutSelfCheckButton"/>
+        <Button Content="{Binding Localization[ActBtnRepairCfg]}" Command="{Binding RepairAboutConfigCommand}" Visibility="{Binding IsAboutOrLicense,Converter={StaticResource BoolVisibility}}" AutomationProperties.AutomationId="RepairAboutConfigButton"/>
+        <Button Content="{Binding Localization[ActBtnExportBundle]}" Command="{Binding ExportAboutDiagnosticsBundleCommand}" Visibility="{Binding IsAboutOrLicense,Converter={StaticResource BoolVisibility}}" AutomationProperties.AutomationId="ExportAboutDiagnosticsBundleButton"/>
+        <Button Content="{Binding Localization[ActBtnValidateEdition]}" Command="{Binding ValidateEditionAndIntegrityCommand}" Visibility="{Binding IsAboutOrLicense,Converter={StaticResource BoolVisibility}}" AutomationProperties.AutomationId="ValidateEditionAndIntegrityButton"/>
+        <Button Content="{Binding Localization[ActBtnExportLicense]}" Command="{Binding ExportLicenseBundleCommand}" Visibility="{Binding IsAboutOrLicense,Converter={StaticResource BoolVisibility}}" AutomationProperties.AutomationId="ExportLicenseBundleButton"/>
+       </WrapPanel>
       </StackPanel>
      </Border>
   </DataTemplate>
@@ -1016,6 +1046,9 @@
       </Border>
       <Border Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="8,2" Margin="6,5,0,0" VerticalAlignment="Center">
        <TextBlock Text="{Binding WorkflowStateBadge}" Foreground="{DynamicResource BlueBrush}" FontSize="10" FontWeight="SemiBold" AutomationProperties.AutomationId="WorkflowStateBadge"/>
+      </Border>
+      <Border Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1" CornerRadius="6" Padding="8,2" Margin="6,5,0,0" VerticalAlignment="Center">
+       <TextBlock Text="{Binding ActiveWorkflowClassBadge}" Foreground="{DynamicResource AccentBrush}" FontSize="10" FontWeight="SemiBold" AutomationProperties.AutomationId="ActiveWorkflowClassBadge"/>
       </Border>
      </WrapPanel>
      <TextBlock Text="{Binding RouteSubfeatureBreakdown}" Foreground="{DynamicResource MutedBrush}" FontSize="10" Margin="0,2,0,0" AutomationProperties.AutomationId="RouteSubfeatureBreakdown"/>
@@ -1855,6 +1888,20 @@
          <DataTrigger Binding="{Binding IsHardwareTuner}" Value="True">
           <Setter Property="Visibility" Value="Visible"/>
           <Setter Property="ContentTemplate" Value="{StaticResource LazyPanel_IsHardwareTuner_50}"/>
+         </DataTrigger>
+        </Style.Triggers>
+       </Style>
+      </ContentControl.Style>
+     </ContentControl>
+     <ContentControl Content="{Binding}" Focusable="False">
+      <ContentControl.Style>
+       <Style TargetType="ContentControl">
+        <Setter Property="Visibility" Value="Collapsed"/>
+        <Setter Property="ContentTemplate" Value="{x:Null}"/>
+        <Style.Triggers>
+         <DataTrigger Binding="{Binding HasActiveRouteExtras}" Value="True">
+          <Setter Property="Visibility" Value="Visible"/>
+          <Setter Property="ContentTemplate" Value="{StaticResource LazyPanel_ActiveRouteTools_51}"/>
          </DataTrigger>
         </Style.Triggers>
        </Style>

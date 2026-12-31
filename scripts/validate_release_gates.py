@@ -79,7 +79,7 @@ def check_count_sync():
     rt_actions = len(rt.get("actions", rt.get("Actions", [])))
     tr_actions = tr.get("inventory", {}).get("runtimeActionIds", 0)
     tr_tools = tr.get("inventory", {}).get("externalToolDefinitions", 0)
-    ok = (rt_actions == 82 and tr_actions == 82 and tr_tools == 21)
+    ok = (rt_actions == 94 and tr_actions == 94 and tr_tools == 21)
     return ok, f"runtime.json actions={rt_actions}, traceability actions={tr_actions}, external tools={tr_tools}"
 
 
@@ -392,7 +392,7 @@ def check_rollback_coverage_gate():
     rb = json.loads(ACTION_ROLLBACK_COVERAGE.read_text(encoding="utf-8-sig"))
     s = rb.get("summary", {})
     routes = rb.get("routes", [])
-    if s.get("actionableRoutes", 0) < 45 or s.get("routesWithRollback", 0) != s.get("actionableRoutes", -1) or s.get("zeroRollbackRoutes", 1) != 0:
+    if s.get("actionableRoutes", 0) < 64 or s.get("routesWithRollback", 0) != s.get("actionableRoutes", -1) or s.get("zeroRollbackRoutes", 1) != 0:
         return False, f"rollback coverage incomplete: {s}"
     missing_mech = [r.get("RouteName") for r in routes if not str(r.get("RollbackMechanism") or "").strip()]
     if missing_mech:
@@ -501,6 +501,50 @@ def check_prototype_ui_parity():
     return ok, f"Prototype UX shell parity markers verified ({len(tokens) - len(missing)}/{len(tokens)})"
 
 
+def check_active_workflow_coverage():
+    if not ROUTE_ACTION_COVERAGE.is_file():
+        return False, "route-action-coverage.json missing"
+    d = json.loads(ROUTE_ACTION_COVERAGE.read_text(encoding="utf-8-sig"))
+    routes = d.get("routes", [])
+    valid = {"ACTIVE_MUTATION_WORKFLOW", "ACTIVE_DIAGNOSTIC_WORKFLOW", "ACTIVE_HANDOFF_WORKFLOW"}
+    bad = [r.get("RouteName") for r in routes if r.get("ActiveWorkflowClass") not in valid]
+    by_cls = d.get("summary", {}).get("byActiveWorkflowClass", {})
+    ok = (len(routes) == 73 and len(bad) == 0 and by_cls.get("ACTIVE_MUTATION_WORKFLOW", 0) >= 64)
+    return ok, f"73/73 active ({by_cls.get('ACTIVE_MUTATION_WORKFLOW', 0)} mutation, {by_cls.get('ACTIVE_DIAGNOSTIC_WORKFLOW', 0)} diagnostic, {by_cls.get('ACTIVE_HANDOFF_WORKFLOW', 0)} handoff)"
+
+
+def check_no_text_only_route():
+    if not ROUTE_ACTION_COVERAGE.is_file():
+        return False, "route-action-coverage.json missing"
+    routes = json.loads(ROUTE_ACTION_COVERAGE.read_text(encoding="utf-8-sig")).get("routes", [])
+    banned = {"ScanCommand", "AboutCommand", "HelpCommand", ""}
+    bad = [r.get("RouteName") for r in routes if r.get("PrimaryCommand", "") in banned]
+    ok = (len(routes) == 73 and len(bad) == 0)
+    return ok, f"{len(routes) - len(bad)}/73 routes wired to active non-passive commands (0 text-only/Scan/About/Help stubs)"
+
+
+def check_no_diagnostic_without_action():
+    if not ROUTE_ACTION_COVERAGE.is_file() or not UI_ACTION_COVERAGE.is_file():
+        return False, "route-action-coverage.json or ui-action-coverage.json missing"
+    routes = json.loads(ROUTE_ACTION_COVERAGE.read_text(encoding="utf-8-sig")).get("routes", [])
+    all_ui = {c["route"]: c for c in json.loads(UI_ACTION_COVERAGE.read_text(encoding="utf-8-sig")).get("allRouteChecks", [])}
+    diag = [r for r in routes if r.get("ActiveWorkflowClass") == "ACTIVE_DIAGNOSTIC_WORKFLOW"]
+    bad = [r.get("RouteName") for r in diag if not r.get("PrimaryCommand") or not all_ui.get(r.get("RouteName"), {}).get("verifyPassed") or not all_ui.get(r.get("RouteName"), {}).get("evidenceExists")]
+    ok = (len(diag) == 8 and len(bad) == 0)
+    return ok, f"{len(diag) - len(bad)}/{len(diag)} active diagnostic routes verified with dedicated action + evidence"
+
+
+def check_no_handoff_without_verification():
+    if not ROUTE_ACTION_COVERAGE.is_file() or not UI_ACTION_COVERAGE.is_file():
+        return False, "route-action-coverage.json or ui-action-coverage.json missing"
+    routes = json.loads(ROUTE_ACTION_COVERAGE.read_text(encoding="utf-8-sig")).get("routes", [])
+    all_ui = {c["route"]: c for c in json.loads(UI_ACTION_COVERAGE.read_text(encoding="utf-8-sig")).get("allRouteChecks", [])}
+    ho = [r for r in routes if r.get("ActiveWorkflowClass") == "ACTIVE_HANDOFF_WORKFLOW"]
+    bad = [r.get("RouteName") for r in ho if not all_ui.get(r.get("RouteName"), {}).get("verifyPassed") or not all_ui.get(r.get("RouteName"), {}).get("evidenceExists")]
+    ok = (len(ho) >= 1 and len(bad) == 0)
+    return ok, f"{len(ho) - len(bad)}/{len(ho)} handoff route(s) verified with preflight + official handoff + evidence"
+
+
 def check_full_uat_suite():
     if not UAT_REPORT.is_file():
         return False, "docs/evidence/uat-full-report.json missing (run scripts/uat-full-suite.ps1)"
@@ -581,7 +625,7 @@ def main():
     product_checks.append(("PROD-ACTION-COVERAGE", "8-workspace & 73-route actionability metadata coverage", cov_ok, cov_detail))
 
     sync_ok, sync_detail = check_count_sync()
-    product_checks.append(("PROD-SYNC", "Canonical ActionId (82) & ExternalTool (21) count synchronization", sync_ok, sync_detail))
+    product_checks.append(("PROD-SYNC", "Canonical ActionId (94) & ExternalTool (21) count synchronization", sync_ok, sync_detail))
 
     sb_ok, sb_detail = check_script_backend()
     product_checks.append(("PROD-SCRIPT-BACKEND", "61 allowlisted PowerShell 5.1 scripts + _common.ps1 SHA-256 manifest", sb_ok, sb_detail))
@@ -593,7 +637,7 @@ def main():
     product_checks.append(("PROD-SCRIPT-ROLLBACK", "Zero-rollback route elimination & 73-route remediation ledger", sr_ok, sr_detail))
 
     smk40_ok, smk40_detail = check_40_route_action_smoke()
-    product_checks.append(("PROD-40-ROUTE-ACTION-SMOKE", "45/45 actionable routes inline UI Preview/Apply/Verify/Rollback smoke", smk40_ok, smk40_detail))
+    product_checks.append(("PROD-40-ROUTE-ACTION-SMOKE", "64/64 actionable routes inline UI Preview/Apply/Verify/Rollback smoke", smk40_ok, smk40_detail))
 
     map_ok, map_detail = check_script_ui_mapping()
     product_checks.append(("PROD-SCRIPT-UI-MAPPING", "61/61 PS1 scripts mapped to Route/Command/Button/Test/Evidence", map_ok, map_detail))
@@ -605,7 +649,19 @@ def main():
     product_checks.append(("PROD-LIMITED-SUBFEATURE-CLOSURE", "0 remaining Limited subfeatures (62/62 remediated from baseline)", lim_ok, lim_detail))
 
     rbcov_ok, rbcov_detail = check_rollback_coverage_gate()
-    product_checks.append(("PROD-ROLLBACK-COVERAGE", "45/45 actionable routes rollback mechanism coverage", rbcov_ok, rbcov_detail))
+    product_checks.append(("PROD-ROLLBACK-COVERAGE", "64/64 actionable routes rollback mechanism coverage", rbcov_ok, rbcov_detail))
+
+    awc_ok, awc_detail = check_active_workflow_coverage()
+    product_checks.append(("PROD-ACTIVE-WORKFLOW-COVERAGE", "73/73 routes classified as active workflows (mutation/diagnostic/handoff)", awc_ok, awc_detail))
+
+    ntr_ok, ntr_detail = check_no_text_only_route()
+    product_checks.append(("PROD-NO-TEXT-ONLY-ROUTE", "Zero text-only or passive Scan/About/Help route commands", ntr_ok, ntr_detail))
+
+    nda_ok, nda_detail = check_no_diagnostic_without_action()
+    product_checks.append(("PROD-NO-DIAGNOSTIC-WITHOUT-ACTION", "8/8 active diagnostic routes execute dedicated action + evidence", nda_ok, nda_detail))
+
+    nhv_ok, nhv_detail = check_no_handoff_without_verification()
+    product_checks.append(("PROD-NO-HANDOFF-WITHOUT-VERIFICATION", "Active handoff routes verified with preflight + official tool + evidence", nhv_ok, nhv_detail))
 
     ndm_ok, ndm_detail = check_no_dead_menu()
     product_checks.append(("PROD-NO-DEAD-MENU", "Zero dead menus across all 73 routes", ndm_ok, ndm_detail))

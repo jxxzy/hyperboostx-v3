@@ -5,23 +5,23 @@ Generated directly from [`docs/registry/feature-contracts.json`](registry/featur
 ## Summary Counts
 - **Total Routes:** 73 (73 Implemented, 0 Limited, 0 Unsupported)
 - **Total Subfeatures:** 371 (371 Implemented, 0 Limited, 0 Unsupported)
-- **Registered Reversible ActionIds:** 82 (`docs/registry/runtime.json`)
-- **Subfeature Maturity Breakdown:** `M2_RealAnalysis`=261, `M6_CompleteWorkflow`=110
-- **Subfeature Honest Status Breakdown:** `COMPLETE_WORKFLOW`=33, `REAL_ANALYSIS`=261, `REVERSIBLE_WORKFLOW`=77
-- **Route Maturity Breakdown:** `M2_RealAnalysis`=28, `M6_CompleteWorkflow`=45
+- **Registered Reversible ActionIds:** 94 (`docs/registry/runtime.json`)
+- **Subfeature Maturity Breakdown:** `M2_RealAnalysis`=242, `M6_CompleteWorkflow`=129
+- **Subfeature Honest Status Breakdown:** `COMPLETE_WORKFLOW`=33, `REAL_ANALYSIS`=242, `REVERSIBLE_WORKFLOW`=96
+- **Route Maturity Breakdown:** `M2_RealAnalysis`=9, `M6_CompleteWorkflow`=64
 
 ## Per-Route Maturity Table (All 73 Routes)
 
 | # | FeatureId | Route | Support | Maturity | Subfeatures | Behavioral Tests |
 |---|---|---|---|---|---:|---|
 | 1 | `ui.command-center.dashboard` | Dashboard | `Implemented` | `M6_CompleteWorkflow` | 4 | 5 test(s) |
-| 2 | `ui.command-center.smart-scan` | Smart Scan | `Implemented` | `M2_RealAnalysis` | 6 | 1 test(s) |
+| 2 | `ui.command-center.smart-scan` | Smart Scan | `Implemented` | `M6_CompleteWorkflow` | 6 | 2 test(s) |
 | 3 | `ui.command-center.one-click-boost` | One Click Boost | `Implemented` | `M6_CompleteWorkflow` | 5 | 2 test(s) |
-| 4 | `ui.command-center.hyperboost-score` | HyperBoost Score | `Implemented` | `M2_RealAnalysis` | 6 | 1 test(s) |
+| 4 | `ui.command-center.hyperboost-score` | HyperBoost Score | `Implemented` | `M6_CompleteWorkflow` | 6 | 2 test(s) |
 | 5 | `ui.command-center.activity-notifications` | Activity & Notifications | `Implemented` | `M6_CompleteWorkflow` | 4 | 5 test(s) |
-| 6 | `ui.ai-intelligence.ai-assistant` | AI Assistant | `Implemented` | `M2_RealAnalysis` | 4 | 1 test(s) |
-| 7 | `ui.ai-intelligence.ai-provider-center` | AI Provider Center | `Implemented` | `M2_RealAnalysis` | 4 | 3 test(s) |
-| 8 | `ui.ai-intelligence.gpu-ai-assistant` | GPU AI Assistant | `Implemented` | `M2_RealAnalysis` | 4 | 3 test(s) |
+| 6 | `ui.ai-intelligence.ai-assistant` | AI Assistant | `Implemented` | `M6_CompleteWorkflow` | 4 | 1 test(s) |
+| 7 | `ui.ai-intelligence.ai-provider-center` | AI Provider Center | `Implemented` | `M6_CompleteWorkflow` | 4 | 4 test(s) |
+| 8 | `ui.ai-intelligence.gpu-ai-assistant` | GPU AI Assistant | `Implemented` | `M6_CompleteWorkflow` | 4 | 4 test(s) |
 | 9 | `ui.optimization.performance-profiles` | Performance Profiles | `Implemented` | `M6_CompleteWorkflow` | 10 | 2 test(s) |
 | 10 | `ui.optimization.safe-tweak-library` | Safe Tweak Library | `Implemented` | `M6_CompleteWorkflow` | 9 | 10 test(s) |
 | 11 | `ui.optimization.advanced-tweaks` | Advanced Tweaks | `Implemented` | `M6_CompleteWorkflow` | 4 | 5 test(s) |
@@ -35,20 +35,20 @@ Generated directly from [`docs/registry/feature-contracts.json`](registry/featur
 | 19 | `ui.gaming.per-game-profiles` | Per-Game Profiles | `Implemented` | `M6_CompleteWorkflow` | 6 | 3 test(s) |
 | 20 | `ui.gaming.auto-gaming-mode` | Auto Gaming Mode | `Implemented` | `M6_CompleteWorkflow` | 4 | 3 test(s) |
 | 21 | `ui.gaming.fps-frame-time` | FPS & Frame Time | `Implemented` | `M6_CompleteWorkflow` | 5 | 3 test(s) |
-| 22 | `ui.gaming.stutter-analyzer` | Stutter Analyzer | `Implemented` | `M2_RealAnalysis` | 5 | 1 test(s) |
-| 23 | `ui.gaming.overlay-conflict-detector` | Overlay Conflict Detector | `Implemented` | `M2_RealAnalysis` | 6 | 1 test(s) |
-| 24 | `ui.hardware.hardware-inventory` | Hardware Inventory | `Implemented` | `M2_RealAnalysis` | 6 | 3 test(s) |
+| 22 | `ui.gaming.stutter-analyzer` | Stutter Analyzer | `Implemented` | `M6_CompleteWorkflow` | 5 | 1 test(s) |
+| 23 | `ui.gaming.overlay-conflict-detector` | Overlay Conflict Detector | `Implemented` | `M6_CompleteWorkflow` | 6 | 2 test(s) |
+| 24 | `ui.hardware.hardware-inventory` | Hardware Inventory | `Implemented` | `M6_CompleteWorkflow` | 6 | 4 test(s) |
 | 25 | `ui.hardware.gpu-center` | GPU Center | `Implemented` | `M6_CompleteWorkflow` | 6 | 4 test(s) |
 | 26 | `ui.hardware.hardware-vendor-center` | Hardware Vendor Center | `Implemented` | `M6_CompleteWorkflow` | 6 | 3 test(s) |
-| 27 | `ui.hardware.driver-health` | Driver Health | `Implemented` | `M2_RealAnalysis` | 7 | 1 test(s) |
-| 28 | `ui.hardware.device-manager` | Device Manager | `Implemented` | `M2_RealAnalysis` | 6 | 1 test(s) |
-| 29 | `ui.hardware.rgb-software-detector` | RGB Software Detector | `Implemented` | `M2_RealAnalysis` | 5 | 1 test(s) |
-| 30 | `ui.hardware.msi-safe-optimizer` | MSI Safe Optimizer | `Implemented` | `M2_RealAnalysis` | 4 | 1 test(s) |
+| 27 | `ui.hardware.driver-health` | Driver Health | `Implemented` | `M6_CompleteWorkflow` | 7 | 2 test(s) |
+| 28 | `ui.hardware.device-manager` | Device Manager | `Implemented` | `M6_CompleteWorkflow` | 6 | 2 test(s) |
+| 29 | `ui.hardware.rgb-software-detector` | RGB Software Detector | `Implemented` | `M6_CompleteWorkflow` | 5 | 2 test(s) |
+| 30 | `ui.hardware.msi-safe-optimizer` | MSI Safe Optimizer | `Implemented` | `M6_CompleteWorkflow` | 4 | 2 test(s) |
 | 31 | `ui.hardware.laptop-battery` | Laptop & Battery | `Implemented` | `M6_CompleteWorkflow` | 5 | 2 test(s) |
 | 32 | `ui.windows.windows-optimization` | Windows Optimization | `Implemented` | `M6_CompleteWorkflow` | 5 | 2 test(s) |
 | 33 | `ui.windows.startup-manager` | Startup Manager | `Implemented` | `M6_CompleteWorkflow` | 4 | 3 test(s) |
-| 34 | `ui.windows.boot-optimizer` | Boot Optimizer | `Implemented` | `M2_RealAnalysis` | 4 | 1 test(s) |
-| 35 | `ui.windows.app-load-optimizer` | App Load Optimizer | `Implemented` | `M2_RealAnalysis` | 4 | 2 test(s) |
+| 34 | `ui.windows.boot-optimizer` | Boot Optimizer | `Implemented` | `M6_CompleteWorkflow` | 4 | 2 test(s) |
+| 35 | `ui.windows.app-load-optimizer` | App Load Optimizer | `Implemented` | `M6_CompleteWorkflow` | 4 | 3 test(s) |
 | 36 | `ui.windows.process-task-manager` | Process & Task Manager | `Implemented` | `M6_CompleteWorkflow` | 5 | 3 test(s) |
 | 37 | `ui.windows.windows-services` | Windows Services | `Implemented` | `M6_CompleteWorkflow` | 5 | 3 test(s) |
 | 38 | `ui.windows.scheduled-tasks` | Scheduled Tasks | `Implemented` | `M6_CompleteWorkflow` | 5 | 4 test(s) |
@@ -64,10 +64,10 @@ Generated directly from [`docs/registry/feature-contracts.json`](registry/featur
 | 48 | `ui.network.network-profiles` | Network Profiles | `Implemented` | `M6_CompleteWorkflow` | 4 | 2 test(s) |
 | 49 | `ui.creator.streaming-center` | Streaming Center | `Implemented` | `M2_RealAnalysis` | 6 | 2 test(s) |
 | 50 | `ui.creator.audio-dj-performance` | Audio & DJ Performance | `Implemented` | `M6_CompleteWorkflow` | 6 | 3 test(s) |
-| 51 | `ui.creator.webcam-diagnostics` | Webcam Diagnostics | `Implemented` | `M2_RealAnalysis` | 4 | 2 test(s) |
+| 51 | `ui.creator.webcam-diagnostics` | Webcam Diagnostics | `Implemented` | `M6_CompleteWorkflow` | 4 | 3 test(s) |
 | 52 | `ui.privacy-security.privacy-center` | Privacy Center | `Implemented` | `M6_CompleteWorkflow` | 4 | 3 test(s) |
-| 53 | `ui.privacy-security.security-health` | Security Health | `Implemented` | `M2_RealAnalysis` | 5 | 1 test(s) |
-| 54 | `ui.privacy-security.lcd-performance-guard` | LCD Performance Guard | `Implemented` | `M2_RealAnalysis` | 4 | 2 test(s) |
+| 53 | `ui.privacy-security.security-health` | Security Health | `Implemented` | `M6_CompleteWorkflow` | 5 | 2 test(s) |
+| 54 | `ui.privacy-security.lcd-performance-guard` | LCD Performance Guard | `Implemented` | `M6_CompleteWorkflow` | 4 | 3 test(s) |
 | 55 | `ui.privacy-security.trust-center` | Trust Center | `Implemented` | `M6_CompleteWorkflow` | 4 | 5 test(s) |
 | 56 | `ui.automation.scheduled-automation` | Scheduled Automation | `Implemented` | `M6_CompleteWorkflow` | 5 | 1 test(s) |
 | 57 | `ui.automation.task-rule-system` | Task & Rule System | `Implemented` | `M6_CompleteWorkflow` | 5 | 1 test(s) |
@@ -75,7 +75,7 @@ Generated directly from [`docs/registry/feature-contracts.json`](registry/featur
 | 59 | `ui.backup-recovery.restore-rollback` | Restore & Rollback | `Implemented` | `M6_CompleteWorkflow` | 5 | 4 test(s) |
 | 60 | `ui.backup-recovery.emergency-recovery` | Emergency Recovery | `Implemented` | `M6_CompleteWorkflow` | 4 | 5 test(s) |
 | 61 | `ui.reports-tests.benchmark-center` | Benchmark Center | `Implemented` | `M6_CompleteWorkflow` | 6 | 6 test(s) |
-| 62 | `ui.reports-tests.before-after-report` | Before / After Report | `Implemented` | `M2_RealAnalysis` | 6 | 1 test(s) |
+| 62 | `ui.reports-tests.before-after-report` | Before / After Report | `Implemented` | `M6_CompleteWorkflow` | 6 | 2 test(s) |
 | 63 | `ui.reports-tests.research-mode` | Research Mode | `Implemented` | `M6_CompleteWorkflow` | 5 | 2 test(s) |
 | 64 | `ui.reports-tests.reports-center` | Reports Center | `Implemented` | `M2_RealAnalysis` | 6 | 1 test(s) |
 | 65 | `ui.reports-tests.test-center` | Test Center | `Implemented` | `M2_RealAnalysis` | 8 | 3 test(s) |
@@ -83,7 +83,7 @@ Generated directly from [`docs/registry/feature-contracts.json`](registry/featur
 | 67 | `ui.tools-settings.plugin-manager` | Plugin Manager | `Implemented` | `M2_RealAnalysis` | 4 | 1 test(s) |
 | 68 | `ui.tools-settings.discord-webhook` | Discord Webhook | `Implemented` | `M2_RealAnalysis` | 5 | 2 test(s) |
 | 69 | `ui.tools-settings.license-center` | License Center | `Implemented` | `M2_RealAnalysis` | 4 | 3 test(s) |
-| 70 | `ui.tools-settings.update-center` | Update Center | `Implemented` | `M2_RealAnalysis` | 4 | 1 test(s) |
+| 70 | `ui.tools-settings.update-center` | Update Center | `Implemented` | `M6_CompleteWorkflow` | 4 | 2 test(s) |
 | 71 | `ui.tools-settings.knowledge-base` | Knowledge Base | `Implemented` | `M2_RealAnalysis` | 4 | 1 test(s) |
 | 72 | `ui.tools-settings.settings` | Settings | `Implemented` | `M6_CompleteWorkflow` | 5 | 4 test(s) |
 | 73 | `ui.tools-settings.about-hyperboostx` | About HyperBoostX | `Implemented` | `M2_RealAnalysis` | 4 | 2 test(s) |

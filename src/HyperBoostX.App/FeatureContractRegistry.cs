@@ -127,6 +127,13 @@ public static class FeatureContractRegistry
                 routesReadOnlyDiagnostic = ActionCoverage.Count(r => r.ActionCount == 0),
                 actionEngineRoutes = ActionCoverage.Count(r => string.Equals(r.RollbackClassification, "ActionEngine", StringComparison.Ordinal)),
                 localStateUndoRoutes = ActionCoverage.Count(r => string.Equals(r.RollbackClassification, "LocalStateUndo", StringComparison.Ordinal)),
+                activeWorkflowTotal = ActionCoverage.Count,
+                byActiveWorkflowClass = new
+                {
+                    ACTIVE_MUTATION_WORKFLOW = ActionCoverage.Count(r => r.ActiveWorkflowClass == ActiveWorkflowClass.ACTIVE_MUTATION_WORKFLOW),
+                    ACTIVE_DIAGNOSTIC_WORKFLOW = ActionCoverage.Count(r => r.ActiveWorkflowClass == ActiveWorkflowClass.ACTIVE_DIAGNOSTIC_WORKFLOW),
+                    ACTIVE_HANDOFF_WORKFLOW = ActionCoverage.Count(r => r.ActiveWorkflowClass == ActiveWorkflowClass.ACTIVE_HANDOFF_WORKFLOW)
+                },
                 byWorkspace = EightWorkspaces.ToDictionary(
                     w => w,
                     w => new
@@ -405,22 +412,44 @@ public static class FeatureContractRegistry
                 ? "ActionEngine"
                 : hasLocalUndo ? "LocalStateUndo" : "None";
             var primarySub = rollbackSubs.FirstOrDefault() ?? mutSubs.FirstOrDefault() ?? c.Subfeatures.First();
-            var primaryCommand = primarySub.Command.Split('/', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries).FirstOrDefault() ?? "ScanCommand";
+            var primaryCommand = c.RouteName switch
+            {
+                "Streaming Center" => "RunStreamingValidationWorkflowCommand",
+                "Reports Center" => "ExportReportHtmlCommand",
+                "Test Center" => "RunSelectedTestProfileCommand",
+                "Plugin Manager" => "VerifySignedPluginAllowlistCommand",
+                "Discord Webhook" => "SendRedactedWebhookSummaryCommand",
+                "License Center" => "ValidateEditionAndIntegrityCommand",
+                "Knowledge Base" => "MatchDiagnosticsToKbCommand",
+                "About HyperBoostX" => "RunAboutSelfCheckCommand",
+                "Drive Optimization" => "RunDriveOptimizeHandoffWorkflowCommand",
+                _ => primarySub.Command.Split('/', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)
+                    .FirstOrDefault(cmd => cmd is not ("ScanCommand" or "AboutCommand" or "HelpCommand"))
+                    ?? "PreviewPrimaryActionCommand"
+            };
             var primaryActionId = rollbackSubs.FirstOrDefault()?.ActionId
                 ?? (hasLocalUndo ? $"local.{slug}" : $"diagnostic.{slug}");
             var primaryAction = rollbackSubs.Length > 0
                 ? $"Apply & verify {primarySub.Name} (reversible)"
                 : hasLocalUndo
                     ? $"Run {primarySub.Name} workflow (local undo)"
-                    : $"Scan & export {c.RouteName} diagnostics";
+                    : c.RouteName == "Drive Optimization"
+                        ? "Preflight & verified official Optimize Drives handoff"
+                        : $"Execute active {c.RouteName} verification & export evidence";
             var uiTest = c.Subfeatures.SelectMany(s => s.Evidence.TestIds).FirstOrDefault()
                          ?? "FullStandaloneMaturationTests.CapabilityRouterEvaluatesAll73Routes";
             var remediation = ClassifyRouteRemediation(c, hasActions);
             var reqElev = primaryActionId is "network.dns.set_profile" or "windows.service.stop" or "windows.service.start" or "windows.service.restart" or "windows.service.set_startup"
                 or "windows.task.disable" or "windows.task.enable" or "windows.task.run" or "windows.task.restore_xml"
-                or "windows.update.active_hours.set" or "windows.optional_feature.enable" or "windows.optional_feature.disable";
+                or "windows.update.active_hours.set" or "windows.optional_feature.enable" or "windows.optional_feature.disable"
+                or "device.pnp.toggle";
             var reqHw = c.RouteName == "Laptop & Battery";
             var reqReboot = c.RouteName is "Windows Update" or "Repair & Troubleshooting";
+            var activeClass = hasActions
+                ? ActiveWorkflowClass.ACTIVE_MUTATION_WORKFLOW
+                : c.RouteName == "Drive Optimization"
+                    ? ActiveWorkflowClass.ACTIVE_HANDOFF_WORKFLOW
+                    : ActiveWorkflowClass.ACTIVE_DIAGNOSTIC_WORKFLOW;
             var workflowKind = rollbackSubs.Length > 0
                 ? (reqElev ? "ElevatedBoundaryWorkflow" : "ActionEngineWorkflow")
                 : hasLocalUndo ? "LocalStateUndoWorkflow"
@@ -477,7 +506,8 @@ public static class FeatureContractRegistry
                 uiPanel,
                 uiTest,
                 reqElev ? "LeastPrivilegeWorker + ACL + Authenticode + SafetyGuard" : "SafetyGuard + DPAPI + ReportExport.Redact",
-                workflowKind));
+                workflowKind,
+                activeClass));
         }
         return list.AsReadOnly();
     }
@@ -745,7 +775,7 @@ public static class FeatureContractRegistry
 
         // 2. Smart Scan
         Route("Smart Scan",
-            ("Quick scan", ImplRo("Diagnostics (SmartScan Quick)", "SmartScanScope / ScanCommand", "Diagnostics.ScanSmartAsync", "Runs Quick scope read-only Dashboard diagnostics.", "MasterFeatureAcceptanceTests.SmartScanScopesAndActionFilterAreBoundOnShell")),
+            ("Quick scan", ImplMut("SmartScanApplyRecommendedAction + Diagnostics", "ApplySmartScanFixesCommand / SmartScanScope", "SmartScanApplyRecommendedAction / Diagnostics.ScanSmartAsync", "smart_scan.apply_recommended", "Runs Quick scope diagnostics and previews/applies safe HKCU tips recommendation bundle with rollback.", engineRecovery, "MasterFeatureAcceptanceTests.SmartScanScopesAndActionFilterAreBoundOnShell", "ActiveWorkflow28RoutesTests.NewActiveActionsPreviewApplyVerifyAndRollback")),
             ("Deep scan", ImplRo("Diagnostics (SmartScan Full)", "SmartScanScope / ScanCommand", "Diagnostics.ScanSmartAsync", "Runs Full scope across OS, CPU, memory, storage, Defender, and PnP errors.", "MasterFeatureAcceptanceTests.SmartScanScopesAndActionFilterAreBoundOnShell")),
             ("Gaming scan", ImplRo("Diagnostics (SmartScan Gaming)", "SmartScanScope / ScanCommand", "Diagnostics.ScanSmartAsync", "Runs Gaming and GPU read-only scopes.", "MasterFeatureAcceptanceTests.SmartScanScopesAndActionFilterAreBoundOnShell")),
             ("Hardware scan", ImplRo("Diagnostics (SmartScan Hardware)", "SmartScanScope / ScanCommand", "Diagnostics.ScanSmartAsync", "Runs Hardware, GPU, and Power read-only scopes.", "MasterFeatureAcceptanceTests.SmartScanScopesAndActionFilterAreBoundOnShell")),
@@ -762,7 +792,7 @@ public static class FeatureContractRegistry
 
         // 4. HyperBoost Score
         Route("HyperBoost Score",
-            ("CPU readiness", ImplRo("SystemHealthScore (HBX-HEALTH-SCORE-2)", "ScanCommand", "SystemHealthScore.MeasureAsync", "Measured CPU headroom component from GetSystemTimes.", "ShellTests.HyperBoostScoreProvidesMeasuredSixComponentScan")),
+            ("CPU readiness", ImplMut("ScoreOptimizeProfileAction + SystemHealthScore", "OptimizeBasedOnScoreCommand / ScanCommand", "ScoreOptimizeProfileAction / SystemHealthScore.MeasureAsync", "score.optimize_profile", "Measures six-component health headroom and applies safe reversible Game Mode/animation profile with before/after comparison.", engineRecovery, "ShellTests.HyperBoostScoreProvidesMeasuredSixComponentScan", "ActiveWorkflow28RoutesTests.NewActiveActionsPreviewApplyVerifyAndRollback")),
             ("RAM readiness", ImplRo("SystemHealthScore (HBX-HEALTH-SCORE-2)", "ScanCommand", "SystemHealthScore.MeasureAsync", "Measured physical memory headroom from GlobalMemoryStatusEx.", "ShellTests.HyperBoostScoreProvidesMeasuredSixComponentScan")),
             ("GPU readiness", ImplRo("SystemHealthScore (HBX-HEALTH-SCORE-2)", "ScanCommand", "SystemHealthScore.MeasureAsync", "Windows GPU/driver readiness via Win32_VideoController.", "ShellTests.HyperBoostScoreProvidesMeasuredSixComponentScan")),
             ("Storage readiness", ImplRo("SystemHealthScore (HBX-HEALTH-SCORE-2)", "ScanCommand", "SystemHealthScore.MeasureAsync", "System-volume free-space readiness via DriveInfo.", "ShellTests.HyperBoostScoreProvidesMeasuredSixComponentScan")),
@@ -778,21 +808,21 @@ public static class FeatureContractRegistry
 
         // 6. AI Assistant
         Route("AI Assistant",
-            ("System diagnosis", ImplRo("NvidiaProvider.Offline + NvidiaProvider.AdviseAsync", "OfflineAdviceCommand / AskAiCommand", "NvidiaProvider.Offline / ShellViewModel.AskAi", "Diagnoses latest scan report offline or via consented BYOK HTTPS gateway.", "FeatureContractRegistryTests.AiAssistantOfflineAdvisorDiagnosesExplainsAndSuggestsOnlyRegisteredActions")),
+            ("System diagnosis", ImplMut("NvidiaProvider.Offline + ActionEngine", "ApplyRecommendedAiActionCommand / OfflineAdviceCommand / AskAiCommand", "NvidiaProvider.Offline / ActionEngine", "windows.gamemode.enable", "Diagnoses scan findings and applies allowlisted safe recommendation (Game Mode) via ActionEngine with rollback.", engineRecovery, "FeatureContractRegistryTests.AiAssistantOfflineAdvisorDiagnosesExplainsAndSuggestsOnlyRegisteredActions")),
             ("Game recommendations", ImplRo("NvidiaProvider.Offline + ActionEngine catalog", "OfflineAdviceCommand / ReviewAiActionCommand", "NvidiaProvider.Offline / ShellViewModel.DisplayAdvice", "Maps scan findings to registered ActionIds only; AI cannot execute changes.", "FeatureContractRegistryTests.AiAssistantOfflineAdvisorDiagnosesExplainsAndSuggestsOnlyRegisteredActions")),
             ("Hardware upgrades", ImplRo("NvidiaProvider.Offline + Hardware/GPU reports", "OfflineAdviceCommand / AskAiCommand", "NvidiaProvider.Offline / ReportExport.Sanitize", "Evaluates observed memory/storage/hardware bottlenecks with redacted payload preview.", "FeatureContractRegistryTests.AiAssistantOfflineAdvisorDiagnosesExplainsAndSuggestsOnlyRegisteredActions")),
             ("Explain results", ImplRo("NvidiaProvider.Offline + ReportExport.Redact", "OfflineAdviceCommand / AskAiCommand", "NvidiaProvider.Offline / ShellViewModel.AskAi", "Explains diagnostic observations and findings without fabricating metrics.", "FeatureContractRegistryTests.AiAssistantOfflineAdvisorDiagnosesExplainsAndSuggestsOnlyRegisteredActions")));
 
         // 7. AI Provider Center
         Route("AI Provider Center",
-            ("Offline rules", ImplRo("NvidiaProvider.Offline", "OfflineAdviceCommand", "NvidiaProvider.Offline", "Deterministic local rule advisor works with zero network or API key.", "FeatureContractRegistryTests.AiAssistantOfflineAdvisorDiagnosesExplainsAndSuggestsOnlyRegisteredActions")),
+            ("Offline rules", ImplMut("AiProviderConfigAction + LocalAiGatewayProvider", "ApplyAiProviderConfigCommand / ProbeLocalAiGatewayCommand", "AiProviderConfigAction / LocalAiGatewayProvider", "ai.provider.config.apply", "Configures BuiltInOffline, LocalLoopback, ManagedProxy, or ByokHttps mode and UI lock flag without hardcoded keys, with full rollback.", localRecovery, "FeatureContractRegistryTests.AiAssistantOfflineAdvisorDiagnosesExplainsAndSuggestsOnlyRegisteredActions", "ActiveWorkflow28RoutesTests.NewActiveActionsPreviewApplyVerifyAndRollback")),
             ("NVIDIA BYOK", ImplRo("NvidiaProvider + DocumentStore (DPAPI)", "TestAiCommand / ClearAiSecretCommand", "ShellViewModel.SaveAiSecret / NvidiaProvider.AdviseAsync", "DPAPI-encrypted API key storage, HTTPS endpoint validation, and explicit consent without reversible Windows mutation.", "IntegrationProviderTests.UnsafeProviderEndpointsAreRejected")),
             ("Model discovery", ImplRo("NvidiaProvider.ModelsAsync", "DiscoverModelsCommand / AiModelFilter", "NvidiaProvider.ModelsAsync", "Fetches provider model catalog only after explicit consent confirmation.", "IntegrationProviderTests.UnsafeProviderEndpointsAreRejected")),
             ("Managed gateway", ImplRo("LocalAiGatewayProvider + NvidiaProvider", "ProbeLocalAiGatewayCommand / AskLocalOrBuiltInAiCommand", "LocalAiGatewayProvider.ProbeLocalServersAsync / LocalAiGatewayProvider.BuiltInAdvisor", "Probes loopback-only OpenAI-compatible local servers (Ollama/LM Studio/llama.cpp) and provides the free built-in local hardware advisor with zero outbound traffic.", "FullStandaloneMaturationTests.LocalAiGatewayValidatesLoopbackAndBuiltInAdvisor")));
 
         // 8. GPU AI Assistant
         Route("GPU AI Assistant",
-            ("Vendor detection", ImplRo("GpuTelemetryProvider.DetectAdapters", "ScanCommand / RefreshGpuAdaptersCommand", "AdvancedDiagnostics.ScanGpuWorkloadAdvisoryAsync", "Detects NVIDIA/AMD/Intel GPUs via Win32_VideoController and PCI vendor ID.", "EnhancementsTests.GpuTelemetryClassifiesVendorsAndParsesNvidiaSmiWithoutFabrication", "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations")),
+            ("Vendor detection", ImplMut("HardwarePowerPolicyAction + GpuTelemetryProvider", "ApplyGpuAiOptimizationCommand / RefreshGpuAdaptersCommand", "HardwarePowerPolicyAction / GpuTelemetryProvider.DetectAdapters", "power.pcie_aspm.set", "Detects GPU adapters and applies reversible PCIe ASPM power policy paired with GPU advisory evidence.", engineRecovery, "EnhancementsTests.GpuTelemetryClassifiesVendorsAndParsesNvidiaSmiWithoutFabrication", "FullStandaloneMaturationTests.NewWorkflowActionsPreviewApplyVerifyRollbackAndExportEvidence")),
             ("Driver health", ImplRo("Win32_VideoController + StorageAndCreatorDiagnostics", "ScanCommand / RefreshGpuAdaptersCommand", "AdvancedDiagnostics.ScanGpuWorkloadAdvisoryAsync", "Reads driver version, date, status, and official vendor driver links.", "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations")),
             ("VRAM pressure", ImplRo("GpuTelemetryProvider + GpuDxgiDiagnostics", "ScanCommand / RefreshGpuAdaptersCommand", "GpuTelemetryProvider.ReadNvidiaSensorsAsync / GpuDxgiDiagnostics.ToFacts", "Reports adapter-bound NVIDIA VRAM and DXGI 1.4 per-process video memory budget.", "MasterFeatureAcceptanceTests.DxgiCoreAudioWindowsOpsAndNotificationDedupWorkSafely")),
             ("Graphics recommendations", ImplRo("AdvancedDiagnostics.ScanGpuWorkloadAdvisoryAsync", "ScanCommand / OfflineAdviceCommand", "AdvancedDiagnostics.ScanGpuWorkloadAdvisoryAsync", "Generates safe evidence-backed graphics advisory without unsafe driver/OC mutation.", "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations")));
@@ -912,7 +942,7 @@ public static class FeatureContractRegistry
 
         // 22. Stutter Analyzer
         Route("Stutter Analyzer",
-            ("Frame-time spikes", ImplRo("FrameTimeAnalysis.AnalyzeCsv", "ImportFrametimeCommand / ExportFrametimeTemplateCommand", "FrameTimeAnalysis.AnalyzeCsv", "Detects spikes >= max(33.333ms, 1.5*median) with exact counts and percentages.", "EngineTests.FrametimeCsvCalculatesLowsSpikesAndOptionalCorrelations")),
+            ("Frame-time spikes", ImplMut("FrameTimeAnalysis + ActionEngine", "ApplyStutterGamingProfileCommand / ImportFrametimeCommand", "FrameTimeAnalysis.AnalyzeCsv / ActionEngine", "gaming.capture.disable", "Analyzes frame-time spikes and applies reversible safe gaming capture profile with rollback.", engineRecovery, "EngineTests.FrametimeCsvCalculatesLowsSpikesAndOptionalCorrelations")),
             ("GPU correlation", ImplRo("FrameTimeAnalysis.AnalyzeCsv", "ImportFrametimeCommand", "FrameTimeAnalysis.AnalyzeCsv", "Computes Pearson r against optional GPU usage column without claiming causation.", "EngineTests.FrametimeCsvCalculatesLowsSpikesAndOptionalCorrelations")),
             ("CPU load", ImplRo("FrameTimeAnalysis.AnalyzeCsv", "ImportFrametimeCommand", "FrameTimeAnalysis.AnalyzeCsv", "Computes Pearson r against optional CPU usage column.", "EngineTests.FrametimeCsvCalculatesLowsSpikesAndOptionalCorrelations")),
             ("Disk I/O", ImplRo("FrameTimeAnalysis.AnalyzeCsv", "ImportFrametimeCommand", "FrameTimeAnalysis.AnalyzeCsv", "Computes Pearson r against optional disk I/O column.", "EngineTests.FrametimeCsvCalculatesLowsSpikesAndOptionalCorrelations")),
@@ -920,7 +950,7 @@ public static class FeatureContractRegistry
 
         // 23. Overlay Conflict Detector
         Route("Overlay Conflict Detector",
-            ("Discord", ImplRo("OverlaySoftwareDetection", "ScanCommand", "OverlaySoftwareDetection.ScanAsync", "Detects Discord overlay processes and measures 500ms interval CPU/memory.", "IntegrationProviderTests.OverlayInventoryMeasuresRunningProcessAndCombinedLoad")),
+            ("Discord", ImplMut("OverlayConflictMitigationAction + OverlaySoftwareDetection", "MitigateWindowsOverlayCommand / ScanCommand", "OverlayConflictMitigationAction / OverlaySoftwareDetection.ScanAsync", "gaming.overlay.mitigate", "Detects overlay processes and reversibly toggles Windows built-in GameDVR overlay flag without touching anti-cheat.", engineRecovery, "IntegrationProviderTests.OverlayInventoryMeasuresRunningProcessAndCombinedLoad", "ActiveWorkflow28RoutesTests.NewActiveActionsPreviewApplyVerifyAndRollback")),
             ("Steam", ImplRo("OverlaySoftwareDetection", "ScanCommand", "OverlaySoftwareDetection.ScanAsync", "Detects Steam overlay signatures across processes and uninstall records.", "IntegrationProviderTests.OverlayInventoryMeasuresRunningProcessAndCombinedLoad")),
             ("NVIDIA", ImplRo("OverlaySoftwareDetection", "ScanCommand", "OverlaySoftwareDetection.ScanAsync", "Detects NVIDIA overlay/Share signatures without mutating vendor software.", "IntegrationProviderTests.OverlayInventoryMeasuresRunningProcessAndCombinedLoad")),
             ("AMD", ImplRo("OverlaySoftwareDetection", "ScanCommand", "OverlaySoftwareDetection.ScanAsync", "Detects AMD Radeon overlay signatures read-only.", "IntegrationProviderTests.OverlayInventoryMeasuresRunningProcessAndCombinedLoad")),
@@ -929,7 +959,7 @@ public static class FeatureContractRegistry
 
         // 24. Hardware Inventory
         Route("Hardware Inventory",
-            ("Processor", ImplRo("Diagnostics (Win32_Processor)", "ScanCommand", "Diagnostics.ScanAsync", "Reads processor name, cores, logical processors, and nominal clocks.", "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations")),
+            ("Processor", ImplMut("HardwareInventorySnapshotAction + Diagnostics", "CaptureHardwareSnapshotCommand / CompareHardwareSnapshotsCommand", "HardwareInventorySnapshotAction / Diagnostics.ScanAsync", "hardware.inventory.snapshot", "Captures SHA-256 verified hardware baseline snapshot with drift comparison and rollback.", localRecovery, "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations", "ActiveWorkflow28RoutesTests.NewActiveActionsPreviewApplyVerifyAndRollback")),
             ("GPU", ImplRo("GpuTelemetryProvider + GpuDxgiDiagnostics", "ScanCommand / RefreshGpuAdaptersCommand", "GpuTelemetryProvider.DetectAdapters / GpuDxgiDiagnostics.ToFacts", "Enumerates GPUs via Win32_VideoController and DXGI 1.4.", "EnhancementsTests.GpuTelemetryClassifiesVendorsAndParsesNvidiaSmiWithoutFabrication")),
             ("Motherboard", ImplRo("Diagnostics (Win32_BaseBoard + Win32_ComputerSystem)", "ScanCommand", "Diagnostics.ScanAsync", "Reads motherboard manufacturer, product, and system model.", "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations")),
             ("RAM", ImplRo("Diagnostics (Win32_PhysicalMemory + GlobalMemoryStatusEx)", "ScanCommand", "Diagnostics.ScanAsync", "Reads DIMM slots, capacity, speed, manufacturer, and live RAM status.", "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations")),
@@ -956,7 +986,7 @@ public static class FeatureContractRegistry
 
         // 27. Driver Health
         Route("Driver Health",
-            ("Graphics", ImplRo("AdvancedDiagnostics.ScanDriverHealthAsync", "ScanCommand", "AdvancedDiagnostics.ScanDriverHealthAsync", "Audits WMI PnP display/graphics driver version, signing, INF, and errors.", "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations")),
+            ("Graphics", ImplMut("DriverInventorySnapshotAction + AdvancedDiagnostics", "BackupDriverHealthInventoryCommand / ScanCommand", "DriverInventorySnapshotAction / AdvancedDiagnostics.ScanDriverHealthAsync", "hardware.driver_inventory.backup", "Audits WMI PnP display/graphics drivers and captures reversible DPAPI baseline backup snapshot.", localRecovery, "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations", "FullStandaloneMaturationTests.NewWorkflowActionsPreviewApplyVerifyRollbackAndExportEvidence")),
             ("Chipset", ImplRo("AdvancedDiagnostics.ScanDriverHealthAsync", "ScanCommand", "AdvancedDiagnostics.ScanDriverHealthAsync", "Audits WMI PnP system/chipset driver entries and signed status.", "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations")),
             ("Audio", ImplRo("AdvancedDiagnostics.ScanDriverHealthAsync", "ScanCommand", "AdvancedDiagnostics.ScanDriverHealthAsync", "Audits WMI PnP audio driver entries and error codes.", "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations")),
             ("LAN", ImplRo("AdvancedDiagnostics.ScanDriverHealthAsync", "ScanCommand", "AdvancedDiagnostics.ScanDriverHealthAsync", "Audits WMI PnP Ethernet/LAN driver entries and signing.", "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations")),
@@ -966,7 +996,7 @@ public static class FeatureContractRegistry
 
         // 28. Device Manager
         Route("Device Manager",
-            ("Device inventory", ImplRo("AdvancedDiagnostics.ScanDeviceManagerAsync", "ScanCommand", "AdvancedDiagnostics.ScanDeviceManagerAsync", "Summarizes Win32_PnPEntity devices across all device classes.", "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations")),
+            ("Device inventory", ImplMut("WindowsDeviceToggleAction + AdvancedDiagnostics", "PreviewTogglePnpDeviceCommand / ScanPnpDevicesCommand", "WindowsDeviceToggleAction / AdvancedDiagnostics.ScanDeviceManagerAsync", "device.pnp.toggle", "Lists PnP devices and exposes elevated-only non-critical toggle guarded against critical classes with rollback.", elevatedRecovery, "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations", "ActiveWorkflow28RoutesTests.DeviceToggleProtectsCriticalClassesAndRequiresElevation")),
             ("Device errors", ImplRo("AdvancedDiagnostics.ScanDeviceManagerAsync", "ScanCommand", "AdvancedDiagnostics.ScanDeviceManagerAsync", "Flags non-zero ConfigManagerErrorCode devices with findings.", "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations")),
             ("USB", ImplRo("AdvancedDiagnostics.ScanDeviceManagerAsync", "ScanCommand", "AdvancedDiagnostics.ScanDeviceManagerAsync", "Enumerates USB PNPClass counts and error states.", "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations")),
             ("Bluetooth", ImplRo("AdvancedDiagnostics.ScanDeviceManagerAsync", "ScanCommand", "AdvancedDiagnostics.ScanDeviceManagerAsync", "Enumerates Bluetooth PNPClass counts and error states.", "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations")),
@@ -975,7 +1005,7 @@ public static class FeatureContractRegistry
 
         // 29. RGB Software Detector
         Route("RGB Software Detector",
-            ("SignalRGB", ImplRo("VendorSoftwareDetection.ScanRgbAsync", "ScanCommand", "VendorSoftwareDetection.ScanRgbAsync", "Detects SignalRGB processes/services/uninstall entries and samples overhead.", "IntegrationProviderTests.RgbInventoryMeasuresRunningControllerCpuAndMemory")),
+            ("SignalRGB", ImplMut("RgbConflictPolicyAction + VendorSoftwareDetection", "ApplyRgbConflictPolicyCommand / ScanCommand", "RgbConflictPolicyAction / VendorSoftwareDetection.ScanRgbAsync", "hardware.rgb.conflict_policy", "Detects RGB controllers and saves conflict resolution policy preserving fan/pump/cooling with rollback.", localRecovery, "IntegrationProviderTests.RgbInventoryMeasuresRunningControllerCpuAndMemory", "ActiveWorkflow28RoutesTests.NewActiveActionsPreviewApplyVerifyAndRollback")),
             ("Mystic Light", ImplRo("VendorSoftwareDetection.ScanRgbAsync", "ScanCommand", "VendorSoftwareDetection.ScanRgbAsync", "Detects MSI Mystic Light / LEDKeeper signatures read-only.", "IntegrationProviderTests.RgbInventoryMeasuresRunningControllerCpuAndMemory")),
             ("OpenRGB", ImplRo("VendorSoftwareDetection.ScanRgbAsync", "ScanCommand", "VendorSoftwareDetection.ScanRgbAsync", "Detects OpenRGB processes and measures 500ms interval CPU/working set.", "IntegrationProviderTests.RgbInventoryMeasuresRunningControllerCpuAndMemory")),
             ("iCUE", ImplRo("VendorSoftwareDetection.ScanRgbAsync", "ScanCommand", "VendorSoftwareDetection.ScanRgbAsync", "Detects Corsair iCUE signatures with cooling protection disclosure.", "IntegrationProviderTests.RgbInventoryMeasuresRunningControllerCpuAndMemory")),
@@ -983,7 +1013,7 @@ public static class FeatureContractRegistry
 
         // 30. MSI Safe Optimizer
         Route("MSI Safe Optimizer",
-            ("MSI Center", ImplRo("MsiSoftwareDetection.ScanAsync", "ScanCommand", "MsiSoftwareDetection.ScanAsync", "Inventories MSI Center processes, services, and installed apps with CPU/RAM sample.", "IntegrationProviderTests.MsiSafeOptimizerMeasuresARealNamedProcessWithoutStoppingIt")),
+            ("MSI Center", ImplMut("MsiSafePresetAction + MsiSoftwareDetection", "ApplyMsiSafePresetCommand / ScanCommand", "MsiSafePresetAction / MsiSoftwareDetection.ScanAsync", "hardware.msi.safe_preset", "Applies reversible safe Windows gaming preset while strictly excluding MSI fan/pump/cooling components.", engineRecovery, "IntegrationProviderTests.MsiSafeOptimizerMeasuresARealNamedProcessWithoutStoppingIt", "ActiveWorkflow28RoutesTests.NewActiveActionsPreviewApplyVerifyAndRollback")),
             ("Mystic Light", ImplRo("MsiSoftwareDetection.ScanAsync", "ScanCommand", "MsiSoftwareDetection.ScanAsync", "Detects Mystic Light and LEDKeeper components read-only.", "IntegrationProviderTests.MsiSafeOptimizerMeasuresARealNamedProcessWithoutStoppingIt")),
             ("Service dependencies", ImplRo("MsiSoftwareDetection.ScanAsync", "ScanCommand", "MsiSoftwareDetection.ScanAsync", "Enumerates Win32_Service dependencies for detected MSI services.", "IntegrationProviderTests.MsiSafeOptimizerMeasuresARealNamedProcessWithoutStoppingIt")),
             ("Exclusions", ImplRo("MsiSoftwareDetection.ScanAsync", "ScanCommand", "MsiSoftwareDetection.ScanAsync", "Enforces cooling, fan, pump, and thermal control exclusions.", "IntegrationProviderTests.MsiSafeOptimizerMeasuresARealNamedProcessWithoutStoppingIt")));
@@ -1013,14 +1043,14 @@ public static class FeatureContractRegistry
 
         // 34. Boot Optimizer
         Route("Boot Optimizer",
-            ("Boot events", ImplRo("BootDiagnostics.ScanAsync", "ScanCommand", "BootDiagnostics.ScanAsync", "Reads up to 10 Windows Diagnostics-Performance Event 100 boot records.", "IntegrationProviderTests.BootDiagnosticsReturnsHistoryImpactAndDependencyEvidenceOrExplicitAvailability")),
+            ("Boot events", ImplMut("StartupFolderDisableAction + BootDiagnostics", "OptimizeSafeBootStartupCommand / ScanCommand", "StartupFolderDisableAction / BootDiagnostics.ScanAsync", "startup.folder.disable", "Reads boot events and quarantines eligible user startup-folder entries with SHA-256 verification and rollback.", engineRecovery, "IntegrationProviderTests.BootDiagnosticsReturnsHistoryImpactAndDependencyEvidenceOrExplicitAvailability", "MasterFeatureAcceptanceTests.StartupFolderDisableActionQuarantinesAndRestoresWithSha256Verification")),
             ("Startup impact", ImplRo("BootDiagnostics.ScanAsync", "ScanCommand", "BootDiagnostics.ScanAsync", "Reads up to 50 Event 101–110 startup degradation events (>= 1s).", "IntegrationProviderTests.BootDiagnosticsReturnsHistoryImpactAndDependencyEvidenceOrExplicitAvailability")),
             ("Service dependencies", ImplRo("BootDiagnostics.ScanAsync", "ScanCommand", "BootDiagnostics.ScanAsync", "Reads bounded Win32_Service.Dependencies for automatic services.", "IntegrationProviderTests.BootDiagnosticsReturnsHistoryImpactAndDependencyEvidenceOrExplicitAvailability")),
             ("Boot history", ImplRo("BootDiagnostics.ScanAsync", "ScanCommand", "BootDiagnostics.ScanAsync", "Persists boot analysis reports to local SQLite report history.", "IntegrationProviderTests.BootDiagnosticsReturnsHistoryImpactAndDependencyEvidenceOrExplicitAvailability")));
 
         // 35. App Load Optimizer
         Route("App Load Optimizer",
-            ("App inventory", ImplRo("InstalledApplicationDetection.ScanAsync", "ScanCommand", "InstalledApplicationDetection.ScanAsync", "Bounded 32/64-bit HKCU/HKLM uninstall + MSIX/AppX deduplicated inventory.", "IntegrationProviderTests.InstalledApplicationInventoryIsBoundedAndReportsCoverage")),
+            ("App inventory", ImplMut("UserGpuPreferenceAction + InstalledApplicationDetection", "OptimizeSelectedAppLoadCommand / ScanCommand", "UserGpuPreferenceAction / InstalledApplicationDetection.ScanAsync", "graphics.gpu_preference.set", "Inventories installed apps and applies reversible per-app Windows GPU preference with backup & rollback.", engineRecovery, "IntegrationProviderTests.InstalledApplicationInventoryIsBoundedAndReportsCoverage", "WorkflowMaturationTests.UserGpuPreferenceActionValidatesAppliesVerifiesAndRollsBack")),
             ("Launch timing", ImplRo("ApplicationLaunchMeasurement.MeasureAsync", "SelectAppLoadExecutableCommand / MeasureAppLoadCommand", "ApplicationLaunchMeasurement.MeasureAsync", "Confirmed local .exe launch measuring process creation and GUI input-idle time.", "IntegrationProviderTests.AppLaunchMeasurementStartsARealExecutableAndReportsOnlyObservedReadiness")),
             ("Background load", ImplRo("ApplicationLaunchMeasurement.MeasureAsync", "MeasureAppLoadCommand", "ApplicationLaunchMeasurement.MeasureAsync", "Samples initial working set, private memory, and cumulative CPU time.", "IntegrationProviderTests.AppLaunchMeasurementStartsARealExecutableAndReportsOnlyObservedReadiness")),
             ("History", ImplRo("Journal.SaveReport", "MeasureAppLoadCommand", "ShellViewModel.RunAppLoadMeasurement", "Persists each launch measurement report in local SQLite history.", "IntegrationProviderTests.AppLaunchMeasurementStartsARealExecutableAndReportsOnlyObservedReadiness")));
@@ -1147,7 +1177,7 @@ public static class FeatureContractRegistry
 
         // 51. Webcam Diagnostics
         Route("Webcam Diagnostics",
-            ("Webcam inventory", ImplRo("StorageAndCreatorDiagnostics.ReadAudioAndCameraDevices", "ScanCommand", "StorageAndCreatorDiagnostics.ReadAudioAndCameraDevices", "Enumerates Camera/Image Win32_PnPEntity devices without opening any camera stream.", "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations")),
+            ("Webcam inventory", ImplMut("WebcamPrivacyPolicyAction + StorageAndCreatorDiagnostics", "ApplyWebcamPrivacyPolicyCommand / ScanCommand", "WebcamPrivacyPolicyAction / StorageAndCreatorDiagnostics.ReadAudioAndCameraDevices", "creator.webcam.privacy_policy", "Enumerates cameras without opening streams and persists DPAPI privacy audit policy with rollback.", localRecovery, "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations", "ActiveWorkflow28RoutesTests.NewActiveActionsPreviewApplyVerifyAndRollback")),
             ("Microphones", ImplRo("AudioEndpointDiagnostics + Win32_SoundDevice", "ScanCommand / RefreshAudioEndpointsCommand", "StorageAndCreatorDiagnostics.ReadAudioAndCameraDevices / AudioEndpointDiagnostics.ListActiveEndpoints", "Enumerates Capture audio endpoints and Win32_SoundDevice read-only.", "MaturationWaveTests.AudioWaveFormatParserDecodesValidBlobAndFailsClosedOnShortOrZeroBlobs")),
             ("Driver status", ImplRo("StorageAndCreatorDiagnostics (Win32_PnPEntity ErrorCode)", "ScanCommand", "StorageAndCreatorDiagnostics.ReadAudioAndCameraDevices", "Reports camera/audio device status and ConfigManagerErrorCode.", "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations")),
             ("Permissions", ImplRo("StorageAndCreatorDiagnostics.ReadConsentStore", "ScanCommand / OpenToolCommand", "StorageAndCreatorDiagnostics.ReadCreatorCapabilities", "Reads HKCU/HKLM ConsentStore microphone and webcam privacy policy read-only.", "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations")));
@@ -1161,7 +1191,7 @@ public static class FeatureContractRegistry
 
         // 53. Security Health
         Route("Security Health",
-            ("Defender", ImplRo("Diagnostics (MSFT_MpComputerStatus)", "ScanCommand", "Diagnostics.ScanAsync", "Reads real Windows Defender service, antivirus, and real-time protection status.", "ShellTests.SecurityHealthIsImplementedAsReadOnlyProtectionEvidence")),
+            ("Defender", ImplMut("SecuritySafeRemediationAction + Diagnostics", "ApplySecurityRemediationCommand / ScanCommand", "SecuritySafeRemediationAction / Diagnostics.ScanAsync", "security.safe_remediation.apply", "Audits Defender/Firewall/UAC/Secure Boot and applies reversible safe HKCU privacy hardening without weakening OS protection.", engineRecovery, "ShellTests.SecurityHealthIsImplementedAsReadOnlyProtectionEvidence", "ActiveWorkflow28RoutesTests.NewActiveActionsPreviewApplyVerifyAndRollback")),
             ("Firewall", ImplRo("Diagnostics (HNetCfg.FwPolicy2 COM)", "ScanCommand", "Diagnostics.ScanAsync", "Reads Domain, Private, and Public Windows Firewall enabled states.", "ShellTests.SecurityHealthIsImplementedAsReadOnlyProtectionEvidence")),
             ("UAC", ImplRo("Diagnostics (HKLM EnableLUA)", "ScanCommand", "Diagnostics.ScanAsync", "Reads Windows User Account Control EnableLUA policy.", "ShellTests.SecurityHealthIsImplementedAsReadOnlyProtectionEvidence")),
             ("Secure Boot", ImplRo("Diagnostics (HKLM UEFISecureBootEnabled + Win32_Tpm)", "ScanCommand", "Diagnostics.ScanAsync", "Reads UEFI Secure Boot, TPM, and BitLocker read-only status.", "ShellTests.SecurityHealthIsImplementedAsReadOnlyProtectionEvidence")),
@@ -1169,7 +1199,7 @@ public static class FeatureContractRegistry
 
         // 54. LCD Performance Guard
         Route("LCD Performance Guard",
-            ("Monitor only", ImplRo("LcdPerformanceDetection.ScanAsync", "ScanCommand", "LcdPerformanceDetection.ScanAsync", "Measures LCD/sensor utility CPU and working set without stopping any process.", "IntegrationProviderTests.LcdGuardMeasuresARealUtilityNamedProcessAndHonorsGamingAlertGate")),
+            ("Monitor only", ImplMut("LcdGuardPolicyAction + LcdPerformanceDetection", "ApplyLcdGuardPolicyCommand / ScanCommand", "LcdGuardPolicyAction / LcdPerformanceDetection.ScanAsync", "lcd.guard.policy.apply", "Persists LCD/sensor overhead guard thresholds and gaming-only policy with cooling exclusions and rollback.", localRecovery, "IntegrationProviderTests.LcdGuardMeasuresARealUtilityNamedProcessAndHonorsGamingAlertGate", "ActiveWorkflow28RoutesTests.NewActiveActionsPreviewApplyVerifyAndRollback")),
             ("Gaming guard", ImplRo("LcdPerformanceDetection.ScanAsync", "LcdGamingOnly / ScanCommand", "LcdPerformanceDetection.ScanAsync", "Gates overhead alerts to active HyperBoostX gaming sessions when enabled.", "IntegrationProviderTests.LcdGuardMeasuresARealUtilityNamedProcessAndHonorsGamingAlertGate")),
             ("Thresholds", ImplRo("LcdPerformanceDetection.ScanAsync", "LcdCpuThreshold / LcdMemoryThresholdMiB / ScanCommand", "LcdPerformanceDetection.ScanAsync", "User-configurable CPU % and memory MiB alert thresholds.", "ShellTests.LcdPerformanceGuardIsImplementedWithConfigurableSafeThresholds")),
             ("Fan and pump exclusions", ImplRo("LcdPerformanceDetection.ScanAsync", "ScanCommand", "LcdPerformanceDetection.ScanAsync", "Explicitly marks cooling/fan/pump-capable utilities protected and never stops them.", "IntegrationProviderTests.LcdGuardMeasuresARealUtilityNamedProcessAndHonorsGamingAlertGate")));
@@ -1232,7 +1262,7 @@ public static class FeatureContractRegistry
 
         // 62. Before / After Report
         Route("Before / After Report",
-            ("CPU idle", ImplRo("ReportExport.Compare", "CompareReportsCommand", "ReportExport.Compare", "Diffs CPU observations across two saved local reports without claiming causation.", "EnhancementsTests.ReportComparisonIdentifiesChangedAndUnchangedObservations")),
+            ("CPU idle", ImplMut("ScoreOptimizeProfileAction + ReportExport.Compare", "CompareAndApplyBetterProfileCommand / CompareReportsCommand", "ScoreOptimizeProfileAction / ReportExport.Compare", "score.optimize_profile", "Compares saved reports and applies reversible safe profile with before/after score verification.", engineRecovery, "EnhancementsTests.ReportComparisonIdentifiesChangedAndUnchangedObservations", "ActiveWorkflow28RoutesTests.NewActiveActionsPreviewApplyVerifyAndRollback")),
             ("RAM idle", ImplRo("ReportExport.Compare", "CompareReportsCommand", "ReportExport.Compare", "Diffs memory observations between selected baseline and current reports.", "EnhancementsTests.ReportComparisonIdentifiesChangedAndUnchangedObservations")),
             ("Boot", ImplRo("ReportExport.Compare", "CompareReportsCommand", "ReportExport.Compare", "Diffs recorded boot-duration observations between two saved reports.", "EnhancementsTests.ReportComparisonIdentifiesChangedAndUnchangedObservations")),
             ("FPS", ImplRo("ReportExport.Compare + Benchmarks.Compare", "CompareReportsCommand / CompareBenchmarksCommand", "ReportExport.Compare / Benchmarks.Compare", "Diffs recorded FPS observations across comparable saved sessions.", "EnhancementsTests.ReportComparisonIdentifiesChangedAndUnchangedObservations")),
@@ -1299,7 +1329,7 @@ public static class FeatureContractRegistry
 
         // 70. Update Center
         Route("Update Center",
-            ("Current version", ImplRo("ReleasePackageInspection.InspectAsync", "InspectCurrentPackageCommand", "ReleasePackageInspection.InspectAsync", "Inspects running HyperBoostX.exe version, SHA-256, and Authenticode status.", "IntegrationProviderTests.ReleasePackageInspectionHashesAndTrustChecksWithoutExecutingTheCandidate")),
+            ("Current version", ImplMut("UpdateChannelPolicyAction + ReleasePackageInspection", "ApplyUpdateChannelPolicyCommand / InspectCurrentPackageCommand", "UpdateChannelPolicyAction / ReleasePackageInspection.InspectAsync", "update.channel.policy.apply", "Inspects package SHA-256/Authenticode and persists signed-manifest update channel policy with rollback.", localRecovery, "IntegrationProviderTests.ReleasePackageInspectionHashesAndTrustChecksWithoutExecutingTheCandidate", "ActiveWorkflow28RoutesTests.NewActiveActionsPreviewApplyVerifyAndRollback")),
             ("Trusted source", ImplRo("ReleasePackageInspection.VerifyAuthenticode", "SelectUpdatePackageCommand / InspectUpdatePackageCommand", "ReleasePackageInspection.InspectAsync", "Runs WinVerifyTrust Authenticode and signer inspection without executing packages.", "IntegrationProviderTests.ReleasePackageInspectionHashesAndTrustChecksWithoutExecutingTheCandidate")),
             ("Integrity", ImplRo("ReleasePackageInspection (SHA-256)", "InspectCurrentPackageCommand / InspectUpdatePackageCommand", "ReleasePackageInspection.InspectAsync", "Computes SHA-256 digest of current binary or user-selected release file.", "IntegrationProviderTests.ReleasePackageInspectionHashesAndTrustChecksWithoutExecutingTheCandidate")),
             ("Update history", ImplRo("Journal.SaveReport", "InspectCurrentPackageCommand / InspectUpdatePackageCommand", "ShellViewModel.InspectUpdatePackage", "Retains non-executing update inspection reports in local SQLite history.", "IntegrationProviderTests.ReleasePackageInspectionHashesAndTrustChecksWithoutExecutingTheCandidate")));
