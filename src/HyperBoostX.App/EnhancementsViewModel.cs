@@ -96,14 +96,14 @@ public sealed partial class ShellViewModel
     public string[] TaskStateFilters { get; } = ["All", "Ready", "Running", "Disabled"];
     public string TaskSearch { get => _taskSearch; set { _taskSearch = value ?? ""; Notify(); ApplyTaskFilter(); } }
     public string TaskStateFilter { get => _taskStateFilter; set { _taskStateFilter = value ?? "All"; Notify(); ApplyTaskFilter(); } }
-    public ScheduledTaskInfo? SelectedTask { get => _selectedTask; set { _selectedTask = value; Notify(); Notify(nameof(SelectedTaskDetail)); CommandManager.InvalidateRequerySuggested(); } }
+    public ScheduledTaskInfo? SelectedTask { get => _selectedTask; set { _selectedTask = value; Notify(); Notify(nameof(SelectedTaskDetail)); if (value is not null && !value.Protected) { SelectedTaskXmlPreview = SystemManagementProviders.ReadTaskXmlPreview(value.Path); } else { SelectedTaskXmlPreview = value is null ? "" : "<!-- Protected task XML preview suppressed -->"; } CommandManager.InvalidateRequerySuggested(); } }
     public string SelectedTaskDetail => SelectedTask is {} t
         ? $"{t.Path}\nState: {t.State} (Enabled: {t.Enabled}) · Author: {t.Author}\nLast run: {t.LastRun} ({t.LastResult}) · Next run: {t.NextRun}\nTriggers: {(string.IsNullOrWhiteSpace(t.TriggerSummary) ? "Unavailable" : t.TriggerSummary)}\nActions: {t.ActionSummary}"
         : "Select a scheduled task to inspect triggers, author, and last/next run.";
 
     public ObservableCollection<InstalledAppRow> ClassifiedApps { get; } = [];
     private InstalledAppRow? _selectedClassifiedApp;
-    public InstalledAppRow? SelectedClassifiedApp { get => _selectedClassifiedApp; set { _selectedClassifiedApp = value; Notify(); CommandManager.InvalidateRequerySuggested(); } }
+    public InstalledAppRow? SelectedClassifiedApp { get => _selectedClassifiedApp; set { _selectedClassifiedApp = value; Notify(); Notify(nameof(SelectedAppImpactPreview)); CommandManager.InvalidateRequerySuggested(); } }
 
     public IReadOnlyList<string> AllowedAffinityPresets => ProcessAffinityAction.AllowedPresets;
     public string SelectedAffinityPreset { get => _selectedAffinityPreset; set { _selectedAffinityPreset = ProcessAffinityAction.AllowedPresets.Contains(value, StringComparer.Ordinal) ? value : "All Cores"; Notify(); } }
@@ -537,7 +537,8 @@ public sealed partial class ShellViewModel
             var rows = SystemManagementProviders.ClassifyInstalledApps(inv, Runtime.Debloat.Exclusions());
             ClassifiedApps.Clear();
             foreach (var row in rows) ClassifiedApps.Add(row);
-            SelectedClassifiedApp = ClassifiedApps.FirstOrDefault();
+            ApplyDebloatFilter();
+            SelectedClassifiedApp = FilteredClassifiedApps.FirstOrDefault();
             Status = $"Classified {ClassifiedApps.Count} installed apps ({ClassifiedApps.Count(a => a.EssentialProtected)} essential/protected).";
         }), () => !Busy && IsDebloat);
 
@@ -561,6 +562,9 @@ public sealed partial class ShellViewModel
         RunTrustAuditCommand = new Command(() => Run(async token =>
         {
             var report = await SystemManagementProviders.RunUnifiedTrustAuditAsync(Runtime, token);
+            TrustMatrixRows.Clear();
+            foreach (var row in SystemManagementProviders.BuildTrustMatrixRows(Runtime, token))
+                TrustMatrixRows.Add(row);
             Runtime.Journal.SaveReport(report);
             Show(report);
             Status = "Unified Trust Center audit completed (Authenticode, SHA-256, runtime ActionId allowlist, fail-closed plugins).";
@@ -1158,6 +1162,7 @@ public sealed partial class ShellViewModel
         FilteredTasks.Clear();
         foreach (var t in _allTasks.Where(t =>
             (_taskStateFilter == "All" || string.Equals(t.State, _taskStateFilter, StringComparison.OrdinalIgnoreCase)) &&
+            (_taskScopeFilter == "All" || string.Equals(t.Scope, _taskScopeFilter, StringComparison.OrdinalIgnoreCase)) &&
             (q.Length == 0 || t.Name.Contains(q, StringComparison.OrdinalIgnoreCase) || t.Path.Contains(q, StringComparison.OrdinalIgnoreCase) || t.Author.Contains(q, StringComparison.OrdinalIgnoreCase))))
             FilteredTasks.Add(t);
         SelectedTask = FilteredTasks.FirstOrDefault();
@@ -1309,7 +1314,10 @@ public sealed partial class ShellViewModel
 
     public void ApplyResponsiveWidth(double width)
     {
-        var compact = width > 0 && width < 900;
+        if (width <= 0) return;
+        IsNarrowLayout = width < 920;
+        IsCompactTopbar = width < 820;
+        var compact = width < 900;
         if (compact && !_sidebarCollapsed)
         {
             _sidebarCollapsed = true;

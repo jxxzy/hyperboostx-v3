@@ -39,7 +39,7 @@
     "Activity & Notifications": {
       "title": "Actividad y notificaciones",
       "description": "Revisa notificaciones, evidencia de acciones y reinicios pendientes",
-      "detail": "Muestra alertas locales con estado leído persistente y filtro, historial de acciones e indicadores de reinicio CBS/Windows Update. Los avisos más amplios y la calificación por subfunción siguen incompletos; el webhook requiere consentimiento."
+      "detail": "Historial local de notificaciones, filtrado por severidad/no leídos, reglas de alerta (DPAPI), posponer, limpiar leídos, marcado reversible, historial del diario, indicadores de reinicio CBS/WU y webhook de Discord opcional con consentimiento."
     },
     "AI Assistant": {
       "title": "Asistente IA",
@@ -69,7 +69,7 @@
     "Advanced Tweaks": {
       "title": "Ajustes avanzados",
       "description": "Inspecciona opciones según la plataforma con aprobación explícita",
-      "detail": "Muestra solo preferencias reversibles de ámbito de usuario. Los ajustes elevados de kernel, controladores y servicios siguen excluidos sin verificación en VM aislada."
+      "detail": "Analiza todos los ajustes registrados con estado de compatibilidad en vivo, valores actuales, riesgo, conflictos y flujo reversible de usuario. Los ajustes de kernel, BIOS e inseguros siguen bloqueados por Safety Guard."
     },
     "CPU Optimization": {
       "title": "Optimización de CPU",
@@ -79,7 +79,7 @@
     "CPU Turbo Diagnostics": {
       "title": "Diagnóstico Turbo CPU",
       "description": "Inspecciona frecuencia, límites térmicos y política de energía",
-      "detail": "Lee topología CPU, caché L2/L3, reloj nominal WMI, plan de energía activo y zonas térmicas ACPI OEM cuando existen. Sensores validados de temperatura del die, voltaje y overclock no están disponibles."
+      "detail": "Lee topología de CPU, caché L2/L3, reloj nominal WMI, plan de energía, contadores PDH por núcleo (rendimiento, MHz efectivos, utilidad, estacionamiento), zonas térmicas ACPI OEM y ajuste reversible PowrProf sin overclock."
     },
     "Smart Memory Guard": {
       "title": "Guardián de memoria",
@@ -94,7 +94,7 @@
     "Hardware Tuner": {
       "title": "Ajustador de hardware",
       "description": "Muestra solo controles de ajuste del SO compatibles",
-      "detail": "Lee topología CPU, caché L2/L3, reloj nominal WMI, plan de energía activo y zonas térmicas ACPI OEM cuando existen. Sensores validados de temperatura del die, voltaje y overclock no están disponibles."
+      "detail": "Gestiona preferencias GPU DirectX por aplicación, políticas reversibles PCIe ASPM y suspensión selectiva USB, ajuste PowrProf de procesador y sensores en vivo sin overclock de BIOS ni voltaje."
     },
     "Game Boost Engine": {
       "title": "Motor Game Boost",
@@ -119,7 +119,7 @@
     "FPS & Frame Time": {
       "title": "FPS y tiempo de cuadro",
       "description": "Captura tiempos de cuadro reales y métricas compatibles",
-      "detail": "Admite análisis de frametime CSV importado y registro manual de FPS. La captura PresentMon/ETW en vivo requiere verificación elevada con un juego real."
+      "detail": "HyperBoostX FrameLab nativo captura frame pacing mediante el compositor DWM (dwmapi.dll) sin elevación o DXGI ETW (TraceEvent) elevado, guarda sesiones DPAPI para comparar/deshacer y admite importación CSV opcional de PresentMon."
     },
     "Stutter Analyzer": {
       "title": "Analizador de tirones",
@@ -144,7 +144,7 @@
     "Hardware Vendor Center": {
       "title": "Centro de fabricantes",
       "description": "Inspecciona integraciones y utilidades de fabricantes",
-      "detail": "Inventaría suites de fabricantes (MSI, ASUS, Corsair, NZXT, Lian Li, Logitech, Razer, Gigabyte) y observaciones de dispositivos Windows. Los controles SDK propietarios de RGB/ventiladores no están disponibles."
+      "detail": "Inventaría 11 ecosistemas de fabricantes (NVIDIA, AMD, Intel, MSI, ASUS, Corsair, NZXT, Lian Li, Logitech, Razer, Gigabyte), respalda controladores base (DPAPI), protege refrigeración y abre portales oficiales."
     },
     "Driver Health": {
       "title": "Estado de controladores",
@@ -199,27 +199,27 @@
     "Windows Services": {
       "title": "Servicios de Windows",
       "description": "Revisa servicios, dependencias y controles aprobados",
-      "detail": "Inventario Win32_Service de solo lectura con estado y tipo de inicio; las mutaciones elevadas y cambios por dependencia requieren verificación en VM."
+      "detail": "Inventario Win32_Service buscable con dependencias, instantáneas DPAPI y comparación de cambios, protección de servicios críticos y vista previa elevada de inicio/parada/reinicio/tipo de inicio con reversión."
     },
     "Scheduled Tasks": {
       "title": "Tareas programadas",
       "description": "Inspecciona desencadenadores y controles reversibles",
-      "detail": "Inventario MSFT_ScheduledTask de solo lectura con búsqueda; la atribución de disparadores y mutaciones elevadas requieren verificación en VM."
+      "detail": "Inventario Task Scheduler 2.0 COM buscable con filtro de ámbito, metadatos de activadores, archivo/vista previa XML, protección de tareas del sistema y flujo elevado para habilitar/deshabilitar/ejecutar/restaurar XML."
     },
     "Debloat Center": {
       "title": "Centro de limpieza de apps",
       "description": "Revisa paquetes opcionales y posibilidades de restauración",
-      "detail": "Incluye inventario de apps de escritorio y MSIX/AppX, protección de apps esenciales y exclusiones cifradas. La desinstalación masiva automática está bloqueada; usa Configuración de Windows."
+      "detail": "Busca y filtra inventarios Win32 y MSIX/AppX, muestra dependencias y protección de aplicaciones esenciales, respalda metadatos (DPAPI), gestiona exclusiones reversibles y abre la configuración oficial de aplicaciones."
     },
     "Windows Update": {
       "title": "Actualización de Windows",
       "description": "Revisa el estado de actualizaciones y reinicios pendientes",
-      "detail": "Lee revisiones del SO Windows (Win32_QuickFixEngineering, no el historial completo de Store/controladores/Defender) e indicadores de reinicio pendiente. La reparación elevada no está disponible."
+      "detail": "Carga inventarios estructurados KB de WUA COM y QFE con filtro de canal, instantáneas base DPAPI, estado de reinicio, política de horas activas (Admin) y características opcionales permitidas mediante AllowlistedCommandBroker."
     },
     "Repair & Troubleshooting": {
       "title": "Reparación y diagnóstico",
       "description": "Ejecuta comprobaciones y flujos de reparación verificados",
-      "detail": "Analizador sin conexión de códigos de error de Windows e HyperBoostX (0x80070005, 0x800F081F, HBX-*) y accesos oficiales de recuperación. La ejecución elevada de SFC/DISM no está automatizada."
+      "detail": "Analizador de códigos de error sin conexión, plan de diagnóstico CBS.log [SR] y eventos de sistema de 48h, limpieza DNS segura y operaciones AllowlistedCommandBroker (SFC, DISM, CHKDSK) con códigos de salida y límite UAC."
     },
     "Storage Center": {
       "title": "Centro de almacenamiento",
@@ -289,7 +289,7 @@
     "Trust Center": {
       "title": "Centro de confianza",
       "description": "Inspecciona permisos, integraciones y componentes confiables",
-      "detail": "Verificación local de versiones, inspección Authenticode/WinVerifyTrust y revisión fail-closed de manifiestos de plugins disponibles. Las listas de revocación en línea y el aislamiento de ejecución siguen no disponibles."
+      "detail": "Matriz unificada de confianza e integridad que cubre binarios, manifiesto local SHA-256, inspección Authenticode/WinVerifyTrust, scripts permitidos y AllowlistedCommandBroker, reparación SQLite y política fail-closed."
     },
     "Scheduled Automation": {
       "title": "Automatización programada",
@@ -344,7 +344,7 @@
     "Application Health": {
       "title": "Salud de la aplicación",
       "description": "Revisa el ciclo del worker, dependencias e integridad",
-      "detail": "Informa el estado real del entorno, enlaces de 73 rutas, registro de 70 acciones, base de datos, configuración, recuperación, telemetría y estado del worker empaquetado."
+      "detail": "Informa comprobaciones reales de tiempo de ejecución, 73 rutas, registro de 82 acciones, base de datos, configuración, recuperación, telemetría y worker empaquetado."
     },
     "Plugin Manager": {
       "title": "Gestor de complementos",

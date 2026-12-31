@@ -39,7 +39,7 @@
     "Activity & Notifications": {
       "title": "Aktivitas & Notifikasi",
       "description": "Tinjau notifikasi, bukti aksi, dan restart tertunda",
-      "detail": "Menampilkan peringatan lokal terbatas dengan status baca persisten dan filter, riwayat aksi jurnal, serta indikator restart CBS/Windows Update. Pemberitahuan sistem yang lebih luas dan kualifikasi per subfitur masih dalam proses; pengiriman webhook opsional memerlukan persetujuan eksplisit."
+      "detail": "Riwayat notifikasi lokal, filter tingkat keparahan/belum dibaca, aturan peringatan ambang batas (DPAPI), durasi tunda, hapus yang dibaca, aksi tandai baca reversibel, riwayat jurnal, indikator mulai ulang CBS/Windows Update, dan webhook Discord opsional dengan persetujuan."
     },
     "AI Assistant": {
       "title": "Asisten AI",
@@ -69,7 +69,7 @@
     "Advanced Tweaks": {
       "title": "Tweak Lanjutan",
       "description": "Periksa pengaturan bergantung platform dengan persetujuan eksplisit",
-      "detail": "Hanya menampilkan preferensi lingkup pengguna terdaftar yang dapat dipulihkan. Tweak kernel, driver, dan layanan elevated sengaja dikecualikan tanpa verifikasi VM terisolasi."
+      "detail": "Menganalisis seluruh tweak terdaftar dengan status kompatibilitas langsung, nilai saat ini, risiko, catatan konflik, dan alur Terapkan/Verifikasi/Pulihkan reversibel lingkup pengguna. Tweak kernel, BIOS, dan tidak aman tetap diblokir Safety Guard."
     },
     "CPU Optimization": {
       "title": "Optimasi CPU",
@@ -79,7 +79,7 @@
     "CPU Turbo Diagnostics": {
       "title": "Diagnostik Turbo CPU",
       "description": "Periksa frekuensi, batas termal, dan kebijakan daya",
-      "detail": "Membaca topologi CPU, cache L2/L3, clock nominal WMI, rencana daya aktif, dan zona termal papan ACPI OEM bila diekspos. Sensor suhu die CPU tervalidasi, voltase, dan kontrol overclocking tidak tersedia."
+      "detail": "Membaca topologi CPU, cache L2/L3, clock nominal WMI, paket daya aktif, counter PDH per-core (performa, MHz efektif, utilitas, parkir), zona termal ACPI OEM, dan penyetelan boost/status prosesor PowrProf reversibel tanpa overclock BIOS/tegangan."
     },
     "Smart Memory Guard": {
       "title": "Penjaga Memori Cerdas",
@@ -94,7 +94,7 @@
     "Hardware Tuner": {
       "title": "Penyetel Perangkat Keras",
       "description": "Tampilkan hanya kontrol penyetelan level OS yang didukung",
-      "detail": "Membaca topologi CPU, cache L2/L3, clock nominal WMI, rencana daya aktif, dan zona termal papan ACPI OEM bila diekspos. Sensor suhu die CPU tervalidasi, voltase, dan kontrol overclocking tidak tersedia."
+      "detail": "Membaca topologi CPU, cache L2/L3, clock nominal WMI, paket daya aktif, counter PDH per-core, preferensi GPU per-aplikasi DirectX, kebijakan PCIe ASPM & USB Selective Suspend, dan sensor langsung tanpa overclock BIOS/tegangan."
     },
     "Game Boost Engine": {
       "title": "Mesin Game Boost",
@@ -119,7 +119,7 @@
     "FPS & Frame Time": {
       "title": "FPS & Waktu Frame",
       "description": "Tangkap waktu frame nyata dan metrik sesi yang didukung",
-      "detail": "Mendukung analisis CSV frametime impor (Penganalisis Stutter) dan pencatatan FPS laporan pengguna. Tangkapan frame PresentMon/ETW langsung belum terverifikasi di sesi game elevated."
+      "detail": "HyperBoostX FrameLab native merekam frame pacing melalui kompositor DWM Windows (dwmapi.dll) non-elevated atau DXGI ETW (TraceEvent) elevated, menyimpan sesi DPAPI untuk perbandingan/urungkan, serta mendukung impor CSV PresentMon dan analisis stutter opsional."
     },
     "Stutter Analyzer": {
       "title": "Penganalisis Stutter",
@@ -144,7 +144,7 @@
     "Hardware Vendor Center": {
       "title": "Pusat Vendor Hardware",
       "description": "Periksa integrasi dan utilitas vendor yang didukung",
-      "detail": "Mendata paket perangkat lunak vendor (MSI, ASUS, Corsair, NZXT, Lian Li, Logitech, Razer, Gigabyte) dan observasi perangkat Windows. Kontrol SDK RGB/kipas/pendinginan khusus vendor tidak tersedia."
+      "detail": "Menginventarisasi 11 ekosistem vendor perangkat keras (NVIDIA, AMD, Intel, MSI, ASUS, Corsair, NZXT, Lian Li, Logitech, Razer, Gigabyte), mencadangkan baseline driver (DPAPI), melindungi pendingin/kipas/pompa, dan membuka portal resmi vendor."
     },
     "Driver Health": {
       "title": "Kesehatan Driver",
@@ -199,27 +199,27 @@
     "Windows Services": {
       "title": "Layanan Windows",
       "description": "Tinjau status layanan, dependensi, dan kontrol disetujui",
-      "detail": "Inventaris Win32_Service baca-saja yang dapat dicari beserta status dan mode startup; mutasi layanan elevated dan perubahan dependensi memerlukan verifikasi VM."
+      "detail": "Inventaris Win32_Service yang dapat dicari beserta dependensi, snapshot baseline DPAPI dan perbandingan drift, penjaga layanan penting, serta pratinjau start/stop/restart/tipe startup (Admin) dengan kontrak pemulihan."
     },
     "Scheduled Tasks": {
       "title": "Tugas Terjadwal",
       "description": "Periksa pemicu tugas dan kontrol reversibel yang diizinkan",
-      "detail": "Inventaris MSFT_ScheduledTask baca-saja yang dapat dicari; atribusi pemicu dan mutasi tugas elevated belum diimplementasikan penuh di luar VM."
+      "detail": "Inventaris Task Scheduler 2.0 COM yang dapat dicari dengan filter lingkup, metadata pemicu, arsip/pratinjau cadangan XML tugas, proteksi tugas sistem, serta alur aktifkan/nonaktifkan/jalankan/pulihkan XML (Admin)."
     },
     "Debloat Center": {
       "title": "Pusat Debloat",
       "description": "Tinjau paket opsional dan opsi pemulihannya",
-      "detail": "Inventaris aplikasi desktop dan MSIX/AppX terinstal, klasifikasi proteksi aplikasi penting, serta pengecualian pengguna terenkripsi tersedia. Penghapusan massal otomatis sengaja diblokir; gunakan Pengaturan Windows."
+      "detail": "Mencari dan memfilter inventaris Win32 dan MSIX/AppX, pratinjau dependensi serta proteksi aplikasi penting, cadangan metadata pemulihan (DPAPI), pengecualian reversibel, dan pratinjau penghapusan allowlist atau Pengaturan Aplikasi Windows."
     },
     "Windows Update": {
       "title": "Pembaruan Windows",
       "description": "Periksa kesehatan pembaruan dan restart tertunda",
-      "detail": "Membaca hotfix layanan OS Windows (Win32_QuickFixEngineering — bukan riwayat lengkap Store/driver/Defender) dan indikator restart tertunda. Perbaikan pembaruan elevated tidak tersedia."
+      "detail": "Memuat inventaris KB WUA COM dan layanan OS (QFE) terstruktur dengan filter saluran, snapshot baseline DPAPI, indikator mulai ulang, kebijakan Jam Aktif (Admin), serta fitur opsional Windows allowlist melalui AllowlistedCommandBroker."
     },
     "Repair & Troubleshooting": {
       "title": "Perbaikan & Pemecahan Masalah",
       "description": "Jalankan pemeriksaan didukung dan alur perbaikan terverifikasi",
-      "detail": "Penganalisis kode galat Windows & HyperBoostX luring (0x80070005, 0x800F081F, HBX-*) ditambah tautan pemulihan resmi Windows. Eksekusi SFC/DISM elevated tidak dijalankan otomatis."
+      "detail": "Penganalisis kode error offline, rencana diagnosis perbaikan CBS.log [SR] dan Log Kejadian Sistem 48 jam, pembersihan cache DNS aman, serta operasi jaringan/perbaikan AllowlistedCommandBroker (SFC, DISM, CHKDSK) dengan pemetaan kode keluar dan batas UAC."
     },
     "Storage Center": {
       "title": "Pusat Penyimpanan",
@@ -289,7 +289,7 @@
     "Trust Center": {
       "title": "Pusat Kepercayaan",
       "description": "Periksa izin, integrasi, dan komponen tepercaya",
-      "detail": "Verifikasi rilis lokal, inspeksi paket pembaruan Authenticode/WinVerifyTrust, dan tinjauan manifes plugin fail-closed tersedia. Umpan pencabutan daring dan isolasi runtime plugin tetap tidak tersedia."
+      "detail": "Matriks kepercayaan & integritas terpadu mencakup biner paket, manifes SHA-256 lokal, inspeksi Authenticode/WinVerifyTrust, verifikasi skrip backend & AllowlistedCommandBroker, perbaikan integritas SQLite, serta kebijakan plugin fail-closed."
     },
     "Scheduled Automation": {
       "title": "Otomasi Terjadwal",
@@ -344,7 +344,7 @@
     "Application Health": {
       "title": "Kesehatan Aplikasi",
       "description": "Periksa siklus hidup worker, dependensi, dan integritas",
-      "detail": "Melaporkan kondisi runtime aktual, binding 73 rute, registri 70 aksi, basis data, konfigurasi, pemulihan, telemetri, dan kesehatan worker terkemas."
+      "detail": "Melaporkan pemeriksaan kesehatan nyata atas runtime, pengikatan 73 rute, registri 82 aksi, basis data, konfigurasi, pemulihan, telemetri, dan worker paket."
     },
     "Plugin Manager": {
       "title": "Manajer Plugin",

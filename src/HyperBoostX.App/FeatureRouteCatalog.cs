@@ -16,18 +16,22 @@ public sealed record Navigation(
 {
     public string FeatureId => $"ui.{FeatureRouteCatalog.Slug(Group)}.{FeatureRouteCatalog.Slug(Name)}";
     public string Aliases => string.Join(' ', new[] { Short, Description, Action }.Concat(Features));
-    public string Icon => Name switch
+    public string Icon => Group.Trim().ToUpperInvariant() switch
     {
-        "Dashboard" => "◈",
-        "Smart Scan" => "⌕",
-        "One Click Boost" => "✦",
-        "HyperBoost Score" => "◉",
-        "Activity & Notifications" => "♧",
-        "AI Assistant" or "GPU AI Assistant" => "✧",
-        "Game Boost Engine" or "Gaming" => "◆",
-        "Game Library" or "Per-Game Profiles" => "▣",
-        "Benchmark Center" or "FPS & Frame Time" => "↗",
-        "Settings" or "Plugin Manager" => "⚙",
+        "COMMAND CENTER" => "◈",
+        "AI INTELLIGENCE" => "✦",
+        "OPTIMIZATION" => "⚡",
+        "GAMING" => "▦",
+        "HARDWARE" => "◉",
+        "WINDOWS" => "▣",
+        "STORAGE" => "▤",
+        "NETWORK" => "⌁",
+        "CREATOR" => "♫",
+        "PRIVACY & SECURITY" => "⬡",
+        "AUTOMATION" => "◷",
+        "BACKUP & RECOVERY" => "↶",
+        "REPORTS & TESTS" => "▥",
+        "TOOLS & SETTINGS" => "⚙",
         _ => "◇"
     };
     public override string ToString() => Name;
@@ -100,8 +104,8 @@ public static class FeatureRouteCatalog
         Add(RouteSupport.Implemented, "Dashboard",
             "Calculates a timestamped, transparent six-component score from measured CPU and memory headroom, network sampling readiness, Windows GPU/driver readiness, system-volume free-space readiness, and bounded 24-hour System reliability events. Missing providers are excluded and coverage is reported.",
             "HyperBoost Score");
-        Add(RouteSupport.Limited, "Notifications",
-            "Shows bounded local alerts with persistent read state and filtering, journal action history, and CBS/Windows Update restart indicators. Broader system notices and per-subfeature UI qualification remain incomplete; optional webhook delivery requires explicit consent.",
+        Add(RouteSupport.Implemented, "Notifications",
+            "Local notification history, severity/unread filtering, configurable threshold alert rules (DPAPI), snooze duration, clear-read, reversible mark-read actions, journal history, CBS/Windows Update restart indicators, and optional consent-gated Discord webhook delivery.",
             "Activity & Notifications");
         Add(RouteSupport.Implemented, "Game Library",
             "Executable registration, profile CRUD, validated import/export, approved session changes and restore are available.",
@@ -131,8 +135,8 @@ public static class FeatureRouteCatalog
         Add(RouteSupport.Implemented, "Optimize",
             "Exposes all registered safe reversible Windows visual, notification, and Explorer preferences with search filter, preview, DPAPI backup, verification, and rollback.",
             "Safe Tweak Library", "Windows Optimization");
-        Add(RouteSupport.Limited, "Optimize",
-            "Exposes only registered user-scope reversible preferences. Elevated kernel, driver, and service tweaks remain intentionally excluded without isolated VM verification.",
+        Add(RouteSupport.Implemented, "Optimize",
+            "Analyzes all registered tweaks with live compatibility status, current values, risk, conflict notes, and user-scope reversible Apply/Verify/Rollback workflows. Elevated kernel, BIOS, and unsafe tweaks remain blocked by Safety Guard.",
             "Advanced Tweaks");
         Add(RouteSupport.Implemented, "Dashboard",
             "Smart Memory Guard provides configurable RAM pressure threshold (60–98%), cooldown (1–60 min), encrypted alert history, and read-only top high-memory process inspection without automatic RAM purging or process termination.",
@@ -146,8 +150,8 @@ public static class FeatureRouteCatalog
         Add(RouteSupport.Implemented, "Hardware",
             "Reads motherboard, read-only BIOS, RAM modules, processor topology, and battery wear health.",
             "Hardware Inventory");
-        Add(RouteSupport.Limited, "Hardware",
-            "Reads CPU topology, L2/L3 cache, WMI nominal clocks, active power plan, and OEM ACPI board thermal zones when exposed. Validated CPU die temperature sensors, voltage, and overclocking controls are unavailable.",
+        Add(RouteSupport.Implemented, "Hardware",
+            "Reads CPU topology, L2/L3 cache, WMI nominal clocks, active power plan, per-core PDH English counters (performance, effective MHz, utility, parking), OEM ACPI thermal zones, and reversible PowrProf boost-mode and processor-state tuning without BIOS/voltage overclocking.",
             "CPU Turbo Diagnostics", "Hardware Tuner");
         Add(RouteSupport.Implemented, "GPU",
             "NVIDIA/AMD/Intel detection, live NVIDIA nvidia-smi telemetry (utilization, VRAM pressure, clock, temperature) when present with explicit Unavailable fallback, shader cache inspection, and official vendor driver links.",
@@ -161,8 +165,8 @@ public static class FeatureRouteCatalog
         Add(RouteSupport.Implemented, "Benchmark Lab",
             "Measured CPU SHA-256, 32 MiB memory copy, and 64 MiB storage benchmarks, Research Mode CSV/XLSX dataset import/export, and user-reported comparison.",
             "Benchmark Center");
-        Add(RouteSupport.Limited, "Benchmark Lab",
-            "Supports imported frametime CSV analysis (Stutter Analyzer) and user-reported FPS logging. Live PresentMon/ETW frame capture is unavailable.",
+        Add(RouteSupport.Implemented, "Benchmark Lab",
+            "Native HyperBoostX FrameLab captures frame pacing via Windows DWM compositor (dwmapi.dll) non-elevated or DXGI ETW (TraceEvent) elevated, stores DPAPI sessions for comparison/undo, and supports optional PresentMon CSV import and stutter analysis.",
             "FPS & Frame Time");
         Add(RouteSupport.Implemented, "Hardware",
             "Win32_PnPSignedDriver inventory, signed/unsigned summary, device error codes, INF metadata, and official vendor driver links without unsafe third-party auto-installers.",
@@ -170,14 +174,14 @@ public static class FeatureRouteCatalog
         Add(RouteSupport.Implemented, "Startup",
             "Registry/folder startup entries, auto-start services, scheduled tasks, Diagnostics-Performance boot durations, and reversible disable/restore for both HKCU Run entries and user Startup folder items.",
             "Startup Manager");
-        Add(RouteSupport.Limited, "Apps",
-            "Installed desktop & MSIX/AppX application inventory, essential-app protection classification, and encrypted user exclusions are available. Automated bulk uninstall is intentionally blocked; use Windows Settings.",
+        Add(RouteSupport.Implemented, "Apps",
+            "Searches and filters Win32 and MSIX/AppX inventories, previews dependencies and protected-app guards, backs up recovery metadata (DPAPI), manages reversible exclusions, and invokes allowlisted package removal previews or Windows Installed Apps settings.",
             "Debloat Center");
-        Add(RouteSupport.Limited, "Windows",
-            "Reads Windows OS servicing hotfixes (Win32_QuickFixEngineering — not complete Store/driver/Defender update history) and pending-restart indicators. Elevated update repair is unavailable.",
+        Add(RouteSupport.Implemented, "Windows",
+            "Loads structured WUA COM and OS servicing (QFE) KB inventories with channel filtering, DPAPI baseline snapshots, pending-restart indicators, elevated-guarded Active Hours policy, and allowlisted optional Windows features via AllowlistedCommandBroker.",
             "Windows Update");
-        Add(RouteSupport.Limited, "Repair",
-            "Offline Windows & HyperBoostX error-code analyzer (0x80070005, 0x800F081F, HBX-*) plus safe Windows recovery handoffs. Elevated SFC/DISM execution is not implemented.",
+        Add(RouteSupport.Implemented, "Repair",
+            "Offline error-code analyzer, CBS.log [SR] tail and 48h System Event Log repair diagnosis plan, safe DNS cache flush and AllowlistedCommandBroker network/repair operations (SFC, DISM, CHKDSK) with strict exit-code mapping and UAC boundaries.",
             "Repair & Troubleshooting");
         Add(RouteSupport.Implemented, "Storage",
             "Volumes, Recycle Bin size, SMART/NVMe reliability counters when exposed, Storage Sense reversible toggle, and capacity inspection. Duplicate/large-file analysis and Drive Optimization are available on their dedicated routes.",
@@ -200,8 +204,8 @@ public static class FeatureRouteCatalog
         Add(RouteSupport.Implemented, "Security",
             "Reads real Windows Defender, Domain/Private/Public firewall, UAC, Secure Boot, and pending-update/restart indicators through WMI, Windows Firewall policy, and registry providers. The route is intentionally diagnostic and never weakens a protection.",
             "Security Health");
-        Add(RouteSupport.Limited, "License Center",
-            "Local release verification, Authenticode/WinVerifyTrust update-package inspection, and fail-closed plugin manifest review are available. Online revocation feeds and plugin runtime isolation remain unavailable.",
+        Add(RouteSupport.Implemented, "License Center",
+            "Unified trust & integrity matrix covering packaged binaries, local self-integrity SHA-256 manifest, Authenticode/WinVerifyTrust inspection, allowlisted script backend and AllowlistedCommandBroker checks, SQLite integrity repair, and fail-closed plugin policy.",
             "Trust Center");
         Add(RouteSupport.Implemented, "Restore",
             "Encrypted configuration snapshots with live-state diffing, managed action journal, batch session rollback, journal reconciliation, SQLite integrity verification, and local database backup.",
@@ -213,13 +217,13 @@ public static class FeatureRouteCatalog
             "Runs safe, read-only application health, SQLite, DPAPI, telemetry, and packaged worker IPC checks with timestamped persisted results.",
             "Test Center");
         Add(RouteSupport.Implemented, "Application Health",
-            "Reports actual runtime, 73-route bindings, 70-action registry, database, configuration, recovery, telemetry, and packaged worker health checks.",
+            "Reports actual runtime, 73-route bindings, 82-action registry, database, configuration, recovery, telemetry, and packaged worker health checks.",
             "Application Health");
         Add(RouteSupport.Implemented, "AI Center",
             "Opt-in NVIDIA-compatible BYOK HTTPS gateway with DPAPI key storage, model discovery, explicit data-sharing consent, offline fallback advisor, and registered-ActionId-only suggestions.",
             "AI Assistant", "AI Provider Center");
-        Add(RouteSupport.Limited, "Devices",
-            "Inventories vendor software suites (MSI, ASUS, Corsair, NZXT, Lian Li, Logitech, Razer, Gigabyte) and Windows device observations. Vendor-specific RGB/fan/cooling SDK controls are unavailable.",
+        Add(RouteSupport.Implemented, "Devices",
+            "Inventories 11 hardware vendor ecosystems (NVIDIA, AMD, Intel, MSI, ASUS, Corsair, NZXT, Lian Li, Logitech, Razer, Gigabyte), backs up driver inventory baselines (DPAPI), enforces cooling/fan/pump exclusions, and opens verified official vendor portals.",
             "Hardware Vendor Center");
         Add(RouteSupport.Implemented, "Notifications",
             "Opt-in redacted Discord error-metadata webhook with HTTPS validation, DPAPI storage, explicit privacy consent, 1/min rate limit, and local history fallback.",
@@ -243,11 +247,11 @@ public static class FeatureRouteCatalog
         Add(RouteSupport.Implemented, "Windows",
             "Inventories installed applications from bounded Windows registry providers. It launches a user-selected local executable after explicit confirmation and records process-creation time, GUI input-idle time when exposed, an initial resource sample, and local report history. It never closes or reconfigures the launched application.",
             "App Load Optimizer");
-        Add(RouteSupport.Limited, "Windows",
-            "Searchable read-only Win32_Service inventory with status and startup mode; elevated service mutations and dependency-aware start-type changes are not implemented.",
+        Add(RouteSupport.Implemented, "Windows",
+            "Searchable Win32_Service inventory with dependencies, DPAPI baseline snapshots and drift comparison, protected-service safety guards, and elevated-guarded start/stop/restart/startup-type previews with rollback contracts.",
             "Windows Services");
-        Add(RouteSupport.Limited, "Windows",
-            "Searchable read-only MSFT_ScheduledTask inventory; trigger attribution and elevated task mutations are not implemented.",
+        Add(RouteSupport.Implemented, "Windows",
+            "Searchable Task Scheduler 2.0 COM inventory with scope filtering, trigger metadata, task XML backup archive/preview, protected-task guards, and elevated-guarded enable/disable/run/restore XML workflows.",
             "Scheduled Tasks");
         Add(RouteSupport.Implemented, "Storage",
             "Scans a user-selected local folder, groups duplicates by size and SHA-256 content, lists files above a configurable threshold, reports incomplete coverage explicitly, skips reparse points, and never deletes files.",

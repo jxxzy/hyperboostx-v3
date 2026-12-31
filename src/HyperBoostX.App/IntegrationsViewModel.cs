@@ -14,6 +14,22 @@ public sealed partial class ShellViewModel
     public bool IsIntegration=>IsAiCenter||IsNotifications;
     public ObservableCollection<string> AiModels {get;}=[];
     public ObservableCollection<ActionInfo> AiSuggestedActions {get;}=[];
+    public ObservableCollection<LocalGatewayProbeResult> LocalAiGateways {get;}=[];
+    private LocalGatewayProbeResult? _selectedLocalAiGateway;
+    public LocalGatewayProbeResult? SelectedLocalAiGateway{get=>_selectedLocalAiGateway;set{_selectedLocalAiGateway=value;Notify();Notify(nameof(LocalAiStatusBadge));CommandManager.InvalidateRequerySuggested();}}
+    public string LocalAiStatusBadge
+    {
+        get
+        {
+            var ready=LocalAiGateways.Count(g=>g.Available);
+            return ready>0
+                ?$"Local AI Gateway Ready ({ready} loopback server(s) detected · Built-In Offline Advisor active)"
+                :"Free Built-In Local Hardware Advisor ready (probe Ollama/LM Studio/llama.cpp on localhost anytime).";
+        }
+    }
+    public int[] SnoozeDurationOptions {get;}=[15,30,60,1440];
+    private int _selectedSnoozeMinutes=30;
+    public int SelectedSnoozeMinutes{get=>_selectedSnoozeMinutes;set{_selectedSnoozeMinutes=SnoozeDurationOptions.Contains(value)?value:30;Notify();}}
     public ObservableCollection<NotificationEvent> NotificationHistory {get;}=[];
     public ObservableCollection<Change> ActivityChanges {get;}=[];
     public ObservableCollection<Fact> SystemNotices {get;}=[];
@@ -27,9 +43,9 @@ public sealed partial class ShellViewModel
     private string _notificationSeverity="All";
     public IReadOnlyList<string> NotificationSeverities=>Notifications.Severities;
     public NotificationEvent? SelectedNotification{get=>_selectedNotification;set{_selectedNotification=value;Notify();Notify(nameof(HasSelectedNotification));Notify(nameof(SelectedNotificationDetail));CommandManager.InvalidateRequerySuggested();}}
-    public string NotificationSearch{get=>_notificationSearch;set{_notificationSearch=value??"";Notify();NotificationHistoryView.Refresh();}}
-    public bool UnreadNotificationsOnly{get=>_unreadNotificationsOnly;set{_unreadNotificationsOnly=value;Notify();NotificationHistoryView.Refresh();}}
-    public string NotificationSeverity{get=>_notificationSeverity;set{_notificationSeverity=NotificationSeverities.Contains(value,StringComparer.OrdinalIgnoreCase)?NotificationSeverities.First(item=>string.Equals(item,value,StringComparison.OrdinalIgnoreCase)):"All";Notify();NotificationHistoryView.Refresh();}}
+    public string NotificationSearch{get=>_notificationSearch;set{_notificationSearch=value??"";Notify();NotificationHistoryView.Refresh();CommandManager.InvalidateRequerySuggested();}}
+    public bool UnreadNotificationsOnly{get=>_unreadNotificationsOnly;set{_unreadNotificationsOnly=value;Notify();NotificationHistoryView.Refresh();CommandManager.InvalidateRequerySuggested();}}
+    public string NotificationSeverity{get=>_notificationSeverity;set{_notificationSeverity=NotificationSeverities.Contains(value,StringComparer.OrdinalIgnoreCase)?NotificationSeverities.First(item=>string.Equals(item,value,StringComparison.OrdinalIgnoreCase)):"All";Notify();NotificationHistoryView.Refresh();CommandManager.InvalidateRequerySuggested();}}
     public int UnreadNotificationCount=>NotificationHistory.Count(item=>!item.IsRead);
     public bool HasSelectedNotification=>SelectedNotification is not null;
     public string SelectedNotificationDetail=>SelectedNotification is {} item
@@ -82,9 +98,12 @@ public sealed partial class ShellViewModel
         get
         {
             var hasKey = !string.IsNullOrWhiteSpace(AiKey());
+            var localReady = LocalAiGateways.Any(g => g.Available);
             return hasKey
-                ? "READY — Local BYOK key configured (DPAPI); Offline Rules active. Managed Gateway is inactive."
-                : Localization["AiConfigurationRequiredBadge"];
+                ? "READY — BYOK HTTPS key configured (DPAPI) · Local AI Gateway & Built-In Advisor ready."
+                : localReady
+                    ? "READY — Local OpenAI-compatible AI Gateway detected on loopback · Built-In Offline Advisor active."
+                    : "READY (FREE LOCAL) — Built-In Hardware Advisor active · Configure optional BYOK HTTPS key or start Ollama/LM Studio locally.";
         }
     }
 
@@ -109,6 +128,10 @@ public sealed partial class ShellViewModel
     public ICommand MarkAllNotificationsReadCommand{get;private set;}=null!;
     public ICommand ClearNotificationFiltersCommand{get;private set;}=null!;
     public ICommand RefreshActivityCommand{get;private set;}=null!;
+    public ICommand ProbeLocalAiGatewayCommand{get;private set;}=null!;
+    public ICommand AskLocalOrBuiltInAiCommand{get;private set;}=null!;
+    public ICommand EvaluateNotificationRulesCommand{get;private set;}=null!;
+    public ICommand ClearReadNotificationsCommand{get;private set;}=null!;
     private void InitializeIntegrations()
     {
         RefreshActivityCommand=new Command(()=>Run(async token=>
@@ -136,6 +159,42 @@ public sealed partial class ShellViewModel
             NotificationSearch="";NotificationSeverity="All";UnreadNotificationsOnly=false;
             Status="Notification filters cleared.";
         },()=>!Busy&&(!string.IsNullOrEmpty(NotificationSearch)||!string.Equals(NotificationSeverity,"All",StringComparison.OrdinalIgnoreCase)||UnreadNotificationsOnly));
+        ProbeLocalAiGatewayCommand=new Command(()=>Run(async t=>
+        {
+            using var client=BoundedHttp.CreateClient();
+            var probes=await LocalAiGatewayProvider.ProbeLocalServersAsync(client,t);
+            LocalAiGateways.Clear();
+            foreach(var p in probes)LocalAiGateways.Add(p);
+            SelectedLocalAiGateway=LocalAiGateways.FirstOrDefault(p=>p.Available)??LocalAiGateways.FirstOrDefault();
+            Notify(nameof(LocalAiStatusBadge));Notify(nameof(AiConfigurationStateBadge));
+            Status=LocalAiStatusBadge;
+        }),()=>!Busy);
+        AskLocalOrBuiltInAiCommand=new Command(()=>Run(async t=>
+        {
+            using var client=BoundedHttp.CreateClient();
+            var gw=SelectedLocalAiGateway is {Available:true} g?g:null;
+            var model=gw?.Models.FirstOrDefault();
+            var advice=await LocalAiGatewayProvider.AdviseLocalOrFallbackAsync(client,gw?.Endpoint,model,AiQuestion,_report,Runtime.Engine.Actions,t);
+            DisplayAdvice(advice);
+            Status=$"{advice.Source} returned {advice.ActionIds.Count} registered action suggestion(s).";
+        }),()=>!Busy);
+        EvaluateNotificationRulesCommand=new Command(()=>Run(async t=>
+        {
+            await SampleOnceAsync(t);
+            var triggered=Runtime.Notifications.EvaluateAlertRules(
+                _liveSample?.CpuPercent,
+                _liveSample?.MemoryPercent??0,
+                _liveGpu?.TemperatureC,
+                StorageUsedPercent>0?StorageUsedPercent:null);
+            RefreshNotifications();
+            Status=$"Evaluated {Runtime.Notifications.Rules.Count} alert rule(s): {triggered} new alert(s) recorded locally.";
+        }),()=>!Busy&&IsNotifications);
+        ClearReadNotificationsCommand=new Command(()=>
+        {
+            var removed=Runtime.Notifications.ClearReadNotifications();
+            RefreshNotifications();
+            Status=$"Cleared {removed} read notification(s) from local history.";
+        },()=>!Busy&&NotificationHistory.Any(n=>n.IsRead));
         _aiEndpoint=Runtime.Journal.GetSetting("ai-endpoint",NvidiaProvider.DefaultEndpoint.AbsoluteUri);
         DiscoverModelsCommand=new Command(()=>Run(async t=>
         {

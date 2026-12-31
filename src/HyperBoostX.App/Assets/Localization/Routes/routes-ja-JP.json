@@ -39,7 +39,7 @@
     "Activity & Notifications": {
       "title": "アクティビティと通知",
       "description": "通知、操作証跡、保留中の再起動を確認",
-      "detail": "既読状態保持・フィルター対応のローカル通知、アクション履歴、CBS/Windows Update 再起動待ちを表示します。広範なシステム通知とサブ機能個別検証は進行中で、Webhook 送信には明示同意が必要です。"
+      "detail": "ローカル通知履歴、重要度・未読フィルター、しきい値アラート規則（DPAPI）、スヌーズ時間、既読削除、可逆的な既読切替、ジャーナル履歴、CBS/Windows Update再起動指標、および同意制Discord Webhook。"
     },
     "AI Assistant": {
       "title": "AI アシスタント",
@@ -69,7 +69,7 @@
     "Advanced Tweaks": {
       "title": "詳細調整",
       "description": "明示承認付きで環境依存設定を確認",
-      "detail": "登録済みのユーザー範囲・復元可能設定のみを表示します。管理者権限が必要なカーネル・ドライバー・サービス調整は隔離 VM 検証なしでは除外されます。"
+      "detail": "登録済み調整の互換性、現在値、リスク、競合情報、およびユーザー範囲の可逆ワークフローを分析します。カーネル・BIOS・危険な調整はセーフティガードで遮断されます。"
     },
     "CPU Optimization": {
       "title": "CPU 最適化",
@@ -79,7 +79,7 @@
     "CPU Turbo Diagnostics": {
       "title": "CPU ターボ診断",
       "description": "周波数、熱制約、電源ポリシーを検査",
-      "detail": "CPU トポロジー、L2/L3 キャッシュ、WMI 定格クロック、電源プラン、取得可能な OEM ACPI 温度ゾーンを読み取ります。検証済み CPU ダイ温度・電圧・オーバークロック制御は利用できません。"
+      "detail": "CPUトポロジ、L2/L3キャッシュ、WMI公称クロック、電源プラン、コア別PDHカウンター（性能・実効MHz・効率・パーク状態）、OEM ACPI温度ゾーン、可逆的なPowrProfブースト調整を読み取ります。"
     },
     "Smart Memory Guard": {
       "title": "スマートメモリガード",
@@ -94,7 +94,7 @@
     "Hardware Tuner": {
       "title": "ハードウェアチューナー",
       "description": "対応する OS レベル調整のみを表示",
-      "detail": "CPU トポロジー、L2/L3 キャッシュ、WMI 定格クロック、電源プラン、取得可能な OEM ACPI 温度ゾーンを読み取ります。検証済み CPU ダイ温度・電圧・オーバークロック制御は利用できません。"
+      "detail": "アプリ別DirectX GPU優先設定、可逆的なPCIe ASPM・USBセレクティブサスペンド、PowrProfプロセッサ調整、ライブセンサーをBIOS/電圧OCなしで提供します。"
     },
     "Game Boost Engine": {
       "title": "ゲームブーストエンジン",
@@ -119,7 +119,7 @@
     "FPS & Frame Time": {
       "title": "FPS とフレーム時間",
       "description": "対応する実フレーム時間とセッション指標を記録",
-      "detail": "フレーム時間 CSV インポート分析と手動 FPS 記録に対応しています。ライブ PresentMon/ETW キャプチャは昇格ゲーム環境での検証待ちです。"
+      "detail": "ネイティブHyperBoostX FrameLabは非管理者でDWMコンポジター（dwmapi.dll）、管理者でDXGI ETW（TraceEvent）のフレーム計測を行い、DPAPIセッション比較・取消および任意PresentMon CSV読込に対応します。"
     },
     "Stutter Analyzer": {
       "title": "スタッター分析",
@@ -144,7 +144,7 @@
     "Hardware Vendor Center": {
       "title": "ハードウェアベンダーセンター",
       "description": "対応ベンダー連携とユーティリティを検査",
-      "detail": "主要ベンダーソフト（MSI、ASUS、Corsair、NZXT、Lian Li、Logitech、Razer、Gigabyte）および Windows デバイス情報を一覧化します。ベンダー固有 RGB/ファン/冷却 SDK 制御は利用できません。"
+      "detail": "11社のハードウェアベンダー（NVIDIA・AMD・Intel・MSI・ASUS・Corsair・NZXT・Lian Li・Logitech・Razer・Gigabyte）を一覧化し、ドライバー基準（DPAPI）保存・冷却保護・公式ポータル連携を行います。"
     },
     "Driver Health": {
       "title": "ドライバー健全性",
@@ -199,27 +199,27 @@
     "Windows Services": {
       "title": "Windows サービス",
       "description": "サービス状態、依存関係、承認済み制御を確認",
-      "detail": "状態と起動モード付きの検索可能な読み取り専用 Win32_Service 一覧です。昇格サービス変更や依存関係変更は VM 検証が必要です。"
+      "detail": "依存関係付きWin32_Service検索、DPAPI基準スナップショットとドリフト比較、重要サービス保護、ロールバック契約付き管理者起動・停止・再起動・種別プレビューを提供します。"
     },
     "Scheduled Tasks": {
       "title": "タスクスケジューラ",
       "description": "タスクトリガーと許可された復元可能制御を検査",
-      "detail": "検索可能な読み取り専用 MSFT_ScheduledTask 一覧です。トリガー帰属や昇格タスク変更は VM での追加検証が必要です。"
+      "detail": "スコープ絞り込み・トリガー情報・XMLバックアップ保存/プレビュー・保護タスクガード・管理者有効化/無効化/実行/XML復元を備えたTask Scheduler 2.0 COM一覧です。"
     },
     "Debloat Center": {
       "title": "不要アプリ確認センター",
       "description": "任意パッケージと復元可能性を確認",
-      "detail": "デスクトップおよび MSIX/AppX アプリの一覧、必須アプリ保護分類、暗号化除外リストを提供します。自動一括アンインストールは意図的にブロックされています。Windows 設定をご利用ください。"
+      "detail": "Win32とMSIX/AppX一覧を検索・絞り込み、依存関係と必須アプリ保護をプレビュー、復元メタデータ（DPAPI）保存、可逆除外管理、許可リスト削除確認およびWindows設定連携を提供します。"
     },
     "Windows Update": {
       "title": "Windows Update",
       "description": "更新健全性と保留中の再起動を確認",
-      "detail": "Windows OS 修正プログラム（Win32_QuickFixEngineering、Store/ドライバー/Defender 全履歴ではない）および保留中の再起動状態を読み取ります。昇格更新修復は利用できません。"
+      "detail": "チャネルフィルター付き構造化WUA COM・QFE KB一覧、DPAPI基準スナップショット、再起動指標、アクティブ時間（管理者）、AllowlistedCommandBroker経由の安全オプション機能を提供します。"
     },
     "Repair & Troubleshooting": {
       "title": "修復とトラブルシューティング",
       "description": "対応チェックと検証済み修復ワークフローを実行",
-      "detail": "オフラインの Windows/HyperBoostX エラーコード解析（0x80070005、0x800F081F、HBX-*）および公式回復ツールへの安全なハンドオフを提供します。管理者 SFC/DISM 修復は自動実行しません。"
+      "detail": "オフラインエラーコード解析、CBS.log [SR]・過去48時間システムログ修復診断、安全なDNSフラッシュ、厳格な終了コード解析・UAC境界付きAllowlistedCommandBroker（SFC/DISM/CHKDSK）を提供します。"
     },
     "Storage Center": {
       "title": "ストレージセンター",
@@ -289,7 +289,7 @@
     "Trust Center": {
       "title": "トラストセンター",
       "description": "権限、統合、信頼済みコンポーネントを確認",
-      "detail": "ローカルリリース検証、Authenticode/WinVerifyTrust パッケージ検査、フェイルクローズのプラグインマニフェスト確認に対応しています。オンライン失効リストおよびプラグイン実行隔離は未対応です。"
+      "detail": "同梱バイナリ、ローカルSHA-256自己整合性マニフェスト、Authenticode/WinVerifyTrust検証、許可スクリプト・AllowlistedCommandBroker検査、SQLite整合性修復、フェイルクローズドプラグイン方針の統合マトリックス。"
     },
     "Scheduled Automation": {
       "title": "定期自動化",
@@ -344,7 +344,7 @@
     "Application Health": {
       "title": "アプリケーション健全性",
       "description": "ワーカー寿命、依存関係、整合性を確認",
-      "detail": "実ランタイム、73ルート結線、70アクションレジストリ、データベース、設定、回復、テレメトリ、同梱ワーカーの健全性チェック結果を表示します。"
+      "detail": "実際のランタイム、73ルート結合、82アクションレジストリ、データベース、設定、復旧、テレメトリ、同梱Workerの健全性チェックを報告します。"
     },
     "Plugin Manager": {
       "title": "プラグイン管理",

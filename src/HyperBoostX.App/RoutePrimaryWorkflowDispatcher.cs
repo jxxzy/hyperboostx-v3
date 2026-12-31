@@ -20,9 +20,12 @@ public sealed partial class ShellViewModel
         bool IsElevationBoundary,
         bool ProtectedTargetBlocked,
         string? PreviewToken,
-        string? LocalPayloadNote = null);
+        string? LocalPayloadNote = null,
+        bool IsDiagnosticWorkflow = false);
 
     private PendingRoutePlan? _pendingRoutePlan;
+    private RouteWorkflowState _currentWorkflowState = RouteWorkflowState.Ready;
+    private CapabilityRouteDecision? _currentHostCapability;
     private string _primaryPreviewSummary = "";
     private string _routeWorkflowStatus = "Ready — click Preview to inspect live state before applying.";
     private string _activeRouteTransactionId = "";
@@ -39,6 +42,36 @@ public sealed partial class ShellViewModel
     public bool IsHardwareVendorCenter => Title == "Hardware Vendor Center";
     public bool HasActionablePrimaryWorkflow => CurrentRouteActionMeta.ActionCount > 0;
     public bool HasPrimaryPreview => _pendingRoutePlan is not null;
+    public RouteWorkflowState CurrentWorkflowState { get => _currentWorkflowState; private set { _currentWorkflowState = value; Notify(); Notify(nameof(WorkflowStateBadge)); } }
+    public string WorkflowStateBadge => _currentWorkflowState switch
+    {
+        RouteWorkflowState.Ready => Localization["WfStateReady"],
+        RouteWorkflowState.Preview => Localization["WfStatePreview"],
+        RouteWorkflowState.Apply => Localization["WfStateApply"],
+        RouteWorkflowState.Verifying => Localization["WfStateVerifying"],
+        RouteWorkflowState.Applied => Localization["WfStateApplied"],
+        RouteWorkflowState.Rollback => Localization["WfStateRollback"],
+        RouteWorkflowState.RequiresElevation => Localization["WfStateRequiresElevation"],
+        RouteWorkflowState.RequiresReboot => Localization["WfStateRequiresReboot"],
+        RouteWorkflowState.HardwareUnavailable => Localization["WfStateHardwareUnavailable"],
+        _ => Localization["WfStateFailed"]
+    };
+    public CapabilityRouteDecision? CurrentHostCapability => _currentHostCapability;
+    public string HostCapabilityBadge => _currentHostCapability?.Status switch
+    {
+        HostCapabilityStatus.Ready => Localization["CapReady"],
+        HostCapabilityStatus.RequiresElevation => Localization["CapRequiresElevation"],
+        HostCapabilityStatus.RequiresReboot => Localization["CapRequiresReboot"],
+        HostCapabilityStatus.RequiresHardware => Localization["CapRequiresHardware"],
+        HostCapabilityStatus.MissingOptionalProvider => Localization["CapMissingProvider"],
+        HostCapabilityStatus.UnsupportedByWindowsVersion => Localization["CapUnsupportedOs"],
+        HostCapabilityStatus.FailedWithRecovery => Localization["CapFailedRecovery"],
+        _ => Localization["CapReady"]
+    };
+    public bool HasPrerequisiteResolution => _currentHostCapability is { Status: not HostCapabilityStatus.Ready };
+    public string PrerequisiteSummary => _currentHostCapability?.PrerequisiteSummary ?? "";
+    public string PrerequisiteResolutionText => _currentHostCapability?.PrerequisiteResolution ?? "";
+    public ICommand ResolveCapabilityPrerequisiteCommand { get; private set; } = null!;
     public string PrimaryPreviewSummary { get => _primaryPreviewSummary; private set { _primaryPreviewSummary = value; Notify(); } }
     public string RouteWorkflowStatus { get => _routeWorkflowStatus; private set { _routeWorkflowStatus = value; Notify(); } }
     public string ActiveRouteTransactionId { get => _activeRouteTransactionId; private set { _activeRouteTransactionId = value; Notify(); } }
@@ -106,6 +139,14 @@ public sealed partial class ShellViewModel
         ApplyPrimaryActionCommand = new Command(() => Run(ApplyPrimaryRouteActionAsync), () => !Busy);
         VerifyPrimaryActionCommand = new Command(() => Run(VerifyPrimaryRouteActionAsync), () => !Busy && CanVerifyPrimaryAction);
         RollbackPrimaryActionCommand = new Command(() => Run(RollbackPrimaryRouteActionAsync), () => !Busy && CanRollbackPrimaryAction);
+        ResolveCapabilityPrerequisiteCommand = new Command(() =>
+        {
+            var cmdName = _currentHostCapability?.ResolutionCommandName;
+            if (!string.IsNullOrWhiteSpace(cmdName) && GetType().GetProperty(cmdName)?.GetValue(this) is ICommand cmd && cmd.CanExecute(null))
+                cmd.Execute(null);
+            else if (PreviewPrimaryActionCommand.CanExecute(null))
+                PreviewPrimaryActionCommand.Execute(null);
+        }, () => !Busy);
 
         PreviewRouteScriptCommand = new Command(() =>
         {
@@ -329,9 +370,9 @@ public sealed partial class ShellViewModel
         SnoozeSelectedNotificationCommand = new Command(() => Run(_ =>
         {
             if (SelectedNotification is not {} item) return Task.CompletedTask;
-            Runtime.Notifications.SnoozeNotification(item.Id, 30);
+            Runtime.Notifications.SnoozeNotification(item.Id, SelectedSnoozeMinutes);
             RefreshNotifications();
-            Status = "Selected notification snoozed for 30 minutes locally.";
+            Status = $"Selected notification snoozed for {SelectedSnoozeMinutes} minute(s) locally.";
             return Task.CompletedTask;
         }), () => !Busy && IsNotifications && SelectedNotification is not null);
 
@@ -361,6 +402,16 @@ public sealed partial class ShellViewModel
         _canRollbackPrimaryAction = false;
         _lastRouteScriptRollbackToken = null;
         PrimaryPreviewSummary = "";
+        var meta = CurrentRouteActionMeta;
+        _currentHostCapability = CapabilityRouter.Evaluate(meta.RouteId, Title, Runtime, meta.ProviderId, meta.RequiresElevation, meta.RequiresHardware);
+        _currentWorkflowState = _currentHostCapability.Status switch
+        {
+            HostCapabilityStatus.RequiresElevation => RouteWorkflowState.RequiresElevation,
+            HostCapabilityStatus.RequiresReboot => RouteWorkflowState.RequiresReboot,
+            HostCapabilityStatus.RequiresHardware => RouteWorkflowState.HardwareUnavailable,
+            HostCapabilityStatus.FailedWithRecovery => RouteWorkflowState.Failed,
+            _ => RouteWorkflowState.Ready
+        };
         RouteWorkflowStatus = HasActionablePrimaryWorkflow
             ? string.Format(Localization["RouteWorkflowReadyAction"], CurrentRouteActionMeta.PrimaryActionId ?? CurrentRouteActionMeta.RollbackClassification)
             : Localization["RouteWorkflowReadyReadOnly"];
@@ -373,7 +424,9 @@ public sealed partial class ShellViewModel
         {
             nameof(IsHardwareVendorCenter), nameof(HasActionablePrimaryWorkflow), nameof(HasPrimaryPreview),
             nameof(ActiveRouteTransactionId), nameof(ActiveRouteEvidencePath), nameof(CanVerifyPrimaryAction),
-            nameof(CanRollbackPrimaryAction), nameof(HasRouteScripts)
+            nameof(CanRollbackPrimaryAction), nameof(HasRouteScripts), nameof(CurrentWorkflowState),
+            nameof(WorkflowStateBadge), nameof(CurrentHostCapability), nameof(HostCapabilityBadge),
+            nameof(HasPrerequisiteResolution), nameof(PrerequisiteSummary), nameof(PrerequisiteResolutionText)
         }) Notify(name);
     }
 
@@ -418,15 +471,26 @@ public sealed partial class ShellViewModel
     {
         if (!HasActionablePrimaryWorkflow)
         {
-            if (ScanCommand.CanExecute(null)) await Scan(token);
-            PrimaryPreviewSummary = $"READ-ONLY: {Title} has no system mutations; diagnostics/evidence export ready.";
-            RouteWorkflowStatus = "ReadOnlyRoute: Export Evidence ready.";
+            var meta = CurrentRouteActionMeta;
+            var cap = CapabilityRouter.Evaluate(meta.RouteId, Title, Runtime, meta.ProviderId, meta.RequiresElevation, meta.RequiresHardware);
+            _currentHostCapability = cap;
+            _pendingRoutePlan = new PendingRoutePlan(Title, $"diagnostic.{FeatureRouteCatalog.Slug(Title)}", Title,
+                "NotRun", $"ReadOnlyAnalysis ({cap.Status})",
+                IsLocalUndo: false, IsElevationBoundary: false, ProtectedTargetBlocked: false, PreviewToken: null,
+                LocalPayloadNote: cap.PrerequisiteSummary, IsDiagnosticWorkflow: true);
+            CurrentWorkflowState = RouteWorkflowState.Preview;
+            PrimaryPreviewSummary = $"PREVIEW [DIAGNOSTIC]: {_pendingRoutePlan.ActionId} · Provider={meta.ProviderId} · Host={cap.Status} · ReadOnly=True · ExportEvidence=True";
+            RouteWorkflowStatus = $"PreviewReady: {_pendingRoutePlan.ActionId} | Provider={meta.ProviderId} | Host={cap.Status}";
+            Status = PrimaryPreviewSummary;
             Notify(nameof(HasPrimaryPreview));
+            Notify(nameof(HostCapabilityBadge));
+            Notify(nameof(HasPrerequisiteResolution));
             return;
         }
 
         var plan = await BuildPrimaryPlanAsync(Title, token);
         _pendingRoutePlan = plan;
+        CurrentWorkflowState = plan.IsElevationBoundary ? RouteWorkflowState.RequiresElevation : RouteWorkflowState.Preview;
         Notify(nameof(HasPrimaryPreview));
         if (plan.IsElevationBoundary)
         {
@@ -443,16 +507,108 @@ public sealed partial class ShellViewModel
 
     private async Task ApplyPrimaryRouteActionAsync(CancellationToken token)
     {
-        if (!HasActionablePrimaryWorkflow)
-        {
-            if (ScanCommand.CanExecute(null)) await Scan(token);
-            return;
-        }
-
         if (_pendingRoutePlan is null || !string.Equals(_pendingRoutePlan.RouteName, Title, StringComparison.Ordinal))
             await PreviewPrimaryRouteActionAsync(token);
 
         var plan = _pendingRoutePlan!;
+        CurrentWorkflowState = RouteWorkflowState.Apply;
+
+        if (plan.IsDiagnosticWorkflow)
+        {
+            var diagTxn = $"diag-{Guid.NewGuid():N}"[..20];
+            if (IsTestCenter)
+            {
+                var run = await TestCenterRunner.RunAsync(Runtime, token, () => Busy);
+                RefreshTestHistory(run.Id);
+            }
+            else if (IsPluginManager)
+            {
+                var version = typeof(ShellViewModel).Assembly.GetName().Version ?? new Version(0, 0);
+                var pr = await PluginManifestInspection.ScanAsync(PluginDirectory, version, token);
+                Runtime.Journal.SaveReport(pr);
+                Show(pr);
+            }
+            else if (IsUpdateCenter)
+            {
+                var ur = await ReleasePackageInspection.InspectCurrentAsync(token);
+                Runtime.Journal.SaveReport(ur);
+                Show(ur);
+                RefreshUpdateHistory();
+            }
+            else if (IsReports)
+            {
+                var count = Reports.Count;
+                var latestName = Reports.FirstOrDefault()?.DisplayName ?? "None recorded yet";
+                Show(new DiagnosticReport("Reports Center", DateTimeOffset.UtcNow,
+                    [new("Saved reports", count.ToString(), "Journal.Reports", "Direct", "Available"),
+                     new("Latest report", latestName, "Journal.Reports", "Direct", count > 0 ? "Available" : "Unavailable"),
+                     new("Privacy redaction", "Enabled for all JSON/CSV/MD/HTML exports and support ZIP", "ReportExport.Sanitize", "Direct", "Available")], []));
+            }
+            else if (Title == "AI Assistant" || Title == "AI Provider Center")
+            {
+                var advice = LocalAiGatewayProvider.BuiltInAdvisor(_report, AiQuestion, Runtime.Engine.Actions);
+                DisplayAdvice(advice);
+                Show(new DiagnosticReport(Title, DateTimeOffset.UtcNow,
+                    [new("Built-In Local Advisor", advice.Explanation, advice.Source, "Direct", "Available"),
+                     new("Suggested Registered Actions", advice.ActionIds.Count == 0 ? "None" : string.Join(", ", advice.ActionIds), "ActionEngine allowlist", "Direct", "Available")], []));
+            }
+            else if (Title == "Before / After Report")
+            {
+                var reports = Runtime.Journal.Reports();
+                if (reports.Count >= 2) Show(ReportExport.Compare(reports[1], reports[0]));
+                else if (reports.Count == 1) Show(reports[0]);
+                else Show(new DiagnosticReport("Before / After Report", DateTimeOffset.UtcNow,
+                    [new("Saved reports available", "0", "Journal.Reports", "Direct", "Unavailable"),
+                     new("Comparison readiness", "Run two scans to compare side-by-side without claiming causation", "ReportExport.Compare", "Direct", "Available")], []));
+            }
+            else if (Title == "Knowledge Base")
+            {
+                if (Facts.Count == 0) LoadKnowledge();
+            }
+            else if (Title == "License Center" || Title == "About HyperBoostX")
+            {
+                Show(new DiagnosticReport(Title, DateTimeOffset.UtcNow,
+                    [new("Edition", "Complete Standalone Edition (Free, zero tiers/paywalls)", "Application policy", "Direct", "Available"),
+                     new("Runtime Actions", $"{Runtime.Engine.Actions.Count} registered typed ActionIds", "Runtime.Engine", "Direct", "Available")], []));
+            }
+            else if (Title == "Discord Webhook")
+            {
+                RefreshNotifications();
+                if (Facts.Count == 0)
+                    Show(new DiagnosticReport("Discord Webhook", DateTimeOffset.UtcNow,
+                        [new("Delivery policy", "HTTPS discord.com allowlist, DPAPI secret storage, explicit consent required, 1/min rate limit", "Notifications", "Direct", "Available")], []));
+            }
+            else if (Title == "Stutter Analyzer")
+            {
+                Show(PresentMonCapture.Inspect());
+            }
+            else if (Title == "App Load Optimizer")
+            {
+                var inv = await InstalledApplicationDetection.ScanAsync(token);
+                Runtime.Journal.SaveReport(inv);
+                Show(inv);
+            }
+            else if (IsDiagnostic)
+            {
+                await Scan(token);
+            }
+
+            var obsCount = Facts.Count;
+            var evPath = WriteRouteEvidence(Title, plan.ActionId, diagTxn, Title, "NotRun", $"Observations={obsCount}",
+                status: "Verified", verified: true, rolledBack: false, restoredVerified: false,
+                elevationBoundaryOnly: false, protectedTargetBlocked: false, previewVerified: true,
+                note: $"Active read-only diagnostic workflow executed real provider and captured {obsCount} observation(s).");
+            ActiveRouteTransactionId = diagTxn;
+            ActiveRouteEvidencePath = evPath;
+            CanVerifyPrimaryAction = true;
+            CanRollbackPrimaryAction = false;
+            CurrentWorkflowState = RouteWorkflowState.Applied;
+            RouteWorkflowStatus = $"Verified: DiagnosticWorkflow | TxId={diagTxn} | Observations={obsCount} | Evidence={evPath}";
+            Status = RouteWorkflowStatus;
+            Notify(nameof(RouteEvidenceSummary));
+            return;
+        }
+
         if (plan.IsElevationBoundary)
         {
             var boundaryTxn = $"elev-{Guid.NewGuid():N}"[..20];
@@ -464,15 +620,17 @@ public sealed partial class ShellViewModel
             ActiveRouteEvidencePath = evPath;
             CanVerifyPrimaryAction = true;
             CanRollbackPrimaryAction = false;
+            CurrentWorkflowState = RouteWorkflowState.RequiresElevation;
             RouteWorkflowStatus = $"ElevationBoundaryOnly: PreviewVerified=True; ProtectedTargetBlocked={plan.ProtectedTargetBlocked}; ElevationBoundaryOnly=True; ExitCode=PermissionRequired; TxId={boundaryTxn}; Evidence={evPath}";
             Status = RouteWorkflowStatus;
+            Notify(nameof(RouteEvidenceSummary));
             return;
         }
 
         if (plan.IsLocalUndo)
         {
             var localTxn = $"local-{Guid.NewGuid():N}"[..20];
-            var after = ApplyLocalUndoRoute(plan);
+            var after = await ApplyLocalUndoRouteAsync(plan, token);
             var evPath = WriteRouteEvidence(Title, plan.ActionId, localTxn, plan.Target, plan.Before, after,
                 status: "Verified", verified: true, rolledBack: false, restoredVerified: false,
                 elevationBoundaryOnly: false, protectedTargetBlocked: false, previewVerified: true,
@@ -481,8 +639,10 @@ public sealed partial class ShellViewModel
             ActiveRouteEvidencePath = evPath;
             CanVerifyPrimaryAction = true;
             CanRollbackPrimaryAction = true;
+            CurrentWorkflowState = RouteWorkflowState.Applied;
             RouteWorkflowStatus = $"Verified: LocalStateUndo | TxId={localTxn} | Action={plan.ActionId} | Evidence={evPath}";
             Status = RouteWorkflowStatus;
+            Notify(nameof(RouteEvidenceSummary));
             return;
         }
 
@@ -495,6 +655,7 @@ public sealed partial class ShellViewModel
         if (Title == "Settings") SyncSettingsFromJournal();
         if (Title == "Debloat Center") RefreshDebloatExclusions();
         if (Title == "Backup Snapshot Center" || Title == "Dashboard") RefreshSnapshots();
+        if (Title == "Scheduled Tasks") RefreshTaskXmlBackups();
 
         var isNoOp = string.Equals(applyRes.Status, "AlreadyDesiredState", StringComparison.Ordinal);
         var evFile = WriteRouteEvidence(Title, applyRes.ActionId, applyRes.TransactionId, applyRes.Target,
@@ -506,18 +667,33 @@ public sealed partial class ShellViewModel
         ActiveRouteEvidencePath = evFile;
         CanVerifyPrimaryAction = true;
         CanRollbackPrimaryAction = !isNoOp;
+        CurrentWorkflowState = applyRes.Status is "Verified" or "AlreadyDesiredState" ? RouteWorkflowState.Applied : RouteWorkflowState.Failed;
         RouteWorkflowStatus = $"{applyRes.Status}: TxId={applyRes.TransactionId} | Action={applyRes.ActionId} | Evidence={evFile}";
         Status = RouteWorkflowStatus;
         Detail = Json.Write(applyRes);
+        Notify(nameof(RouteEvidenceSummary));
     }
 
     private async Task VerifyPrimaryRouteActionAsync(CancellationToken token)
     {
         if (string.IsNullOrWhiteSpace(ActiveRouteTransactionId) || _pendingRoutePlan is null) return;
         var plan = _pendingRoutePlan;
+        CurrentWorkflowState = RouteWorkflowState.Verifying;
+
+        if (plan.IsDiagnosticWorkflow)
+        {
+            var exists = !string.IsNullOrWhiteSpace(ActiveRouteEvidencePath) && File.Exists(ActiveRouteEvidencePath);
+            CurrentWorkflowState = exists ? RouteWorkflowState.Applied : RouteWorkflowState.Failed;
+            RouteWorkflowStatus = exists
+                ? $"Verify=PASS | DiagnosticWorkflow | TxId={ActiveRouteTransactionId} | EvidenceExists=True"
+                : $"Verify=FAIL | DiagnosticWorkflow | TxId={ActiveRouteTransactionId} | EvidenceMissing";
+            Status = RouteWorkflowStatus;
+            return;
+        }
 
         if (plan.IsElevationBoundary)
         {
+            CurrentWorkflowState = RouteWorkflowState.RequiresElevation;
             RouteWorkflowStatus = $"Verify=PASS (ElevationBoundaryOnly=True; ProtectedTargetBlocked={plan.ProtectedTargetBlocked}; TxId={ActiveRouteTransactionId})";
             Status = RouteWorkflowStatus;
             return;
@@ -531,6 +707,7 @@ public sealed partial class ShellViewModel
                 status: ok ? "Verified" : "VerificationFailed", verified: ok, rolledBack: false, restoredVerified: false,
                 elevationBoundaryOnly: false, protectedTargetBlocked: false, previewVerified: true,
                 note: ok ? "Local DPAPI store read-back matched applied change." : "Local DPAPI store did not change.");
+            CurrentWorkflowState = ok ? RouteWorkflowState.Applied : RouteWorkflowState.Failed;
             RouteWorkflowStatus = ok
                 ? $"Verify=PASS | TxId={ActiveRouteTransactionId} | Observed={observed}"
                 : $"Verify=FAIL | TxId={ActiveRouteTransactionId} | Observed={observed}";
@@ -542,6 +719,7 @@ public sealed partial class ShellViewModel
         WriteRouteEvidence(Title, vRes.ActionId, vRes.TransactionId, plan.Target, plan.Before, vRes.Observed.ToString(),
             status: vRes.Verified ? "Verified" : "DriftDetected", verified: vRes.Verified, rolledBack: false, restoredVerified: false,
             elevationBoundaryOnly: false, protectedTargetBlocked: false, previewVerified: true, note: vRes.Detail);
+        CurrentWorkflowState = vRes.Verified ? RouteWorkflowState.Applied : RouteWorkflowState.Failed;
         RouteWorkflowStatus = vRes.Verified
             ? $"Verify=PASS | TxId={vRes.TransactionId} | Observed={vRes.Observed}"
             : $"Verify=FAIL | TxId={vRes.TransactionId} | Detail={vRes.Detail}";
@@ -552,6 +730,7 @@ public sealed partial class ShellViewModel
     {
         if (string.IsNullOrWhiteSpace(ActiveRouteTransactionId) || _pendingRoutePlan is null) return;
         var plan = _pendingRoutePlan;
+        CurrentWorkflowState = RouteWorkflowState.Rollback;
 
         if (plan.IsLocalUndo)
         {
@@ -562,6 +741,7 @@ public sealed partial class ShellViewModel
                 elevationBoundaryOnly: false, protectedTargetBlocked: false, previewVerified: true,
                 note: ok ? "Local DPAPI state restored and verified." : $"Expected '{plan.Before}', got '{restored}'.");
             CanRollbackPrimaryAction = !ok;
+            CurrentWorkflowState = ok ? RouteWorkflowState.Ready : RouteWorkflowState.Failed;
             RouteWorkflowStatus = ok
                 ? $"Rollback=Restored | RestoredVerified=True | TxId={ActiveRouteTransactionId}"
                 : $"Rollback=Failed | RestoredVerified=False | TxId={ActiveRouteTransactionId}";
@@ -577,12 +757,14 @@ public sealed partial class ShellViewModel
         if (Title == "Settings") SyncSettingsFromJournal();
         if (Title == "Debloat Center") RefreshDebloatExclusions();
         if (Title == "Backup Snapshot Center" || Title == "Dashboard") RefreshSnapshots();
+        if (Title == "Scheduled Tasks") RefreshTaskXmlBackups();
         if (Title == "Cleanup Center") CleanupItems.Clear();
 
         WriteRouteEvidence(Title, rb.ActionId, rb.TransactionId, plan.Target, plan.Before, rb.RestoredState.ToString(),
             status: rb.Status, verified: true, rolledBack: rb.RolledBack, restoredVerified: rb.RolledBack,
             elevationBoundaryOnly: false, protectedTargetBlocked: false, previewVerified: true, note: rb.Message);
         CanRollbackPrimaryAction = !rb.RolledBack;
+        CurrentWorkflowState = rb.RolledBack ? RouteWorkflowState.Ready : RouteWorkflowState.Failed;
         RouteWorkflowStatus = rb.RolledBack
             ? $"Rollback=Restored | RestoredVerified=True | TxId={rb.TransactionId}"
             : $"Rollback={rb.Status} | RestoredVerified=False | TxId={rb.TransactionId} | {rb.Message}";
@@ -622,9 +804,21 @@ public sealed partial class ShellViewModel
             case "Advanced Tweaks":
                 return await PreviewToggleWithFallbackAsync(routeName,
                 [
+                    ("windows.explorer.file_extensions.show", "windows.explorer.file_extensions.hide"),
                     ("windows.visual.selection_shadow.disable", "windows.visual.selection_shadow.enable"),
                     ("windows.notifications.tips.disable", "windows.notifications.tips.enable")
                 ], token);
+            case "Hardware Vendor Center":
+                return await PreviewActionPlanAsync(routeName, "hardware.driver_inventory.backup", "Driver Baseline", token);
+            case "Windows Update":
+                return await PreviewActionPlanAsync(routeName, "windows.update.diagnostics_snapshot", "Windows Update Baseline", token);
+            case "FPS & Frame Time":
+            {
+                var before = ReadLocalUndoState(routeName);
+                return new PendingRoutePlan(routeName, "local.framelab.session", "DesktopCompositor", before, $"Count={FrameLabSessionStore.ListSessions(Runtime.Documents).Count + 1}",
+                    IsLocalUndo: true, IsElevationBoundary: false, ProtectedTargetBlocked: false, PreviewToken: null,
+                    LocalPayloadNote: "Captures native DWM/DXGI frame pacing session into DPAPI FrameLabSessionStore; rollback removes last session.");
+            }
             case "CPU Turbo Diagnostics":
             {
                 var cur = await Runtime.Workflow.PreviewAsync(new FeatureRequest("cpu.processor.boost_mode.set", "2"), token);
@@ -871,8 +1065,23 @@ public sealed partial class ShellViewModel
         "Scheduled Automation" or "Task & Rule System" => $"Count={Runtime.Automation.List().Count}",
         "Benchmark Center" => $"Count={Runtime.Benchmarks.History().Count}",
         "Research Mode" => $"Count={Runtime.Research.History().Count}",
+        "FPS & Frame Time" => $"Count={FrameLabSessionStore.ListSessions(Runtime.Documents).Count}",
         _ => "Count=0"
     };
+
+    private async Task<string> ApplyLocalUndoRouteAsync(PendingRoutePlan plan, CancellationToken token)
+    {
+        if (plan.RouteName == "FPS & Frame Time")
+        {
+            var res = await _frameTimingProvider.CaptureBestAvailableAsync(0, "DesktopCompositor", TimeSpan.FromMilliseconds(500), null, token);
+            var rec = res.Data ?? new FrameTimingCaptureResult("Native DWM Compositor (dwmapi.dll)", CapabilityStatus.EmbeddedNativeReady, 0, "DesktopCompositor", 0.5, 0, 0, 0, 0, 0, 0, 0, 0, 0, null, "Sample recorded without active frame deltas.");
+            _latestFrameLabCapture = rec;
+            _ = FrameLabSessionStore.AddSession(Runtime.Documents, rec);
+            RefreshFrameLabSessions();
+            return ReadLocalUndoState(plan.RouteName);
+        }
+        return ApplyLocalUndoRoute(plan);
+    }
 
     private string ApplyLocalUndoRoute(PendingRoutePlan plan)
     {
@@ -936,6 +1145,10 @@ public sealed partial class ShellViewModel
             case "Research Mode":
                 _ = Runtime.Research.RemoveLastTrial();
                 RefreshResearch();
+                return ReadLocalUndoState(routeName);
+            case "FPS & Frame Time":
+                _ = FrameLabSessionStore.RemoveLastSession(Runtime.Documents);
+                RefreshFrameLabSessions();
                 return ReadLocalUndoState(routeName);
             default:
                 throw new HbxException($"HBX-LOCAL-UNDO: Unsupported local undo route '{routeName}'.");

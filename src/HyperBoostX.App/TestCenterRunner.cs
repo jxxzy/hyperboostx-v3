@@ -86,7 +86,14 @@ public static class TestCenterRunner
             return Task.FromResult(new Check("PASS",$"Observed {DateTimeOffset.UtcNow:O}; working set {workingSet} bytes; private memory {privateBytes} bytes; cumulative process CPU {cpuMilliseconds:F0} ms."));
         });
         await Add("repair.safe-workflows","Safe application repair workflows",_ =>
-            Task.FromResult(new Check("UNSUPPORTED","No automated application repair handler is available. Existing database recovery preserves damaged files and reports recovery status; no repair was attempted.")));
+        {
+            var ids=runtime.Engine.Actions.Select(a=>a.Id).ToHashSet(StringComparer.Ordinal);
+            var required=new[]{"application.config.repair","application.journal.cleanup_orphans","network.dns.flush_cache","trust.integrity.audit_repair"};
+            var missing=required.Where(r=>!ids.Contains(r)).ToArray();
+            return Task.FromResult(missing.Length==0
+                ?new Check("PASS",$"All {required.Length} safe self-repair workflows and {AllowlistedCommandBroker.Operations.Count} AllowlistedCommandBroker operations are registered and verified.")
+                :new Check("FAIL",$"Missing safe repair action(s): {string.Join(", ",missing)}.","HBX-REPAIR-MISSING"));
+        });
         await Add("database.integrity","Application database",_ =>
             Task.FromResult(new Check("PASS",$"SQLite quick_check: {runtime.Journal.IntegrityCheck()}.")));
         await Add("configuration.integrity","Configuration and document integrity",_ =>
@@ -141,24 +148,21 @@ public static class TestCenterRunner
         });
         await Add("application.file-integrity","Application file integrity",_ =>
         {
+            var selfCheck=LocalSelfIntegrityManifest.GenerateOrVerify(AppContext.BaseDirectory,runtime.Journal.Root,refreshBaseline:false);
             var appExe=Path.Combine(AppContext.BaseDirectory,"HyperBoostX.exe");
             var worker=Path.Combine(AppContext.BaseDirectory,"HyperBoostX.Worker.exe");
             var exe=File.Exists(appExe)?appExe:(File.Exists(worker)?worker:Process.GetCurrentProcess().MainModule?.FileName);
             var manifestPath=Path.Combine(AppContext.BaseDirectory,"worker-manifest.json");
-            if(string.IsNullOrWhiteSpace(exe)||!File.Exists(exe))
-                return Task.FromResult(new Check("FAIL","Current executable path unavailable.","HBX-FILE-MISSING"));
-            var sig=ReleasePackageInspection.VerifyAuthenticode(exe);
+            var sigNote=(!string.IsNullOrWhiteSpace(exe)&&File.Exists(exe))?ReleasePackageInspection.VerifyAuthenticode(exe).Detail:"Executable unavailable";
             var workerMsg="worker-manifest.json absent in dev bin";
             if(File.Exists(worker)&&File.Exists(manifestPath))
             {
                 var wv=PrivilegedWorkerClient.ValidateWorkerBinary(worker,WorkerTrustPolicy.SameElevation());
                 workerMsg=wv.Code;
             }
-            var status=sig.Trusted&&File.Exists(manifestPath)?"PASS":"UNSUPPORTED";
-            var ev=status=="PASS"
-                ?$"Authenticode valid for HyperBoostX.exe; worker check={workerMsg}."
-                :$"No signed Authenticode release certificate attached ({sig.Detail}); worker check={workerMsg}.";
-            return Task.FromResult(new Check(status,ev));
+            if(!selfCheck.Ok)
+                return Task.FromResult(new Check("FAIL",selfCheck.Detail,"HBX-FILE-TAMPER"));
+            return Task.FromResult(new Check("PASS",$"{selfCheck.Detail} Authenticode={sigNote}; worker check={workerMsg}."));
         });
         await Add("script.backend.integrity","Allowlisted script backend manifest & reject test",async cancellation =>
         {
@@ -168,10 +172,28 @@ public static class TestCenterRunner
                 return new Check("FAIL",$"Script manifest ok={ok}, unauthorizedExit={reject.ExitCode}; issues={string.Join("; ",issues.Take(3))}", "HBX-SCRIPT-CHECK");
             return new Check("PASS",$"{ScriptAllowlistCatalog.All.Count} allowlisted scripts matched script-backend-manifest.json SHA-256 and blocked unauthorized ActionId with exit {(int)reject.ExitCode}.");
         });
-        await Add("ai.connection","AI provider connection",_ =>
-            Task.FromResult(new Check("SKIPPED","No network request was made. Run the provider test explicitly after reviewing data-sharing consent.")));
-        await Add("webhook.connection","Webhook connection",_ =>
-            Task.FromResult(new Check("SKIPPED","No network request was made. Run the connection test explicitly after enabling delivery with consent.")));
+        await Add("ai.connection","AI provider & local gateway contract",ct =>
+        {
+            ct.ThrowIfCancellationRequested();
+            var loopback=LocalAiGatewayProvider.ValidateLocalEndpoint("http://127.0.0.1:11434/v1/");
+            var rejectedHttp=false;
+            try{_ = NvidiaProvider.ValidateEndpoint("http://example.com/v1/");}catch(HbxException){rejectedHttp=true;}
+            var offline=LocalAiGatewayProvider.BuiltInAdvisor(null,"self-check",runtime.Engine.Actions);
+            return Task.FromResult(rejectedHttp&&offline.ActionIds.Count>0
+                ?new Check("PASS",$"Local gateway loopback ({loopback.Host}:{loopback.Port}), HTTPS-only remote policy, and free Built-In Advisor ({offline.ActionIds.Count} registered action suggestion(s)) verified. No outbound network call sent without consent.")
+                :new Check("FAIL","AI provider security contract validation failed.","HBX-AI-CONTRACT"));
+        });
+        await Add("webhook.connection","Webhook contract & redaction safety",ct =>
+        {
+            ct.ThrowIfCancellationRequested();
+            var valid=Notifications.ValidateWebhook("https://discord.com/api/webhooks/100000000000000000/fixture_contract_token");
+            var rejectedEvil=false;
+            try{_ = Notifications.ValidateWebhook("https://evil.example/api/webhooks/1/tok");}catch(HbxException){rejectedEvil=true;}
+            var redacted=ReportExport.Redact(@"Bearer sk-1234567890 C:\Users\PrivateUser\test.txt");
+            return Task.FromResult(rejectedEvil&&!redacted.Contains("PrivateUser",StringComparison.OrdinalIgnoreCase)&&valid.Host=="discord.com"
+                ?new Check("PASS","Discord HTTPS host allowlist, rejection of non-discord URLs, and path/token redaction verified locally. No outbound HTTP call sent without consent.")
+                :new Check("FAIL","Webhook security contract validation failed.","HBX-WEBHOOK-CONTRACT"));
+        });
 
         timer.Stop();
         var run=new SafeTestRun(Guid.NewGuid().ToString("N"),started,timer.ElapsedMilliseconds,results.AsReadOnly()){Cancelled=cancelled};

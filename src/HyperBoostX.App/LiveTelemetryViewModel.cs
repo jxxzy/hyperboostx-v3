@@ -1,3 +1,4 @@
+using System.IO;
 using System.Windows;
 using System.Windows.Media;
 using HyperBoostX.Core;
@@ -80,7 +81,36 @@ public sealed partial class ShellViewModel
             MemoryPressureAlerts.Add(entry);
     }
     public string LiveCpu=>_liveSample?.CpuPercent is {} cpu?$"{cpu:F1}%":Localization[_liveSample?.CpuAvailability==MeasurementAvailability.Unavailable?"Unavailable":"Sampling"];
+    public double CpuLoadPercent => _liveSample?.CpuPercent is {} cpu ? Math.Clamp(cpu, 0, 100) : 0;
+    public double RamLoadPercent => _liveSample is {} s ? Math.Clamp(s.MemoryPercent, 0, 100) : 0;
+    public double GpuLoadPercent => _liveGpu is { Available: true, UtilizationPercent: {} u } ? Math.Clamp(u, 0, 100) : 0;
+    public string LiveVramDisplay => _liveGpu is { Available: true, VramUsedMiB: {} used, VramTotalMiB: {} tot } && tot > 0
+        ? $"{used / 1024d:F1} / {tot / 1024d:F1} GB" : "N/A";
+    public double VramLoadPercent => _liveGpu is { Available: true, VramUsedMiB: {} used, VramTotalMiB: {} tot } && tot > 0
+        ? Math.Clamp(used / tot * 100.0, 0, 100) : 0;
+    public string LiveGpuTempDisplay => _liveGpu is { Available: true, TemperatureC: {} t } ? $"{t:F0} °C" : "N/A";
+    public double GpuTempPercent => _liveGpu is { Available: true, TemperatureC: {} t } ? Math.Clamp(t, 0, 100) : 0;
+    public string LiveCpuTempDisplay => "N/A";
+    public string LiveStorageUsedDisplay { get; private set; } = "N/A";
+    public double StorageUsedPercent { get; private set; }
+    public string LiveLatencyDisplay => _liveSample?.ReceivedBytesPerSecond is not null ? "Sampled" : "N/A";
     public string LiveMemory=>_liveSample is {} s?$"{(s.TotalMemory-s.AvailableMemory)/1073741824d:F1} / {s.TotalMemory/1073741824d:F1} GiB ({s.MemoryPercent:F1}%)":Localization["Unavailable"];
+    private void UpdateSystemDriveSnapshot()
+    {
+        try
+        {
+            var sysRoot = Path.GetPathRoot(Environment.SystemDirectory);
+            if (string.IsNullOrWhiteSpace(sysRoot)) return;
+            var di = new DriveInfo(sysRoot);
+            if (!di.IsReady || di.TotalSize <= 0) return;
+            var usedPct = (di.TotalSize - di.AvailableFreeSpace) * 100.0 / di.TotalSize;
+            StorageUsedPercent = Math.Clamp(usedPct, 0, 100);
+            LiveStorageUsedDisplay = $"{usedPct:F0}%";
+            Notify(nameof(StorageUsedPercent));
+            Notify(nameof(LiveStorageUsedDisplay));
+        }
+        catch { }
+    }
     public string LiveGpuValue => _liveGpu is { Available: true } g
         ? (g.UtilizationPercent is {} u ? $"{u:F0}%" : Localization["Available"])
         : Localization["Unavailable"];
@@ -204,7 +234,8 @@ public sealed partial class ShellViewModel
             var sample=await Task.Run(_telemetry.Sample,token);_liveSample=sample;_telemetryError=null;
             if(sample.CpuPercent is {} cpu){_cpuPoints.Enqueue(cpu);while(_cpuPoints.Count>60)_cpuPoints.Dequeue();CpuChart=new PointCollection(_cpuPoints.Select((v,i)=>new Point(i*5,100-v)));}
             _ramPoints.Enqueue(sample.MemoryPercent);while(_ramPoints.Count>60)_ramPoints.Dequeue();RamChart=new PointCollection(_ramPoints.Select((v,i)=>new Point(i*5,100-v)));
-            foreach(var name in new[]{nameof(LiveCpu),nameof(LiveMemory),nameof(LiveNetwork),nameof(LiveUptime),nameof(UptimeText),nameof(TelemetryStatus),nameof(CpuChart),nameof(RamChart),nameof(HasCpuSamples),nameof(HasRamSamples)})Notify(name);
+            UpdateSystemDriveSnapshot();
+            foreach(var name in new[]{nameof(LiveCpu),nameof(CpuLoadPercent),nameof(LiveMemory),nameof(RamLoadPercent),nameof(LiveNetwork),nameof(LiveLatencyDisplay),nameof(LiveUptime),nameof(UptimeText),nameof(TelemetryStatus),nameof(CpuChart),nameof(RamChart),nameof(HasCpuSamples),nameof(HasRamSamples),nameof(LiveVramDisplay),nameof(VramLoadPercent),nameof(LiveGpuTempDisplay),nameof(GpuTempPercent),nameof(GpuLoadPercent)})Notify(name);
         }
         catch(OperationCanceledException){}
         catch(Exception ex){_telemetryError=ex.Message;Notify(nameof(TelemetryStatus));}
@@ -260,8 +291,9 @@ public sealed partial class ShellViewModel
                         await Task.Run(()=>Runtime.Documents.Update("memory-guard-alerts",new List<string>(),items=>items.Append(alertText).TakeLast(100).ToList()),token);
                         RefreshMemoryAlerts();
                     }
+                    UpdateSystemDriveSnapshot();
                     if(++ticks%15==0)await Task.Run(()=>Runtime.Documents.Update("telemetry",new List<TelemetrySample>(),items=>items.Append(sample).TakeLast(600).ToList()),token);
-                    foreach(var name in new[]{nameof(LiveCpu),nameof(LiveMemory),nameof(LiveGpuValue),nameof(LiveGpuDetail),nameof(LiveNetwork),nameof(LiveUptime),nameof(TelemetryStatus),nameof(CpuChart),nameof(HasCpuSamples)})Notify(name);
+                    foreach(var name in new[]{nameof(LiveCpu),nameof(CpuLoadPercent),nameof(LiveMemory),nameof(RamLoadPercent),nameof(LiveGpuValue),nameof(LiveGpuDetail),nameof(GpuLoadPercent),nameof(LiveVramDisplay),nameof(VramLoadPercent),nameof(LiveGpuTempDisplay),nameof(GpuTempPercent),nameof(LiveStorageUsedDisplay),nameof(StorageUsedPercent),nameof(LiveNetwork),nameof(LiveLatencyDisplay),nameof(LiveUptime),nameof(UptimeText),nameof(TelemetryStatus),nameof(CpuChart),nameof(RamChart),nameof(GpuChart),nameof(HasCpuSamples),nameof(HasRamSamples),nameof(HasGpuSamples)})Notify(name);
                 }
                 catch(OperationCanceledException)when(token.IsCancellationRequested){break;}
                 catch(Exception e){_telemetryError=ReportExport.Redact(e.Message);Notify(nameof(TelemetryStatus));}

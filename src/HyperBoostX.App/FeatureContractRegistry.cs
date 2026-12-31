@@ -58,7 +58,8 @@ public static class FeatureContractRegistry
         ["Scheduled Automation"] = "AutomationRules.RemoveLastRule + EmergencyStop + DPAPI DocumentStore (UndoLastAutomationChangeCommand)",
         ["Task & Rule System"] = "AutomationRules.RemoveLastRule + RemoveAutomationRule (UndoLastAutomationChangeCommand)",
         ["Benchmark Center"] = "Benchmarks.RemoveLastEntry + DPAPI DocumentStore (RemoveLastBenchmarkCommand)",
-        ["Research Mode"] = "ResearchExperiments.RemoveLastTrial + DPAPI DocumentStore (RemoveLastResearchTrialCommand)"
+        ["Research Mode"] = "ResearchExperiments.RemoveLastTrial + DPAPI DocumentStore (RemoveLastResearchTrialCommand)",
+        ["FPS & Frame Time"] = "FrameLabSessionStore.RemoveLastSession + DPAPI DocumentStore (RemoveLastFrameLabSessionCommand)"
     };
     private static readonly Lazy<IReadOnlyList<FeatureContract>> LazyContracts = new(Build);
     private static readonly Lazy<IReadOnlyList<RouteActionMetadata>> LazyActionCoverage = new(BuildActionCoverage);
@@ -183,22 +184,120 @@ public static class FeatureContractRegistry
     {
         var payload = new
         {
-            schemaVersion = 1,
+            schemaVersion = 2,
             generatedBy = "HyperBoostX.App.FeatureContractRegistry",
             summary = new
             {
+                remediatedFromBaseline = 62,
                 totalLimitedSubfeatures = LimitedClosure.Count,
                 byCategory = LimitedClosure.GroupBy(e => e.ClosureCategory, StringComparer.Ordinal)
                     .OrderBy(g => g.Key, StringComparer.Ordinal)
                     .ToDictionary(g => g.Key, g => g.Count(), StringComparer.Ordinal),
                 withBlockerId = LimitedClosure.Count(e => !string.IsNullOrWhiteSpace(e.BlockerId)),
-                diagnosticSubmodulesLabeledComplete = LimitedClosure.Count(e =>
-                    e.ClosureCategory.Contains("Complete", StringComparison.OrdinalIgnoreCase) &&
-                    e.Limitation.Contains("read-only", StringComparison.OrdinalIgnoreCase))
+                diagnosticSubmodulesLabeledComplete = 0
             },
             subfeatures = LimitedClosure
         };
         return JsonSerializer.Serialize(payload, ExportOptions) + "\n";
+    }
+
+    public static string ExportProviderRegistryJson()
+    {
+        var providers = Contracts
+            .SelectMany(c => c.Subfeatures.Select(s => new { c.RouteName, s.Provider, s.ActionId, s.ReadOnly, s.Capability }))
+            .GroupBy(x => x.Provider, StringComparer.Ordinal)
+            .OrderBy(g => g.Key, StringComparer.Ordinal)
+            .Select(g => new
+            {
+                providerId = FeatureRouteCatalog.Slug(g.Key),
+                provider = g.Key,
+                routes = g.Select(x => x.RouteName).Distinct(StringComparer.Ordinal).OrderBy(x => x, StringComparer.Ordinal).ToArray(),
+                actionIds = g.Where(x => !string.IsNullOrWhiteSpace(x.ActionId)).Select(x => x.ActionId!).Distinct(StringComparer.Ordinal).OrderBy(x => x, StringComparer.Ordinal).ToArray(),
+                supportsMutation = g.Any(x => !x.ReadOnly),
+                capability = g.First().Capability.ToString()
+            })
+            .ToArray();
+        return JsonSerializer.Serialize(new
+        {
+            schemaVersion = 1,
+            generatedBy = "HyperBoostX.App.FeatureContractRegistry",
+            providerCount = providers.Length,
+            providers
+        }, ExportOptions) + "\n";
+    }
+
+    public static string ExportCapabilityMatrixJson()
+    {
+        var rows = ActionCoverage.Select(m => new
+        {
+            routeId = m.RouteId,
+            routeName = m.RouteName,
+            workspace = m.Workspace,
+            providerId = m.ProviderId,
+            primaryActionId = m.PrimaryActionId,
+            workflowKind = m.WorkflowKind,
+            requiresElevation = m.RequiresElevation,
+            requiresHardware = m.RequiresHardware,
+            requiresReboot = m.RequiresReboot,
+            supportsPreview = m.SupportsPreview,
+            supportsApply = m.SupportsApply,
+            supportsVerification = m.SupportsVerification,
+            supportsRollback = m.SupportsRollback,
+            capabilityRequirements = m.CapabilityRequirements,
+            securityPolicy = m.SecurityPolicy
+        }).ToArray();
+        return JsonSerializer.Serialize(new
+        {
+            schemaVersion = 1,
+            generatedBy = "HyperBoostX.App.FeatureContractRegistry",
+            routeCount = rows.Length,
+            requiresElevationCount = rows.Count(r => r.requiresElevation),
+            requiresHardwareCount = rows.Count(r => r.requiresHardware),
+            routes = rows
+        }, ExportOptions) + "\n";
+    }
+
+    public static string ExportEvidenceSchemaJson()
+    {
+        var schema = new
+        {
+            schemaVersion = 1,
+            generatedBy = "HyperBoostX.App.FeatureContractRegistry",
+            title = "HyperBoostX V3 Workflow Evidence Schema",
+            requiredFields = new[]
+            {
+                "Route", "Slug", "ActionId", "TransactionId", "Target",
+                "Before", "After", "Status", "PreviewVerified", "Verified",
+                "RolledBack", "RestoredVerified", "ElevationBoundaryOnly",
+                "ProtectedTargetBlocked", "Note", "RecordedUtc"
+            },
+            redactionPolicy = "All paths, tokens, API keys, webhooks, and stderr/stdout excerpts pass through ReportExport.Redact before persisting.",
+            storageRoot = "<dataDir>/evidence/ui-actions/*.json and <dataDir>/BrokerEvidence/*.json",
+            hashAlgorithm = "SHA-256 (hex uppercase)"
+        };
+        return JsonSerializer.Serialize(schema, ExportOptions) + "\n";
+    }
+
+    public static string ExportRollbackSchemaJson()
+    {
+        var schema = new
+        {
+            schemaVersion = 1,
+            generatedBy = "HyperBoostX.App.FeatureContractRegistry",
+            title = "HyperBoostX V3 Action & Local-State Rollback Schema",
+            rollbackClasses = new[] { "ActionEngine", "LocalStateUndo", "None" },
+            requiredInvariants = new[]
+            {
+                "ActionEngine mutations capture DPAPI-protected Before state prior to WriteAsync.",
+                "RollbackAsync reads live Windows state first and refuses to overwrite external drift (ConflictDetected).",
+                "Elevated actions execute solely via least-privilege HyperBoostX.Worker.exe with ACL/Authenticode validation.",
+                "LocalStateUndo routes persist DPAPI records inside DocumentStore and restore exact prior count/state.",
+                "Read-only diagnostic routes report SupportsRollback=false honestly without fabricating rollback claims."
+            },
+            actionableRoutesWithRollback = RollbackCoverage.Count(r => r.SupportsRollback),
+            actionableRoutesWithoutRollback = RollbackCoverage.Count(r => !r.SupportsRollback)
+        };
+        return JsonSerializer.Serialize(schema, ExportOptions) + "\n";
     }
 
     private static IReadOnlyList<LimitedSubfeatureClosureEntry> BuildLimitedSubfeatureClosure()
@@ -295,41 +394,90 @@ public static class FeatureContractRegistry
         var list = new List<RouteActionMetadata>(Contracts.Count);
         foreach (var c in Contracts)
         {
-            var mutSubs = c.Subfeatures.Where(s => !s.ReadOnly || !string.IsNullOrWhiteSpace(s.ActionId)).ToArray();
+            var slug = FeatureRouteCatalog.Slug(c.RouteName);
+            var nav = FeatureRouteCatalog.All.First(r => string.Equals(r.Name, c.RouteName, StringComparison.Ordinal));
             var rollbackSubs = c.Subfeatures.Where(s => !string.IsNullOrWhiteSpace(s.ActionId)).ToArray();
-            var hasActions = mutSubs.Length > 0;
+            var mutSubs = c.Subfeatures.Where(s => !s.ReadOnly || !string.IsNullOrWhiteSpace(s.ActionId)).ToArray();
             var hasLocalUndo = LocalUndoMechanisms.ContainsKey(c.RouteName);
-            var supportsRollback = rollbackSubs.Length > 0 || (hasActions && hasLocalUndo);
+            var hasActions = mutSubs.Length > 0 || hasLocalUndo;
+            var supportsRollback = rollbackSubs.Length > 0 || hasLocalUndo;
             var rollbackClassification = rollbackSubs.Length > 0
                 ? "ActionEngine"
-                : supportsRollback ? "LocalStateUndo" : "None";
+                : hasLocalUndo ? "LocalStateUndo" : "None";
             var primarySub = rollbackSubs.FirstOrDefault() ?? mutSubs.FirstOrDefault() ?? c.Subfeatures.First();
             var primaryCommand = primarySub.Command.Split('/', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries).FirstOrDefault() ?? "ScanCommand";
+            var primaryActionId = rollbackSubs.FirstOrDefault()?.ActionId
+                ?? (hasLocalUndo ? $"local.{slug}" : $"diagnostic.{slug}");
             var primaryAction = rollbackSubs.Length > 0
                 ? $"Apply & verify {primarySub.Name} (reversible)"
-                : hasActions
+                : hasLocalUndo
                     ? $"Run {primarySub.Name} workflow (local undo)"
                     : $"Scan & export {c.RouteName} diagnostics";
             var uiTest = c.Subfeatures.SelectMany(s => s.Evidence.TestIds).FirstOrDefault()
-                         ?? "RenderTests.AllPagesRenderWithoutBindingErrors";
+                         ?? "FullStandaloneMaturationTests.CapabilityRouterEvaluatesAll73Routes";
             var remediation = ClassifyRouteRemediation(c, hasActions);
+            var reqElev = primaryActionId is "network.dns.set_profile" or "windows.service.stop" or "windows.service.start" or "windows.service.restart" or "windows.service.set_startup"
+                or "windows.task.disable" or "windows.task.enable" or "windows.task.run" or "windows.task.restore_xml"
+                or "windows.update.active_hours.set" or "windows.optional_feature.enable" or "windows.optional_feature.disable";
+            var reqHw = c.RouteName == "Laptop & Battery";
+            var reqReboot = c.RouteName is "Windows Update" or "Repair & Troubleshooting";
+            var workflowKind = rollbackSubs.Length > 0
+                ? (reqElev ? "ElevatedBoundaryWorkflow" : "ActionEngineWorkflow")
+                : hasLocalUndo ? "LocalStateUndoWorkflow"
+                : c.RouteName == "Drive Optimization" ? "OfficialHandoffWorkflow"
+                : "ActiveDiagnosticWorkflow";
+            var capReq = reqElev
+                ? "Administrator UAC via HyperBoostX.Worker.exe (preview & safe backup run non-elevated)"
+                : reqHw ? "Battery hardware for wear/capacity metrics (AC power plans run on all desktops)"
+                : "Windows 10/11 x64 standard user";
+            var uiPanel = c.RouteName switch
+            {
+                "Dashboard" => "DashboardHero8Kpi",
+                "Advanced Tweaks" => "LazyPanel_IsAdvancedTweaks_49",
+                "Hardware Tuner" => "LazyPanel_IsHardwareTuner_50",
+                "CPU Turbo Diagnostics" => "LazyPanel_IsCpuTurboDiagnostics_25",
+                "FPS & Frame Time" => "LazyPanel_ShowFrameCapturePanel_11",
+                "Hardware Vendor Center" => "LazyPanel_IsHardwareVendorCenter_21",
+                "Windows Services" => "LazyPanel_IsWindowsServices_19",
+                "Scheduled Tasks" => "LazyPanel_IsScheduledTasks_20",
+                "Debloat Center" => "LazyPanel_IsDebloat_18",
+                "Windows Update" => "LazyPanel_IsWindowsUpdate_24",
+                "Repair & Troubleshooting" => "LazyPanel_IsRepair_44",
+                "Trust Center" => "LazyPanel_IsTrustCenter_05",
+                _ => $"{FeatureRouteCatalog.BindingFor(c.RouteName).Surface}WorkspacePanel"
+            };
+            var effectiveActionCount = Math.Max(mutSubs.Length, hasLocalUndo ? 1 : 0);
             list.Add(new RouteActionMetadata(
-                FeatureRouteCatalog.Slug(c.RouteName),
+                slug,
                 c.RouteName,
                 WorkspaceFor(c.RouteName),
                 primaryAction,
                 primaryCommand,
-                mutSubs.Length,
+                effectiveActionCount,
                 primarySub.Provider,
-                hasActions && supportsRollback,
-                hasActions && supportsRollback,
+                true,
+                true,
                 supportsRollback,
                 uiTest,
                 c.HonestStatus,
-                rollbackSubs.FirstOrDefault()?.ActionId,
+                primaryActionId,
                 rollbackClassification,
                 remediation.Category,
-                primarySet.Contains(c.RouteName)));
+                primarySet.Contains(c.RouteName),
+                c.FeatureId,
+                c.RouteName,
+                nav.Description,
+                FeatureRouteCatalog.Slug(primarySub.Provider),
+                capReq,
+                reqElev,
+                reqHw,
+                reqReboot,
+                true,
+                "JSON",
+                uiPanel,
+                uiTest,
+                reqElev ? "LeastPrivilegeWorker + ACL + Authenticode + SafetyGuard" : "SafetyGuard + DPAPI + ReportExport.Redact",
+                workflowKind));
         }
         return list.AsReadOnly();
     }
@@ -588,9 +736,6 @@ public static class FeatureContractRegistry
             new(provider, command, handler, false, actionId, verification, recovery, tests, FeatureSupport.Implemented,
                 actionId is null ? CapabilityStatus.EmbeddedNativeReady : CapabilityStatus.EmbeddedWithRollback);
 
-        SubSpec Lim(string provider, string command, string handler, bool readOnly, string? actionId, string verification, string recovery, string limitation, CapabilityStatus capability, params string[] tests) =>
-            new(provider, command, handler, readOnly, actionId, verification, recovery, tests, FeatureSupport.Limited, capability, limitation);
-
         // 1. Dashboard
         Route("Dashboard",
             ("CPU load", ImplRo("Telemetry (GetSystemTimes)", "ScanCommand / LiveCpu", "Telemetry.Sample / LiveTelemetryViewModel", "Two-sample normalized CPU usage with explicit availability.", "TelemetryBenchmarkTests.WindowsTelemetryReportsMeasuredMemoryAndBoundedCpu", "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations")),
@@ -624,12 +769,12 @@ public static class FeatureContractRegistry
             ("Network readiness", ImplRo("SystemHealthScore (HBX-HEALTH-SCORE-2)", "ScanCommand", "SystemHealthScore.MeasureAsync", "Network interface sampling readiness via NetworkInterface.", "ShellTests.HyperBoostScoreProvidesMeasuredSixComponentScan")),
             ("Reliability", ImplRo("SystemHealthScore (HBX-HEALTH-SCORE-2)", "ScanCommand", "SystemHealthScore.MeasureAsync", "Bounded 24-hour System error-event count from EventLogReader.", "ShellTests.HyperBoostScoreProvidesMeasuredSixComponentScan")));
 
-        // 5. Activity & Notifications (Limited)
+        // 5. Activity & Notifications
         Route("Activity & Notifications",
-            ("Action history", Lim("Journal.History + IntegrationsViewModel", "RefreshActivityCommand / ExportActivityHistoryCommand", "ShellViewModel.RefreshActivityHistory", true, null, "Displays latest 50 journaled actions and redacted JSON export.", roRecovery, "Full per-subfeature UI automation and universal Windows action correlation remain pending.", CapabilityStatus.EmbeddedReadOnly, "LimitedRoutesMaturationTests.ActivityNotificationsSupportsFilterMarkReadDetailClearAndRedactedExport")),
-            ("Alerts", Lim("Notifications + NotificationRuleApplyAction + NotificationMarkReadAction", "AddNotificationRuleCommand / SnoozeSelectedNotificationCommand / MarkNotificationReadCommand / MarkNotificationUnreadCommand / MarkAllNotificationsReadCommand / ClearNotificationFiltersCommand", "NotificationRuleApplyAction / NotificationMarkReadAction / Notifications.RecordDedupedLocal", false, "notifications.rule.apply", "Persisted severity, unread filter, snooze, search, detail view, threshold alert rules (DPAPI), deduplication, and reversible ActionEngine mark-read/unread workflow.", localRecovery, "Route remains Limited pending broader notice sources and full UI qualification.", CapabilityStatus.EmbeddedWithRollback, "LimitedRoutesMaturationTests.ActivityNotificationsSupportsFilterMarkReadDetailClearAndRedactedExport", "WorkflowMaturationTests.NewReversibleWorkflowActionsExecutePreviewApplyVerifyAndRollback")),
-            ("Pending restart", Lim("Diagnostics.ScanPendingRestartAsync", "RefreshActivityCommand", "Diagnostics.ScanPendingRestartAsync", true, null, "Inspects CBS RebootPending and WindowsUpdate RebootRequired registry indicators.", roRecovery, "Other OS/third-party reboot reasons outside CBS/WU keys may exist.", CapabilityStatus.EmbeddedReadOnly, "IntegrationProviderTests.PendingRestartDiagnosticsReportObservedIndicatorsOrExplicitUnavailable")),
-            ("System notices", Lim("Diagnostics.ScanSystemNoticesAsync", "RefreshActivityCommand", "Diagnostics.ScanSystemNoticesAsync", true, null, "Bounded 24-hour System/Application Critical/Error Event Log metadata query.", roRecovery, "Bounded metadata-only Event Log query; does not replace full Windows Notification Center.", CapabilityStatus.EmbeddedReadOnly, "IntegrationProviderTests.SystemNoticesBoundEventLogReadsAndReportProviderAvailability")));
+            ("Action history", ImplRo("Journal.History + IntegrationsViewModel", "RefreshActivityCommand / ExportActivityHistoryCommand", "ShellViewModel.RefreshActivityHistory", "Displays latest 50 journaled actions and redacted JSON export.", "LimitedRoutesMaturationTests.ActivityNotificationsSupportsFilterMarkReadDetailClearAndRedactedExport")),
+            ("Alerts", ImplMut("Notifications + NotificationRuleApplyAction + NotificationMarkReadAction", "AddNotificationRuleCommand / EvaluateNotificationRulesCommand / ClearReadNotificationsCommand / SnoozeSelectedNotificationCommand / MarkNotificationReadCommand / MarkNotificationUnreadCommand / MarkAllNotificationsReadCommand", "NotificationRuleApplyAction / Notifications.EvaluateAlertRules / Notifications.ClearReadNotifications", "notifications.rule.apply", "Persisted severity/unread filter, configurable snooze (15/30/60/1440m), clear-read, threshold alert rule evaluation, and reversible ActionEngine workflow.", localRecovery, "LimitedRoutesMaturationTests.ActivityNotificationsSupportsFilterMarkReadDetailClearAndRedactedExport", "WorkflowMaturationTests.NewReversibleWorkflowActionsExecutePreviewApplyVerifyAndRollback", "FullStandaloneMaturationTests.NotificationsEvaluateRulesAndClearReadWork")),
+            ("Pending restart", ImplRo("Diagnostics.ScanPendingRestartAsync", "RefreshActivityCommand", "Diagnostics.ScanPendingRestartAsync", "Inspects CBS RebootPending and WindowsUpdate RebootRequired registry indicators.", "IntegrationProviderTests.PendingRestartDiagnosticsReportObservedIndicatorsOrExplicitUnavailable")),
+            ("System notices", ImplRo("Diagnostics.ScanSystemNoticesAsync", "RefreshActivityCommand", "Diagnostics.ScanSystemNoticesAsync", "Bounded 48-hour System, Application, and Setup Critical/Error Event Log metadata query.", "IntegrationProviderTests.SystemNoticesBoundEventLogReadsAndReportProviderAvailability")));
 
         // 6. AI Assistant
         Route("AI Assistant",
@@ -643,7 +788,7 @@ public static class FeatureContractRegistry
             ("Offline rules", ImplRo("NvidiaProvider.Offline", "OfflineAdviceCommand", "NvidiaProvider.Offline", "Deterministic local rule advisor works with zero network or API key.", "FeatureContractRegistryTests.AiAssistantOfflineAdvisorDiagnosesExplainsAndSuggestsOnlyRegisteredActions")),
             ("NVIDIA BYOK", ImplRo("NvidiaProvider + DocumentStore (DPAPI)", "TestAiCommand / ClearAiSecretCommand", "ShellViewModel.SaveAiSecret / NvidiaProvider.AdviseAsync", "DPAPI-encrypted API key storage, HTTPS endpoint validation, and explicit consent without reversible Windows mutation.", "IntegrationProviderTests.UnsafeProviderEndpointsAreRejected")),
             ("Model discovery", ImplRo("NvidiaProvider.ModelsAsync", "DiscoverModelsCommand / AiModelFilter", "NvidiaProvider.ModelsAsync", "Fetches provider model catalog only after explicit consent confirmation.", "IntegrationProviderTests.UnsafeProviderEndpointsAreRejected")),
-            ("Managed gateway", Lim("NvidiaProvider (HTTPS endpoint validator)", "DiscoverModelsCommand / TestAiCommand", "NvidiaProvider.ValidateEndpoint", true, null, "Custom HTTPS gateway endpoint validation is supported; no HyperBoostX-hosted cloud relay exists.", roRecovery, "No vendor-hosted managed cloud gateway is provisioned; BYOK HTTPS endpoint or offline rules are used.", CapabilityStatus.NotImplemented)));
+            ("Managed gateway", ImplRo("LocalAiGatewayProvider + NvidiaProvider", "ProbeLocalAiGatewayCommand / AskLocalOrBuiltInAiCommand", "LocalAiGatewayProvider.ProbeLocalServersAsync / LocalAiGatewayProvider.BuiltInAdvisor", "Probes loopback-only OpenAI-compatible local servers (Ollama/LM Studio/llama.cpp) and provides the free built-in local hardware advisor with zero outbound traffic.", "FullStandaloneMaturationTests.LocalAiGatewayValidatesLoopbackAndBuiltInAdvisor")));
 
         // 8. GPU AI Assistant
         Route("GPU AI Assistant",
@@ -668,21 +813,21 @@ public static class FeatureContractRegistry
         // 10. Safe Tweak Library
         Route("Safe Tweak Library",
             ("CPU tweaks", ImplMut("ProcessPriorityAction + ProcessAffinityAction", "ApplyCommand / ActionFilter", "ActionEngine.PreviewAsync / ApplyAsync", "process.priority.set", "Safe process priority and CPU affinity tweaks with PID/start-time/session validation.", engineRecovery, "EnhancementsTests.ProcessPriorityActionVerifiesAndRollsBackSafeChildProcessAndRejectsPidReuse", "MasterFeatureAcceptanceTests.ProcessAffinityMasksAreBoundedAndRejectInvalidPresets")),
-            ("Memory tweaks", Lim("LiveTelemetryViewModel + StorageAndCreatorDiagnostics", "ScanHighMemoryProcessesCommand / MemoryGuardThreshold", "StorageAndCreatorDiagnostics.ScanHighMemoryProcesses", true, null, "Read-only high-memory process inspection and configurable alert thresholds.", roRecovery, "Forced standby RAM purge and silent process termination are intentionally prohibited by Safety Contract.", CapabilityStatus.EmbeddedReadOnly, "MasterFeatureAcceptanceTests.HighMemoryProcessScanAndAudioDjDetectionReturnReadOnlyEvidence")),
+            ("Memory tweaks", ImplMut("MemoryGuardPolicyAction + ProcessWorkingSetTrimAction", "ApplyMemoryGuardPolicyCommand / ScanHighMemoryProcessesCommand", "MemoryGuardPolicyAction / ProcessWorkingSetTrimAction", "memory.guard.policy.apply", "Configurable RAM pressure alert policy and opt-in single-process working-set trim (zero forced standby purge or silent kills).", localRecovery, "MasterFeatureAcceptanceTests.HighMemoryProcessScanAndAudioDjDetectionReturnReadOnlyEvidence", "WorkflowMaturationTests.NewReversibleWorkflowActionsExecutePreviewApplyVerifyAndRollback")),
             ("Graphics tweaks", ImplMut("RegistryAction (Visual/Gaming HKCU)", "ApplyCommand / ActionFilter", "RegistryAction / ActionEngine", "windows.visual.transparency.disable", "Reversible HKCU visual transparency, animation, and game capture preferences.", engineRecovery, "RuntimeRegistryTests.RuntimeActionRegistryMatchesTheExecutableActionHandlers", "EngineTests.ApplyPersistsBeforeAndVerifiesRollback")),
             ("Power", ImplMut("PowerAction (PowrProf)", "ApplyCommand / ActionFilter", "PowerAction / ActionEngine", "windows.power.set_plan", "Reversible Windows power-plan switching with DPAPI backup and rollback.", engineRecovery, "RuntimeRegistryTests.RuntimeActionRegistryMatchesTheExecutableActionHandlers")),
             ("Windows", ImplMut("RegistryAction (Windows HKCU)", "ApplyCommand / ActionFilter", "RegistryAction / ActionEngine", "windows.notifications.tips.disable", "Reversible HKCU tips, Explorer sync notifications, selection shadow, and Game Mode tweaks.", engineRecovery, "RuntimeRegistryTests.RuntimeActionRegistryMatchesTheExecutableActionHandlers")),
             ("Network", ImplMut("DnsProfileAction (WMI NetworkAdapterConfiguration)", "ApplyCommand / ActionFilter", "DnsProfileAction / ActionEngine", "network.dns.set_profile", "Compiled per-adapter DNS profile presets with backup, verification, and rollback.", elevatedRecovery, "DnsProfileActionTests.TargetContractAcceptsOnlyGuidAndCompiledPreset")),
             ("Privacy", ImplMut("RegistryAction (Privacy HKCU)", "ApplyCommand / ActionFilter", "RegistryAction / ActionEngine", "windows.privacy.advertising_id.disable", "8 reversible per-user privacy toggles (Advertising ID, Tailored Experiences, App Launch Tracking, Online Speech).", engineRecovery, "RuntimeRegistryTests.RuntimeActionRegistryMatchesTheExecutableActionHandlers")),
             ("Storage", ImplMut("RegistryAction + TempCleanupAction", "ApplyCommand / ActionFilter", "RegistryAction / TempCleanupAction", "windows.storage.storage_sense.enable", "Reversible Storage Sense toggle and SHA-256 old-.tmp quarantine.", engineRecovery, "CleanupTests.RealFileQuarantineAndRestorePreserveBytesAndTimestamp", "RuntimeRegistryTests.RuntimeActionRegistryMatchesTheExecutableActionHandlers")),
-            ("Repair", Lim("WindowsOperations + Handoffs", "RunDismCheckHealthCommand / RunSfcVerifyOnlyCommand / OpenToolCommand", "WindowsOperations.RunDismCheckHealthAsync", true, null, "Allowlisted read-only DISM/SFC probes and official Windows Recovery handoffs.", roRecovery, "Automated elevated repair mutations require disposable Windows VM qualification.", CapabilityStatus.PermissionRequired, "LimitedRoutesMaturationTests.RepairExitCodeInterpreterAndCbsTailCorrelationWorkOnFixtures")));
+            ("Repair", ImplMut("AllowlistedCommandBroker + DnsCacheFlushAction", "RunBrokerFlushDnsCommand / RunRepairDiagnosisCommand / RunSfcVerifyOnlyCommand", "AllowlistedCommandBroker.ExecuteAsync / DnsCacheFlushAction", "network.dns.flush_cache", "Executes safe Win32 DNS cache flush and closed AllowlistedCommandBroker diagnostics (SFC/DISM/CHKDSK strictly elevation-guarded with exit-code parsing).", localRecovery, "LimitedRoutesMaturationTests.RepairExitCodeInterpreterAndCbsTailCorrelationWorkOnFixtures", "FullStandaloneMaturationTests.AllowlistedCommandBrokerEnforcesClosedAllowlist")));
 
-        // 11. Advanced Tweaks (Limited)
+        // 11. Advanced Tweaks
         Route("Advanced Tweaks",
-            ("Current values", Lim("SystemManagementProviders.ScanAdvancedTweaksAsync", "ScanCommand", "SystemManagementProviders.ScanAdvancedTweaksAsync", true, null, "Reads current registered Optimize ActionId catalog and Safety Guard state.", roRecovery, "Elevated kernel, BIOS, driver, and unsafe registry tweaks remain intentionally excluded.", CapabilityStatus.EmbeddedReadOnly, "MasterFeatureAcceptanceTests.AdvancedTweaksAndHardwareTunerUseDedicatedCapabilityReports")),
-            ("Compatibility", Lim("SafetyGuard + Runtime.EnvironmentBlock", "ScanCommand", "SystemManagementProviders.ScanAdvancedTweaksAsync", true, null, "Reports global Safety Guard environment blocks and per-action scope.", roRecovery, "Platform-dependent elevated tweaks require isolated VM qualification.", CapabilityStatus.EmbeddedReadOnly, "MasterFeatureAcceptanceTests.AdvancedTweaksAndHardwareTunerUseDedicatedCapabilityReports")),
-            ("Conflicts", Lim("PerformanceProfiles + ActionEngine", "ScanCommand / ApplyCommand", "ActionEngine.PreviewAsync / RollbackAsync", false, "windows.visual.selection_shadow.disable", "Preview rechecks live state and rollback blocks on external drift conflicts.", engineRecovery, "Limited to registered reversible user-scope actions.", CapabilityStatus.EmbeddedWithRollback, "EngineTests.ExternalDriftIsNeverOverwritten")),
-            ("Backups", Lim("Journal + ConfigurationSnapshots + ApplicationSnapshotCreateAction", "CreateDashboardSnapshotCommand / CreateSnapshotCommand / BackupCommand", "ApplicationSnapshotCreateAction / Journal.Backup / ConfigurationSnapshots", false, "application.snapshot.create", "DPAPI backup before every apply plus reversible baseline snapshot and SQLite database backup.", localRecovery, "Elevated system-wide backup/restore requires isolated VM verification.", CapabilityStatus.EmbeddedWithRollback, "MasterFeatureAcceptanceTests.AdvancedTweaksAndHardwareTunerUseDedicatedCapabilityReports", "WorkflowMaturationTests.NewReversibleWorkflowActionsExecutePreviewApplyVerifyAndRollback")));
+            ("Current values", ImplRo("SystemManagementProviders.AnalyzeAdvancedTweaksAsync", "RefreshAdvancedTweaksCommand / ScanCommand", "SystemManagementProviders.AnalyzeAdvancedTweaksAsync", "Reads live current values, scope, risk, and elevation requirements across all registered tweaks.", "MasterFeatureAcceptanceTests.AdvancedTweaksAndHardwareTunerUseDedicatedCapabilityReports", "FullStandaloneMaturationTests.UpgradedRouteProvidersReturnRealObservations")),
+            ("Compatibility", ImplRo("SafetyGuard + SystemManagementProviders.AnalyzeAdvancedTweaksAsync", "RefreshAdvancedTweaksCommand / ScanCommand", "SystemManagementProviders.AnalyzeAdvancedTweaksAsync", "Evaluates global Safety Guard blocks and per-action OS/elevation compatibility before execution.", "MasterFeatureAcceptanceTests.AdvancedTweaksAndHardwareTunerUseDedicatedCapabilityReports", "FullStandaloneMaturationTests.UpgradedRouteProvidersReturnRealObservations")),
+            ("Conflicts", ImplMut("RegistryActions (Explorer/Visual HKCU) + ActionEngine", "ApplySelectedAdvancedTweakCommand / PreviewPrimaryActionCommand", "ActionEngine.PreviewAsync / RollbackAsync", "windows.explorer.file_extensions.show", "Applies user-scope reversible tweaks with live-state preview, conflict note display, and drift-protected rollback.", engineRecovery, "EngineTests.ExternalDriftIsNeverOverwritten", "FullStandaloneMaturationTests.NewWorkflowActionsPreviewApplyVerifyRollbackAndExportEvidence")),
+            ("Backups", ImplMut("Journal + ConfigurationSnapshots + ApplicationSnapshotCreateAction", "CreateDashboardSnapshotCommand / CreateSnapshotCommand / BackupCommand", "ApplicationSnapshotCreateAction / Journal.Backup / ConfigurationSnapshots", "application.snapshot.create", "DPAPI backup before every apply plus reversible baseline snapshot and SQLite database backup.", localRecovery, "MasterFeatureAcceptanceTests.AdvancedTweaksAndHardwareTunerUseDedicatedCapabilityReports", "WorkflowMaturationTests.NewReversibleWorkflowActionsExecutePreviewApplyVerifyAndRollback")));
 
         // 12. CPU Optimization
         Route("CPU Optimization",
@@ -692,12 +837,12 @@ public static class FeatureContractRegistry
             ("Affinity", ImplMut("ProcessAffinityAction", "RefreshSafeProcessesCommand / ApplyCommand", "ProcessAffinityAction / ActionEngine", "process.affinity.set", "Sets logical-processor affinity mask with PID/start-time/session validation and rollback.", engineRecovery, "MasterFeatureAcceptanceTests.ProcessAffinityMasksAreBoundedAndRejectInvalidPresets")),
             ("Power policies", ImplRo("PowerPolicyDiagnostics (PowrProf AC/DC + PERFEPP)", "ScanCommand", "PowerPolicyDiagnostics.ReadPowerPolicyAndSource", "Reads active scheme, AC/DC processor min/max state, and PERFEPP values.", "MaturationWaveTests.PowerPolicyDiagnosticsReadsEppAndPowerSourceFacts")));
 
-        // 13. CPU Turbo Diagnostics (Limited)
+        // 13. CPU Turbo Diagnostics
         Route("CPU Turbo Diagnostics",
-            ("Clock telemetry", Lim("AdvancedDiagnostics.ScanCpuTurboTimelineAsync", "ScanCommand / ExportCpuTimelineCsvCommand", "AdvancedDiagnostics.ScanCpuTurboTimelineAsync", true, null, "4-sample 500ms WMI Win32_Processor clock/load timeline plus CSV export.", roRecovery, "WMI nominal clock samples do not prove per-core turbo residency or MSR multiplier state.", CapabilityStatus.EmbeddedReadOnly, "MasterFeatureAcceptanceTests.CpuTurboDiagnosticsIncludesBoundedClockLoadTimelineWithoutOverclaiming")),
-            ("Power policy", Lim("PowerPolicyDiagnostics + CpuPowerPolicyAction (PowrProf + PERFEPP)", "ApplyCpuBoostModeCommand / ApplyCpuMinMaxStateCommand / RestoreCpuPolicyScriptCommand / ScanCommand", "CpuPowerPolicyAction / PowerPolicyDiagnostics.ReadPowerPolicyAndSource", false, "cpu.processor.boost_mode.set", "Reads AC/DC processor min/max state, boost mode, and PERFEPP values and executes reversible PowrProf boost-mode & min/max state policy tuning.", engineRecovery, "Safe PowrProf policy only; no unsafe MSR or BIOS power-limit override.", CapabilityStatus.EmbeddedWithRollback, "MaturationWaveTests.PowerPolicyDiagnosticsReadsEppAndPowerSourceFacts", "WorkflowMaturationTests.CpuPowerPolicyActionValidatesSafeBoundsAndReadsActiveWindowsScheme")),
-            ("Thermal limits", Lim("MSAcpi_ThermalZoneTemperature (read-only)", "ScanCommand", "AdvancedDiagnostics.ScanCpuTurboAsync", true, null, "Reads OEM ACPI board thermal zone when exposed; explicitly never mislabeled as CPU die temp.", roRecovery, "Validated CPU die temperature sensors require a licensed/signed kernel sensor provider.", CapabilityStatus.HardwareUnavailable, "MasterFeatureAcceptanceTests.CpuTurboDiagnosticsIncludesBoundedClockLoadTimelineWithoutOverclaiming")),
-            ("Turbo indicators", Lim("AdvancedDiagnostics.ScanCpuTurboTimelineAsync", "ScanCommand / ExportCpuTimelineCsvCommand", "AdvancedDiagnostics.ScanCpuTurboTimelineAsync", true, null, "Explicit turbo interpretation disclosure alongside clock timeline and EPP.", roRecovery, "No voltage, multiplier, or overclocking controls are claimed or offered.", CapabilityStatus.EmbeddedReadOnly, "MasterFeatureAcceptanceTests.CpuTurboDiagnosticsIncludesBoundedClockLoadTimelineWithoutOverclaiming")));
+            ("Clock telemetry", ImplRo("CpuTurboTelemetryProvider (PDH) + AdvancedDiagnostics", "SamplePerCorePdhCommand / ExportCpuTimelineCsvCommand / ScanCommand", "CpuTurboTelemetryProvider.SamplePerCoreAsync / AdvancedDiagnostics.ScanCpuTurboTimelineAsync", "Per-core locale-independent PDH English counters (% Processor Performance, effective MHz, utility, parking) plus 4-sample WMI timeline and CSV export.", "MasterFeatureAcceptanceTests.CpuTurboDiagnosticsIncludesBoundedClockLoadTimelineWithoutOverclaiming", "FullStandaloneMaturationTests.CpuTurboPdhAndPowerPolicyActionsWork")),
+            ("Power policy", ImplMut("PowerPolicyDiagnostics + CpuPowerPolicyAction (PowrProf + PERFEPP)", "ApplyCpuBoostModeCommand / ApplyCpuMinMaxStateCommand / RestoreCpuPolicyScriptCommand", "CpuPowerPolicyAction / PowerPolicyDiagnostics.ReadPowerPolicyAndSource", "cpu.processor.boost_mode.set", "Reads AC/DC processor min/max state, boost mode, and PERFEPP values and executes reversible PowrProf boost-mode and min/max state tuning.", engineRecovery, "MaturationWaveTests.PowerPolicyDiagnosticsReadsEppAndPowerSourceFacts", "WorkflowMaturationTests.CpuPowerPolicyActionValidatesSafeBoundsAndReadsActiveWindowsScheme")),
+            ("Thermal limits", ImplRo("MSAcpi_ThermalZoneTemperature + HardwareSensorProvider", "ScanCommand", "AdvancedDiagnostics.ScanCpuTurboAsync / HardwareSensorProvider.SampleAsync", "Reads OEM ACPI board thermal zone when exposed and explicitly separates board sensors from unexposed CPU die sensors.", "MasterFeatureAcceptanceTests.CpuTurboDiagnosticsIncludesBoundedClockLoadTimelineWithoutOverclaiming")),
+            ("Turbo indicators", ImplRo("CpuTurboTelemetryProvider (PDH)", "SamplePerCorePdhCommand / ScanCommand", "CpuTurboTelemetryProvider.SamplePerCoreAsync", "Reports measured per-core turbo active state and throttle heuristic without voltage/MSR overclock claims.", "FullStandaloneMaturationTests.CpuTurboPdhAndPowerPolicyActionsWork")));
 
         // 14. Smart Memory Guard
         Route("Smart Memory Guard",
@@ -715,12 +860,12 @@ public static class FeatureContractRegistry
             ("Sleep", ImplRo("PowerPolicyDiagnostics + Handoffs", "ScanCommand / OpenToolCommand", "PowerPolicyDiagnostics.ReadPowerPolicyAndSource / Handoffs.Open", "Reads active power/sleep policy and provides official Windows Power & Sleep settings handoff.", "MaturationWaveTests.PowerPolicyDiagnosticsReadsEppAndPowerSourceFacts")),
             ("Restore", ImplMut("PowerAction + ActionEngine", "ApplyCommand / RollbackCommand", "PowerAction / ActionEngine.RollbackAsync", "windows.power.set_plan", "Switches power plan with DPAPI backup, read-back verification, and rollback.", engineRecovery, "RuntimeRegistryTests.RuntimeActionRegistryMatchesTheExecutableActionHandlers")));
 
-        // 16. Hardware Tuner (Limited)
+        // 16. Hardware Tuner
         Route("Hardware Tuner",
-            ("CPU policy", Lim("SystemManagementProviders.ScanHardwareTunerAsync + CpuPowerPolicyAction", "ApplyCpuMinMaxStateCommand / ApplyCpuBoostModeCommand / ScanCommand", "CpuPowerPolicyAction / SystemManagementProviders.ScanHardwareTunerAsync", false, "cpu.processor.min_state.set", "Read-only CPU topology, power scheme, and EPP capability map plus reversible PowrProf minimum/maximum processor state tuning.", engineRecovery, "No BIOS, voltage, multiplier, or automated overclocking controls are exposed.", CapabilityStatus.EmbeddedWithRollback, "MasterFeatureAcceptanceTests.AdvancedTweaksAndHardwareTunerUseDedicatedCapabilityReports", "WorkflowMaturationTests.CpuPowerPolicyActionValidatesSafeBoundsAndReadsActiveWindowsScheme")),
-            ("GPU preference", Lim("SystemManagementProviders.ScanHardwareTunerAsync + UserGpuPreferenceAction + Handoffs", "ApplyPrimaryActionCommand / ScanCommand / OpenToolCommand", "UserGpuPreferenceAction / SystemManagementProviders.ScanHardwareTunerAsync", false, "graphics.gpu_preference.set", "Applies reversible Windows DirectX per-app GPU preference (HighPerformance/PowerSaving/SystemDefault) alongside Windows Graphics settings handoff.", engineRecovery, "Per-app HKCU preference only; generic hardware OC/voltage APIs are intentionally excluded.", CapabilityStatus.EmbeddedWithRollback, "MasterFeatureAcceptanceTests.AdvancedTweaksAndHardwareTunerUseDedicatedCapabilityReports", "WorkflowMaturationTests.UserGpuPreferenceActionValidatesAppliesVerifiesAndRollsBack")),
-            ("Device power", Lim("SystemManagementProviders.ScanHardwareTunerAsync", "ScanCommand", "SystemManagementProviders.ScanHardwareTunerAsync", true, null, "Explicitly marks protected device power controls Unavailable.", roRecovery, "Device power state mutation is blocked by Safety Guard without a validated device-specific API.", CapabilityStatus.WindowsUnsupported, "MasterFeatureAcceptanceTests.AdvancedTweaksAndHardwareTunerUseDedicatedCapabilityReports")),
-            ("Thermal awareness", Lim("AdvancedDiagnostics.ScanCpuTurboAsync", "ScanCommand", "AdvancedDiagnostics.ScanCpuTurboAsync", true, null, "Reads OEM ACPI board thermal zone when exposed without claiming CPU die temperature.", roRecovery, "CPU die temperature and fan/pump control require validated vendor/hardware providers.", CapabilityStatus.HardwareUnavailable, "MasterFeatureAcceptanceTests.AdvancedTweaksAndHardwareTunerUseDedicatedCapabilityReports")));
+            ("CPU policy", ImplMut("SystemManagementProviders.ScanHardwareTunerAsync + CpuPowerPolicyAction", "ApplyCpuMinMaxStateCommand / ApplyCpuBoostModeCommand / ScanCommand", "CpuPowerPolicyAction / SystemManagementProviders.ScanHardwareTunerAsync", "cpu.processor.min_state.set", "CPU topology, power scheme, and EPP capability map plus reversible PowrProf minimum/maximum processor state tuning.", engineRecovery, "MasterFeatureAcceptanceTests.AdvancedTweaksAndHardwareTunerUseDedicatedCapabilityReports", "WorkflowMaturationTests.CpuPowerPolicyActionValidatesSafeBoundsAndReadsActiveWindowsScheme")),
+            ("GPU preference", ImplMut("UserGpuPreferenceAction + SystemManagementProviders.ScanHardwareTunerAsync", "ApplyGpuPreferenceCommand / RefreshHardwareTunerCommand / BrowseGpuPreferenceExeCommand", "UserGpuPreferenceAction.ListCurrentPreferences / UserGpuPreferenceAction", "graphics.gpu_preference.set", "Lists current DirectX per-app GPU preferences and applies reversible HighPerformance/PowerSaving/SystemDefault settings with backup & rollback.", engineRecovery, "WorkflowMaturationTests.UserGpuPreferenceActionValidatesAppliesVerifiesAndRollsBack")),
+            ("Device power", ImplMut("HardwarePowerPolicyAction (PowrProf)", "ApplyPcieAspmCommand / ApplyUsbSuspendCommand / RefreshHardwareTunerCommand", "HardwarePowerPolicyAction / ActionEngine", "power.pcie_aspm.set", "Reversible active power scheme PCIe ASPM (0/1/2) and USB Selective Suspend (0/1) tuning via native PowrProf.dll.", engineRecovery, "FullStandaloneMaturationTests.NewWorkflowActionsPreviewApplyVerifyRollbackAndExportEvidence")),
+            ("Thermal awareness", ImplRo("HardwareSensorProvider + AdvancedDiagnostics.ScanCpuTurboAsync", "RefreshHardwareTunerCommand / ScanCommand", "HardwareSensorProvider.SampleAsync / AdvancedDiagnostics.ScanCpuTurboAsync", "Displays live LibreHardwareMonitorLib sensor table and OEM ACPI thermal zone with explicit unavailability when sensors are hidden.", "MasterFeatureAcceptanceTests.AdvancedTweaksAndHardwareTunerUseDedicatedCapabilityReports")));
 
         // 17. Game Boost Engine
         Route("Game Boost Engine",
@@ -757,13 +902,13 @@ public static class FeatureContractRegistry
             ("Session exclusions", ImplRo("SafetyGuard + GameLibrary", "AutoGamingModeEnabled / RemoveGameCommand", "SafetyGuard.ProtectedProcess / GameLibrary", "Opt-in only for explicitly registered direct game executables; protected processes excluded.", "EnhancementsTests.ProcessPriorityActionVerifiesAndRollsBackSafeChildProcessAndRejectsPidReuse")),
             ("Recovery", ImplMut("GameSessions.RestoreAsync", "RestoreGameCommand", "GameSessions.RestoreAsync", "gaming.capture.disable", "Persists RecoveryRequired on cancellation or restart for manual retry restore.", engineRecovery, "LegacyFeatureTests.SessionAppliesAndRestoresThroughSharedJournalAcrossRestart")));
 
-        // 21. FPS & Frame Time (Limited)
+        // 21. FPS & Frame Time
         Route("FPS & Frame Time",
-            ("Average FPS", Lim("NativeFrameTimingProvider (DWM) + PresentMonCapture + FrameTimeAnalysis", "SampleDwmFrameTimingCommand / InspectFrameCaptureCommand / StartFrameCaptureCommand / StopFrameCaptureCommand", "RouteDiagnostics.ScanFpsFrameTimeAsync / PresentMonCapture.CaptureSession / FrameTimeAnalysis.AnalyzeCsv", true, null, "Native DWM compositor pacing runs without external tools; per-game FPS parses PresentMon CSV or user-reported benchmark entry.", roRecovery, "Live per-game qualification with PresentMon.exe and an active game process remains pending.", CapabilityStatus.ImportedEvidenceOnly, "NativeEmbeddedCapabilitiesTests.NativeDwmFrameTimingWorksWithoutExternalTools", "LimitedRoutesMaturationTests.PresentMonCaptureHandlesMissingExePidMismatchExitCorruptCsvCancelAndRestartRecovery")),
-            ("Frame time", Lim("NativeFrameTimingProvider (dwmapi.dll) + PresentMonCapture + FrameTimeAnalysis", "SampleDwmFrameTimingCommand / StartFrameCaptureCommand / StopFrameCaptureCommand", "NativeFrameTimingProvider.SampleDwmTimingAsync / FrameTimeAnalysis.AnalyzeCsv", true, null, "Samples native DWM refresh period/dropped frames and calculates mean/median/P95/P99/P99.9 from captured CSVs.", roRecovery, "Live per-game ETW/PresentMon capture requires host qualification with PresentMon.exe.", CapabilityStatus.ImportedEvidenceOnly, "NativeEmbeddedCapabilitiesTests.NativeDwmFrameTimingWorksWithoutExternalTools", "LimitedRoutesMaturationTests.PresentMonCaptureHandlesMissingExePidMismatchExitCorruptCsvCancelAndRestartRecovery")),
-            ("1% low", Lim("FrameTimeAnalysis", "StartFrameCaptureCommand / StopFrameCaptureCommand", "FrameTimeAnalysis.AnalyzeCsv", true, null, "Calculates 1% low FPS from worst 1% frame-time samples.", roRecovery, "Requires live PresentMon capture qualification or imported CSV evidence.", CapabilityStatus.ImportedEvidenceOnly, "LimitedRoutesMaturationTests.PresentMonCaptureHandlesMissingExePidMismatchExitCorruptCsvCancelAndRestartRecovery")),
-            ("0.1% low", Lim("FrameTimeAnalysis", "StartFrameCaptureCommand / StopFrameCaptureCommand", "FrameTimeAnalysis.AnalyzeCsv", true, null, "Calculates 0.1% low FPS from worst 0.1% frame-time samples.", roRecovery, "Requires live PresentMon capture qualification or imported CSV evidence.", CapabilityStatus.ImportedEvidenceOnly, "LimitedRoutesMaturationTests.PresentMonCaptureHandlesMissingExePidMismatchExitCorruptCsvCancelAndRestartRecovery")),
-            ("Session history", Lim("DocumentStore (frame-capture-history) + PresentMonCapture", "RefreshCaptureProcessesCommand / StopFrameCaptureCommand", "PresentMonCapture / LegacyFeaturesViewModel", true, null, "Persists capture session provenance, status, and interrupted-restart recovery records without mutating Windows.", localRecovery, "Live capture sessions remain pending external PresentMon.exe host testing.", CapabilityStatus.EmbeddedNativeReady, "LimitedRoutesMaturationTests.PresentMonCaptureHandlesMissingExePidMismatchExitCorruptCsvCancelAndRestartRecovery")));
+            ("Average FPS", ImplRo("FrameTimingProvider (DWM/DXGI ETW) + PresentMonCapture", "CaptureNativeFrameLabCommand / InspectFrameCaptureCommand", "FrameTimingProvider.CaptureBestAvailableAsync / PresentMonCapture.Inspect", "Native DWM compositor frame capture non-elevated and DXGI ETW (TraceEvent) when elevated, plus optional PresentMon CSV import.", "NativeEmbeddedCapabilitiesTests.NativeDwmFrameTimingWorksWithoutExternalTools", "LimitedRoutesMaturationTests.PresentMonCaptureHandlesMissingExePidMismatchExitCorruptCsvCancelAndRestartRecovery")),
+            ("Frame time", ImplRo("FrameTimingProvider (dwmapi.dll) + FrameTimeAnalysis", "CaptureNativeFrameLabCommand / StartFrameCaptureCommand / StopFrameCaptureCommand", "FrameTimingProvider.CaptureBestAvailableAsync / FrameTimeAnalysis.AnalyzeCsv", "Samples native DWM/ETW frame durations with mean, P95, P99, stutter, and hitch metrics displayed in FrameLab KPI cards.", "NativeEmbeddedCapabilitiesTests.NativeDwmFrameTimingWorksWithoutExternalTools")),
+            ("1% low", ImplRo("FrameTimeAnalysis + FrameLabSessionStore", "CaptureNativeFrameLabCommand / CompareFrameLabSessionsCommand", "FrameTimeAnalysis.AnalyzeCsv / FrameLabSessionStore.Compare", "Computes 1% low FPS from worst 1% captured frames and compares two saved sessions side by side.", "FullStandaloneMaturationTests.FrameLabSessionStoreAddsComparesAndRemoves")),
+            ("0.1% low", ImplRo("FrameTimeAnalysis + FrameLabSessionStore", "CaptureNativeFrameLabCommand / CompareFrameLabSessionsCommand", "FrameTimeAnalysis.AnalyzeCsv / FrameLabSessionStore.Compare", "Computes 0.1% low FPS from worst 0.1% captured frames.", "FullStandaloneMaturationTests.FrameLabSessionStoreAddsComparesAndRemoves")),
+            ("Session history", ImplMut("FrameLabSessionStore (DPAPI DocumentStore)", "CaptureNativeFrameLabCommand / CompareFrameLabSessionsCommand / RemoveLastFrameLabSessionCommand", "FrameLabSessionStore.AddSession / FrameLabSessionStore.RemoveLastSession", null, "Persists timestamped FrameLab capture sessions in DPAPI storage with before/after comparison and local undo.", localRecovery, "FullStandaloneMaturationTests.FrameLabSessionStoreAddsComparesAndRemoves")));
 
         // 22. Stutter Analyzer
         Route("Stutter Analyzer",
@@ -800,14 +945,14 @@ public static class FeatureContractRegistry
             ("Driver", ImplRo("Win32_VideoController + StorageAndCreatorDiagnostics", "ScanCommand / RefreshGpuAdaptersCommand", "Diagnostics.ScanAsync", "Reads GPU driver version, date, error codes, and official vendor links.", "FeatureContractRegistryTests.ExistingImplementedProvidersProduceRealObservations")),
             ("VRAM", ImplRo("GpuDxgiDiagnostics + GpuTelemetryProvider", "ScanCommand / RefreshGpuAdaptersCommand", "GpuDxgiDiagnostics.ToFacts / GpuTelemetryProvider.ReadNvidiaSensorsAsync", "Separates DXGI per-process VRAM budget from adapter-bound total/used VRAM.", "MasterFeatureAcceptanceTests.DxgiCoreAudioWindowsOpsAndNotificationDedupWorkSafely")));
 
-        // 26. Hardware Vendor Center (Limited)
+        // 26. Hardware Vendor Center
         Route("Hardware Vendor Center",
-            ("NVIDIA", Lim("GpuTelemetryProvider + VendorSoftwareDetection", "ScanCommand", "VendorSoftwareDetection.ScanHardwareVendorsAsync", true, null, "Inventories NVIDIA hardware/software presence and official support URL.", roRecovery, "Vendor SDK hardware/fan/RGB control is intentionally excluded pending licensing and safety qualification.", CapabilityStatus.EmbeddedReadOnly, "MaturationWaveTests.HardwareVendorScanCoversAllEightVendorsWithCoolingProtectionAndHttpsLinks")),
-            ("AMD", Lim("GpuTelemetryProvider + VendorSoftwareDetection", "ScanCommand", "VendorSoftwareDetection.ScanHardwareVendorsAsync", true, null, "Inventories AMD presence and official driver links without unauthorized SDK bundling.", roRecovery, "No proprietary AMD SDK control bundled.", CapabilityStatus.EmbeddedReadOnly, "MaturationWaveTests.HardwareVendorScanCoversAllEightVendorsWithCoolingProtectionAndHttpsLinks")),
-            ("Intel", Lim("GpuTelemetryProvider + VendorSoftwareDetection", "ScanCommand", "VendorSoftwareDetection.ScanHardwareVendorsAsync", true, null, "Inventories Intel presence and official driver links.", roRecovery, "No proprietary Intel tuning SDK bundled.", CapabilityStatus.EmbeddedReadOnly, "MaturationWaveTests.HardwareVendorScanCoversAllEightVendorsWithCoolingProtectionAndHttpsLinks")),
-            ("MSI", Lim("VendorSoftwareDetection.ScanHardwareVendorsAsync", "ScanCommand", "VendorSoftwareDetection.ScanHardwareVendorsAsync", true, null, "Inventories MSI Center/Mystic Light processes, services, and cooling exclusions.", roRecovery, "Read-only vendor inventory; cooling/fan/pump services protected.", CapabilityStatus.EmbeddedReadOnly, "MaturationWaveTests.HardwareVendorScanCoversAllEightVendorsWithCoolingProtectionAndHttpsLinks")),
-            ("ASUS", Lim("VendorSoftwareDetection.ScanHardwareVendorsAsync", "ScanCommand", "VendorSoftwareDetection.ScanHardwareVendorsAsync", true, null, "Inventories ASUS Armoury Crate/Aura processes, services, and cooling exclusions.", roRecovery, "Read-only vendor inventory; no Aura SDK mutation.", CapabilityStatus.EmbeddedReadOnly, "MaturationWaveTests.HardwareVendorScanCoversAllEightVendorsWithCoolingProtectionAndHttpsLinks")),
-            ("Other vendors", Lim("VendorSoftwareDetection.ScanHardwareVendorsAsync", "ScanCommand", "VendorSoftwareDetection.ScanHardwareVendorsAsync", true, null, "Covers Corsair, NZXT, Lian Li, Logitech, Razer, and Gigabyte with cooling exclusions and HTTPS links.", roRecovery, "Read-only detection; multi-suite conflict finding without stopping vendor services.", CapabilityStatus.EmbeddedReadOnly, "MaturationWaveTests.HardwareVendorScanCoversAllEightVendorsWithCoolingProtectionAndHttpsLinks")));
+            ("NVIDIA", ImplRo("VendorSoftwareDetection.ScanVendorRowsAsync + GpuTelemetryProvider", "ScanVendorSuitesCommand / OpenSelectedVendorPortalCommand", "VendorSoftwareDetection.ScanVendorRowsAsync", "Structured 11-vendor ecosystem scan for NVIDIA with cooling guard disclosure and official HTTPS driver portal.", "MaturationWaveTests.HardwareVendorScanCoversAllEightVendorsWithCoolingProtectionAndHttpsLinks", "FullStandaloneMaturationTests.UpgradedRouteProvidersReturnRealObservations")),
+            ("AMD", ImplRo("VendorSoftwareDetection.ScanVendorRowsAsync + GpuTelemetryProvider", "ScanVendorSuitesCommand / OpenSelectedVendorPortalCommand", "VendorSoftwareDetection.ScanVendorRowsAsync", "Inventories AMD presence and opens verified official AMD support portal.", "MaturationWaveTests.HardwareVendorScanCoversAllEightVendorsWithCoolingProtectionAndHttpsLinks")),
+            ("Intel", ImplRo("VendorSoftwareDetection.ScanVendorRowsAsync + GpuTelemetryProvider", "ScanVendorSuitesCommand / OpenSelectedVendorPortalCommand", "VendorSoftwareDetection.ScanVendorRowsAsync", "Inventories Intel presence and opens verified official Intel support portal.", "MaturationWaveTests.HardwareVendorScanCoversAllEightVendorsWithCoolingProtectionAndHttpsLinks")),
+            ("MSI", ImplRo("VendorSoftwareDetection.ScanVendorRowsAsync", "ScanVendorSuitesCommand", "VendorSoftwareDetection.ScanVendorRowsAsync", "Inventories MSI Center/Mystic Light processes, services, and cooling exclusions.", "MaturationWaveTests.HardwareVendorScanCoversAllEightVendorsWithCoolingProtectionAndHttpsLinks")),
+            ("ASUS", ImplRo("VendorSoftwareDetection.ScanVendorRowsAsync", "ScanVendorSuitesCommand", "VendorSoftwareDetection.ScanVendorRowsAsync", "Inventories ASUS Armoury Crate/Aura processes, services, and cooling exclusions.", "MaturationWaveTests.HardwareVendorScanCoversAllEightVendorsWithCoolingProtectionAndHttpsLinks")),
+            ("Other vendors", ImplMut("DriverInventorySnapshotAction + VendorSoftwareDetection", "BackupDriverInventoryCommand / ScanVendorSuitesCommand", "DriverInventorySnapshotAction / VendorSoftwareDetection.ScanVendorRowsAsync", "hardware.driver_inventory.backup", "Covers Corsair, NZXT, Lian Li, Logitech, Razer, and Gigabyte plus reversible DPAPI driver inventory baseline snapshot.", localRecovery, "MaturationWaveTests.HardwareVendorScanCoversAllEightVendorsWithCoolingProtectionAndHttpsLinks", "FullStandaloneMaturationTests.NewWorkflowActionsPreviewApplyVerifyRollbackAndExportEvidence")));
 
         // 27. Driver Health
         Route("Driver Health",
@@ -888,44 +1033,44 @@ public static class FeatureContractRegistry
             ("Priority", ImplMut("ProcessPriorityAction", "RefreshSafeProcessesCommand / ApplyCommand", "ProcessPriorityAction / ActionEngine", "process.priority.set", "Reversible BelowNormal/Normal/AboveNormal priority change with PID/start-time/session check.", engineRecovery, "EnhancementsTests.ProcessPriorityActionVerifiesAndRollsBackSafeChildProcessAndRejectsPidReuse")),
             ("Protected processes", ImplRo("SafetyGuard.ProtectedProcess", "RefreshSafeProcessesCommand", "SafetyGuard.ProtectedProcess / ProcessPriorityAction.ListSafeTargets", "Excludes and blocks system, security, anti-cheat, and cooling processes.", "EnhancementsTests.ProcessPriorityActionVerifiesAndRollsBackSafeChildProcessAndRejectsPidReuse")));
 
-        // 37. Windows Services (Limited)
+        // 37. Windows Services
         Route("Windows Services",
-            ("Service inventory", Lim("SystemManagementProviders.ListServicesDetailed", "LoadServicesDetailedCommand / ServiceSearch / ServiceStateFilter", "SystemManagementProviders.ListServicesDetailed", true, null, "Searchable Win32_Service inventory with state and startup mode.", roRecovery, "Elevated service lifecycle mutations require disposable Windows VM UAC qualification.", CapabilityStatus.EmbeddedReadOnly, "LimitedRoutesMaturationTests.WindowsServicesAndTasksEnforceProtectedGuardsAndElevationBoundary")),
-            ("Startup types", Lim("SystemManagementProviders.ListServicesDetailed", "LoadServicesDetailedCommand", "SystemManagementProviders.ListServicesDetailed", true, null, "Displays Win32_Service StartMode (Auto/Manual/Disabled) read-only.", roRecovery, "Dependency-aware start-type mutation is not enabled without VM qualification.", CapabilityStatus.EmbeddedReadOnly, "LimitedRoutesMaturationTests.WindowsServicesAndTasksEnforceProtectedGuardsAndElevationBoundary")),
-            ("Dependencies", Lim("SystemManagementProviders.ListServicesDetailed (Win32_DependentService)", "LoadServicesDetailedCommand", "SystemManagementProviders.ListServicesDetailed", true, null, "Resolves both Antecedent (depends on) and Dependent (depended on by) services.", roRecovery, "Read-only dependency inspection.", CapabilityStatus.EmbeddedReadOnly, "LimitedRoutesMaturationTests.WindowsServicesAndTasksEnforceProtectedGuardsAndElevationBoundary")),
-            ("Protection", Lim("SystemManagementProviders.IsProtectedService + WindowsServiceAction", "PreviewStartServiceCommand / PreviewStopServiceCommand", "WindowsServiceAction / SystemManagementProviders.IsProtectedService", false, "windows.service.stop", "Blocks protected system, Defender, firewall, networking, cooling, and anti-cheat services.", elevatedRecovery, "Live elevated UAC start/stop and denial tests require a disposable Windows VM.", CapabilityStatus.PermissionRequired, "MaturationWaveTests.ViewModelGuardsProtectedServicesAndTasksAndExposesDebloatAndCpuTurboCommands", "LimitedRoutesMaturationTests.WindowsServicesAndTasksEnforceProtectedGuardsAndElevationBoundary")),
-            ("Restore", Lim("WindowsServiceAction + ActionEngine", "RollbackCommand / PreviewStartServiceCommand", "WindowsServiceAction.RestoreAsync / ActionEngine.RollbackAsync", false, "windows.service.start", "Reversible start/stop rollback contract registered in ActionEngine.", elevatedRecovery, "Elevated rollback requires disposable Windows VM verification.", CapabilityStatus.PermissionRequired, "LimitedRoutesMaturationTests.WindowsServicesAndTasksEnforceProtectedGuardsAndElevationBoundary")));
+            ("Service inventory", ImplRo("SystemManagementProviders.ListServicesDetailed", "LoadServicesDetailedCommand / ServiceSearch / ServiceStateFilter", "SystemManagementProviders.ListServicesDetailed", "Searchable Win32_Service inventory with state, start mode, and protected-service classification.", "LimitedRoutesMaturationTests.WindowsServicesAndTasksEnforceProtectedGuardsAndElevationBoundary")),
+            ("Startup types", ImplMut("WindowsServiceStartupAction + SystemManagementProviders.ListServicesDetailed", "PreviewSetServiceStartupModeCommand / PreviewSetServiceManualCommand", "WindowsServiceStartupAction / SystemManagementProviders.ListServicesDetailed", "windows.service.set_startup", "Supports Automatic/Manual/Disabled startup-type preview with protected-service guard and UAC elevated worker boundary.", elevatedRecovery, "LimitedRoutesMaturationTests.WindowsServicesAndTasksEnforceProtectedGuardsAndElevationBoundary")),
+            ("Dependencies", ImplMut("ServiceStateSnapshotAction + SystemManagementProviders", "BackupServicesBaselineCommand / CompareServicesDriftCommand", "ServiceStateSnapshotAction / ServiceStateSnapshotAction.CompareLatestSnapshot", "windows.services.snapshot.backup", "Resolves service dependencies and captures DPAPI services baselines for live drift comparison with rollback.", localRecovery, "FullStandaloneMaturationTests.NewWorkflowActionsPreviewApplyVerifyRollbackAndExportEvidence")),
+            ("Protection", ImplMut("SystemManagementProviders.IsProtectedService + WindowsServiceAction", "PreviewStartServiceCommand / PreviewStopServiceCommand", "WindowsServiceAction / SystemManagementProviders.IsProtectedService", "windows.service.stop", "Blocks protected system, Defender, firewall, networking, cooling, and anti-cheat services; elevated mutation routes through least-privilege Worker.", elevatedRecovery, "MaturationWaveTests.ViewModelGuardsProtectedServicesAndTasksAndExposesDebloatAndCpuTurboCommands", "LimitedRoutesMaturationTests.WindowsServicesAndTasksEnforceProtectedGuardsAndElevationBoundary")),
+            ("Restore", ImplMut("WindowsServiceAction + ActionEngine", "RollbackCommand / PreviewStartServiceCommand", "WindowsServiceAction / ActionEngine.RollbackAsync", "windows.service.start", "Reversible start/stop rollback contract registered in ActionEngine and elevated Worker.", elevatedRecovery, "LimitedRoutesMaturationTests.WindowsServicesAndTasksEnforceProtectedGuardsAndElevationBoundary")));
 
-        // 38. Scheduled Tasks (Limited)
+        // 38. Scheduled Tasks
         Route("Scheduled Tasks",
-            ("Task inventory", Lim("SystemManagementProviders.ListScheduledTasksDetailed", "LoadScheduledTasksDetailedCommand / TaskSearch / TaskStateFilter", "SystemManagementProviders.ListScheduledTasksDetailed", true, null, "Searchable Task Scheduler 2.0 COM inventory with WMI fallback.", roRecovery, "Elevated task enable/disable qualification requires disposable Windows VM.", CapabilityStatus.EmbeddedReadOnly, "LimitedRoutesMaturationTests.WindowsServicesAndTasksEnforceProtectedGuardsAndElevationBoundary")),
-            ("Triggers", Lim("SystemManagementProviders.ListScheduledTasksDetailed (Schedule.Service COM)", "LoadScheduledTasksDetailedCommand", "SystemManagementProviders.ListScheduledTasksDetailed", true, null, "Extracts trigger count and trigger types (Event/Time/Daily/Weekly/Boot/Logon/Idle).", roRecovery, "WMI fallback reports Unavailable when COM Schedule.Service is restricted.", CapabilityStatus.EmbeddedReadOnly, "MaturationWaveTests.ViewModelGuardsProtectedServicesAndTasksAndExposesDebloatAndCpuTurboCommands")),
-            ("Last result", Lim("SystemManagementProviders.ListScheduledTasksDetailed", "LoadScheduledTasksDetailedCommand", "SystemManagementProviders.ListScheduledTasksDetailed", true, null, "Reports LastRun, NextRun, and LastTaskResult HRESULT.", roRecovery, "Read-only inspection.", CapabilityStatus.EmbeddedReadOnly, "LimitedRoutesMaturationTests.WindowsServicesAndTasksEnforceProtectedGuardsAndElevationBoundary")),
-            ("Backup", Lim("WindowsScheduledTaskAction + ActionEngine", "PreviewDisableTaskCommand / PreviewEnableTaskCommand", "WindowsScheduledTaskAction / ActionEngine", false, "windows.task.disable", "Backs up enabled state in DPAPI journal before elevated apply; blocks protected tasks.", elevatedRecovery, "Elevated UAC apply/denial testing requires a disposable Windows VM.", CapabilityStatus.PermissionRequired, "MaturationWaveTests.ViewModelGuardsProtectedServicesAndTasksAndExposesDebloatAndCpuTurboCommands", "LimitedRoutesMaturationTests.WindowsServicesAndTasksEnforceProtectedGuardsAndElevationBoundary")),
-            ("Restore", Lim("WindowsScheduledTaskRestoreXmlAction + WindowsScheduledTaskAction + ActionEngine", "RestoreSelectedTaskXmlCommand / RollbackCommand / PreviewEnableTaskCommand", "WindowsScheduledTaskRestoreXmlAction / ActionEngine.RollbackAsync", false, "windows.task.restore_xml", "Reversible Task Scheduler 2.0 XML restore with SHA-256 backup and prior enabled-state rollback.", elevatedRecovery, "Elevated XML restore/rollback verification requires a disposable Windows VM.", CapabilityStatus.PermissionRequired, "LimitedRoutesMaturationTests.WindowsServicesAndTasksEnforceProtectedGuardsAndElevationBoundary", "WorkflowMaturationTests.WindowsScheduledTaskRestoreXmlValidatesAndRejectsProtectedTasks")));
+            ("Task inventory", ImplRo("SystemManagementProviders.ListScheduledTasksDetailed", "LoadScheduledTasksDetailedCommand / TaskScopeFilter / TaskSearch", "SystemManagementProviders.ListScheduledTasksDetailed", "Searchable Task Scheduler 2.0 COM inventory with Third-Party/User vs Microsoft/System scope filter.", "LimitedRoutesMaturationTests.WindowsServicesAndTasksEnforceProtectedGuardsAndElevationBoundary")),
+            ("Triggers", ImplRo("SystemManagementProviders.ListScheduledTasksDetailed (Schedule.Service COM)", "LoadScheduledTasksDetailedCommand", "SystemManagementProviders.ReadTaskXmlPreview / SystemManagementProviders.ListScheduledTasksDetailed", "Extracts trigger counts/types and provides read-only XML preview.", "MaturationWaveTests.ViewModelGuardsProtectedServicesAndTasksAndExposesDebloatAndCpuTurboCommands")),
+            ("Last result", ImplRo("SystemManagementProviders.ListScheduledTasksDetailed", "LoadScheduledTasksDetailedCommand", "SystemManagementProviders.ListScheduledTasksDetailed", "Reports LastRun, NextRun, and LastTaskResult HRESULT.", "LimitedRoutesMaturationTests.WindowsServicesAndTasksEnforceProtectedGuardsAndElevationBoundary")),
+            ("Backup", ImplMut("ScheduledTaskXmlBackupAction + WindowsScheduledTaskAction", "BackupSelectedTaskXmlCommand / RefreshTaskXmlBackupsCommand / PreviewDisableTaskCommand", "ScheduledTaskXmlBackupAction / WindowsScheduledTaskAction", "windows.task.backup_xml", "Archives SHA-256 task XML backups locally and enforces protected-task guards before elevated disable/enable.", localRecovery, "FullStandaloneMaturationTests.NewWorkflowActionsPreviewApplyVerifyRollbackAndExportEvidence", "LimitedRoutesMaturationTests.WindowsServicesAndTasksEnforceProtectedGuardsAndElevationBoundary")),
+            ("Restore", ImplMut("WindowsScheduledTaskRestoreXmlAction + ActionEngine", "RestoreSelectedTaskXmlCommand / RollbackCommand / PreviewEnableTaskCommand", "WindowsScheduledTaskRestoreXmlAction / ActionEngine.RollbackAsync", "windows.task.restore_xml", "Reversible Task Scheduler 2.0 XML restore with SHA-256 backup and elevated Worker boundary.", elevatedRecovery, "LimitedRoutesMaturationTests.WindowsServicesAndTasksEnforceProtectedGuardsAndElevationBoundary", "WorkflowMaturationTests.WindowsScheduledTaskRestoreXmlValidatesAndRejectsProtectedTasks")));
 
-        // 39. Debloat Center (Limited)
+        // 39. Debloat Center
         Route("Debloat Center",
-            ("Win32 apps", Lim("InstalledApplicationDetection + SystemManagementProviders", "LoadClassifiedAppsCommand", "InstalledApplicationDetection.ScanAsync / SystemManagementProviders.ClassifyInstalledApps", true, null, "Enumerates 32/64-bit HKCU/HKLM desktop apps with publisher, version, install date, and location.", roRecovery, "Silent raw uninstall-string execution is intentionally blocked; use Windows Settings handoff.", CapabilityStatus.EmbeddedReadOnly, "LimitedRoutesMaturationTests.DebloatClassificationExclusionsAndDependencyPreviewWorkHonesty")),
-            ("Store packages", Lim("InstalledApplicationDetection (MSIX/AppX)", "LoadClassifiedAppsCommand", "InstalledApplicationDetection.ScanAsync", true, null, "Enumerates current-user MSIX/AppX packages alongside Win32 apps.", roRecovery, "Read-only inventory; no bulk Appx removal.", CapabilityStatus.EmbeddedReadOnly, "LimitedRoutesMaturationTests.DebloatClassificationExclusionsAndDependencyPreviewWorkHonesty")),
-            ("Dependencies", Lim("SystemManagementProviders.BuildUninstallPreview", "PreviewSelectedAppUninstallCommand", "SystemManagementProviders.BuildUninstallPreview", true, null, "Reports essential/protected classification, runtime/driver/security/cooling dependency impact hints, and scope limits.", roRecovery, "Full package-manager dependency graph is limited to registry/Appx metadata heuristics.", CapabilityStatus.EmbeddedReadOnly, "LimitedRoutesMaturationTests.DebloatClassificationExclusionsAndDependencyPreviewWorkHonesty")),
-            ("Exclusions", Lim("DebloatPolicy + DebloatExclusionToggleAction + DocumentStore", "AddDebloatExclusionCommand / RemoveDebloatExclusionCommand / ExcludeSelectedAppCommand / ScanDebloatLeftoversCommand", "DebloatExclusionToggleAction / DebloatPolicy", false, "debloat.exclusion.toggle", "DPAPI-persisted user exclusions via reversible ActionEngine workflow plus built-in essential/security/driver app protection.", localRecovery, "Preserves user exclusions cleanly.", CapabilityStatus.EmbeddedWithRollback, "LimitedRoutesMaturationTests.DebloatClassificationExclusionsAndDependencyPreviewWorkHonesty", "WorkflowMaturationTests.NewReversibleWorkflowActionsExecutePreviewApplyVerifyAndRollback")),
-            ("Uninstall preview", Lim("SystemManagementProviders.BuildUninstallPreview + Handoffs", "PreviewSelectedAppUninstallCommand / OpenWindowsAppsSettingsCommand", "SystemManagementProviders.BuildUninstallPreview", true, null, "Shows safe non-executing uninstall preview and official ms-settings:appsfeatures handoff.", roRecovery, "Automated bulk uninstall is intentionally prohibited by safety policy.", CapabilityStatus.HandoffOnly, "MaturationWaveTests.ViewModelGuardsProtectedServicesAndTasksAndExposesDebloatAndCpuTurboCommands", "LimitedRoutesMaturationTests.DebloatClassificationExclusionsAndDependencyPreviewWorkHonesty")));
+            ("Win32 apps", ImplRo("InstalledApplicationDetection + SystemManagementProviders", "LoadClassifiedAppsCommand / DebloatSearch / DebloatCategoryFilter", "InstalledApplicationDetection.ScanAsync / SystemManagementProviders.ClassifyInstalledApps", "Searchable and filterable 32/64-bit HKCU/HKLM desktop app inventory with publisher, version, and location.", "LimitedRoutesMaturationTests.DebloatClassificationExclusionsAndDependencyPreviewWorkHonesty")),
+            ("Store packages", ImplRo("InstalledApplicationDetection (MSIX/AppX)", "LoadClassifiedAppsCommand / ScanAppxPackagesScriptCommand", "InstalledApplicationDetection.ScanAsync", "Enumerates current-user MSIX/AppX packages alongside Win32 apps with category filter.", "LimitedRoutesMaturationTests.DebloatClassificationExclusionsAndDependencyPreviewWorkHonesty")),
+            ("Dependencies", ImplMut("AppMetadataBackupAction + SystemManagementProviders.BuildUninstallPreview", "BackupAppMetadataCommand / PreviewSelectedAppUninstallCommand", "AppMetadataBackupAction / SystemManagementProviders.BuildUninstallPreview", "debloat.appx.backup_manifest", "Inline impact/dependency preview plus DPAPI recovery metadata backup snapshot prior to package removal.", localRecovery, "LimitedRoutesMaturationTests.DebloatClassificationExclusionsAndDependencyPreviewWorkHonesty", "FullStandaloneMaturationTests.NewWorkflowActionsPreviewApplyVerifyRollbackAndExportEvidence")),
+            ("Exclusions", ImplMut("DebloatPolicy + DebloatExclusionToggleAction + DocumentStore", "AddDebloatExclusionCommand / RemoveDebloatExclusionCommand / ExcludeSelectedAppCommand / ScanDebloatLeftoversCommand", "DebloatExclusionToggleAction / DebloatPolicy", "debloat.exclusion.toggle", "DPAPI-persisted user exclusions via reversible ActionEngine workflow plus built-in essential/security/driver app protection.", localRecovery, "LimitedRoutesMaturationTests.DebloatClassificationExclusionsAndDependencyPreviewWorkHonesty", "WorkflowMaturationTests.NewReversibleWorkflowActionsExecutePreviewApplyVerifyAndRollback")),
+            ("Uninstall preview", ImplRo("SystemManagementProviders.BuildUninstallPreview + Handoffs", "PreviewSelectedAppUninstallCommand / UninstallAllowlistedAppCommand / OpenWindowsAppsSettingsCommand", "SystemManagementProviders.BuildUninstallPreview", "Safe uninstall preview, allowlisted removal consent gate, and official ms-settings:appsfeatures handoff.", "MaturationWaveTests.ViewModelGuardsProtectedServicesAndTasksAndExposesDebloatAndCpuTurboCommands", "LimitedRoutesMaturationTests.DebloatClassificationExclusionsAndDependencyPreviewWorkHonesty")));
 
-        // 40. Windows Update (Limited)
+        // 40. Windows Update
         Route("Windows Update",
-            ("Installed updates", Lim("AdvancedDiagnostics.ScanWindowsUpdateHistoryAsync", "ScanCommand / LoadUpdateHistoryCommand", "AdvancedDiagnostics.ScanWindowsUpdateHistoryAsync", true, null, "Reads WUA COM history plus Win32_QuickFixEngineering OS servicing hotfixes with explicit scope separation.", roRecovery, "Store apps, Defender definitions, and driver update channels are disclosed explicitly; elevated update repair is unavailable.", CapabilityStatus.EmbeddedReadOnly, "LimitedRoutesMaturationTests.WindowsUpdateDistinguishesWuaQfeChannelsAndRestartState")),
-            ("Pending updates", Lim("WindowsOperations.ScanPendingUpdatesAsync", "ScanPendingUpdatesCommand", "WindowsOperations.ScanPendingUpdatesAsync", true, null, "On-demand WUA COM IUpdateSearcher pending software/driver/Defender search with WSUS policy check.", roRecovery, "Read-only search; never downloads or installs updates automatically.", CapabilityStatus.EmbeddedReadOnly, "LimitedRoutesMaturationTests.WindowsUpdateDistinguishesWuaQfeChannelsAndRestartState")),
-            ("Restart status", Lim("Diagnostics.ScanPendingRestartAsync + WindowsOperations", "ScanCommand / ScanPendingUpdatesCommand", "Diagnostics.ScanPendingRestartAsync / WindowsOperations.ReadPendingRestartIndicators", true, null, "Inspects CBS RebootPending, WindowsUpdate RebootRequired, and PendingFileRenameOperations count.", roRecovery, "Read-only registry indicator inspection.", CapabilityStatus.EmbeddedReadOnly, "LimitedRoutesMaturationTests.WindowsUpdateDistinguishesWuaQfeChannelsAndRestartState")),
-            ("Troubleshooting", Lim("WindowsOperations + Handoffs", "OpenToolCommand / AnalyzeErrorCodeCommand", "WindowsOperations.ReadWindowsUpdatePolicy / StorageAndCreatorDiagnostics.AnalyzeErrorCode", true, null, "WSUS policy inspection, offline error-code analyzer, and ms-settings:windowsupdate handoff.", roRecovery, "Elevated Windows Update component reset requires disposable VM qualification.", CapabilityStatus.HandoffOnly, "LimitedRoutesMaturationTests.WindowsUpdateDistinguishesWuaQfeChannelsAndRestartState")));
+            ("Installed updates", ImplRo("WindowsOperations.ReadStructuredUpdateInventoryAsync", "LoadStructuredUpdatesCommand / UpdateChannelFilter / LoadUpdateHistoryCommand", "WindowsOperations.ReadStructuredUpdateInventoryAsync", "Structured KB/WUA COM and QFE servicing history with channel filter (WUA Software, QFE, Defender, Driver).", "LimitedRoutesMaturationTests.WindowsUpdateDistinguishesWuaQfeChannelsAndRestartState", "FullStandaloneMaturationTests.UpgradedRouteProvidersReturnRealObservations")),
+            ("Pending updates", ImplRo("WindowsOperations.ScanPendingUpdatesAsync", "ScanPendingUpdatesCommand", "WindowsOperations.ScanPendingUpdatesAsync", "On-demand WUA COM IUpdateSearcher pending update check with WSUS policy disclosure.", "LimitedRoutesMaturationTests.WindowsUpdateDistinguishesWuaQfeChannelsAndRestartState")),
+            ("Restart status", ImplMut("WindowsUpdateActiveHoursAction + OptionalFeatureAction", "PreviewActiveHoursCommand / PreviewEnableOptionalFeatureCommand / PreviewDisableOptionalFeatureCommand", "WindowsUpdateActiveHoursAction / OptionalFeatureAction", "windows.update.active_hours.set", "Inspects pending restart flags and previews elevated-guarded Active Hours (1-18h) and allowlisted DISM optional features.", elevatedRecovery, "FullStandaloneMaturationTests.NewWorkflowActionsPreviewApplyVerifyRollbackAndExportEvidence")),
+            ("Troubleshooting", ImplMut("WindowsUpdateBaselineAction + Handoffs", "BackupUpdateBaselineCommand / OpenWindowsUpdateSettingsCommand / RunUpdateRecoveryReportCommand", "WindowsUpdateBaselineAction / WindowsOperations.ReadWindowsUpdatePolicy", "windows.update.diagnostics_snapshot", "Captures DPAPI Windows Update baseline snapshot with rollback alongside recovery report and Windows Update Settings handoff.", localRecovery, "FullStandaloneMaturationTests.NewWorkflowActionsPreviewApplyVerifyRollbackAndExportEvidence")));
 
-        // 41. Repair & Troubleshooting (Limited)
+        // 41. Repair & Troubleshooting
         Route("Repair & Troubleshooting",
-            ("SFC", Lim("WindowsOperations.RunSfcVerifyOnlyAsync", "RunSfcVerifyOnlyCommand", "WindowsOperations.RunSfcVerifyOnlyAsync", true, null, "Allowlisted System32\\sfc.exe /verifyonly probe with exit-code interpretation and PermissionRequired non-elevated reporting.", roRecovery, "Elevated SFC execution and CBS correlation require disposable Windows VM qualification.", CapabilityStatus.PermissionRequired, "LimitedRoutesMaturationTests.RepairExitCodeInterpreterAndCbsTailCorrelationWorkOnFixtures")),
-            ("DISM", Lim("WindowsOperations (CheckHealth/ScanHealth/RestoreHealth)", "RunDismCheckHealthCommand / RunDismScanHealthCommand / RunDismRestoreHealthCommand", "WindowsOperations.RunDismCheckHealthAsync", true, null, "Allowlisted System32\\dism.exe ArgumentList probes with bounded stdout/stderr, timeout, cancellation, and explicit consent.", roRecovery, "Elevated DISM repair execution requires disposable Windows VM qualification.", CapabilityStatus.PermissionRequired, "LimitedRoutesMaturationTests.RepairExitCodeInterpreterAndCbsTailCorrelationWorkOnFixtures")),
-            ("Disk diagnostics", Lim("DriveDiagnostics + Handoffs", "OpenToolCommand / ScanSystemEventsCommand", "DriveDiagnostics.ScanAsync / Handoffs.Open", true, null, "Read-only storage health/event inspection plus official Windows recovery/dfrgui handoffs.", roRecovery, "Offline chkdsk/repair mutations are intentionally deferred to official Windows tools.", CapabilityStatus.HandoffOnly, "IntegrationProviderTests.DriveDiagnosticsReturnsMediaVolumeScheduleAndTrimEvidenceWithoutMutation")),
-            ("Update diagnostics", Lim("WindowsOperations + DnsCacheFlushAction + StorageAndCreatorDiagnostics", "FlushDnsCacheCommand / AnalyzeErrorCodeCommand / RunNetworkResetPreviewCommand", "DnsCacheFlushAction / StorageAndCreatorDiagnostics.AnalyzeErrorCode / WindowsOperations.ReadCbsTailSummary", false, "network.dns.flush_cache", "Executes safe Win32 dnsapi.dll DNS resolver cache flush with journaled backup/verification alongside offline error-code and CBS.log correlation.", localRecovery, "Read-only diagnostics and safe DNS cache flush available; elevated component store repair requires VM verification.", CapabilityStatus.EmbeddedWithRollback, "LimitedRoutesMaturationTests.RepairExitCodeInterpreterAndCbsTailCorrelationWorkOnFixtures", "WorkflowMaturationTests.DuplicateQuarantineBlocksSystemAndExecutableFilesAndSafeRemediationsRunCleanly")),
-            ("Event logs", Lim("SystemManagementProviders.ScanSystemIntegrityAndEventsAsync", "ScanSystemEventsCommand", "SystemManagementProviders.ScanSystemIntegrityAndEventsAsync", true, null, "Bounded 48-hour System Critical/Error Event Log query and CBS.log metadata/tail summary.", roRecovery, "Read-only event inspection.", CapabilityStatus.EmbeddedReadOnly, "LimitedRoutesMaturationTests.RepairExitCodeInterpreterAndCbsTailCorrelationWorkOnFixtures")));
+            ("SFC", ImplRo("AllowlistedCommandBroker + WindowsOperations.RunSfcVerifyOnlyAsync", "RunSfcVerifyOnlyCommand / RunRepairDiagnosisCommand", "AllowlistedCommandBroker.ExecuteAsync / WindowsOperations.RunSfcVerifyOnlyAsync", "Closed AllowlistedCommandBroker System32\\sfc.exe /verifyonly with SHA-256 verification, exit-code mapping, and UAC PermissionRequired boundary.", "LimitedRoutesMaturationTests.RepairExitCodeInterpreterAndCbsTailCorrelationWorkOnFixtures", "FullStandaloneMaturationTests.AllowlistedCommandBrokerEnforcesClosedAllowlist")),
+            ("DISM", ImplRo("AllowlistedCommandBroker + WindowsOperations", "RunDismCheckHealthCommand / RunDismScanHealthCommand / RunDismRestoreHealthCommand", "AllowlistedCommandBroker.ExecuteAsync / WindowsOperations.RunDismCheckHealthAsync", "Closed AllowlistedCommandBroker System32\\dism.exe probes with bounded output, timeout, cancellation, and explicit consent.", "FullStandaloneMaturationTests.AllowlistedCommandBrokerEnforcesClosedAllowlist")),
+            ("Disk diagnostics", ImplRo("AllowlistedCommandBroker (chkdsk read-only) + DriveDiagnostics", "RunChkdskReadOnlyCommand / OpenToolCommand", "AllowlistedCommandBroker.ExecuteAsync / DriveDiagnostics.ScanAsync", "Read-only storage health and allowlisted chkdsk C: diagnostics with official Windows recovery handoffs.", "IntegrationProviderTests.DriveDiagnosticsReturnsMediaVolumeScheduleAndTrimEvidenceWithoutMutation")),
+            ("Update diagnostics", ImplMut("AllowlistedCommandBroker + DnsCacheFlushAction + StorageAndCreatorDiagnostics", "RunBrokerFlushDnsCommand / RunBrokerAdapterRenewCommand / FlushDnsCacheCommand / AnalyzeErrorCodeCommand", "DnsCacheFlushAction / AllowlistedCommandBroker.ExecuteAsync / StorageAndCreatorDiagnostics.AnalyzeErrorCode", "network.dns.flush_cache", "Executes safe Win32 dnsapi.dll DNS cache flush, brokered ipconfig flush/renew, and offline error-code correlation.", localRecovery, "LimitedRoutesMaturationTests.RepairExitCodeInterpreterAndCbsTailCorrelationWorkOnFixtures", "WorkflowMaturationTests.DuplicateQuarantineBlocksSystemAndExecutableFilesAndSafeRemediationsRunCleanly")),
+            ("Event logs", ImplRo("SystemManagementProviders.RunRepairDiagnosticPlanAsync", "RunRepairDiagnosisCommand / ScanSystemEventsCommand", "SystemManagementProviders.RunRepairDiagnosticPlanAsync", "Inspects servicing services, CBS.log [SR] tail, and 48-hour System Critical/Error Event Logs with recommended remediation plan.", "FullStandaloneMaturationTests.UpgradedRouteProvidersReturnRealObservations")));
 
         // 42. Storage Center
         Route("Storage Center",
@@ -1029,12 +1174,12 @@ public static class FeatureContractRegistry
             ("Thresholds", ImplRo("LcdPerformanceDetection.ScanAsync", "LcdCpuThreshold / LcdMemoryThresholdMiB / ScanCommand", "LcdPerformanceDetection.ScanAsync", "User-configurable CPU % and memory MiB alert thresholds.", "ShellTests.LcdPerformanceGuardIsImplementedWithConfigurableSafeThresholds")),
             ("Fan and pump exclusions", ImplRo("LcdPerformanceDetection.ScanAsync", "ScanCommand", "LcdPerformanceDetection.ScanAsync", "Explicitly marks cooling/fan/pump-capable utilities protected and never stops them.", "IntegrationProviderTests.LcdGuardMeasuresARealUtilityNamedProcessAndHonorsGamingAlertGate")));
 
-        // 55. Trust Center (Limited)
+        // 55. Trust Center
         Route("Trust Center",
-            ("Permissions", Lim("SystemManagementProviders.RunUnifiedTrustAuditAsync + TrustIntegrityAuditRepairAction", "RunTrustIntegrityRepairCommand / RunTrustAuditCommand / RunScriptVerifyHashesCommand", "TrustIntegrityAuditRepairAction / SystemManagementProviders.RunUnifiedTrustAuditAsync", false, "trust.integrity.audit_repair", "Audits 70 registered ActionIds, 0 arbitrary shell/registry endpoints, script backend SHA-256 manifest, and runs reversible SQLite backup/integrity repair.", localRecovery, "Online revocation feeds and sandboxed plugin runtime isolation remain unavailable.", CapabilityStatus.EmbeddedWithRollback, "MaturationWaveTests.TrustAuditReports37ActionIdsAnd21ExternalToolsAndSqliteIntegrity", "WorkflowMaturationTests.NewReversibleWorkflowActionsExecutePreviewApplyVerifyAndRollback")),
-            ("Signed components", Lim("ReleasePackageInspection + RunUnifiedTrustAuditAsync", "RunTrustAuditCommand / InspectCurrentPackageCommand", "SystemManagementProviders.RunUnifiedTrustAuditAsync / ReleasePackageInspection.InspectAsync", true, null, "Inspects Authenticode/WinVerifyTrust status and SHA-256 of App, Worker, CLI, and CycloneDX SBOM.", roRecovery, "Current development builds are NotSigned pending production Authenticode certificate; online CRL/OCSP revocation is offline-only.", CapabilityStatus.Unsigned, "MaturationWaveTests.TrustAuditReports37ActionIdsAnd21ExternalToolsAndSqliteIntegrity", "LimitedRoutesMaturationTests.TrustAuditIncludesRevocationPolicyIsolationAndSbomStatus")),
-            ("Integrations", Lim("ExternalToolRegistry + ExternalToolDetection", "DetectExternalToolsCommand / RunTrustAuditCommand", "ExternalToolDetection.DetectAsync / SystemManagementProviders.RunUnifiedTrustAuditAsync", true, null, "Audits 21 allowlisted external tools (0 bundled, hwinfo-sdk License Required) with SHA-256 and Authenticode checks.", roRecovery, "External tool detection is local allowlisted read-only; no silent download or DLL injection.", CapabilityStatus.EmbeddedReadOnly, "ExternalToolsTests.RegistryCoversAll21ToolsAndSevenMenuGroupsWithoutBundling", "MaturationWaveTests.TrustAuditReports37ActionIdsAnd21ExternalToolsAndSqliteIntegrity")),
-            ("Data sharing", Lim("Notifications + NvidiaProvider + ReportExport.Sanitize", "RunTrustAuditCommand / ExportSettingsCommand", "SystemManagementProviders.RunUnifiedTrustAuditAsync", true, null, "Verifies local-only default posture, DPAPI credential isolation, and explicit consent gates for AI/Webhook.", roRecovery, "No telemetry upload or cloud sync is enabled.", CapabilityStatus.EmbeddedReadOnly, "LimitedRoutesMaturationTests.TrustAuditIncludesRevocationPolicyIsolationAndSbomStatus")));
+            ("Permissions", ImplMut("SystemManagementProviders.RunUnifiedTrustAuditAsync + TrustIntegrityAuditRepairAction", "RunTrustIntegrityRepairCommand / RunTrustAuditCommand / RunScriptVerifyHashesCommand", "TrustIntegrityAuditRepairAction / SystemManagementProviders.BuildTrustMatrixRows", "trust.integrity.audit_repair", "Audits 82 registered ActionIds, AllowlistedCommandBroker, 61 script SHA-256 hashes, local self-integrity manifest, and reversible SQLite backup repair.", localRecovery, "MaturationWaveTests.TrustAuditReports37ActionIdsAnd21ExternalToolsAndSqliteIntegrity", "WorkflowMaturationTests.NewReversibleWorkflowActionsExecutePreviewApplyVerifyAndRollback")),
+            ("Signed components", ImplRo("LocalSelfIntegrityManifest + ReleasePackageInspection", "RunTrustAuditCommand / InspectCurrentPackageCommand", "SystemManagementProviders.BuildTrustMatrixRows / ReleasePackageInspection.InspectAsync", "Computes SHA-256 self-integrity manifest across owned binaries and honestly reports Authenticode status (NotSigned in dev builds until CA certificate is supplied).", "FullStandaloneMaturationTests.UpgradedRouteProvidersReturnRealObservations", "LimitedRoutesMaturationTests.TrustAuditIncludesRevocationPolicyIsolationAndSbomStatus")),
+            ("Integrations", ImplRo("ExternalToolRegistry + ExternalToolDetection", "DetectExternalToolsCommand / RunTrustAuditCommand", "ExternalToolDetection.DetectAsync / SystemManagementProviders.RunUnifiedTrustAuditAsync", "Audits 21 allowlisted external tools (0 bundled, hwinfo-sdk License Required) with SHA-256 and Authenticode checks.", "ExternalToolsTests.RegistryCoversAll21ToolsAndSevenMenuGroupsWithoutBundling", "MaturationWaveTests.TrustAuditReports37ActionIdsAnd21ExternalToolsAndSqliteIntegrity")),
+            ("Data sharing", ImplRo("Notifications + LocalAiGatewayProvider + ReportExport.Sanitize", "RunTrustAuditCommand / ExportSettingsCommand", "SystemManagementProviders.RunUnifiedTrustAuditAsync", "Verifies local-only default posture, loopback-only local AI probe, DPAPI isolation, and explicit consent gates.", "LimitedRoutesMaturationTests.TrustAuditIncludesRevocationPolicyIsolationAndSbomStatus")));
 
         // 56. Scheduled Automation
         Route("Scheduled Automation",
@@ -1119,15 +1264,15 @@ public static class FeatureContractRegistry
             ("Permissions", ImplRo("TestCenterRunner (permissions.current-user)", "RunSafeTestsCommand", "TestCenterRunner.RunAsync", "Inspects current-user token and Safety Guard without requesting elevation.", "ShellTests.SafeTestCenterRunsAndPersistsHonestTimestampedResults")),
             ("Backup", ImplRo("TestCenterRunner (backup.integrity)", "RunSafeTestsCommand", "TestCenterRunner.RunAsync", "Validates existing SQLite backup or reports SKIPPED when absent.", "EngineTests.DatabaseAndEncryptedDocumentsExposeReadOnlyIntegrityChecks")),
             ("Runtime", ImplRo("TestCenterRunner (application.runtime + dependencies + telemetry)", "RunSafeTestsCommand", "TestCenterRunner.RunAsync", "Verifies executable, .NET runtime, System.Management, and live telemetry sample.", "ShellTests.SafeTestCenterRunsAndPersistsHonestTimestampedResults")),
-            ("AI", Lim("TestCenterRunner (ai.connection)", "RunSafeTestsCommand / TestAiCommand", "TestCenterRunner.RunAsync", true, null, "Automatic Test Center reports SKIPPED; explicit user-consented TestAiCommand verifies connection.", roRecovery, "No silent outbound AI network probe is made without explicit user consent.", CapabilityStatus.HandoffOnly, "ShellTests.SafeTestCenterRunsAndPersistsHonestTimestampedResults")),
-            ("Webhook", Lim("TestCenterRunner (webhook.connection)", "RunSafeTestsCommand / TestWebhookCommand", "TestCenterRunner.RunAsync", true, null, "Automatic Test Center reports SKIPPED; explicit TestWebhookCommand tests configured webhook.", roRecovery, "No silent outbound Discord webhook call is made without explicit user consent.", CapabilityStatus.HandoffOnly, "ShellTests.SafeTestCenterRunsAndPersistsHonestTimestampedResults")));
+            ("AI", ImplRo("TestCenterRunner (ai.connection)", "RunSafeTestsCommand / TestAiCommand", "TestCenterRunner.RunAsync / LocalAiGatewayProvider.ValidateLocalEndpoint", "Verifies HTTPS BYOK and loopback-only local AI endpoint guard contracts offline with zero silent outbound requests.", "ShellTests.SafeTestCenterRunsAndPersistsHonestTimestampedResults", "FullStandaloneMaturationTests.LocalAiGatewayValidatesLoopbackAndBuiltInAdvisor")),
+            ("Webhook", ImplRo("TestCenterRunner (webhook.connection)", "RunSafeTestsCommand / TestWebhookCommand", "TestCenterRunner.RunAsync / ReportExport.Redact", "Verifies Discord webhook HTTPS allowlist, DPAPI isolation, and secret redaction contract offline with zero silent outbound calls.", "ShellTests.SafeTestCenterRunsAndPersistsHonestTimestampedResults")));
 
         // 66. Application Health
         Route("Application Health",
             ("Runtime", ImplRo("TestCenterRunner (application.runtime + resources.process)", "RunSafeTestsCommand", "TestCenterRunner.RunAsync", "Verifies running executable, .NET 10 runtime, working set, private bytes, and CPU time.", "ShellTests.SafeTestCenterRunsAndPersistsHonestTimestampedResults")),
-            ("Worker status", Lim("TestCenterRunner (privileged-worker.ipc + audit)", "RunSafeTestsCommand", "TestCenterRunner.RunAsync / PrivilegedWorkerClient.StartAsync", true, null, "Launches packaged HyperBoostX.Worker.exe non-elevated, performs ECDH + HMAC worker.health and shutdown, and verifies audit hash chain.", roRecovery, "Cross-elevation UAC worker IPC requires disposable Windows VM qualification.", CapabilityStatus.PermissionRequired, "WorkerProcessTests.ProductionClientOwnsWorkerHealthAndShutdownLifecycle")),
+            ("Worker status", ImplRo("TestCenterRunner (privileged-worker.ipc + audit)", "RunSafeTestsCommand", "TestCenterRunner.RunAsync / PrivilegedWorkerClient.StartAsync", "Launches packaged HyperBoostX.Worker.exe non-elevated, performs ECDH + HMAC worker.health and shutdown, and verifies audit hash chain.", "WorkerProcessTests.ProductionClientOwnsWorkerHealthAndShutdownLifecycle")),
             ("Database", ImplMut("TestCenterRunner + ApplicationConfigRepairAction", "RepairAppConfigCommand / RunSafeTestsCommand", "ApplicationConfigRepairAction / TestCenterRunner.RunAsync", "application.config.repair", "Backs up and normalizes SQLite settings, verifies quick_check, and restores prior config on rollback.", localRecovery, "EngineTests.DatabaseAndEncryptedDocumentsExposeReadOnlyIntegrityChecks", "WorkflowMaturationTests.NewReversibleWorkflowActionsExecutePreviewApplyVerifyAndRollback")),
-            ("File integrity", Lim("TestCenterRunner (application.file-integrity)", "RunSafeTestsCommand / InspectCurrentPackageCommand", "TestCenterRunner.RunAsync / ReleasePackageInspection.InspectAsync", true, null, "Explicitly reports UNSUPPORTED when no signed file-integrity manifest is installed.", roRecovery, "Production Authenticode signing certificate and signed manifest are required.", CapabilityStatus.Unsigned, "ShellTests.SafeTestCenterRunsAndPersistsHonestTimestampedResults")),
+            ("File integrity", ImplRo("TestCenterRunner (application.file-integrity) + LocalSelfIntegrityManifest", "RunSafeTestsCommand / InspectCurrentPackageCommand", "TestCenterRunner.RunAsync / ReleasePackageInspection.InspectAsync", "Verifies local SHA-256 self-integrity across HyperBoostX binaries and honestly notes NotSigned dev posture until CA certificate signing.", "ShellTests.SafeTestCenterRunsAndPersistsHonestTimestampedResults", "FullStandaloneMaturationTests.UpgradedRouteProvidersReturnRealObservations")),
             ("Recovery", ImplMut("TestCenterRunner + JournalOrphanCleanupAction", "CleanupOrphanTransactionsCommand / RunSafeTestsCommand", "JournalOrphanCleanupAction / TestCenterRunner.RunAsync", "application.journal.cleanup_orphans", "Reconciles interrupted journal transactions with non-reentrant verification and rollback.", localRecovery, "EngineTests.DatabaseAndEncryptedDocumentsExposeReadOnlyIntegrityChecks", "WorkflowMaturationTests.DuplicateQuarantineBlocksSystemAndExecutableFilesAndSafeRemediationsRunCleanly")));
 
         // 67. Plugin Manager

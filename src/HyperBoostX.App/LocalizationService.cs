@@ -8,7 +8,10 @@ using System.Windows.Data;
 
 namespace HyperBoostX.App;
 
-public sealed record LanguageOption(string Code, string DisplayName);
+public sealed record LanguageOption(string Code, string DisplayName)
+{
+    public override string ToString() => DisplayName;
+}
 
 public sealed record RouteTextEntry(
     [property: JsonPropertyName("title")] string Title,

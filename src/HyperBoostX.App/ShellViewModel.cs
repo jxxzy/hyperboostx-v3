@@ -31,6 +31,9 @@ public sealed partial class ShellViewModel:INotifyPropertyChanged
     private string _factFilter="";
     private Navigation? _selected;
     private bool _sidebarCollapsed;
+    private bool _reducedMotion;
+    private bool _isNarrowLayout;
+    private bool _isCompactTopbar;
     private bool _showAllFeatures;
     private readonly Dictionary<string,DiagnosticReport> _routeReportCache=new(StringComparer.Ordinal);
     private ActionInfo? _selectedAction;
@@ -127,7 +130,10 @@ public sealed partial class ShellViewModel:INotifyPropertyChanged
     public string[] Modes {get;}=["Beginner","Advanced","Expert"];
     public string Theme{get=>_theme;set{_theme=value;Runtime.Journal.SetSetting("theme",value);App.SetTheme(value);Notify();}}
     public string Goal{get=>_goal;set{_goal=value;Runtime.Journal.SetSetting("goal",value);Notify();}}
-    public string Mode{get=>_mode;set{_mode=value;Runtime.Journal.SetSetting("mode",value);Notify();Notify(nameof(Expert));}}
+    public string Mode{get=>_mode;set{_mode=value;Runtime.Journal.SetSetting("mode",value);if(value!="Expert"&&_activeRouteTab=="Technical")ActiveRouteTab="Workspace";Notify();Notify(nameof(Expert));}}
+    public bool ReducedMotion{get=>_reducedMotion;set{if(_reducedMotion==value)return;_reducedMotion=value;Runtime.Journal.SetSetting("reduced-motion",value.ToString());Notify();}}
+    public bool IsNarrowLayout{get=>_isNarrowLayout;private set{if(_isNarrowLayout==value)return;_isNarrowLayout=value;Notify();}}
+    public bool IsCompactTopbar{get=>_isCompactTopbar;private set{if(_isCompactTopbar==value)return;_isCompactTopbar=value;Notify();}}
     public string Language
     {
         get=>_language;
@@ -142,7 +148,7 @@ public sealed partial class ShellViewModel:INotifyPropertyChanged
             RefreshIdleRouteWorkflowStatus();
             SidebarNavigationView.Refresh();
             NavigationView.Refresh();
-            foreach(var name in new[]{nameof(RouteStatus),nameof(LocalizedTitle),nameof(LocalizedSubtitle),nameof(LocalizedRouteDetail),nameof(LocalizedRouteFeatures),nameof(LocalizedBreadcrumb),nameof(SafeRecoveryModeLabel),nameof(SelectedRouteExternalToolFormatsSummary),nameof(SidebarModeLabel),nameof(RouteBehaviorBadge),nameof(RouteSubfeatureBreakdown),nameof(RouteActionMetaSummary),nameof(RouteWorkflowStatus),nameof(SafetyStatus),nameof(SafetyDetail),nameof(ActionDescription),nameof(ObservationSummary),nameof(FactDetails),nameof(LiveCpu),nameof(LiveMemory),nameof(LiveNetwork),nameof(LiveUptime),nameof(UptimeText),nameof(TelemetryStatus)})Notify(name);
+            foreach(var name in new[]{nameof(RouteStatus),nameof(LocalizedTitle),nameof(LocalizedSubtitle),nameof(LocalizedRouteDetail),nameof(LocalizedRouteFeatures),nameof(LocalizedBreadcrumb),nameof(SafeRecoveryModeLabel),nameof(SelectedRouteExternalToolFormatsSummary),nameof(SidebarModeLabel),nameof(RouteBehaviorBadge),nameof(RouteSubfeatureBreakdown),nameof(RouteActionMetaSummary),nameof(RouteWorkflowStatus),nameof(HostCapabilityBadge),nameof(WorkflowStateBadge),nameof(SafetyStatus),nameof(SafetyDetail),nameof(ActionDescription),nameof(ObservationSummary),nameof(FactDetails),nameof(LiveCpu),nameof(LiveMemory),nameof(LiveNetwork),nameof(LiveUptime),nameof(UptimeText),nameof(TelemetryStatus)})Notify(name);
         }
     }
     public bool Expert=>Mode=="Expert";
@@ -151,7 +157,7 @@ public sealed partial class ShellViewModel:INotifyPropertyChanged
     public string Status{get=>_status;set{_status=value;Notify();}}
     public string Detail{get=>_detail;set{_detail=value;Notify();Notify(nameof(HasDetail));}}
     public bool SidebarCollapsed{get=>_sidebarCollapsed;private set{if(_sidebarCollapsed==value)return;_sidebarCollapsed=value;Runtime.Journal.SetSetting("sidebar-collapsed",value.ToString());Notify();Notify(nameof(SidebarWidth));}}
-    public GridLength SidebarWidth=>new(SidebarCollapsed?64:252);
+    public GridLength SidebarWidth=>new(SidebarCollapsed?64:248);
     public string SurfaceTitle=>FeatureRouteCatalog.BindingFor(Title).Surface;
     public NativeRouteBinding RouteBinding=>FeatureRouteCatalog.BindingFor(Title);
     public string RouteStatus=>Localization[RouteBinding.Support switch{RouteSupport.Implemented=>"ImplementedStatus",RouteSupport.Limited=>"LimitedStatus",_=>"UnavailableStatus"}];
@@ -389,6 +395,7 @@ public sealed partial class ShellViewModel:INotifyPropertyChanged
         _language=Localization.Language;
         _status=Localization["ReadyStatus"];
         _sidebarCollapsed=bool.TryParse(runtime.Journal.GetSetting("sidebar-collapsed"),out var collapsed)&&collapsed;
+        _reducedMotion=bool.TryParse(runtime.Journal.GetSetting("reduced-motion"),out var rm)&&rm;
         NavigationView=CollectionViewSource.GetDefaultView(Navigation);NavigationView.GroupDescriptions?.Add(new PropertyGroupDescription("Group"));
         SidebarNavigationView=CollectionViewSource.GetDefaultView(SidebarNavigation);SidebarNavigationView.GroupDescriptions?.Add(new PropertyGroupDescription("Group"));
         FactsView=CollectionViewSource.GetDefaultView(Facts);FactsView.Filter=MatchesFact;
@@ -441,6 +448,7 @@ public sealed partial class ShellViewModel:INotifyPropertyChanged
         InitializeMemoryGuard();
         InitializeStandaloneStudio();
         InitializeRouteWorkflows();
+        InitializePrototypeUxAndUpgradedRoutes();
         _selected=AllNavigation.FirstOrDefault(page=>page.FeatureId==runtime.Journal.GetSetting("last-feature"))??
                   AllNavigation.FirstOrDefault(page=>page.Name==runtime.Journal.GetSetting("last-page"))??AllNavigation[0];LoadPage();
         if(runtime.Journal.RecoveryNotice!="")Status=runtime.Journal.RecoveryNotice;
@@ -516,8 +524,10 @@ public sealed partial class ShellViewModel:INotifyPropertyChanged
         LoadEnhancementsPage();
         LoadExternalToolsPage();
         LoadRouteWorkflowState();
+        LoadPrototypeUxPage();
         WorkspaceSubRoutes.Clear();
         foreach(var subRoute in FeatureContractRegistry.RoutesInWorkspace(ActiveWorkspace))WorkspaceSubRoutes.Add(subRoute);
+        Notify(nameof(Selected));
         if(_routeReportCache.TryGetValue(Title,out var cached)&&surface is not ("Knowledge Base" or "Repair" or "Reports"))
             Show(cached);
         Notify(nameof(ObservationSummary));

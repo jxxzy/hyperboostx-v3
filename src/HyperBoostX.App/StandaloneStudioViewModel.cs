@@ -67,8 +67,13 @@ public sealed partial class ShellViewModel
             var csvPath = SafePaths.Under(csvDir, $"framelab-{DateTime.UtcNow:yyyyMMdd-HHmmss}.csv");
             var pid = SelectedCaptureProcess?.Pid ?? 0;
             var procName = SelectedCaptureProcess?.Name ?? "DesktopCompositor";
-            var res = await _frameTimingProvider.CaptureBestAvailableAsync(pid, procName, TimeSpan.FromSeconds(2), csvPath, token);
+            var res = await _frameTimingProvider.CaptureBestAvailableAsync(pid, procName, TimeSpan.FromSeconds(Math.Clamp(FrameLabDurationSeconds, 1, 10)), csvPath, token);
             _latestFrameLabCapture = res.Data;
+            if (res.Data is not null)
+            {
+                _ = FrameLabSessionStore.AddSession(Runtime.Documents, res.Data);
+                RefreshFrameLabSessions();
+            }
             var report = new DiagnosticReport("HyperBoostX FrameLab (Native)", DateTimeOffset.UtcNow, res.Facts, []);
             Runtime.Journal.SaveReport(report);
             Show(report);

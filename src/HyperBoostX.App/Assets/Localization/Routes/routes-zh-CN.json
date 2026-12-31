@@ -39,7 +39,7 @@
     "Activity & Notifications": {
       "title": "活动与通知",
       "description": "查看通知、操作证据与待重启项",
-      "detail": "显示带持久已读状态与筛选的本地提醒、操作日志历史以及 CBS/Windows Update 待重启指示。更广泛的系统通知与子功能资格认证尚待完善，Webhook 推送需明确同意。"
+      "detail": "本地通知历史、严重度/未读筛选、阈值告警规则（DPAPI）、稍后提醒时长、清除已读、可逆已读切换、日志历史、CBS/Windows Update重启指示器及可选同意制Discord Webhook。"
     },
     "AI Assistant": {
       "title": "AI 助手",
@@ -69,7 +69,7 @@
     "Advanced Tweaks": {
       "title": "高级调优",
       "description": "在明确批准下检查平台相关设置",
-      "detail": "仅公开已注册的用户级可回滚偏好。内核、驱动与服务等提权调优在未完成隔离虚拟机验证前仍保持禁用。"
+      "detail": "分析所有已注册优化项的实时兼容性、当前值、风险、冲突提示以及用户级可逆工作流。内核、BIOS和不安全调整仍由安全卫士阻止。"
     },
     "CPU Optimization": {
       "title": "CPU 优化",
@@ -79,7 +79,7 @@
     "CPU Turbo Diagnostics": {
       "title": "CPU 睿频诊断",
       "description": "检查频率、热限制与电源策略",
-      "detail": "读取 CPU 拓扑、L2/L3 缓存、WMI 标称频率、当前电源计划与可用的 OEM ACPI 主板热区。暂不提供经验证的 CPU 核心温度传感器、电压或超频控制。"
+      "detail": "读取CPU拓扑、L2/L3缓存、WMI标称频率、电源计划、每核PDH计数器（性能、等效MHz、利用率、停放状态）、OEM ACPI温区以及可逆的PowrProf睿频与状态调优。"
     },
     "Smart Memory Guard": {
       "title": "智能内存卫士",
@@ -94,7 +94,7 @@
     "Hardware Tuner": {
       "title": "硬件调校",
       "description": "仅显示受支持的系统级调校控件",
-      "detail": "读取 CPU 拓扑、L2/L3 缓存、WMI 标称频率、当前电源计划与可用的 OEM ACPI 主板热区。暂不提供经验证的 CPU 核心温度传感器、电压或超频控制。"
+      "detail": "提供DirectX应用级GPU偏好、可逆PCIe ASPM与USB选择性挂起策略、PowrProf处理器调优及实时传感器，不包含BIOS/电压超频。"
     },
     "Game Boost Engine": {
       "title": "游戏加速引擎",
@@ -119,7 +119,7 @@
     "FPS & Frame Time": {
       "title": "FPS 与帧时间",
       "description": "捕获受支持的真实帧时间与会话指标",
-      "detail": "支持导入帧时间 CSV 分析与用户记录 FPS。实时 PresentMon/ETW 帧捕获仍待提权真实游戏环境验证。"
+      "detail": "原生HyperBoostX FrameLab在非管理员下通过DWM合成器（dwmapi.dll）、管理员下通过DXGI ETW（TraceEvent）采集帧步调，保存DPAPI会话以供对比/撤销，并支持可选PresentMon CSV导入与卡顿分析。"
     },
     "Stutter Analyzer": {
       "title": "卡顿分析器",
@@ -144,7 +144,7 @@
     "Hardware Vendor Center": {
       "title": "硬件厂商中心",
       "description": "检查受支持的厂商集成与工具",
-      "detail": "盘点主流厂商软件套件（MSI、ASUS、Corsair、NZXT、Lian Li、Logitech、Razer、Gigabyte）及 Windows 设备观测信息。厂商专属 RGB/风扇/散热 SDK 控制不可用。"
+      "detail": "盘点11家硬件厂商生态（NVIDIA、AMD、Intel、MSI、ASUS、Corsair、NZXT、Lian Li、Logitech、Razer、Gigabyte），备份驱动基线（DPAPI），保护散热/风扇/水泵服务并打开官方门户。"
     },
     "Driver Health": {
       "title": "驱动健康",
@@ -199,27 +199,27 @@
     "Windows Services": {
       "title": "Windows 服务",
       "description": "查看服务状态、依赖项与批准控制",
-      "detail": "带状态与启动类型的可搜索只读 Win32_Service 清单；提权服务更改与依赖相关修改需在虚拟机中验证。"
+      "detail": "支持搜索的Win32_Service服务与依赖清单、DPAPI基线快照与漂移对比、关键服务安全保护，以及带回滚契约的管理员启停/重启/启动类型预览。"
     },
     "Scheduled Tasks": {
       "title": "计划任务",
       "description": "检查任务触发器与允许的可回滚控制",
-      "detail": "可搜索的只读 MSFT_ScheduledTask 清单；触发器归属与提权任务更改仍需在隔离虚拟机中验证。"
+      "detail": "支持作用域筛选、触发器元数据、XML备份归档/预览、系统任务保护以及管理员启用/禁用/运行/恢复XML工作流的可搜索Task Scheduler 2.0 COM清单。"
     },
     "Debloat Center": {
       "title": "精简中心",
       "description": "审核可选应用包与恢复可能性",
-      "detail": "提供桌面与 MSIX/AppX 应用清单、关键应用保护分类与加密排除列表。自动批量卸载已被安全拦截，请使用 Windows 设置。"
+      "detail": "搜索与筛选Win32和MSIX/AppX应用清单，预览依赖与受保护应用守卫，备份恢复元数据（DPAPI），管理可逆排除列表，并调用白名单卸载预览或Windows应用设置。"
     },
     "Windows Update": {
       "title": "Windows 更新",
       "description": "检查更新健康状态与待重启项",
-      "detail": "读取 Windows 系统补丁（Win32_QuickFixEngineering，不含全部商店/驱动/Defender 历史）与待重启状态。暂不提供提权更新修复。"
+      "detail": "加载带通道筛选的结构化WUA COM与QFE KB清单、DPAPI基线快照、重启指示器、管理员保护的活跃时段策略及经由AllowlistedCommandBroker的白名单可选功能。"
     },
     "Repair & Troubleshooting": {
       "title": "修复与故障排除",
       "description": "运行支持检查与已验证修复流程",
-      "detail": "提供离线 Windows 与 HyperBoostX 错误码分析（0x80070005、0x800F081F、HBX-*）及安全官方恢复跳转。不会自动执行提权 SFC/DISM 修复。"
+      "detail": "提供离线错误码分析、CBS.log [SR]与48小时系统事件日志修复诊断方案、安全DNS刷新以及带严格退出码映射与UAC边界的AllowlistedCommandBroker操作（SFC/DISM/CHKDSK）。"
     },
     "Storage Center": {
       "title": "存储中心",
@@ -289,7 +289,7 @@
     "Trust Center": {
       "title": "信任中心",
       "description": "检查权限、集成与受信任组件",
-      "detail": "支持本地发行校验、Authenticode/WinVerifyTrust 更新包检查与默认拒绝的插件清单审查。在线吊销源与插件运行时隔离暂不可用。"
+      "detail": "涵盖打包二进制、本地SHA-256自完整性清单、Authenticode/WinVerifyTrust检查、白名单脚本后端与AllowlistedCommandBroker校验、SQLite完整性修复及失败关闭插件策略的统一信任矩阵。"
     },
     "Scheduled Automation": {
       "title": "计划自动化",
@@ -344,7 +344,7 @@
     "Application Health": {
       "title": "应用健康",
       "description": "检查工作进程生命周期、依赖与完整性",
-      "detail": "报告实际运行时、73 路由绑定、70 操作注册表、数据库、配置、恢复、遥测与随附工作进程的健康检查状态。"
+      "detail": "报告实时运行时、73条路由绑定、82个动作注册表、数据库、配置、恢复、遥测及打包Worker的真实健康检查结果。"
     },
     "Plugin Manager": {
       "title": "插件管理器",

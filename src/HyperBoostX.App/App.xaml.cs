@@ -149,18 +149,19 @@ public partial class App:System.Windows.Application
         var r=Current.Resources;
         if(SystemParameters.HighContrast)
         {
-            r["BackgroundBrush"]=SystemColors.WindowBrush;r["SurfaceBrush"]=SystemColors.WindowBrush;r["PanelBrush"]=SystemColors.WindowBrush;
+            r["BackgroundBrush"]=SystemColors.WindowBrush;r["SidebarBrush"]=SystemColors.WindowBrush;r["SurfaceBrush"]=SystemColors.WindowBrush;r["PanelBrush"]=SystemColors.WindowBrush;
             r["TextBrush"]=SystemColors.WindowTextBrush;r["MutedBrush"]=SystemColors.WindowTextBrush;r["BorderBrush"]=SystemColors.WindowTextBrush;
             r["AccentBrush"]=SystemColors.HighlightBrush;r["AccentForegroundBrush"]=SystemColors.HighlightTextBrush;
-            r["AccentSurfaceBrush"]=SystemColors.HighlightBrush;r["BlueBrush"]=SystemColors.HighlightBrush;
-            r["WarningBrush"]=SystemColors.WindowTextBrush;r["DangerBrush"]=SystemColors.WindowTextBrush;return;
+            r["AccentSurfaceBrush"]=SystemColors.HighlightBrush;r["HeroBorderBrush"]=SystemColors.HighlightBrush;r["BlueBrush"]=SystemColors.HighlightBrush;
+            r["GoodBrush"]=SystemColors.WindowTextBrush;r["WarningBrush"]=SystemColors.WindowTextBrush;r["DangerBrush"]=SystemColors.WindowTextBrush;return;
         }
         var light=theme=="Light";
         void Set(string key,string color)=>r[key]=new SolidColorBrush((Color)ColorConverter.ConvertFromString(color));
-        Set("BackgroundBrush",light?"#EEF3F8":"#0B1017");Set("SurfaceBrush",light?"#FFFFFF":"#111923");Set("PanelBrush",light?"#F5F8FB":"#151F2B");
-        Set("TextBrush",light?"#172333":"#E8F0F7");Set("MutedBrush",light?"#526679":"#8DA1B4");Set("BorderBrush",light?"#D8E2EC":"#273647");
-        Set("AccentBrush",light?"#087E72":"#5EEAD4");Set("AccentForegroundBrush",light?"#FFFFFF":"#062622");Set("AccentSurfaceBrush",light?"#DEF6EF":"#173C3B");
-        Set("BlueBrush",light?"#1769BC":"#67A9FF");Set("WarningBrush",light?"#98600A":"#F6C16B");Set("DangerBrush",light?"#B32642":"#FC8493");
+        Set("BackgroundBrush",light?"#EEF3F8":"#080E16");Set("SidebarBrush",light?"#FFFFFF":"#0D1520");Set("SurfaceBrush",light?"#FFFFFF":"#111C29");Set("PanelBrush",light?"#F4F7FA":"#172433");
+        Set("TextBrush",light?"#18283A":"#EAF2FA");Set("MutedBrush",light?"#53697D":"#9BAEC0");Set("BorderBrush",light?"#DCE5EE":"#26374A");
+        Set("AccentBrush",light?"#087E71":"#61EBD5");Set("AccentForegroundBrush",light?"#FFFFFF":"#082923");Set("AccentSurfaceBrush",light?"#D6F4EB":"#143C3A");
+        Set("HeroBorderBrush",light?"#6AB8AC":"#34716E");Set("BlueBrush",light?"#275CB5":"#78AAFF");Set("GoodBrush",light?"#176B40":"#79E1A4");
+        Set("WarningBrush",light?"#915506":"#F5C27B");Set("DangerBrush",light?"#B82D48":"#FA8794");
     }
     public static bool CrashLogFallbackUsed { get; private set; }
     public static string? LastCrashLogError { get; private set; }
