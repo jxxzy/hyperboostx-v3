@@ -1,4 +1,4 @@
-param([string]$Executable,[string]$DataDirectory,[string]$OutputDirectory,[string]$NavigationCatalog=(Join-Path $PSScriptRoot '..\src\HyperBoostX.App\Assets\navigation.json'),[string]$ActionCoverageOutput=(Join-Path $PSScriptRoot '..\docs\registry\ui-action-coverage.json'),[string]$RollbackCoveragePath=(Join-Path $PSScriptRoot '..\docs\registry\action-rollback-coverage.json'))
+param([switch]$AllowUnavailableCapabilities,[string]$Executable,[string]$DataDirectory,[string]$OutputDirectory,[string]$NavigationCatalog=(Join-Path $PSScriptRoot '..\src\HyperBoostX.App\Assets\navigation.json'),[string]$ActionCoverageOutput=(Join-Path $PSScriptRoot '..\docs\registry\ui-action-coverage.json'),[string]$RollbackCoveragePath=(Join-Path $PSScriptRoot '..\docs\registry\action-rollback-coverage.json'))
 $ErrorActionPreference='Stop'
 trap {
  $failure=$_
@@ -428,8 +428,20 @@ finally:
     if($LASTEXITCODE -ne 0){throw 'Failed to seed out-of-range memory-guard-threshold for Application Health workflow test.'}
     $appHealthSeeded=$true
    }
+   Write-Output "Checking route workflow: $page"
    Invoke-ControlById 'PrimaryPreviewButton'
-   $wfPrev=Wait-RouteWorkflowStatus '^(?:PreviewReady:|PreviewVerified=True)' 35
+   try {
+    $wfPrev=Wait-RouteWorkflowStatus '^(?:PreviewReady:|PreviewVerified=True)' 35
+   } catch {
+    # Only a preview rejected by the OS capability check may be recorded as
+    # unavailable. No apply or rollback is invoked for this route.
+    if(-not $AllowUnavailableCapabilities -or $_.Exception.Message -notmatch "Error: HBX-CAP-0001:") { throw }
+    $reason=$_.Exception.Message
+    Write-Warning "Route '$page' capability unavailable: $reason"
+    $routeActionChecks += [pscustomobject]@{route=$page;passed=$false;capabilityUnavailable=$true;reason=$reason}
+    $allRouteWorkflowChecks += [pscustomobject]@{route=$page;kind='CapabilityUnavailable';passed=$false;reason=$reason}
+    continue
+   }
    Invoke-ControlById 'PrimaryActionButton'
    $wfApply=Wait-RouteWorkflowStatus '^(?:Verified:|AlreadyDesiredState:|ElevationBoundaryOnly:)' 35
    $txMatch=[regex]::Match($wfApply,'TxId=([^\s|;]+)')
@@ -962,17 +974,19 @@ if(!$p.WaitForExit(15000)){throw 'Restarted application did not exit cleanly.'}
 if($smokeChild -and !$smokeChild.HasExited){Stop-Process -Id $smokeChild.Id -Force -ErrorAction SilentlyContinue}
 $routePassedCount=@($routeActionChecks | Where-Object { $_.passed }).Count
 $allRoutePassedCount=@($allRouteWorkflowChecks | Where-Object { $_.passed }).Count
-$deadMenuCount=73 - $allRoutePassedCount
+$unavailableCount=@($allRouteWorkflowChecks | Where-Object { $_.kind -eq 'CapabilityUnavailable' }).Count
+$deadMenuCount=73 - @($results | Where-Object { $_.Selected }).Count
 $fullRbCount=@($routeActionChecks | Where-Object { $_.restoredVerified -and -not $_.elevationBoundaryOnly -and -not $_.alreadyDesiredState }).Count
 $alreadyDesiredCount=@($routeActionChecks | Where-Object { $_.alreadyDesiredState }).Count
 $elevBoundaryCount=@($routeActionChecks | Where-Object { $_.elevationBoundaryOnly }).Count
 $uiCovPayload=[ordered]@{
- schemaVersion=3
+ schemaVersion=4
  generatedBy='scripts/ui-smoke.ps1'
  measuredUtc=[DateTimeOffset]::UtcNow.ToString('o')
  routesSelected=$results.Count
  allRouteWorkflowsTotal=$allRouteWorkflowChecks.Count
  allRouteWorkflowsPassed=$allRoutePassedCount
+ capabilityUnavailableCount=$unavailableCount
  deadMenuCount=$deadMenuCount
  actionableRoutesTotal=$actionableMap.Count
  actionableRoutesPassed=$routePassedCount
@@ -988,13 +1002,14 @@ $uiCovPayload=[ordered]@{
 }
 $uiCovJson=$uiCovPayload | ConvertTo-Json -Depth 5
 [System.IO.File]::WriteAllText((Join-Path $OutputDirectory 'ui-action-coverage.json'),$uiCovJson,[System.Text.UTF8Encoding]::new($false))
-if(![string]::IsNullOrWhiteSpace($ActionCoverageOutput)){
+if($unavailableCount -eq 0 -and ![string]::IsNullOrWhiteSpace($ActionCoverageOutput)){
  New-Item -ItemType Directory -Force -Path (Split-Path -Parent $ActionCoverageOutput) | Out-Null
  [System.IO.File]::WriteAllText($ActionCoverageOutput,$uiCovJson,[System.Text.UTF8Encoding]::new($false))
 }
 if(@($actionResults | Where-Object { -not $_.verified }).Count -gt 0){throw 'One or more UI action invocations failed verification.'}
-if($allRouteWorkflowChecks.Count -ne 73 -or $allRoutePassedCount -ne 73 -or $deadMenuCount -ne 0){throw "73/73 route workflow smoke incomplete: $allRoutePassedCount/73 passed, deadMenuCount=$deadMenuCount."}
-if($actionableMap.Count -lt 65 -or $routePassedCount -ne $actionableMap.Count){throw "Actionable route smoke incomplete: $routePassedCount/$($actionableMap.Count) passed."}
+if($allRouteWorkflowChecks.Count -ne 73 -or ($allRoutePassedCount + $unavailableCount) -ne 73 -or $deadMenuCount -ne 0){throw "Route workflow smoke incomplete: $allRoutePassedCount/73 passed, unavailable=$unavailableCount, deadMenuCount=$deadMenuCount."}
+if($unavailableCount -gt 0 -and -not $AllowUnavailableCapabilities){throw "Strict UI smoke requires all 73 workflows; unavailable=$unavailableCount."}
+if($actionableMap.Count -lt 65 -or ($routePassedCount + $unavailableCount) -ne $actionableMap.Count){throw "Actionable route smoke incomplete: $routePassedCount/$($actionableMap.Count) passed."}
 Write-Output 'Settings workflows passed: export/privacy, import cancel/approval, reset decline/approval, persistence after restart.'
 Write-Output 'Single-instance workflows passed: duplicate launch activated existing window; distinct data directory launched separately and was stopped by test cleanup.'
-Write-Output ('UI smoke passed: '+$results.Count+' reference routes; '+$allRoutePassedCount+'/73 ALL route workflows (deadMenuCount='+$deadMenuCount+'); '+$routePassedCount+'/'+$actionableMap.Count+' actionable route workflows (rollback='+$fullRbCount+', alreadyDesired='+$alreadyDesiredCount+', elevBoundary='+$elevBoundaryCount+'); exit code '+$p.ExitCode)
+Write-Output ('UI smoke completed: '+$results.Count+' reference routes; '+$allRoutePassedCount+'/73 verified workflows, '+$unavailableCount+' unavailable (deadMenuCount='+$deadMenuCount+'); '+$routePassedCount+'/'+$actionableMap.Count+' actionable route workflows (rollback='+$fullRbCount+', alreadyDesired='+$alreadyDesiredCount+', elevBoundary='+$elevBoundaryCount+'); exit code '+$p.ExitCode)

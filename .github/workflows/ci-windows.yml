@@ -161,7 +161,7 @@ jobs:
           $exe = Join-Path $PWD "artifacts\ci-publish\win-x64\HyperBoostX.exe"
           $data = Join-Path $PWD "artifacts\ci-ui-smoke-data"
           $out = Join-Path $PWD "artifacts\ci-ui-smoke-evidence"
-          powershell -NoProfile -ExecutionPolicy Bypass -File scripts/ui-smoke.ps1 -Executable $exe -DataDirectory $data -OutputDirectory $out
+          powershell -NoProfile -ExecutionPolicy Bypass -File scripts/ui-smoke.ps1 -Executable $exe -DataDirectory $data -OutputDirectory $out -AllowUnavailableCapabilities
 
       - name: Upload UI Smoke Evidence
         if: always()

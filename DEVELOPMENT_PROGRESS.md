@@ -637,3 +637,5 @@ Run `dotnet test HyperBoostX.sln -c Release` after feature tests and use the iso
 - Added a shared NSIS setup step for CI and manual packaging. A fresh Windows run is required to verify packaging and published UI smoke. External qualification remains pending.
 
 - Windows run 53212784422 completed packaging and the product gate. The informational Stable audit returned its expected pending exit code, which prevented UI smoke from starting. CI now accepts only the external-qualification-only pending result for this audit step and fails on unexpected audit errors. The Stable gate itself remains closed.
+
+- Run 53213963309 passed build, tests, security, packaging and product gate. Published UI smoke stopped at an OS preference unavailable on the hosted runner. Added an opt-in CI mode that records only the explicit HBX-CAP-0001 preview rejection as unavailable without applying changes or counting it as verified. Strict smoke remains the default and partial results cannot overwrite canonical release evidence.
