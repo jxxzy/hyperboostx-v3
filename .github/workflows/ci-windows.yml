@@ -87,6 +87,10 @@ jobs:
           }
           Write-Output "Secret scan clean across $($files.Count) active canonical files."
 
+      - name: Ensure NSIS is available
+        shell: pwsh
+        run: ./scripts/ensure-nsis.ps1
+
       - name: Package Installer, Portable ZIP, SBOM, Checksums & Portable Smoke
         shell: pwsh
         run: powershell -NoProfile -ExecutionPolicy Bypass -File scripts/package.ps1 -SkipTests

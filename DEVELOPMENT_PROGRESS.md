@@ -628,3 +628,10 @@ Run `dotnet test HyperBoostX.sln -c Release` after feature tests and use the iso
 - Added `CapabilityRouter.Snapshot(Runtime, CancellationToken)` and changed `hbx capability-matrix` to emit provider-specific posture rows rather than only an ActionId list. Rows include typed ActionEngine, privileged Worker, GPU/NVML/ADLX on-demand posture, hardware-sensor permission boundary, PresentMon API2 on-demand posture, and audio/MIDI on-demand posture with explicit `Ready`, `ProbeOnDemand`, `PermissionRequired`, or `HardwareUnavailable` semantics.
 - The snapshot is intentionally bounded/non-blocking: heavyweight hardware/audio telemetry remains an explicit route scan, preventing capability-matrix UI/CLI checks from hanging on external DLL or WMI providers.
 - Focused verification: `CapabilityRouterEvaluatesAll73Routes` **PASS** and `CapabilitySnapshotExposesProviderSpecificLiveStates` **PASS**. Latest clean build: **0 warnings / 0 errors**. A subsequent full-suite rerun was interrupted by stale testhost/build-server behavior after the earlier **390/390 PASS** baseline; no full-suite pass is claimed for this P2-only edit until the host test runner is restarted cleanly.
+
+## 2027-01-02 — CI reliability and responsive UI
+
+- Fixed PowerShell script hash reproducibility across Git line endings and added a byte-integrity preflight.
+- Improved the WPF dashboard's responsive layout, compact navigation, keyboard focus, status metrics and localized labels. Added regression coverage for UI state and layout.
+- Serialized WPF and PowerShell integration tests to avoid contention on hosted Windows runners. Windows CI run 53211957451 passed the Release build (0 warnings/errors), 392 tests, NuGet audit and secret scan. Packaging stopped because NSIS was missing.
+- Added a shared NSIS setup step for CI and manual packaging. A fresh Windows run is required to verify packaging and published UI smoke. External qualification remains pending.

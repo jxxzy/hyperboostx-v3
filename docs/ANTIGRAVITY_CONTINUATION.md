@@ -4,7 +4,7 @@ Continue in https://github.com/jxxzy/hyperboostx-v3 from the current branch or m
 
 ## First verification
 
-1. Run Windows CI on the new commit. Verify scripts/verify_script_bytes.py, the full .NET suite, packaging and published UI smoke. Run 53210371460 passed 392 tests but stopped at secret scanning on a synthetic webhook fixture. The fixture has been revised. The earlier run 52999944030 failed with 9 tests. Script hashes were sensitive to Git line endings. Check the remaining trust.audit_repair round-trip failure independently if it persists.
+1. Run Windows CI on the new commit. Verify scripts/verify_script_bytes.py, the full .NET suite, packaging and published UI smoke. Run 53211957451 passed 392 tests and security checks but stopped at packaging because NSIS was unavailable. The new shared setup step installs and verifies NSIS. Check the newest run for packaging and published UI smoke results. Script hashes now use canonical LF bytes, and integration tests are serialized.
 2. Run scripts/run-uiux-audit.ps1 and scripts/uat-full-suite.ps1 on Windows. Inspect actual screenshots at 100%, 125%, 150% and 200% DPI, in dark/light themes, at narrow and wide sizes. Check keyboard navigation, focus, clipped text, search and settings access when the header is compact.
 3. Fix verified defects and add regression tests. Record exact commands, results and evidence. Cross-compilation on Linux cannot validate WPF rendering or Windows mutations.
 

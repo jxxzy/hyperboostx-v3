@@ -41,12 +41,9 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Ensure NSIS 3 is available
+      - name: Ensure NSIS is available
         shell: pwsh
-        run: |
-          if (!(Get-Command makensis.exe -ErrorAction SilentlyContinue) -and !(Test-Path 'C:\Program Files (x86)\NSIS\makensis.exe')) {
-            choco install nsis --no-progress -y
-          }
+        run: ./scripts/ensure-nsis.ps1
 
       - name: Run Full Release Packaging Pipeline
         shell: pwsh
