@@ -703,9 +703,16 @@ finally:
   if($capRows -le 0){throw "$page dedicated capability report returned no visible evidence."}
  }
  if($page -eq 'Repair & Troubleshooting'){
-  Invoke-ControlById 'SfcVerifyOnlyButton';$deadline=[DateTime]::UtcNow.AddSeconds(30);$repairRows=0
-  while([DateTime]::UtcNow -lt $deadline){$repairRows=Get-GridRowCount 'ObservationFacts';if($repairRows -gt 0){break};Start-Sleep -Milliseconds 150}
-  if($repairRows -le 0){throw 'Repair SFC verification did not render output or PermissionRequired evidence.'}
+  Invoke-ControlById 'SfcVerifyOnlyButton'
+  # SFC can take several minutes on a hosted Windows runner. Existing report
+  # rows may belong to the previous workflow, so wait for the new status.
+  $deadline=[DateTime]::UtcNow.AddSeconds(600);$sfcDone=$false
+  while([DateTime]::UtcNow -lt $deadline){
+   if($search.Current.IsEnabled -and $status.Current.Name -match 'SFC /verifyonly finished'){ $sfcDone=$true; break }
+   Start-Sleep -Milliseconds 250
+  }
+  if(!$sfcDone){throw "Repair SFC verification did not finish: $($status.Current.Name)"}
+  if((Get-GridRowCount 'ObservationFacts') -le 0){throw 'Repair SFC verification did not render output or PermissionRequired evidence.'}
   Invoke-ControlById 'RunNetworkResetPreviewButton';$deadline=[DateTime]::UtcNow.AddSeconds(20);$previewDone=$false
   while([DateTime]::UtcNow -lt $deadline){if($status.Current.Name -match 'MTU entries|default routes'){ $previewDone=$true; break };Start-Sleep -Milliseconds 150}
   Record-UiActionResult $page 'script.network.mtu_check' 'RunNetworkResetPreviewButton' 'MTU entries|default routes' $status.Current.Name
