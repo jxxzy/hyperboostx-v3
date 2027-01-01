@@ -641,3 +641,5 @@ Run `dotnet test HyperBoostX.sln -c Release` after feature tests and use the iso
 - Run 53213963309 passed build, tests, security, packaging and product gate. Published UI smoke stopped at an OS preference unavailable on the hosted runner. Added an opt-in CI mode that records only the explicit HBX-CAP-0001 preview rejection as unavailable without applying changes or counting it as verified. Strict smoke remains the default and partial results cannot overwrite canonical release evidence.
 
 - Run 53215435510 passed the build/package job and reached the Repair UI checks. UI smoke attempted the network preview while SFC was still busy. The smoke now waits for the SFC completion status and enabled navigation, with a bounded ten-minute timeout.
+
+- Run 53216703618 reached Privacy Center and exposed a real rollback failure on a non-boolean original registry DWORD. RegistryAction now restores the exact captured DWORD, with isolated HKCU regression tests for 2 and -1. Registered desired values remain fixed at 0 or 1. UI smoke now reports rollback failures immediately.

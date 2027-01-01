@@ -47,6 +47,7 @@ function Wait-RouteWorkflowStatus([string]$Regex,[int]$TimeoutSec=35){
   $wfEl=$window.FindFirst([System.Windows.Automation.TreeScope]::Descendants,$wfCond)
   $prevEl=$window.FindFirst([System.Windows.Automation.TreeScope]::Descendants,$prevCond)
   if($wfEl){$last=$wfEl.Current.Name}
+  if($last -cmatch '^Rollback=RollbackFailed'){throw "Route rollback failed: $last"}
   if($prevEl -and $prevEl.Current.IsEnabled -and $last -cmatch '^Error:'){throw "RouteWorkflowStatus reported error while waiting for '$Regex': $last"}
   if($prevEl -and $prevEl.Current.IsEnabled -and $last -cmatch $Regex){return $last}
   Start-Sleep -Milliseconds 120
