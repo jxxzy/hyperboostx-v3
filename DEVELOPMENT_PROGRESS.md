@@ -1,5 +1,13 @@
 # HyperBoostX V3 development checkpoint
 
+## 2027-01-02 — CI integrity and responsive UI continuation
+
+- Fixed Git checkout line endings for PowerShell scripts and regenerated the SHA-256 manifest from exact LF bytes. Added a CI preflight verifier.
+- Adjusted dashboard columns and header visibility for narrow windows, input padding, keyboard focus, muted text contrast and runtime action counts. Added a responsive layout regression test.
+- Added an explicit System.CodeDom 10.0.2 reference to make Windows-targeted restore reproducible in the Linux cross-build environment.
+- Linux cross-build of the test project succeeded with 0 warnings and 0 errors before the final UI refinements. Windows tests could not run on Linux because Microsoft.WindowsDesktop.App is unavailable. The functional gate also requires generated package/SBOM artifacts.
+- Next: run Windows CI and UI smoke, inspect the published UI, then continue the qualification tasks in docs/ANTIGRAVITY_CONTINUATION.md. Stable remains pending.
+
 Updated: 2026-12-31 (Asia/Jakarta). Active requirements: `docs/MASTER_DEVELOPMENT_TASK.md`.
 
 Latest continuation (2026-12-31 Comprehensive 6-Category UI/UX Testing, Remediation & True Portable Isolation):

@@ -32,6 +32,10 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Verify script bytes and manifest
+        shell: pwsh
+        run: python scripts/verify_script_bytes.py
+
       - name: Restore dependencies
         shell: pwsh
         run: dotnet restore HyperBoostX.sln

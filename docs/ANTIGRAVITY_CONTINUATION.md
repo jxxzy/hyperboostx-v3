@@ -1,0 +1,24 @@
+# HyperBoostX V3 — Antigravity continuation
+
+Continue in https://github.com/jxxzy/hyperboostx-v3 from the current branch or merge the accompanying changes first. Read AGENTS.md, the master task and addendum, and the latest development and release status. Preserve the existing implementation and all history.
+
+## First verification
+
+1. Run Windows CI on the new commit. Verify scripts/verify_script_bytes.py, the full .NET suite, packaging and published UI smoke. The previous run 52999944030 failed with 9 tests. Script hashes were sensitive to Git line endings. Check the remaining trust.audit_repair round-trip failure independently if it persists.
+2. Run scripts/run-uiux-audit.ps1 and scripts/uat-full-suite.ps1 on Windows. Inspect actual screenshots at 100%, 125%, 150% and 200% DPI, in dark/light themes, at narrow and wide sizes. Check keyboard navigation, focus, clipped text, search and settings access when the header is compact.
+3. Fix verified defects and add regression tests. Record exact commands, results and evidence. Cross-compilation on Linux cannot validate WPF rendering or Windows mutations.
+
+## Continue implementation
+
+- Resume P3 route-specific UI evidence and P4 endurance work from the current development checkpoint. Ensure every control executes its documented workflow and reports actual capability and failure states.
+- Compare existing providers with WinUtil, LibreHardwareMonitor, PresentMon, PowerToys and NAudio. Reuse existing integrations where present. Check licenses and third-party notices before adapting source. Keep .NET 10/WPF, existing design and all features free.
+- Give system changes typed ActionIds, preview, explicit consent, durable backup, verification and rollback. Exercise mutations only in isolated Windows test environments.
+- Run the installer and portable lifecycle checks. Generate and verify SBOM, checksums and package manifest.
+
+## External qualification
+
+Track BLK-SIGN-001, BLK-ETW-002, BLK-VM-003, BLK-HW-004 and BLK-SOAK-005 separately. Run real tests when the required certificate, elevated DirectX session, disposable VM and hardware are available. Run the full 24–72 hour soak on a dedicated test machine. Preserve evidence and leave unavailable checks pending. Do not promote to FINAL STABLE until both gates pass. Do not publish a release without owner authorization.
+
+## Handoff
+
+Commit code, tests, documentation and evidence. Report the commit, Windows CI URL, test totals, package hashes, remaining blockers and the next executable task.

@@ -364,4 +364,36 @@ public sealed class UiUxChecklistTests(WpfApplicationFixture wpf)
         }
         finally { CleanupDir(portableAppDir); }
     }
+    [Fact]
+    public void DashboardColumnsRespondToWindowWidthAndIgnoreInvalidSizes()
+    {
+        var root = Path.Combine(Path.GetTempPath(), "hbx-layout-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(root);
+        try
+        {
+            var vm = new ShellViewModel(new Runtime(root));
+            vm.ApplyResponsiveWidth(1440);
+            Assert.Equal(4, vm.DashboardMetricColumns);
+            Assert.Equal(3, vm.DashboardQuickColumns);
+            Assert.False(vm.IsCompactDashboard);
+            vm.ApplyResponsiveWidth(780);
+            Assert.Equal(2, vm.DashboardMetricColumns);
+            Assert.Equal(2, vm.DashboardQuickColumns);
+            Assert.True(vm.IsCompactDashboard);
+            Assert.False(vm.IsMinimalTopbar);
+            vm.ApplyResponsiveWidth(400);
+            Assert.True(vm.IsMinimalTopbar);
+            Assert.Equal(1, vm.DashboardMetricColumns);
+            Assert.Equal(1, vm.DashboardQuickColumns);
+            vm.ApplyResponsiveWidth(double.NaN);
+            vm.ApplyResponsiveWidth(double.PositiveInfinity);
+            Assert.Equal(1, vm.DashboardMetricColumns);
+        }
+        finally
+        {
+            Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
+            try { Directory.Delete(root, true); } catch { }
+        }
+    }
+
 }
