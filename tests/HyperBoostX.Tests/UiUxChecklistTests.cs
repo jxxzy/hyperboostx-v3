@@ -367,6 +367,8 @@ public sealed class UiUxChecklistTests(WpfApplicationFixture wpf)
     [Fact]
     public void DashboardColumnsRespondToWindowWidthAndIgnoreInvalidSizes()
     {
+        wpf.Invoke(() =>
+        {
         var root = Path.Combine(Path.GetTempPath(), "hbx-layout-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(root);
         try
@@ -394,6 +396,7 @@ public sealed class UiUxChecklistTests(WpfApplicationFixture wpf)
             Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
             try { Directory.Delete(root, true); } catch { }
         }
+        }, TimeSpan.FromSeconds(45));
     }
 
 }

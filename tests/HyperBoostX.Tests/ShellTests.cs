@@ -8,6 +8,7 @@ using Xunit;
 
 namespace HyperBoostX.Tests;
 
+[Collection("WpfSta")]
 public sealed class ShellTests
 {
     [Fact]
