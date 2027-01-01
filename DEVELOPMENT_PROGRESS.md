@@ -635,3 +635,5 @@ Run `dotnet test HyperBoostX.sln -c Release` after feature tests and use the iso
 - Improved the WPF dashboard's responsive layout, compact navigation, keyboard focus, status metrics and localized labels. Added regression coverage for UI state and layout.
 - Serialized WPF and PowerShell integration tests to avoid contention on hosted Windows runners. Windows CI run 53211957451 passed the Release build (0 warnings/errors), 392 tests, NuGet audit and secret scan. Packaging stopped because NSIS was missing.
 - Added a shared NSIS setup step for CI and manual packaging. A fresh Windows run is required to verify packaging and published UI smoke. External qualification remains pending.
+
+- Windows run 53212784422 completed packaging and the product gate. The informational Stable audit returned its expected pending exit code, which prevented UI smoke from starting. CI now accepts only the external-qualification-only pending result for this audit step and fails on unexpected audit errors. The Stable gate itself remains closed.

@@ -114,6 +114,14 @@ jobs:
           ) -join "`n"
           $summary | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
           $out | Select-Object -First 10 | ForEach-Object { Write-Output $_ }
+          if ($exit -eq 0) { exit 0 }
+          $counts = @($out | Where-Object { $_ -match '^Open status counts: ' })
+          $pendingOnly = '^Open status counts: EXTERNAL_QUALIFICATION_REQUIRED\([A-Z0-9-]+\)=\d+(, EXTERNAL_QUALIFICATION_REQUIRED\([A-Z0-9-]+\)=\d+)*$'
+          if ($exit -eq 1 -and $counts.Count -eq 1 -and $counts[0] -match $pendingOnly) {
+            Write-Output 'Stable gate remains closed pending external qualification.'
+            exit 0
+          }
+          throw "Stable gate audit failed unexpectedly (exit $exit)."
 
       - name: Upload Test Results, SBOM, Checksums & Release Manifest
         if: always()
