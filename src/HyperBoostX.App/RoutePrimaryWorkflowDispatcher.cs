@@ -69,8 +69,22 @@ public sealed partial class ShellViewModel
         _ => Localization["CapReady"]
     };
     public bool HasPrerequisiteResolution => _currentHostCapability is { Status: not HostCapabilityStatus.Ready };
-    public string PrerequisiteSummary => _currentHostCapability?.PrerequisiteSummary ?? "";
-    public string PrerequisiteResolutionText => _currentHostCapability?.PrerequisiteResolution ?? "";
+    public string PrerequisiteSummary => _currentHostCapability?.Status switch
+    {
+        HostCapabilityStatus.RequiresElevation => Localization["PrerequisiteElevationSummary"],
+        HostCapabilityStatus.RequiresHardware => Localization["PrerequisiteHardwareSummary"],
+        HostCapabilityStatus.RequiresReboot => Localization["PrerequisiteRebootSummary"],
+        HostCapabilityStatus.MissingOptionalProvider => Localization["PrerequisiteProviderSummary"],
+        _ => _currentHostCapability?.PrerequisiteSummary ?? ""
+    };
+    public string PrerequisiteResolutionText => _currentHostCapability?.Status switch
+    {
+        HostCapabilityStatus.RequiresElevation => Localization["PrerequisiteElevationResolution"],
+        HostCapabilityStatus.RequiresHardware => Localization["PrerequisiteHardwareResolution"],
+        HostCapabilityStatus.RequiresReboot => Localization["PrerequisiteRebootResolution"],
+        HostCapabilityStatus.MissingOptionalProvider => Localization["PrerequisiteProviderResolution"],
+        _ => _currentHostCapability?.PrerequisiteResolution ?? ""
+    };
     public ICommand ResolveCapabilityPrerequisiteCommand { get; private set; } = null!;
     public string PrimaryPreviewSummary { get => _primaryPreviewSummary; private set { _primaryPreviewSummary = value; Notify(); } }
     public string RouteWorkflowStatus { get => _routeWorkflowStatus; private set { _routeWorkflowStatus = value; Notify(); } }
@@ -390,8 +404,11 @@ public sealed partial class ShellViewModel
     private void RefreshIdleRouteWorkflowStatus()
     {
         if (!string.IsNullOrWhiteSpace(_activeRouteTransactionId) || _pendingRoutePlan is not null) return;
+        var readyTarget = Expert
+            ? (CurrentRouteActionMeta.PrimaryActionId ?? CurrentRouteActionMeta.RollbackClassification)
+            : FormatFriendlyActionName(CurrentRouteActionMeta.PrimaryActionId ?? CurrentRouteActionMeta.RollbackClassification);
         RouteWorkflowStatus = HasActionablePrimaryWorkflow
-            ? string.Format(Localization["RouteWorkflowReadyAction"], CurrentRouteActionMeta.PrimaryActionId ?? CurrentRouteActionMeta.RollbackClassification)
+            ? string.Format(Localization["RouteWorkflowReadyAction"], readyTarget)
             : Localization["RouteWorkflowReadyReadOnly"];
     }
 
@@ -414,8 +431,11 @@ public sealed partial class ShellViewModel
             HostCapabilityStatus.FailedWithRecovery => RouteWorkflowState.Failed,
             _ => RouteWorkflowState.Ready
         };
+        var readyTarget = Expert
+            ? (CurrentRouteActionMeta.PrimaryActionId ?? CurrentRouteActionMeta.RollbackClassification)
+            : FormatFriendlyActionName(CurrentRouteActionMeta.PrimaryActionId ?? CurrentRouteActionMeta.RollbackClassification);
         RouteWorkflowStatus = HasActionablePrimaryWorkflow
-            ? string.Format(Localization["RouteWorkflowReadyAction"], CurrentRouteActionMeta.PrimaryActionId ?? CurrentRouteActionMeta.RollbackClassification)
+            ? string.Format(Localization["RouteWorkflowReadyAction"], readyTarget)
             : Localization["RouteWorkflowReadyReadOnly"];
         RouteScripts.Clear();
         foreach (var binding in ScriptFeatureCatalog.ForRoute(Title))

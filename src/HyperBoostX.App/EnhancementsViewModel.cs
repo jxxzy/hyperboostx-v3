@@ -165,7 +165,8 @@ public sealed partial class ShellViewModel
         set { _commandPaletteQuery = value ?? ""; Notify(); RefreshCommandPalette(); }
     }
     public ObservableCollection<Navigation> CommandPaletteResults { get; } = new(AllNavigation.Take(15));
-    public Navigation? SelectedPaletteRoute { get => _selectedPaletteRoute; set { _selectedPaletteRoute = value; Notify(); } }
+    public bool HasNoCommandPaletteResults => CommandPaletteResults.Count == 0;
+    public Navigation? SelectedPaletteRoute { get => _selectedPaletteRoute; set { _selectedPaletteRoute = value; Notify(); CommandManager.InvalidateRequerySuggested(); } }
 
     public ObservableCollection<PerformanceProfileSpec> AvailableProfiles { get; } = [];
     public PerformanceProfileSpec? SelectedProfile
@@ -1218,10 +1219,12 @@ public sealed partial class ShellViewModel
         var query = _commandPaletteQuery.Trim();
         var matches = query.Length == 0
             ? AllNavigation.Take(20)
-            : AllNavigation.Where(n => (n.Name + " " + n.Group + " " + n.Aliases).Contains(query, StringComparison.OrdinalIgnoreCase)).Take(25);
+            : AllNavigation.Where(n => (n.Name + " " + Localization.RouteTitle(n.Name) + " " + n.Group + " " + Localization.GroupName(n.Group) + " " + n.Aliases + " " + FeatureContractRegistry.WorkspaceFor(n.Name)).Contains(query, StringComparison.OrdinalIgnoreCase)).Take(25);
         CommandPaletteResults.Clear();
         foreach (var item in matches) CommandPaletteResults.Add(item);
         SelectedPaletteRoute = CommandPaletteResults.FirstOrDefault();
+        Notify(nameof(HasNoCommandPaletteResults));
+        CommandManager.InvalidateRequerySuggested();
     }
 
     private void RefreshProfilesList(string? selectedId = null)

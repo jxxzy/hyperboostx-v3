@@ -408,4 +408,81 @@ public sealed class UiUxChecklistTests(WpfApplicationFixture wpf)
         }, TimeSpan.FromSeconds(45));
     }
 
+    [Fact]
+    public void SearchEmptyStateCommandPaletteLocalizedMatchNumericConvertersAndSyncErrorGuardWork()
+    {
+        // Safe numeric converters never throw on empty/invalid text and return Binding.DoNothing
+        var intConv = new SafeIntConverter();
+        var longConv = new SafeLongConverter();
+        var dblConv = new SafeDoubleConverter();
+        Assert.Equal(85, intConv.ConvertBack("85", typeof(int), null!, System.Globalization.CultureInfo.InvariantCulture));
+        Assert.Equal(System.Windows.Data.Binding.DoNothing, intConv.ConvertBack("abc", typeof(int), null!, System.Globalization.CultureInfo.InvariantCulture));
+        Assert.Equal(System.Windows.Data.Binding.DoNothing, intConv.ConvertBack("", typeof(int), null!, System.Globalization.CultureInfo.InvariantCulture));
+        Assert.Equal(120L, longConv.ConvertBack("120", typeof(long), null!, System.Globalization.CultureInfo.InvariantCulture));
+        Assert.Equal(System.Windows.Data.Binding.DoNothing, longConv.ConvertBack("xyz", typeof(long), null!, System.Globalization.CultureInfo.InvariantCulture));
+        Assert.Equal(22.5, dblConv.ConvertBack("22,5", typeof(double), null!, System.Globalization.CultureInfo.InvariantCulture));
+        Assert.Equal(System.Windows.Data.Binding.DoNothing, dblConv.ConvertBack("NaN", typeof(double), null!, System.Globalization.CultureInfo.InvariantCulture));
+
+        wpf.Invoke(() =>
+        {
+            var root = NewTempRoot("ux-deep-fixes");
+            try
+            {
+                var vm = new ShellViewModel(new Runtime(root)) { Language = "id-ID", Mode = "Beginner" };
+
+                // Search empty state ("gaggag") and ClearSearchCommand recovery
+                vm.Search = "gaggag";
+                Assert.True(vm.HasSearchQuery);
+                Assert.True(vm.HasNoSearchResults);
+                Assert.Empty(vm.SidebarNavigation);
+                Assert.False(vm.SelectFirstSearchResultCommand.CanExecute(null));
+
+                vm.ClearSearchCommand.Execute(null);
+                Assert.False(vm.HasSearchQuery);
+                Assert.False(vm.HasNoSearchResults);
+                Assert.Equal(8, vm.SidebarNavigation.Count);
+
+                // Enter on search selects first matching route and clears search
+                vm.Search = "Jaringan";
+                Assert.False(vm.HasNoSearchResults);
+                Assert.True(vm.SelectFirstSearchResultCommand.CanExecute(null));
+                vm.SelectFirstSearchResultCommand.Execute(null);
+                Assert.False(vm.HasSearchQuery);
+
+                // Command Palette matches localized Indonesian titles and flags empty results
+                vm.OpenCommandPaletteCommand.Execute(null);
+                vm.CommandPaletteQuery = "Jaringan";
+                Assert.False(vm.HasNoCommandPaletteResults);
+                Assert.NotEmpty(vm.CommandPaletteResults);
+                vm.CommandPaletteQuery = "gaggag";
+                Assert.True(vm.HasNoCommandPaletteResults);
+                Assert.Empty(vm.CommandPaletteResults);
+                Assert.False(vm.ExecuteCommandPaletteSelectionCommand.CanExecute(null));
+                vm.CloseCommandPaletteCommand.Execute(null);
+
+                // Beginner mode hides raw dotted ActionId in initial workflow status & kebab ProviderId
+                vm.Navigate("Dashboard");
+                Assert.DoesNotContain("application.snapshot.create", vm.RouteWorkflowStatus);
+                vm.Navigate("Windows Services");
+                Assert.DoesNotContain("windowsserviceaction-systemmanagementproviders", vm.CurrentRouteProviderDisplay);
+                Assert.Contains("UAC", vm.PrerequisiteSummary);
+
+                // Synchronous Command exception guard prevents unhandled UI crash popup
+                var throwingCmd = new Command(() => throw new InvalidOperationException("Simulated sync failure C:\\Users\\PrivateUser\\secret.txt"));
+                throwingCmd.Execute(null);
+                Assert.Contains("Simulated sync failure", vm.Status);
+                Assert.DoesNotContain("PrivateUser", vm.Status);
+
+                // Systemic dark/light theme styles & controls exist in App.xaml and MainWindow.xaml
+                var appXaml = File.ReadAllText(Path.Combine(RepoRoot, "src", "HyperBoostX.App", "App.xaml"));
+                foreach (var target in new[] { "TargetType=\"ListBox\"", "TargetType=\"ListBoxItem\"", "TargetType=\"PasswordBox\"", "TargetType=\"DataGridRow\"", "TargetType=\"DataGridCell\"", "TargetType=\"ToolTip\"", "TargetType=\"ContextMenu\"", "TargetType=\"MenuItem\"", "TargetType=\"Slider\"", "AvatarBackgroundBrush", "ModalBackdropBrush" })
+                    Assert.Contains(target, appXaml);
+
+                var mainXaml = File.ReadAllText(Path.Combine(RepoRoot, "src", "HyperBoostX.App", "MainWindow.xaml"));
+                foreach (var marker in new[] { "ClearSearchButton", "SidebarEmptySearchState", "CloseCommandPaletteButton", "CommandPaletteEmptyText", "MainContentScrollViewer", "TargetType=\"Expander\"" })
+                    Assert.Contains(marker, mainXaml);
+            }
+            finally { CleanupDir(root); }
+        }, TimeSpan.FromSeconds(45));
+    }
 }

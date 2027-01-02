@@ -159,7 +159,8 @@ public partial class App:System.Windows.Application
             r["AccentBrush"]=SystemColors.HighlightBrush;r["AccentForegroundBrush"]=SystemColors.HighlightTextBrush;r["AccentSurfaceBrush"]=SystemColors.HighlightBrush;r["AccentSoftBrush"]=SystemColors.HighlightBrush;
             r["HeroBorderBrush"]=SystemColors.HighlightBrush;r["BlueBrush"]=SystemColors.HighlightBrush;r["CyanBrush"]=SystemColors.HighlightBrush;
             r["GoodBrush"]=SystemColors.WindowTextBrush;r["WarningBrush"]=SystemColors.WindowTextBrush;r["DangerBrush"]=SystemColors.WindowTextBrush;
-            r["SafetyCardBackgroundBrush"]=SystemColors.WindowBrush;r["SafetyCardBorderBrush"]=SystemColors.HighlightBrush;r["HeroBackgroundBrush"]=SystemColors.WindowBrush;r["NavActiveBackgroundBrush"]=SystemColors.HighlightBrush;return;
+            r["SafetyCardBackgroundBrush"]=SystemColors.WindowBrush;r["SafetyCardBorderBrush"]=SystemColors.HighlightBrush;r["HeroBackgroundBrush"]=SystemColors.WindowBrush;r["NavActiveBackgroundBrush"]=SystemColors.HighlightBrush;
+            r["AvatarBackgroundBrush"]=SystemColors.HighlightBrush;r["AvatarForegroundBrush"]=SystemColors.HighlightTextBrush;r["ModalBackdropBrush"]=SystemColors.WindowBrush;return;
         }
         var light=theme=="Light";
         void Set(string key,string color)=>r[key]=new SolidColorBrush((Color)ColorConverter.ConvertFromString(color));
@@ -186,6 +187,12 @@ public partial class App:System.Windows.Application
         Set("DangerBrush",light?"#CF4465":"#FF718D");
         Set("SafetyCardBackgroundBrush",light?"#EBF8F3":"#10242A");
         Set("SafetyCardBorderBrush",light?"#9FD5C5":"#2B5E53");
+        Set("AvatarForegroundBrush",light?"#0E4B63":"#95DEF9");
+        Set("ModalBackdropBrush",light?"#770F1B2D":"#AA000000");
+        var avatarBrush=new LinearGradientBrush{StartPoint=new Point(0,0),EndPoint=new Point(1,1)};
+        avatarBrush.GradientStops.Add(new GradientStop((Color)ColorConverter.ConvertFromString(light?"#D7F1F6":"#153B48"),0));
+        avatarBrush.GradientStops.Add(new GradientStop((Color)ColorConverter.ConvertFromString(light?"#DCE9F8":"#1D3752"),1));
+        r["AvatarBackgroundBrush"]=avatarBrush;
         var heroBrush=new LinearGradientBrush{StartPoint=new Point(0,0),EndPoint=new Point(1,1)};
         heroBrush.GradientStops.Add(new GradientStop((Color)ColorConverter.ConvertFromString(light?"#E4F6EF":"#11262D"),0));
         heroBrush.GradientStops.Add(new GradientStop((Color)ColorConverter.ConvertFromString(light?"#EFF5FB":"#0D1929"),0.58));

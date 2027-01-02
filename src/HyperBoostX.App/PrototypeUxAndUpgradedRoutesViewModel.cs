@@ -193,9 +193,17 @@ public sealed partial class ShellViewModel
         ? Localization.GroupName(pg.Group).ToUpperInvariant()
         : Localization.GroupName("COMMAND CENTER").ToUpperInvariant();
     public string CurrentRouteCapabilityCount => FeatureContractRegistry.For(Title).Subfeatures.Count.ToString(CultureInfo.InvariantCulture);
-    public string CurrentRouteProviderDisplay => string.IsNullOrWhiteSpace(CurrentRouteActionMeta.ProviderId)
-        ? CurrentRouteActionMeta.Provider
-        : CurrentRouteActionMeta.ProviderId;
+    public string CurrentRouteProviderDisplay => Expert
+        ? (string.IsNullOrWhiteSpace(CurrentRouteActionMeta.ProviderId) ? CurrentRouteActionMeta.Provider : CurrentRouteActionMeta.ProviderId)
+        : HumanizeProviderName(string.IsNullOrWhiteSpace(CurrentRouteActionMeta.Provider) ? CurrentRouteActionMeta.ProviderId : CurrentRouteActionMeta.Provider);
+    private static string HumanizeProviderName(string raw)
+    {
+        if (string.IsNullOrWhiteSpace(raw)) return "Native Windows Provider";
+        var primary = raw.Split(['+', '|', ';'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)[0];
+        if (!primary.Contains('-') && !primary.Contains('_') && primary.Contains(' ')) return primary;
+        var words = primary.Replace('-', ' ').Replace('_', ' ').Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        return string.Join(' ', words.Select(w => char.ToUpperInvariant(w[0]) + (w.Length > 1 ? w[1..] : "")));
+    }
     public string CurrentRoutePrimaryActionIdDisplay => Expert
         ? (CurrentRouteActionMeta.PrimaryActionId ?? "diagnostic-only")
         : PrimaryActionLabel;

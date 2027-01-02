@@ -52,8 +52,8 @@
    <TextBlock Text="{Binding Localization[NotificationRulesTitle]}" FontWeight="SemiBold" Margin="0,0,0,6"/>
    <WrapPanel Margin="0,0,0,8">
     <ComboBox ItemsSource="{Binding NotificationRuleMetrics}" SelectedItem="{Binding NewRuleMetric}" Width="110" AutomationProperties.Name="Alert metric" AutomationProperties.AutomationId="NotificationRuleMetricSelector"/>
-    <TextBox Text="{Binding NewRuleThreshold,UpdateSourceTrigger=PropertyChanged}" Width="60" Margin="6,0,0,0" AutomationProperties.Name="Alert threshold percent" AutomationProperties.AutomationId="NotificationRuleThresholdInput"/>
-    <TextBox Text="{Binding NewRuleCooldown,UpdateSourceTrigger=PropertyChanged}" Width="60" Margin="6,0,0,0" AutomationProperties.Name="Alert cooldown minutes" AutomationProperties.AutomationId="NotificationRuleCooldownInput"/>
+    <TextBox Text="{Binding NewRuleThreshold,Converter={StaticResource SafeInt},UpdateSourceTrigger=PropertyChanged}" Width="60" Margin="6,0,0,0" AutomationProperties.Name="Alert threshold percent" AutomationProperties.AutomationId="NotificationRuleThresholdInput"/>
+    <TextBox Text="{Binding NewRuleCooldown,Converter={StaticResource SafeInt},UpdateSourceTrigger=PropertyChanged}" Width="60" Margin="6,0,0,0" AutomationProperties.Name="Alert cooldown minutes" AutomationProperties.AutomationId="NotificationRuleCooldownInput"/>
     <Button Content="{Binding Localization[AddNotificationRule]}" Command="{Binding AddNotificationRuleCommand}" Margin="8,0,0,0" AutomationProperties.AutomationId="AddNotificationRuleButton"/>
     <Button Content="{Binding Localization[RemoveNotificationRule]}" Command="{Binding RemoveNotificationRuleCommand}" Margin="4,0,0,0" AutomationProperties.AutomationId="RemoveNotificationRuleButton"/>
    </WrapPanel>

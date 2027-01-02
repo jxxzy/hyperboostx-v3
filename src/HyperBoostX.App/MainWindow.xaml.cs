@@ -14,6 +14,21 @@ public sealed class InverseBoolConverter:IValueConverter
     public object Convert(object value,Type targetType,object parameter,CultureInfo culture)=>value is not true;
     public object ConvertBack(object value,Type targetType,object parameter,CultureInfo culture)=>value is not true;
 }
+public sealed class SafeIntConverter:IValueConverter
+{
+    public object Convert(object value,Type targetType,object parameter,CultureInfo culture)=>value is int i?i.ToString(CultureInfo.InvariantCulture):value?.ToString()??"";
+    public object ConvertBack(object value,Type targetType,object parameter,CultureInfo culture)=>int.TryParse(value?.ToString()?.Trim(),NumberStyles.Integer,CultureInfo.InvariantCulture,out var parsed)?parsed:Binding.DoNothing;
+}
+public sealed class SafeLongConverter:IValueConverter
+{
+    public object Convert(object value,Type targetType,object parameter,CultureInfo culture)=>value is long l?l.ToString(CultureInfo.InvariantCulture):value?.ToString()??"";
+    public object ConvertBack(object value,Type targetType,object parameter,CultureInfo culture)=>long.TryParse(value?.ToString()?.Trim(),NumberStyles.Integer,CultureInfo.InvariantCulture,out var parsed)?parsed:Binding.DoNothing;
+}
+public sealed class SafeDoubleConverter:IValueConverter
+{
+    public object Convert(object value,Type targetType,object parameter,CultureInfo culture)=>value is double d?d.ToString(CultureInfo.InvariantCulture):value?.ToString()??"";
+    public object ConvertBack(object value,Type targetType,object parameter,CultureInfo culture)=>double.TryParse(value?.ToString()?.Trim().Replace(',','.'),NumberStyles.Float,CultureInfo.InvariantCulture,out var parsed)&&double.IsFinite(parsed)?parsed:Binding.DoNothing;
+}
 internal sealed class FriendlyActionNameConverter:IMultiValueConverter
 {
     public object Convert(object[] values,Type targetType,object parameter,CultureInfo culture)
@@ -53,6 +68,7 @@ public partial class MainWindow:Window
     {
         _vm=vm;InitializeComponent();DataContext=vm;
         vm.Localization.PropertyChanged+=RefreshTrayLabels;
+        vm.PropertyChanged+=OnViewModelPropertyChanged;
         try
         {
             var state=vm.Runtime.Journal.GetSetting("window");
@@ -65,17 +81,19 @@ public partial class MainWindow:Window
             }
         }catch(Exception e)when(e is System.Text.Json.JsonException or ArgumentException){}
         if(initializeOnLoad)Loaded+=(_,_)=>{EnsureTrayInitialized();vm.Initialize();vm.StartTelemetry();};
-        Closed+=(_,_)=>{vm.StopTelemetry();vm.Localization.PropertyChanged-=RefreshTrayLabels;if(_trayIcon is not null){_trayIcon.Visible=false;_trayIcon.Dispose();_trayIcon=null;}_trayMenu?.Dispose();_trayMenu=null;_trayImage?.Dispose();_trayImage=null;};
+        Closed+=(_,_)=>{vm.StopTelemetry();vm.PropertyChanged-=OnViewModelPropertyChanged;vm.Localization.PropertyChanged-=RefreshTrayLabels;if(_trayIcon is not null){_trayIcon.Visible=false;_trayIcon.Dispose();_trayIcon=null;}_trayMenu?.Dispose();_trayMenu=null;_trayImage?.Dispose();_trayImage=null;};
         PreviewKeyDown+=(_,e)=>
         {
             var key=e.Key==Key.System?e.SystemKey:e.Key;
             if(key==Key.K&&Keyboard.Modifiers.HasFlag(ModifierKeys.Control)){SearchBox.Focus();SearchBox.SelectAll();e.Handled=true;}
-            else if(key==Key.P&&Keyboard.Modifiers.HasFlag(ModifierKeys.Control)){vm.OpenCommandPaletteCommand.Execute(null);CommandPaletteInput.Focus();e.Handled=true;}
+            else if(key==Key.P&&Keyboard.Modifiers.HasFlag(ModifierKeys.Control)&&vm.OpenCommandPaletteCommand.CanExecute(null)){vm.OpenCommandPaletteCommand.Execute(null);e.Handled=true;}
             else if(key==Key.Left&&Keyboard.Modifiers.HasFlag(ModifierKeys.Alt)&&vm.GoBackCommand.CanExecute(null)){vm.GoBackCommand.Execute(null);e.Handled=true;}
             else if(key==Key.Right&&Keyboard.Modifiers.HasFlag(ModifierKeys.Alt)&&vm.GoForwardCommand.CanExecute(null)){vm.GoForwardCommand.Execute(null);e.Handled=true;}
             else if(key==Key.F5&&!vm.Busy&&vm.IsDiagnostic&&vm.ScanCommand.CanExecute(null)){vm.ScanCommand.Execute(null);e.Handled=true;}
             else if(key==Key.Escape&&vm.IsCommandPaletteOpen){vm.CloseCommandPaletteCommand.Execute(null);e.Handled=true;}
-            else if(key==Key.Enter&&vm.IsCommandPaletteOpen){vm.ExecuteCommandPaletteSelectionCommand.Execute(null);e.Handled=true;}
+            else if(key==Key.Escape&&SearchBox.IsKeyboardFocusWithin&&vm.HasSearchQuery){vm.ClearSearchCommand.Execute(null);e.Handled=true;}
+            else if(key==Key.Enter&&SearchBox.IsKeyboardFocusWithin&&!vm.IsCommandPaletteOpen&&vm.SelectFirstSearchResultCommand.CanExecute(null)){vm.SelectFirstSearchResultCommand.Execute(null);e.Handled=true;}
+            else if(key==Key.Enter&&vm.IsCommandPaletteOpen&&vm.ExecuteCommandPaletteSelectionCommand.CanExecute(null)){vm.ExecuteCommandPaletteSelectionCommand.Execute(null);e.Handled=true;}
         };
         SizeChanged+=(_,e)=>vm.ApplyResponsiveWidth(e.NewSize.Width);
         Closing+=(_,e)=>
@@ -108,6 +126,23 @@ public partial class MainWindow:Window
     {
         if(WindowState==WindowState.Minimized)WindowState=WindowState.Normal;
         Show();Activate();
+    }
+    private void OnViewModelPropertyChanged(object? sender,PropertyChangedEventArgs e)
+    {
+        if(e.PropertyName is nameof(ShellViewModel.Selected) or nameof(ShellViewModel.ActiveRouteTab))
+            MainContentScrollViewer?.ScrollToTop();
+        else if(e.PropertyName==nameof(ShellViewModel.IsCommandPaletteOpen)&&_vm.IsCommandPaletteOpen)
+            Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Input,new Action(()=>{CommandPaletteInput.Focus();CommandPaletteInput.SelectAll();}));
+    }
+    private void CommandPaletteBackdrop_MouseLeftButtonDown(object sender,MouseButtonEventArgs e)
+    {
+        if(ReferenceEquals(e.OriginalSource,sender)&&_vm.IsCommandPaletteOpen)
+            _vm.CloseCommandPaletteCommand.Execute(null);
+    }
+    private void CommandPaletteResults_MouseDoubleClick(object sender,MouseButtonEventArgs e)
+    {
+        if(_vm.ExecuteCommandPaletteSelectionCommand.CanExecute(null))
+            _vm.ExecuteCommandPaletteSelectionCommand.Execute(null);
     }
     private void RefreshTrayLabels(object? sender,PropertyChangedEventArgs e)
     {
