@@ -643,3 +643,6 @@ Run `dotnet test HyperBoostX.sln -c Release` after feature tests and use the iso
 - Run 53215435510 passed the build/package job and reached the Repair UI checks. UI smoke attempted the network preview while SFC was still busy. The smoke now waits for the SFC completion status and enabled navigation, with a bounded ten-minute timeout.
 
 - Run 53216703618 reached Privacy Center and exposed a real rollback failure on a non-boolean original registry DWORD. RegistryAction now restores the exact captured DWORD, with isolated HKCU regression tests for 2 and -1. Registered desired values remain fixed at 0 or 1. UI smoke now reports rollback failures immediately.
+
+- Run 53218849611 passed 395/395 tests, build/security/package/product gate and UI smoke. UI navigation 73/73, 70/73 workflows verified, 3 unavailable on the hosted runner (Game Boost Engine, Auto Gaming Mode, Stutter Analyzer). Stable remains closed with 201 external requirements.
+- Visual review of the uploaded dashboard and settings screenshots found screen capture clipping. Screenshot capture now attempts PrintWindow before falling back to screen capture. Review new evidence on Windows.

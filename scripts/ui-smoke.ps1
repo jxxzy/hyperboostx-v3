@@ -13,7 +13,7 @@ Add-Type -AssemblyName UIAutomationClient
 Add-Type -AssemblyName UIAutomationTypes
 Add-Type -AssemblyName System.Windows.Forms
 Add-Type -AssemblyName System.Drawing
-Add-Type -TypeDefinition 'using System; using System.Runtime.InteropServices; public static class HbxDialogNative { [DllImport("user32.dll")] public static extern IntPtr SendMessage(IntPtr h, uint m, IntPtr w, IntPtr l); [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h); [DllImport("user32.dll")] public static extern IntPtr GetWindow(IntPtr h, uint command); }'
+Add-Type -TypeDefinition 'using System; using System.Runtime.InteropServices; public static class HbxDialogNative { [DllImport("user32.dll")] public static extern IntPtr SendMessage(IntPtr h, uint m, IntPtr w, IntPtr l); [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h); [DllImport("user32.dll")] public static extern IntPtr GetWindow(IntPtr h, uint command); [DllImport("user32.dll", SetLastError=true)] public static extern bool PrintWindow(IntPtr h, IntPtr hdc, uint flags); }'
 New-Item -ItemType Directory -Force -Path $OutputDirectory | Out-Null
 New-Item -ItemType Directory -Force -Path $DataDirectory | Out-Null
 # Seed isolated smoke fixtures inside $DataDirectory (zero host %TEMP% or Startup folder mutation)
@@ -60,7 +60,15 @@ function Save-WindowScreenshot([string]$Path){
  $bounds=$window.Current.BoundingRectangle
  $bitmap=New-Object System.Drawing.Bitmap([int]$bounds.Width,[int]$bounds.Height)
  $graphics=[System.Drawing.Graphics]::FromImage($bitmap)
- try{$graphics.CopyFromScreen([int]$bounds.X,[int]$bounds.Y,0,0,$bitmap.Size);$bitmap.Save($Path)}
+ try{
+  # Capture the window directly to avoid screen-coordinate and DPI mismatches
+  # in non-interactive hosted Windows sessions.
+  $hdc=$graphics.GetHdc()
+  try{$captured=[HbxDialogNative]::PrintWindow([IntPtr]$window.Current.NativeWindowHandle,$hdc,2)}
+  finally{$graphics.ReleaseHdc($hdc)}
+  if(!$captured){$graphics.CopyFromScreen([int]$bounds.X,[int]$bounds.Y,0,0,$bitmap.Size)}
+  $bitmap.Save($Path)
+ }
  finally{$graphics.Dispose();$bitmap.Dispose()}
 }
 function Invoke-ControlById([string]$AutomationId){
