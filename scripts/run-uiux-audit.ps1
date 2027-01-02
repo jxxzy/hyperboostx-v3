@@ -1,4 +1,4 @@
-﻿param(
+param(
     [string]$Executable = (Join-Path $PSScriptRoot '..\artifacts\publish\win-x64\HyperBoostX.exe'),
     [string]$PortableZip = (Join-Path $PSScriptRoot '..\dist\HyperBoostX-v3-Portable-x64.zip'),
     [string]$OutputDirectory = (Join-Path $PSScriptRoot '..\artifacts\uiux-audit'),

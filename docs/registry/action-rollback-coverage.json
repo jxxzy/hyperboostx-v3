@@ -374,41 +374,41 @@
       "Route": "windows-services",
       "RouteName": "Windows Services",
       "ActionCount": 5,
-      "PrimaryCommand": "LoadServicesDetailedCommand",
-      "PrimaryActionId": "windows.service.inventory.scan",
+      "PrimaryCommand": "PreviewStopServiceCommand",
+      "PrimaryActionId": "windows.service.stop",
       "SupportsRollback": true,
       "RollbackClassification": "ActionEngine",
-      "RollbackMechanism": "ActionEngine DPAPI backup \u002B read-back verification \u002B rollback (windows.service.inventory.scan)"
+      "RollbackMechanism": "ActionEngine DPAPI backup \u002B read-back verification \u002B rollback (windows.service.stop)"
     },
     {
       "Route": "scheduled-tasks",
       "RouteName": "Scheduled Tasks",
       "ActionCount": 3,
-      "PrimaryCommand": "LoadScheduledTasksDetailedCommand",
-      "PrimaryActionId": "windows.task.inventory.scan",
+      "PrimaryCommand": "PreviewDisableTaskCommand",
+      "PrimaryActionId": "windows.task.disable",
       "SupportsRollback": true,
       "RollbackClassification": "ActionEngine",
-      "RollbackMechanism": "ActionEngine DPAPI backup \u002B read-back verification \u002B rollback (windows.task.inventory.scan)"
+      "RollbackMechanism": "ActionEngine DPAPI backup \u002B read-back verification \u002B rollback (windows.task.disable)"
     },
     {
       "Route": "debloat-center",
       "RouteName": "Debloat Center",
       "ActionCount": 2,
-      "PrimaryCommand": "BackupAppMetadataCommand",
-      "PrimaryActionId": "debloat.appx.backup_manifest",
+      "PrimaryCommand": "ExcludeSelectedAppCommand",
+      "PrimaryActionId": "debloat.exclusion.toggle",
       "SupportsRollback": true,
       "RollbackClassification": "ActionEngine",
-      "RollbackMechanism": "ActionEngine DPAPI backup \u002B read-back verification \u002B rollback (debloat.appx.backup_manifest)"
+      "RollbackMechanism": "ActionEngine DPAPI backup \u002B read-back verification \u002B rollback (debloat.exclusion.toggle)"
     },
     {
       "Route": "windows-update",
       "RouteName": "Windows Update",
       "ActionCount": 2,
-      "PrimaryCommand": "PreviewActiveHoursCommand",
-      "PrimaryActionId": "windows.update.active_hours.set",
+      "PrimaryCommand": "BackupUpdateBaselineCommand",
+      "PrimaryActionId": "windows.update.diagnostics_snapshot",
       "SupportsRollback": true,
       "RollbackClassification": "ActionEngine",
-      "RollbackMechanism": "ActionEngine DPAPI backup \u002B read-back verification \u002B rollback (windows.update.active_hours.set)"
+      "RollbackMechanism": "ActionEngine DPAPI backup \u002B read-back verification \u002B rollback (windows.update.diagnostics_snapshot)"
     },
     {
       "Route": "repair-troubleshooting",

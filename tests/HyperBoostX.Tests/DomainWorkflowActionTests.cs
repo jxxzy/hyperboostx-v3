@@ -44,6 +44,26 @@ public sealed class DomainWorkflowActionTests : IDisposable
     }
 
     [Fact]
+    public async Task TamperedEvidenceFailsReadBackInsteadOfReportingSuccess()
+    {
+        var journal = new Journal(_root, new WindowsProtector());
+        var action = new DiagnosticEvidenceAction(journal,
+            new ActionInfo("fixture.evidence.scan", "Fixture evidence", "Fixture", "Fixture-only diagnostic evidence.",
+                "Local fixture", "Low", "Immediate", "Test fixture"),
+            _ => Task.FromResult(new DiagnosticReport("Fixture", DateTimeOffset.UtcNow,
+                [new Fact("Measured", "1", "Fixture")], [])));
+        var before = await action.ReadAsync("", CancellationToken.None);
+        await action.WriteAsync("", action.Desired("", before), CancellationToken.None);
+        var root = Path.Combine(_root, "RouteActionEvidence");
+        var path = Directory.EnumerateFiles(root, "*.json", SearchOption.AllDirectories).Single();
+        File.AppendAllText(path, "tampered");
+
+        var error = await Assert.ThrowsAsync<HbxException>(() => action.ReadAsync("", CancellationToken.None));
+        Assert.StartsWith("HBX-EVIDENCE-0005", error.Message, StringComparison.Ordinal);
+        Assert.True(File.Exists(path));
+    }
+
+    [Fact]
     public async Task AiDelegationRejectsUnregisteredAndElevatedTargets()
     {
         var runtime = new Runtime(_root);

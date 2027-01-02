@@ -1,5 +1,15 @@
 # HyperBoostX V3 development checkpoint
 
+## 2027-01-02 — PR #3 integration and local verification
+
+- Integrated the ten commits from open PR #3 (`327ac6a`) on branch `codex/hbx-ci-responsive-ui-20270102`, preserving the pre-existing P1/P3 working-tree changes via a retained Git stash. The only merge conflict was the `scripts/ui-smoke.ps1` parameter declaration; both `-AllowUnavailableCapabilities` and `-NavigationOnly` remain available. The owner's untracked audit PDF was not modified.
+- On this Windows host, `py -3 scripts/verify_script_bytes.py` passed after normalizing checked-out backend scripts to the manifest's LF bytes; Git blob content was unchanged. `dotnet build HyperBoostX.sln -c Release --no-restore --nologo` passed with 0 warnings/0 errors. `dotnet test HyperBoostX.sln -c Release --no-build --verbosity minimal` passed 397/397, 0 failed, 0 skipped (1m16s).
+- `pwsh -NoProfile -ExecutionPolicy Bypass -File scripts/package.ps1 -SkipTests` completed; generated `dist/HyperBoostX-v3-Setup-x64.exe`, `dist/HyperBoostX-v3-Portable-x64.zip`, `dist/SBOM.cdx.json` (46 components), `dist/SHA256SUMS.txt`, and `dist/release-manifest.json`. Manifest reports portable smoke PASS, NuGet vulnerability audit PASS (0 vulnerable packages), installer smoke NOT_RUN, tests SKIPPED in packaging (independent full suite above), and Stable gate FAIL. Setup remains `NotSigned`.
+- Current pre-checkpoint SHA-256: setup `F24434B68F41994641811E8783EF547246A4015D5DE04756AFD5B983825C2E33`; portable `3DC6D317D45270095FAAA0FDFB81A82E1C6E11CD13425AABDB2E022842011C27`; SBOM `ECA5FA88F26C821C79DFE4BF8798C69B9F7EC333EB7C6121677312FA387F8E91`. Recompute after any package rebuild.
+- `pwsh -NoProfile -ExecutionPolicy Bypass -File scripts/ui-smoke.ps1 -NavigationOnly ...` passed 73/73 routes in isolated data without exercising system mutations. `pwsh -NoProfile -ExecutionPolicy Bypass -File scripts/run-uiux-audit.ps1` passed 9/9, including live theme/keyboard/window checks and portable data isolation. Full action UAT and installer lifecycle were not run on the owner's host because they exercise real system changes; use a disposable VM.
+- `scripts/validate_release_gates.py`: Product Functional Gate PASS; Fresh Release Verification Gate PENDING (current full UI action evidence predates package/uncommitted source); Environment Qualification Gate PENDING with five external blockers. Actual host: non-admin, 0 Code Signing certificates, NVIDIA RTX 3090 Ti only, no WMI battery, no VBoxManage/vmrun. Do not mark FINAL STABLE. Latest remote Windows CI for the PR head, run 53221012307, succeeded; it does not verify this local continuation until pushed and rerun.
+- Next: obtain disposable Windows VM for full action/rollback/UAT/installer qualification; collect signed artifacts, elevated live-game ETW, AMD/Intel/laptop matrix, and 24–72h soak on suitable environments. Preserve the retained stash until this branch's integration has been reviewed.
+
 ## 2027-01-02 — CI integrity and responsive UI continuation
 
 - Fixed Git checkout line endings for PowerShell scripts and regenerated the SHA-256 manifest from exact LF bytes. Added a CI preflight verifier.

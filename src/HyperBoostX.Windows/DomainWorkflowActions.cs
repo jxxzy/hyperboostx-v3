@@ -193,7 +193,13 @@ public sealed class DiagnosticEvidenceAction : ISystemAction
     {
         Validate(target);
         token.ThrowIfCancellationRequested();
-        return Task.FromResult(new State(true, "EvidenceCount", Files().Count.ToString(CultureInfo.InvariantCulture)));
+        var files = Files();
+        foreach (var file in files)
+        {
+            token.ThrowIfCancellationRequested();
+            _ = ReadVerifiedEvidence(file);
+        }
+        return Task.FromResult(new State(true, "EvidenceCount", files.Count.ToString(CultureInfo.InvariantCulture)));
     }
 
     public State Desired(string target, State before)
@@ -225,12 +231,22 @@ public sealed class DiagnosticEvidenceAction : ISystemAction
             var report = await _scan(token).ConfigureAwait(false);
             if (report is null)
                 throw new HbxException($"HBX-EVIDENCE-0003: Provider for {Info.Id} returned no report.");
-            _journal.SaveReport(report);
             Directory.CreateDirectory(_evidenceDirectory);
             var payload = Json.Write(report);
             var hash = Json.Hash(payload);
             var path = SafePaths.Under(_evidenceDirectory, $"{DateTimeOffset.UtcNow:yyyyMMddHHmmssfff}-{hash[..16]}.json");
-            await File.WriteAllTextAsync(path, payload, new UTF8Encoding(false), token).ConfigureAwait(false);
+            var temporary = SafePaths.Under(_evidenceDirectory, $"{Guid.NewGuid():N}.writing");
+            try
+            {
+                await File.WriteAllTextAsync(temporary, payload, new UTF8Encoding(false), token).ConfigureAwait(false);
+                File.Move(temporary, path);
+                try { _journal.SaveReport(report); }
+                catch { File.Delete(path); throw; }
+            }
+            finally
+            {
+                if (File.Exists(temporary)) File.Delete(temporary);
+            }
             files.Add(path);
         }
     }
@@ -245,15 +261,30 @@ public sealed class DiagnosticEvidenceAction : ISystemAction
 
     private void DeleteEvidence(string path)
     {
+        var report = ReadVerifiedEvidence(path);
+        _journal.DeleteReportByObservedAt(report.ObservedAt);
+        File.Delete(path);
+    }
+
+    private static DiagnosticReport ReadVerifiedEvidence(string path)
+    {
         try
         {
-            var report = Json.Read<DiagnosticReport>(File.ReadAllText(path));
-            _journal.DeleteReportByObservedAt(report.ObservedAt);
+            if ((File.GetAttributes(path) & FileAttributes.ReparsePoint) != 0)
+                throw new HbxException("HBX-EVIDENCE-0005: Reparse-point evidence is not trusted.");
+            var payload = File.ReadAllText(path);
+            var expectedHash = Path.GetFileNameWithoutExtension(path).Split('-').LastOrDefault();
+            if (expectedHash is null || expectedHash.Length != 16 ||
+                !string.Equals(expectedHash, Json.Hash(payload)[..16], StringComparison.OrdinalIgnoreCase))
+                throw new HbxException("HBX-EVIDENCE-0005: Evidence SHA-256 does not match the saved filename.");
+            var report = Json.Read<DiagnosticReport>(payload);
+            if (string.IsNullOrWhiteSpace(report.Center) || report.Facts is null || report.Findings is null)
+                throw new HbxException("HBX-EVIDENCE-0005: Evidence report is incomplete.");
+            return report;
         }
-        catch (Exception error) when (error is IOException or InvalidDataException or System.Text.Json.JsonException)
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidDataException or System.Text.Json.JsonException)
         {
-            throw new HbxException($"HBX-EVIDENCE-0004: Evidence rollback could not read '{Path.GetFileName(path)}'.");
+            throw new HbxException($"HBX-EVIDENCE-0005: Evidence integrity check failed ({error.GetType().Name}).");
         }
-        File.Delete(path);
     }
 }

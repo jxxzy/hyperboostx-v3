@@ -42,6 +42,12 @@ public static class FeatureContractRegistry
         bool RequiresHardware = false,
         bool RequiresReboot = false);
 
+    private sealed record RouteActionAudit(
+        string ActionId,
+        string CapabilityDomain,
+        string Scope,
+        string Limitation);
+
     public static readonly string[] EightWorkspaces =
     [
         "Dashboard",
@@ -89,8 +95,92 @@ public static class FeatureContractRegistry
         ["Boot Optimizer"] = new("boot.timeline.analyze", "PreviewPrimaryActionCommand", "Analyze boot timeline evidence", "BootDiagnostics.ScanAsync", "DiagnosticEvidenceAction(BootDiagnostics.ScanAsync)", "Boot timeline evidence", "DiagnosticEvidenceWorkflow", ActiveWorkflowClass.ACTIVE_MUTATION_WORKFLOW, "boot.timeline.analyze"),
         ["Repair & Troubleshooting"] = new("repair.system.diagnose", "RunRepairDiagnosisCommand", "Diagnose Windows repair state", "SystemManagementProviders.RunRepairDiagnosticPlanAsync", "DiagnosticEvidenceAction(RepairSystemEvidence)", "Repair diagnosis evidence", "DiagnosticEvidenceWorkflow", ActiveWorkflowClass.ACTIVE_MUTATION_WORKFLOW, "repair.system.diagnose"),
         ["Network Center"] = new("network.diagnostics.scan", "PreviewPrimaryActionCommand", "Scan network diagnostics", "RouteDiagnostics.ScanNetworkCenterAsync", "DiagnosticEvidenceAction(ScanNetworkCenterAsync)", "Network diagnostics evidence", "DiagnosticEvidenceWorkflow", ActiveWorkflowClass.ACTIVE_MUTATION_WORKFLOW, "network.diagnostics.scan"),
+        ["Windows Services"] = new("windows.service.stop", "PreviewStopServiceCommand", "Preview selected non-protected service stop", "WindowsServiceAction + SystemManagementProviders", "WindowsServiceAction / PrivilegedWorkerClient", "service-control", "ElevatedBoundaryWorkflow", ActiveWorkflowClass.ACTIVE_MUTATION_WORKFLOW, RequiresElevation: true),
+        ["Scheduled Tasks"] = new("windows.task.disable", "PreviewDisableTaskCommand", "Preview selected non-protected task disable", "WindowsScheduledTaskAction + Task Scheduler COM", "WindowsScheduledTaskAction / PrivilegedWorkerClient", "task-control", "ElevatedBoundaryWorkflow", ActiveWorkflowClass.ACTIVE_MUTATION_WORKFLOW, RequiresElevation: true),
+        ["Windows Update"] = new("windows.update.diagnostics_snapshot", "BackupUpdateBaselineCommand", "Capture Windows Update diagnostic baseline", "WindowsUpdateBaselineAction", "WindowsUpdateBaselineAction / ActionEngine", "update-baseline", "ActionEngineWorkflow", ActiveWorkflowClass.ACTIVE_MUTATION_WORKFLOW),
+        ["Debloat Center"] = new("debloat.exclusion.toggle", "ExcludeSelectedAppCommand", "Toggle protected application exclusion", "DebloatExclusionToggleAction + DebloatPolicy", "DebloatExclusionToggleAction / ActionEngine", "debloat-exclusion", "ActionEngineWorkflow", ActiveWorkflowClass.ACTIVE_MUTATION_WORKFLOW),
         ["Restore & Rollback"] = new("restore.transaction.select", "SelectRestoreTransactionCommand", "Select recoverable transaction evidence", "Journal.History + ConfigurationSnapshots", "DiagnosticEvidenceAction(RestoreTransactionSelection)", "Restore transaction selection", "DiagnosticEvidenceWorkflow", ActiveWorkflowClass.ACTIVE_MUTATION_WORKFLOW, "restore.transaction.rollback"),
         ["Before / After Report"] = new("report.before_after.compare", "CompareSelectedReportsCommand", "Compare before/after reports", "ReportExport.Compare + Journal.Reports", "DiagnosticEvidenceAction(ReportExport.Compare)", "Before/after report comparison", "DiagnosticEvidenceWorkflow", ActiveWorkflowClass.ACTIVE_MUTATION_WORKFLOW, "report.before_after.compare")
+    };
+
+    // An explicit audit entry exists for every route, including those whose primary
+    // button only exercises one narrow subfeature. Reused ActionIds share one
+    // capability domain and are never counted as independent Windows capabilities.
+    private static readonly IReadOnlyDictionary<string, RouteActionAudit> RouteActionAudits = new Dictionary<string, RouteActionAudit>(StringComparer.Ordinal)
+    {
+        ["Dashboard"] = new("application.snapshot.create", "application-snapshot", "SCOPED_SUBFEATURE", "Captures a configuration snapshot, not every dashboard metric."),
+        ["Smart Scan"] = new("smart_scan.apply_recommended", "smart-scan-bundle", "SCOPED_SUBFEATURE", "Applies only the guarded recommendation bundle; other scan findings are diagnostic."),
+        ["One Click Boost"] = new("windows.visual.transparency.disable", "visual-transparency", "SCOPED_SUBFEATURE", "This ID is one member of a profile batch, not the identity of the whole boost."),
+        ["HyperBoost Score"] = new("score.optimize_profile", "score-profile", "SCOPED_SUBFEATURE", "Applies a safe profile; measured score is independent evidence."),
+        ["Activity & Notifications"] = new("notifications.rule.apply", "notification-rule", "SCOPED_SUBFEATURE", "Rule persistence does not represent all system notices."),
+        ["AI Assistant"] = new("ai.recommendation.generate", "ai-recommendation", "DIAGNOSTIC_EVIDENCE", "Recommendations require a separate user-selected apply action."),
+        ["AI Provider Center"] = new("ai.provider.config.apply", "ai-provider-config", "SCOPED_SUBFEATURE", "Stores provider configuration, not external model availability."),
+        ["GPU AI Assistant"] = new("gpu.performance.policy.apply", "gpu-preference", "SCOPED_SUBFEATURE", "Windows per-app preference does not control proprietary GPU tuning."),
+        ["Performance Profiles"] = new("windows.visual.transparency.enable", "visual-transparency-enable", "SCOPED_SUBFEATURE", "This is one profile member; profile application is an approved batch."),
+        ["Safe Tweak Library"] = new("process.priority.set", "process-priority", "SCOPED_SUBFEATURE", "One process policy is not the whole tweak library."),
+        ["Advanced Tweaks"] = new("windows.explorer.file_extensions.show", "explorer-file-extensions", "SCOPED_SUBFEATURE", "Only the selected Explorer preference is modified."),
+        ["CPU Optimization"] = new("process.telemetry.scan", "process-telemetry", "DIAGNOSTIC_EVIDENCE", "Process sampling does not change CPU topology, voltage, or firmware."),
+        ["CPU Turbo Diagnostics"] = new("cpu.processor.boost_mode.set", "processor-boost-policy", "SCOPED_SUBFEATURE", "Changes supported power policy, not CPU multiplier or firmware."),
+        ["Smart Memory Guard"] = new("memory.guard.policy.apply", "memory-guard-policy", "SCOPED_SUBFEATURE", "Changes the local alert policy; no forced RAM purge."),
+        ["Power Optimization"] = new("windows.power.set_plan", "power-plan", "SCOPED_SUBFEATURE", "Power-plan switching is one of several AC/DC policy controls."),
+        ["Hardware Tuner"] = new("cpu.processor.min_state.set", "processor-min-state", "SCOPED_SUBFEATURE", "Processor power policy is not vendor hardware overclocking."),
+        ["Game Boost Engine"] = new("windows.gamemode.enable", "windows-game-mode", "SCOPED_SUBFEATURE", "Game Mode is one member of a per-game profile session."),
+        ["Game Library"] = new("local.game-library", "local-game-library", "LOCAL_STATE", "The game catalog changes local protected state only."),
+        ["Per-Game Profiles"] = new("windows.power.set_plan", "power-plan", "SCOPED_SUBFEATURE", "Power-plan selection is one member of an approved game profile."),
+        ["Auto Gaming Mode"] = new("gaming.capture.disable", "game-capture-policy", "SCOPED_SUBFEATURE", "Capture preference is one member of the game-session lifecycle."),
+        ["FPS & Frame Time"] = new("local.fps-frame-time", "framelab-local-session", "LOCAL_STATE", "The session record is local; per-game live ETW remains unqualified."),
+        ["Stutter Analyzer"] = new("gaming.capture.disable", "game-capture-policy", "SCOPED_SUBFEATURE", "Game capture mitigation is separate from frame-time analysis."),
+        ["Overlay Conflict Detector"] = new("gaming.overlay.mitigate", "windows-overlay-policy", "SCOPED_SUBFEATURE", "Windows overlay mitigation does not configure third-party overlays."),
+        ["Hardware Inventory"] = new("hardware.inventory.snapshot", "hardware-snapshot", "SCOPED_SUBFEATURE", "Captures inventory evidence; hardware remains read-only."),
+        ["GPU Center"] = new("gpu.inventory.scan", "gpu-inventory", "DIAGNOSTIC_EVIDENCE", "Inventory does not change vendor driver or fan controls."),
+        ["Hardware Vendor Center"] = new("gpu.vendor.profile.apply", "vendor-profile-intent", "LOCAL_STATE", "Stores local profile intent; proprietary vendor settings are not applied."),
+        ["Driver Health"] = new("gpu.driver.health.scan", "driver-health-evidence", "DIAGNOSTIC_EVIDENCE", "Driver scan does not install or repair drivers."),
+        ["Device Manager"] = new("device.pnp.toggle", "pnp-device-toggle", "SCOPED_SUBFEATURE", "Only a noncritical selected device is eligible after elevation."),
+        ["RGB Software Detector"] = new("hardware.rgb.conflict_policy", "rgb-conflict-policy", "LOCAL_STATE", "The conflict policy does not modify RGB hardware or cooling."),
+        ["MSI Safe Optimizer"] = new("hardware.msi.safe_preset", "msi-safe-preset", "SCOPED_SUBFEATURE", "Safe Windows preferences do not configure MSI proprietary fan/power controls."),
+        ["Laptop & Battery"] = new("windows.power.set_plan", "power-plan", "SCOPED_SUBFEATURE", "Power-plan switching remains available without a laptop battery."),
+        ["Windows Optimization"] = new("windows.visual.transparency.disable", "visual-transparency", "SCOPED_SUBFEATURE", "Visual transparency is one Windows preference, not a full OS optimization."),
+        ["Startup Manager"] = new("startup.autorun.scan", "autorun-inventory", "DIAGNOSTIC_EVIDENCE", "Inventory covers a bounded subset; only HKCU Run and user Startup folder have reversible mutation providers."),
+        ["Boot Optimizer"] = new("boot.timeline.analyze", "boot-timeline", "DIAGNOSTIC_EVIDENCE", "Event-based boot analysis never changes BCD or boot security."),
+        ["App Load Optimizer"] = new("graphics.gpu_preference.set", "gpu-preference", "SCOPED_SUBFEATURE", "Per-app GPU preference is separate from measured app launch timing."),
+        ["Process & Task Manager"] = new("process.telemetry.scan", "process-telemetry", "DIAGNOSTIC_EVIDENCE", "Process inventory is read-only; priority and affinity are separate approved actions."),
+        ["Windows Services"] = new("windows.service.stop", "service-control", "SCOPED_SUBFEATURE", "Only a selected non-protected service may be stopped after UAC; inventory is a separate evidence action and VM qualification remains required."),
+        ["Scheduled Tasks"] = new("windows.task.disable", "task-control", "SCOPED_SUBFEATURE", "Only a selected non-protected task may be disabled after UAC; inventory is a separate evidence action and VM qualification remains required."),
+        ["Debloat Center"] = new("debloat.exclusion.toggle", "debloat-exclusion", "LOCAL_STATE", "Exclusions update local protected policy; this does not uninstall an application."),
+        ["Windows Update"] = new("windows.update.diagnostics_snapshot", "update-baseline", "DIAGNOSTIC_EVIDENCE", "Baseline snapshot does not install updates or change Active Hours; those actions are separate."),
+        ["Repair & Troubleshooting"] = new("repair.system.diagnose", "repair-diagnosis", "DIAGNOSTIC_EVIDENCE", "Diagnosis does not claim SFC/DISM repair success."),
+        ["Storage Center"] = new("storage.center.scan", "storage-inventory", "DIAGNOSTIC_EVIDENCE", "Volume inventory does not provide MFT speed or file deletion."),
+        ["Cleanup Center"] = new("storage.temp.quarantine", "temp-quarantine", "SCOPED_SUBFEATURE", "Only eligible old temporary files are quarantined."),
+        ["Duplicate & Large Files"] = new("storage.duplicate.quarantine", "duplicate-quarantine", "SCOPED_SUBFEATURE", "Only an explicitly selected duplicate candidate can be quarantined."),
+        ["Drive Optimization"] = new("storage.drive.optimize", "drive-optimize", "SCOPED_SUBFEATURE", "Selected fixed volume only; elevation and media-specific behavior must be verified."),
+        ["Network Center"] = new("network.diagnostics.scan", "network-diagnostics", "DIAGNOSTIC_EVIDENCE", "Adapter scan does not reset routes, DNS, or networking."),
+        ["DNS & Latency"] = new("network.dns.set_profile", "dns-profile", "SCOPED_SUBFEATURE", "DNS preset change is distinct from ping/jitter measurements."),
+        ["Network Profiles"] = new("network.dns.set_profile", "dns-profile", "SCOPED_SUBFEATURE", "DNS preset change is not QoS, MTU, or offload tuning."),
+        ["Streaming Center"] = new("diagnostic.streaming-center", "streaming-diagnostics", "DIAGNOSTIC_EVIDENCE", "Validation records observations; recording tests are separate."),
+        ["Audio & DJ Performance"] = new("audio.communications_ducking.disable", "audio-ducking", "SCOPED_SUBFEATURE", "Audio ducking preference does not configure DJ controllers or DAWs."),
+        ["Webcam Diagnostics"] = new("creator.webcam.privacy_policy", "webcam-inspection-policy", "LOCAL_STATE", "Local inspection policy does not alter camera permissions."),
+        ["Privacy Center"] = new("windows.privacy.advertising_id.disable", "advertising-id", "SCOPED_SUBFEATURE", "Advertising ID is one of several privacy preferences."),
+        ["Security Health"] = new("security.safe_remediation.apply", "security-remediation", "SCOPED_SUBFEATURE", "Safe local remediation does not disable Windows protections."),
+        ["LCD Performance Guard"] = new("lcd.guard.policy.apply", "lcd-guard-policy", "LOCAL_STATE", "Local alert policy does not stop cooling software."),
+        ["Trust Center"] = new("trust.integrity.audit_repair", "trust-integrity", "SCOPED_SUBFEATURE", "Local integrity repair does not establish publisher signing."),
+        ["Scheduled Automation"] = new("local.scheduled-automation", "local-automation", "LOCAL_STATE", "Opt-in local rules cannot execute arbitrary commands."),
+        ["Task & Rule System"] = new("local.task-rule-system", "local-task-rules", "LOCAL_STATE", "Local rule engine is not Windows Task Scheduler."),
+        ["Backup Snapshot Center"] = new("backup.snapshot.restore", "snapshot-restore", "SCOPED_SUBFEATURE", "Only managed HKCU preferences from a selected snapshot are restored."),
+        ["Restore & Rollback"] = new("restore.transaction.select", "restore-selection", "DIAGNOSTIC_EVIDENCE", "Selection is read-only; rollback uses the separately selected transaction."),
+        ["Emergency Recovery"] = new("application.journal.cleanup_orphans", "journal-recovery", "SCOPED_SUBFEATURE", "Journal reconciliation is not OS-wide recovery."),
+        ["Benchmark Center"] = new("local.benchmark-center", "local-benchmark-record", "LOCAL_STATE", "Primary workflow records user-reported entries, not an automatic FPS measurement."),
+        ["Before / After Report"] = new("report.before_after.compare", "report-comparison", "DIAGNOSTIC_EVIDENCE", "Report comparison does not mutate Windows or establish causality."),
+        ["Research Mode"] = new("local.research-mode", "local-research-trial", "LOCAL_STATE", "Records actual trials; hardware upgrades are not simulated."),
+        ["Reports Center"] = new("diagnostic.reports-center", "reports-diagnostics", "DIAGNOSTIC_EVIDENCE", "Exports local reports without Windows mutation."),
+        ["Test Center"] = new("diagnostic.test-center", "test-diagnostics", "DIAGNOSTIC_EVIDENCE", "Runs safe checks; destructive tests require a disposable VM."),
+        ["Application Health"] = new("application.config.repair", "app-config-repair", "SCOPED_SUBFEATURE", "Repairs local configuration, not every application dependency."),
+        ["Plugin Manager"] = new("diagnostic.plugin-manager", "plugin-diagnostics", "DIAGNOSTIC_EVIDENCE", "Plugin trust checks are fail-closed; no arbitrary plugin execution."),
+        ["Discord Webhook"] = new("diagnostic.discord-webhook", "webhook-diagnostics", "DIAGNOSTIC_EVIDENCE", "External delivery requires explicit consent and a configured webhook."),
+        ["License Center"] = new("diagnostic.license-center", "license-diagnostics", "DIAGNOSTIC_EVIDENCE", "Free local edition; no activation or subscription system."),
+        ["Update Center"] = new("update.channel.policy.apply", "update-channel-policy", "LOCAL_STATE", "Channel policy is local; no unsigned package is installed."),
+        ["Knowledge Base"] = new("diagnostic.knowledge-base", "knowledge-diagnostics", "DIAGNOSTIC_EVIDENCE", "Offline guidance does not run a repair action."),
+        ["Settings"] = new("settings.preferences.apply", "settings-preferences", "LOCAL_STATE", "Only versioned user preferences are applied."),
+        ["About HyperBoostX"] = new("diagnostic.about-hyperboostx", "about-diagnostics", "DIAGNOSTIC_EVIDENCE", "Integrity/status readout does not establish release signing.")
     };
     private static readonly Lazy<IReadOnlyList<FeatureContract>> LazyContracts = new(Build);
     private static readonly Lazy<IReadOnlyList<RouteActionMetadata>> LazyActionCoverage = new(BuildActionCoverage);
@@ -306,6 +396,9 @@ public static class FeatureContractRegistry
         {
             var meta=ActionMetadataFor(c.RouteName);
             RouteActionSpecs.TryGetValue(c.RouteName,out var spec);
+            var audit=RouteActionAudits[c.RouteName];
+            var sharedRoutes=RouteActionAudits.Where(pair => pair.Value.ActionId == audit.ActionId)
+                .Select(pair => pair.Key).OrderBy(name => name,StringComparer.Ordinal).ToArray();
             return new
             {
                 routeId=c.FeatureId,
@@ -314,13 +407,21 @@ public static class FeatureContractRegistry
                 primaryActionId=meta.PrimaryActionId,
                 primaryCommand=meta.PrimaryCommand,
                 primaryAction=meta.PrimaryAction,
-                actionDomain=spec?.ActionDomain ?? "derived from first registered subfeature",
-                actionRole=spec is null ? "DERIVED_SUBFEATURE_ACTION" : "EXPLICIT_ROUTE_ACTION",
+                actionDomain=audit.CapabilityDomain,
+                actionRole="EXPLICIT_AUDITED_ROUTE_ACTION",
+                actionScope=audit.Scope,
+                actionLimitation=audit.Limitation,
+                sharedActionRoutes=sharedRoutes,
+                sharedActionJustification=sharedRoutes.Length>1
+                    ? $"Same typed {audit.CapabilityDomain} capability is reused as a scoped subfeature; it is not counted as separate Windows functionality. {audit.Limitation}"
+                    : null,
+                primaryActionClaimsWholeRoute=audit.Scope=="ROUTE_WIDE",
                 provider=spec?.Provider ?? meta.Provider,
-                handler=spec?.Handler ?? "FeatureContractRegistry derived action handler",
+                handler=spec?.Handler ?? "RoutePrimaryWorkflowDispatcher.BuildPrimaryPlanAsync / ApplyPrimaryRouteActionAsync",
                 workflowKind=spec?.WorkflowKind ?? meta.WorkflowKind,
                 workflowClass=(spec?.WorkflowClass ?? meta.ActiveWorkflowClass).ToString(),
-                rollbackActionId=spec?.RollbackActionId ?? meta.PrimaryActionId,
+                rollbackActionId=spec?.RollbackActionId ?? (meta.SupportsRollback ? meta.PrimaryActionId : null),
+                evidenceExportCommand="ExportCurrentRouteEvidenceCommand",
                 supportsPreview=meta.SupportsPreview,
                 supportsApply=meta.SupportsApply,
                 supportsVerification=meta.SupportsVerification,
@@ -346,11 +447,14 @@ public static class FeatureContractRegistry
 
         return JsonSerializer.Serialize(new
         {
-            schemaVersion=1,
+            schemaVersion=2,
             generatedBy="HyperBoostX.App.FeatureContractRegistry",
             contractLayers=new[]{"CANONICAL_FEATURES","SUBFEATURES","EVIDENCE"},
             routeCount=routes.Length,
-            routeActionSpecCount=RouteActionSpecs.Count,
+            routeActionSpecCount=RouteActionAudits.Count,
+            routeImplementationOverrideCount=RouteActionSpecs.Count,
+            scopedPrimaryActionCount=routes.Count(r=>r.actionScope=="SCOPED_SUBFEATURE"),
+            diagnosticPrimaryActionCount=routes.Count(r=>r.actionScope=="DIAGNOSTIC_EVIDENCE"),
             routes
         },ExportOptions)+"\n";
     }
@@ -523,6 +627,8 @@ public static class FeatureContractRegistry
             var derivedPrimaryActionId = rollbackSubs.FirstOrDefault()?.ActionId
                 ?? (hasLocalUndo ? $"local.{slug}" : $"diagnostic.{slug}");
             var primaryActionId = routeSpec?.ActionId ?? derivedPrimaryActionId;
+            if (!RouteActionAudits.TryGetValue(c.RouteName,out var audit) || !string.Equals(audit.ActionId,primaryActionId,StringComparison.Ordinal))
+                throw new InvalidOperationException($"Route action audit does not match the primary action for '{c.RouteName}' ({primaryActionId}).");
             var derivedPrimaryAction = rollbackSubs.Length > 0
                 ? $"Apply & verify {primarySub.Name} (reversible)"
                 : hasLocalUndo
@@ -603,8 +709,14 @@ public static class FeatureContractRegistry
                 reqElev ? "LeastPrivilegeWorker + ACL + Authenticode + SafetyGuard" : "SafetyGuard + DPAPI + ReportExport.Redact",
                  workflowKind,
                  activeClass,
-                 routeSpec?.ActionDomain ?? primaryActionId));
+                 audit.CapabilityDomain));
         }
+        var routeNames=Contracts.Select(c=>c.RouteName).ToHashSet(StringComparer.Ordinal);
+        if (RouteActionAudits.Count!=Contracts.Count || !routeNames.SetEquals(RouteActionAudits.Keys))
+            throw new InvalidOperationException("Every navigation route requires one explicit route-action audit entry.");
+        foreach (var group in RouteActionAudits.GroupBy(pair=>pair.Value.ActionId,StringComparer.Ordinal))
+            if (group.Select(pair=>pair.Value.CapabilityDomain).Distinct(StringComparer.Ordinal).Skip(1).Any())
+                throw new InvalidOperationException($"Primary ActionId '{group.Key}' is reused across unrelated capability domains.");
         return list.AsReadOnly();
     }
 

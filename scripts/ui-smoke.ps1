@@ -1,4 +1,4 @@
-param([switch]$AllowUnavailableCapabilities,[string]$Executable,[string]$DataDirectory,[string]$OutputDirectory,[string]$NavigationCatalog=(Join-Path $PSScriptRoot '..\src\HyperBoostX.App\Assets\navigation.json'),[string]$ActionCoverageOutput=(Join-Path $PSScriptRoot '..\docs\registry\ui-action-coverage.json'),[string]$RollbackCoveragePath=(Join-Path $PSScriptRoot '..\docs\registry\action-rollback-coverage.json'))
+param([switch]$AllowUnavailableCapabilities,[string]$Executable,[string]$DataDirectory,[string]$OutputDirectory,[string]$NavigationCatalog=(Join-Path $PSScriptRoot '..\src\HyperBoostX.App\Assets\navigation.json'),[string]$ActionCoverageOutput=(Join-Path $PSScriptRoot '..\docs\registry\ui-action-coverage.json'),[string]$RollbackCoveragePath=(Join-Path $PSScriptRoot '..\docs\registry\action-rollback-coverage.json'),[switch]$NavigationOnly)
 $ErrorActionPreference='Stop'
 trap {
  $failure=$_
@@ -396,6 +396,7 @@ foreach($route in $routes){
  $selected=Select-RouteByName $page
  $results += [pscustomobject]@{Page=$page;Selected=$selected}
  if(!$selected){throw "Navigation failed: $page"}
+ if($NavigationOnly){continue}
  if($actionableMap.ContainsKey($page)){
   $preSnapTxId=''
   $preBoostTxId=''
@@ -900,6 +901,15 @@ finally:
   Save-WindowScreenshot (Join-Path $OutputDirectory 'dashboard-light.png')
   Select-ComboOptionById 'ThemeSelection' 'Dark'
  }
+}
+if($NavigationOnly){
+ if($results.Count -ne 73 -or @($results | Where-Object {!$_.Selected}).Count -gt 0){throw 'Navigation-only smoke did not select all 73 routes.'}
+ $results | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $OutputDirectory 'ui-navigation.json') -Encoding UTF8
+ $window.GetCurrentPattern([System.Windows.Automation.WindowPattern]::Pattern).Close()
+ if(!$p.WaitForExit(10000)){throw 'Application did not exit cleanly after navigation-only smoke.'}
+ if($smokeChild -and !$smokeChild.HasExited){Stop-Process -Id $smokeChild.Id -Force -ErrorAction SilentlyContinue}
+ Write-Output 'Navigation-only UI smoke passed: 73/73 routes; no primary action, Windows mutation, or installer lifecycle was exercised.'
+ return
 }
 Record-UiActionResult 'Settings' 'settings.roundtrip.import_reset' 'ResetSettingsButton' 'verified' 'Export/ImportCancel/ImportApprove/ResetDecline/ResetApprove verified'
 if($results.Count -ne 73 -or @($results | Where-Object {!$_.Selected}).Count -gt 0){throw 'Not all 73 reference routes were selected by UI Automation.'}

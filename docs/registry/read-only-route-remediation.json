@@ -411,9 +411,9 @@
       "Workspace": "Privacy, Startup \u0026 System",
       "RemediationCategory": "ACTIONABLE",
       "TargetSubmodule": "Privacy, Startup \u0026 System workspace",
-      "PrimaryCommand": "LoadServicesDetailedCommand",
-      "ActionId": "windows.service.inventory.scan",
-      "Provider": "DiagnosticEvidenceAction \u002B SystemManagementProviders.ListServicesDetailed",
+      "PrimaryCommand": "PreviewStopServiceCommand",
+      "ActionId": "windows.service.stop",
+      "Provider": "WindowsServiceAction \u002B SystemManagementProviders",
       "Justification": "Exposes concrete UI command(s) backed by a verified ActionEngine or LocalStateUndo lifecycle."
     },
     {
@@ -422,9 +422,9 @@
       "Workspace": "Privacy, Startup \u0026 System",
       "RemediationCategory": "ACTIONABLE",
       "TargetSubmodule": "Privacy, Startup \u0026 System workspace",
-      "PrimaryCommand": "LoadScheduledTasksDetailedCommand",
-      "ActionId": "windows.task.inventory.scan",
-      "Provider": "DiagnosticEvidenceAction \u002B SystemManagementProviders.ListScheduledTasksDetailed",
+      "PrimaryCommand": "PreviewDisableTaskCommand",
+      "ActionId": "windows.task.disable",
+      "Provider": "WindowsScheduledTaskAction \u002B Task Scheduler COM",
       "Justification": "Exposes concrete UI command(s) backed by a verified ActionEngine or LocalStateUndo lifecycle."
     },
     {
@@ -433,9 +433,9 @@
       "Workspace": "Privacy, Startup \u0026 System",
       "RemediationCategory": "ACTIONABLE",
       "TargetSubmodule": "Privacy, Startup \u0026 System workspace",
-      "PrimaryCommand": "BackupAppMetadataCommand",
-      "ActionId": "debloat.appx.backup_manifest",
-      "Provider": "AppMetadataBackupAction \u002B SystemManagementProviders.BuildUninstallPreview",
+      "PrimaryCommand": "ExcludeSelectedAppCommand",
+      "ActionId": "debloat.exclusion.toggle",
+      "Provider": "DebloatExclusionToggleAction \u002B DebloatPolicy",
       "Justification": "Exposes concrete UI command(s) backed by a verified ActionEngine or LocalStateUndo lifecycle."
     },
     {
@@ -444,9 +444,9 @@
       "Workspace": "Privacy, Startup \u0026 System",
       "RemediationCategory": "ACTIONABLE",
       "TargetSubmodule": "Privacy, Startup \u0026 System workspace",
-      "PrimaryCommand": "PreviewActiveHoursCommand",
-      "ActionId": "windows.update.active_hours.set",
-      "Provider": "WindowsUpdateActiveHoursAction \u002B OptionalFeatureAction",
+      "PrimaryCommand": "BackupUpdateBaselineCommand",
+      "ActionId": "windows.update.diagnostics_snapshot",
+      "Provider": "WindowsUpdateBaselineAction",
       "Justification": "Exposes concrete UI command(s) backed by a verified ActionEngine or LocalStateUndo lifecycle."
     },
     {
