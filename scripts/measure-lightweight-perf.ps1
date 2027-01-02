@@ -29,6 +29,26 @@ try {
         if ($proc.MainWindowHandle -ne [IntPtr]::Zero) { $windowReadyMs = $sw.ElapsedMilliseconds; break }
         Start-Sleep -Milliseconds 50
     }
+    # Dismiss first-run modal dialog before idle measurement so idle CPU and UIA cycling reflect the real shell
+    Add-Type -AssemblyName UIAutomationClient
+    Add-Type -AssemblyName UIAutomationTypes
+    $rootEl = [System.Windows.Automation.AutomationElement]::RootElement
+    $pidCond = New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ProcessIdProperty, $proc.Id)
+    $okCond = New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty, 'OK')
+    $okDeadline = [DateTime]::UtcNow.AddSeconds(6)
+    $okDismissed = $false
+    while ([DateTime]::UtcNow -lt $okDeadline -and !$okDismissed) {
+        $wins = $rootEl.FindAll([System.Windows.Automation.TreeScope]::Children, $pidCond)
+        foreach ($cand in $wins) {
+            if ($cand.Current.AutomationId -eq 'HyperBoostXMain') { continue }
+            foreach ($ok in $cand.FindAll([System.Windows.Automation.TreeScope]::Descendants, $okCond)) {
+                $inv = $null
+                if ($ok.TryGetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern, [ref]$inv)) { $inv.Invoke(); $okDismissed = $true; break }
+            }
+            if ($okDismissed) { break }
+        }
+        if (!$okDismissed) { Start-Sleep -Milliseconds 120 }
+    }
     Start-Sleep -Seconds 3
     $proc.Refresh()
     $cpuStart = $proc.TotalProcessorTime.TotalMilliseconds
@@ -48,30 +68,17 @@ try {
     $idleCpuPct = [Math]::Round((($cpuEnd - $cpuStart) / (5000.0 * [Environment]::ProcessorCount)) * 100.0, 2)
 
     # Measure workspace navigation & snapshot action memory delta via UI Automation
-    Add-Type -AssemblyName UIAutomationClient
-    Add-Type -AssemblyName UIAutomationTypes
     $cycleSw = [System.Diagnostics.Stopwatch]::StartNew()
-    $rootEl = [System.Windows.Automation.AutomationElement]::RootElement
-    $pidCond = New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ProcessIdProperty, $proc.Id)
     $mainWin = $null
     $winCond = New-Object System.Windows.Automation.AndCondition(
         $pidCond,
         (New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::AutomationIdProperty, 'HyperBoostXMain'))
     )
-    $okCond = New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty, 'OK')
     $winDeadline = [DateTime]::UtcNow.AddSeconds(10)
     while ([DateTime]::UtcNow -lt $winDeadline -and !$mainWin) {
-        $wins = $rootEl.FindAll([System.Windows.Automation.TreeScope]::Children, $pidCond)
-        foreach ($cand in $wins) {
-            if ($cand.Current.AutomationId -eq 'HyperBoostXMain') { $mainWin = $cand; continue }
-            foreach ($ok in $cand.FindAll([System.Windows.Automation.TreeScope]::Descendants, $okCond)) {
-                $inv = $null
-                if ($ok.TryGetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern, [ref]$inv)) { $inv.Invoke(); break }
-            }
-        }
+        $mainWin = $rootEl.FindFirst([System.Windows.Automation.TreeScope]::Children, $winCond)
         if (!$mainWin) { Start-Sleep -Milliseconds 150 }
     }
-    if (!$mainWin) { $mainWin = $rootEl.FindFirst([System.Windows.Automation.TreeScope]::Children, $winCond) }
     $routesVisited = 0
     if ($mainWin) {
         $listItemCond = New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ControlTypeProperty, [System.Windows.Automation.ControlType]::ListItem)
@@ -83,20 +90,24 @@ try {
             )
             $rDeadline = [DateTime]::UtcNow.AddSeconds(8)
             while ([DateTime]::UtcNow -lt $rDeadline) {
-                $el = $mainWin.FindFirst([System.Windows.Automation.TreeScope]::Descendants, $itemCond)
-                $sel = $null
-                if ($el -and $el.Current.IsEnabled -and $el.TryGetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern, [ref]$sel)) {
-                    try {
-                        $sel.Select()
-                        $routesVisited++
-                        Start-Sleep -Milliseconds 120
-                        break
-                    } catch [System.Windows.Automation.ElementNotEnabledException] {
-                        Start-Sleep -Milliseconds 120
+                $els = $mainWin.FindAll([System.Windows.Automation.TreeScope]::Descendants, $itemCond)
+                $didSelect = $false
+                foreach ($el in $els) {
+                    if ($el.Current.AutomationId -notlike 'ui.*') { continue }
+                    $sel = $null
+                    if ($el.Current.IsEnabled -and $el.TryGetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern, [ref]$sel)) {
+                        try {
+                            $sel.Select()
+                            $routesVisited++
+                            $didSelect = $true
+                            Start-Sleep -Milliseconds 120
+                            break
+                        } catch [System.Windows.Automation.ElementNotEnabledException] {
+                        }
                     }
-                } else {
-                    Start-Sleep -Milliseconds 120
                 }
+                if ($didSelect) { break }
+                Start-Sleep -Milliseconds 120
             }
         }
     }

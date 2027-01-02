@@ -33,6 +33,7 @@ $strictEvidenceRoot=$null
 if(-not $NavigationOnly -and -not $AllowUnavailableCapabilities){
  $strictEvidenceRoot=Join-Path $repoRoot ('evidence\release-candidate\'+$releaseManifestSha256+'\ui')
  New-Item -ItemType Directory -Force -Path $strictEvidenceRoot | Out-Null
+ Remove-Item -Path (Join-Path $strictEvidenceRoot '*.json') -Force -ErrorAction SilentlyContinue
 }
 New-Item -ItemType Directory -Force -Path $OutputDirectory | Out-Null
 New-Item -ItemType Directory -Force -Path $DataDirectory | Out-Null
@@ -482,6 +483,7 @@ finally:
    $evExists=($evPath.Length -gt 0) -and (Test-Path -LiteralPath $evPath)
    if(!$txId -or !$evExists){throw "Route '$page' Apply did not produce valid TxId/Evidence. TxId='$txId' Evidence='$evPath' Status='$wfApply'"}
    $evObj=Get-Content -LiteralPath $evPath -Raw | ConvertFrom-Json
+   if($evObj.Route -ne $page){throw "Route evidence mismatch: expected '$page', observed '$($evObj.Route)' (TxId='$txId')."}
    $isElev=($wfApply -cmatch '^ElevationBoundaryOnly:')
    $isAlreadyDesired=($wfApply -cmatch '^AlreadyDesiredState:')
    Invoke-ControlById 'VerifyPrimaryActionButton'

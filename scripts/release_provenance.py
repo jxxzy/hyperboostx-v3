@@ -9,6 +9,7 @@ from pathlib import Path
 
 ARTIFACTS = ("HyperBoostX-v3-Setup-x64.exe", "HyperBoostX-v3-Portable-x64.zip", "SBOM.cdx.json")
 PAYLOAD = ("HyperBoostX.exe", "hbx.exe", "HyperBoostX.Worker.exe")
+TX_ID_PATTERN = re.compile(r"(?:[A-Fa-f0-9]{32}|local-[A-Fa-f0-9]{14}|elev-[A-Fa-f0-9]{15})")
 
 
 def sha256(path: Path) -> str:
@@ -94,7 +95,7 @@ def check_candidate(root: Path, head: str, manifest: dict, ui: dict, uat: dict) 
     for row in route_checks:
         tx = row.get("txId", "")
         relative = row.get("archivedEvidence", "")
-        if not re.fullmatch(r"[A-Fa-f0-9]{32}", tx) or relative != expected_prefix + tx + ".json":
+        if not TX_ID_PATTERN.fullmatch(tx) or relative != expected_prefix + tx + ".json":
             reasons.append("per-route evidence archive path invalid")
             break
         archived = root / relative

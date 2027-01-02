@@ -247,6 +247,23 @@ class ReleaseProvenanceTests(unittest.TestCase):
         ledger_path.write_text(json.dumps(ledger), encoding="utf-8")
         self.assertIn("stale, incomplete, duplicated, or not package-bound", " ".join(self.errors()))
 
+    def test_local_and_elevation_tx_ids_accepted_and_invalid_tx_rejected(self):
+        manifest_hash = self.ui["provenance"]["releaseManifestSha256"]
+        archive_dir = self.root / "evidence" / "release-candidate" / manifest_hash / "ui"
+        for idx, tx in ((0, "local-a1b2c3d4e5f607"), (1, "elev-a1b2c3d4e5f6078")):
+            archive = archive_dir / f"{tx}.json"
+            archive.write_text(json.dumps({"txId": tx}), encoding="utf-8")
+            self.ui["routeChecks"][idx]["txId"] = tx
+            self.ui["routeChecks"][idx]["archivedEvidence"] = archive.relative_to(self.root).as_posix()
+            self.ui["routeChecks"][idx]["archivedSha256"] = sha256(archive)
+        self.assertEqual([], self.errors())
+
+        self.ui["routeChecks"][2]["txId"] = "../escape"
+        self.ui["routeChecks"][2]["archivedEvidence"] = (
+            f"evidence/release-candidate/{manifest_hash}/ui/../escape.json"
+        )
+        self.assertIn("per-route evidence archive path invalid", " ".join(self.errors()))
+
 
 if __name__ == "__main__":
     unittest.main()
