@@ -1,5 +1,5 @@
 {
-  "generatedUtc": "2027-01-02T07:40:53.8227904+00:00",
+  "generatedUtc": "2027-01-02T08:43:37.2816916+00:00",
   "executable": "G:\\BOOSTER BY MR.4NONY\\v3 stable final\\scripts\\..\\artifacts\\publish\\win-x64\\HyperBoostX.exe",
   "portableZip": "G:\\BOOSTER BY MR.4NONY\\v3 stable final\\scripts\\..\\dist\\HyperBoostX-v3-Portable-x64.zip",
   "totalChecks": 9,
@@ -43,7 +43,7 @@
       "category": "Feedback",
       "name": "Restore journal search & distinct headers",
       "passed": true,
-      "detail": "HistorySearchBox=True, Headers=[Col1, Col2, Col3], unique=3"
+      "detail": "HistorySearchBox=True, Headers=[Action, Status, Started], unique=3"
     },
     {
       "category": "Navigation",

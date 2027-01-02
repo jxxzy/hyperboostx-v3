@@ -1,7 +1,7 @@
 {
-  "schemaVersion": 1,
-  "generatedAtUtc": "2026-12-31T10:51:48.631917+00:00",
-  "gitCommit": "860b912fa30ea60eabd2982b91934095f8a79989",
+  "schemaVersion": 2,
+  "generatedAtUtc": "2027-01-02T08:43:37.864519+00:00",
+  "gitCommit": "18f142133d0697eaaf03f3fe9fb6dcfbbf66ca07",
   "BLK-SIGN-001": {
     "status": "BLOCKED_EXTERNAL_CERTIFICATE",
     "evidence": "evidence/BLK-SIGN-001/",
@@ -32,6 +32,7 @@
     "verified": false,
     "detail": "Requires uninterrupted 72-hour run on final signed build via scripts/soak-test.ps1 -Hours 72."
   },
+  "externalQualificationComplete": false,
   "final_stable": false,
-  "verdict": "CORE FUNCTIONALLY COMPLETE — ENVIRONMENT QUALIFICATION PENDING"
+  "verdict": "ENVIRONMENT QUALIFICATION PENDING"
 }

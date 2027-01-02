@@ -1,9 +1,14 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "generatedBy": "scripts/uat-full-suite.ps1",
-  "startedUtc": "2026-12-31T12:25:24.8419066+00:00",
-  "completedUtc": "2026-12-31T12:29:46.7206732+00:00",
+  "startedUtc": "2027-01-02T08:37:03.8507544+00:00",
+  "completedUtc": "2027-01-02T08:41:51.7021036+00:00",
   "executable": "G:\\BOOSTER BY MR.4NONY\\v3 stable final\\artifacts\\publish\\win-x64\\HyperBoostX.exe",
+  "provenance": {
+    "gitCommit": "18f142133d0697eaaf03f3fe9fb6dcfbbf66ca07",
+    "executableSha256": "D287DC466C41B7D09FFE7AA131A851007E0BFD6CEBB4ED82393EE75C9EDA2184",
+    "releaseManifestSha256": "C05755F52D775D5ABCDB67AD8E0A7D472993C6CD4F374E06EE24F49E5B507512"
+  },
   "uiSmoke": {
     "routesSelected": 73,
     "allRouteWorkflowsTotal": 73,
@@ -38,82 +43,82 @@
     {
       "command": "self-check",
       "exitCode": 0,
-      "durationMs": 220,
+      "durationMs": 445,
       "passed": true
     },
     {
       "command": "actions",
       "exitCode": 0,
-      "durationMs": 187,
+      "durationMs": 295,
       "passed": true
     },
     {
       "command": "cpu-turbo-pdh",
       "exitCode": 0,
-      "durationMs": 649,
+      "durationMs": 827,
       "passed": true
     },
     {
       "command": "local-ai-probe",
       "exitCode": 0,
-      "durationMs": 3264,
+      "durationMs": 4780,
       "passed": true
     },
     {
       "command": "updates-structured",
       "exitCode": 0,
-      "durationMs": 1863,
+      "durationMs": 1944,
       "passed": true
     },
     {
       "command": "repair-diagnose",
       "exitCode": 0,
-      "durationMs": 594,
+      "durationMs": 641,
       "passed": true
     },
     {
       "command": "advanced-tweaks",
       "exitCode": 0,
-      "durationMs": 212,
+      "durationMs": 231,
       "passed": true
     },
     {
       "command": "capability-matrix",
       "exitCode": 0,
-      "durationMs": 187,
+      "durationMs": 200,
       "passed": true
     },
     {
       "command": "broker-list",
       "exitCode": 0,
-      "durationMs": 188,
+      "durationMs": 193,
       "passed": true
     },
     {
       "command": "script verify",
       "exitCode": 0,
-      "durationMs": 201,
+      "durationMs": 207,
       "passed": true
     }
   ],
   "performance": {
-    "measuredUtc": "2026-12-31T19:29:40.6971965+07:00",
+    "measuredUtc": "2027-01-02T15:41:45.7274999+07:00",
     "executable": "HyperBoostX.exe",
-    "startupWindowReadyMs": 1417,
-    "idlePrivateMemoryMiB": 81.61,
-    "idleWorkingSetMiB": 142.86,
-    "idleDeltaPrivateMiB": -0.03,
+    "startupWindowReadyMs": 1414,
+    "idlePrivateMemoryMiB": 77.83,
+    "idleWorkingSetMiB": 144.16,
+    "idleDeltaPrivateMiB": 0,
     "idleCpuPercent": 0,
-    "idleHandles": 541,
-    "idleThreads": 16,
+    "idleHandles": 562,
+    "idleThreads": 17,
     "activeBackgroundTimerCountIdle": 0,
     "primaryRoutesCycled": 8,
-    "routeCycleDurationMs": 1911,
-    "postCyclePrivateMemoryMiB": 79.85,
-    "postCycleWorkingSetMiB": 154.86,
-    "postCycleDeltaPrivateMiB": -1.76,
-    "postCycleHandles": 593,
-    "postCycleHandleDelta": 52,
+    "routeCycleDurationMs": 3096,
+    "postCyclePrivateMemoryMiB": 80.12,
+    "postCycleWorkingSetMiB": 156.86,
+    "postCycleDeltaPrivateMiB": 2.29,
+    "postCycleHandles": 595,
+    "postCycleHandleDelta": 33,
     "postCycleThreads": 19,
     "defaultLivePollingEnabled": false,
     "defaultSidebarMode": "8 Workspaces (All 73 toggleable)"

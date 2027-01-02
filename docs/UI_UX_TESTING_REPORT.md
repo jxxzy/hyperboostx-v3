@@ -1,8 +1,6 @@
 # HyperBoostX V3 — UI/UX Testing Report
 
-2027-01-02 continuation: the current audit rerun passed 9/9 against the latest local packaged candidate. An earlier run exposed intermittent `ThemeSelection` popup timing; `scripts/run-uiux-audit.ps1` now handles an already-selected option and re-expands the popup. Navigation-only UI smoke passed 73/73. This is not strict 73/73 action/UAT evidence, nor complete 100–200% DPI and screen-reader qualification; those remain pending on a suitable Windows VM/hardware matrix.
-
-- Generated: `2027-01-02T07:40:53.8227904+00:00`
+- Generated: `2027-01-02T08:43:37.2816916+00:00`
 - Live UI/UX Checks: **9/9 PASS**
 - Evidence JSON: `docs/evidence/uiux-audit-report.json`
 
@@ -34,7 +32,7 @@
 | Usability | Keyboard shortcuts Ctrl+K / Ctrl+P / Esc | PASS | searchFocused=True, paletteOpen=True, paletteClosed=True |
 | Visual Design | TestResultsGrid distinct localized headers | PASS | Headers=[TestId, Outcome, Duration, Evidence], unique=4 |
 | Visual Design | Activity & Notification distinct headers | PASS | Activity=[Time, Action, Status] (u=3) | Notifications=[Read, Time, Severity, Category, Code, Delivery] (u=6) |
-| Feedback | Restore journal search & distinct headers | PASS | HistorySearchBox=True, Headers=[Col1, Col2, Col3], unique=3 |
+| Feedback | Restore journal search & distinct headers | PASS | HistorySearchBox=True, Headers=[Action, Status, Started], unique=3 |
 | Navigation | Back/Forward navigation buttons | PASS | afterBack='Activity & Notifications', afterFwd='Restore & Rollback' |
 | Windows Experience | Minimize / Maximize / Restore | PASS | max=True, min=True, restoredToMax=True, normal=True |
 | Windows Experience | Window position & size memory across restart | PASS | saved=(110,70,1240x740), restored=(110,70,1240x740) |
