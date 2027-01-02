@@ -9,6 +9,8 @@ packaging/payload-uninstall.nsh
 TestResults/
 test-results/
 node_modules/
+**/__pycache__/
+*.pyc
 .continue/
 HyperBoostX-settings-v1.json
 global.json.backup-*

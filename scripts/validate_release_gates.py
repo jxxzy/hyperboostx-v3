@@ -150,11 +150,15 @@ def check_fresh_release_verification():
     # when the commit hash happens to match a previously packaged source.
     try:
         dirty_lines = subprocess.check_output(
-            ["git", "status", "--porcelain", "--", "src", "tests", "docs/registry", "scripts", "packaging"],
+            ["git", "status", "--porcelain", "--untracked-files=all", "--", "src", "tests", "docs/registry", "scripts", "packaging"],
             cwd=ROOT, text=True, timeout=5).splitlines()
         # This single tracked JSON is a generated observation from the strict
         # smoke itself. Its bytes are independently validated above.
-        dirty = [line for line in dirty_lines if line[3:].replace("\\", "/") != "docs/registry/ui-action-coverage.json"]
+        dirty = [line for line in dirty_lines if not (
+            line[3:].replace("\\", "/") == "docs/registry/ui-action-coverage.json" or
+            "/__pycache__/" in "/" + line[3:].replace("\\", "/") or
+            line[3:].endswith(".pyc")
+        )]
         if dirty:
             reasons.append("implementation, tests, or canonical registries have uncommitted changes")
     except (OSError, subprocess.CalledProcessError, subprocess.TimeoutExpired):
