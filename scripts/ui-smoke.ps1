@@ -382,6 +382,7 @@ function Select-RouteByName([string]$PageName){
   }
   $all=$window.FindAll([System.Windows.Automation.TreeScope]::Descendants,$condition)
   foreach($item in $all){
+   if($item.Current.AutomationId -notlike 'ui.*'){continue}
    $pattern=$null
    if($item.TryGetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern,[ref]$pattern)){
     try{$pattern.Select();$selected=$true;break}catch [System.Windows.Automation.ElementNotEnabledException]{}
@@ -948,7 +949,7 @@ $search.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).Set
 $settingsCondition=New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty,'Settings')
 $settingsItems=$window.FindAll([System.Windows.Automation.TreeScope]::Descendants,$settingsCondition)
 $settingsSelected=$false
-foreach($item in $settingsItems){$pattern=$null;if($item.TryGetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern,[ref]$pattern)){$pattern.Select();$settingsSelected=$true;break}}
+foreach($item in $settingsItems){if($item.Current.AutomationId -notlike 'ui.*'){continue};$pattern=$null;if($item.TryGetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern,[ref]$pattern)){$pattern.Select();$settingsSelected=$true;break}}
 if(!$settingsSelected){throw 'Settings route could not be restored for the final screenshot.'}
 $search.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).SetValue('')
 Start-Sleep -Milliseconds 150
