@@ -1314,7 +1314,15 @@ public sealed partial class ShellViewModel
 
     public void ApplyResponsiveWidth(double width)
     {
-        if (width <= 0) return;
+        if (!double.IsFinite(width) || width <= 0) return;
+        if (_windowWidth != width)
+        {
+            _windowWidth = width;
+            Notify(nameof(IsMinimalTopbar));
+            Notify(nameof(IsCompactDashboard));
+            Notify(nameof(DashboardMetricColumns));
+            Notify(nameof(DashboardQuickColumns));
+        }
         IsNarrowLayout = width < 920;
         IsCompactTopbar = width < 980;
         var compact = width < 900;

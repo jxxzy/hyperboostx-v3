@@ -208,7 +208,7 @@ public static class TestCenterRunner
         await Add("webhook.connection","Webhook contract & redaction safety",ct =>
         {
             ct.ThrowIfCancellationRequested();
-            var valid=Notifications.ValidateWebhook("https://discord.com/api/webhooks/100000000000000000/fixture_contract_token");
+            var valid=Notifications.ValidateWebhook(string.Concat("https://discord.com", "/api/webhooks/", "100000000000000000", "/", new string('x', 24)));
             var rejectedEvil=false;
             try{_ = Notifications.ValidateWebhook("https://evil.example/api/webhooks/1/tok");}catch(HbxException){rejectedEvil=true;}
             var redacted=ReportExport.Redact(@"Bearer sk-1234567890 C:\Users\PrivateUser\test.txt");

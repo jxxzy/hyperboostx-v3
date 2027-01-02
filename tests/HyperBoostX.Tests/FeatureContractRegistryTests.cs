@@ -228,6 +228,45 @@ public sealed class FeatureContractRegistryTests
     }
 
     [Fact]
+    public void EveryRouteHasExplicitDomainAuditAndHonestPrimaryActionScope()
+    {
+        using var document = System.Text.Json.JsonDocument.Parse(FeatureContractRegistry.ExportRouteFeatureContractJson());
+        var root = document.RootElement;
+        Assert.Equal(73, root.GetProperty("routeCount").GetInt32());
+        Assert.Equal(73, root.GetProperty("routeActionSpecCount").GetInt32());
+        Assert.Equal(14, root.GetProperty("routeImplementationOverrideCount").GetInt32());
+
+        var routes = root.GetProperty("routes").EnumerateArray().ToArray();
+        Assert.Equal(73, routes.Length);
+        Assert.Equal(73, routes.Select(r => r.GetProperty("routeName").GetString()).Distinct(StringComparer.Ordinal).Count());
+        var validIds = Json.Read<System.Text.Json.JsonElement>(File.ReadAllText(Path.Combine(
+            AppContext.BaseDirectory, "docs", "registry", "runtime.json"))).GetProperty("Actions")
+            .EnumerateArray().Select(a => a.GetProperty("Id").GetString()).ToHashSet(StringComparer.Ordinal);
+
+        foreach (var route in routes)
+        {
+            var name = route.GetProperty("routeName").GetString()!;
+            var id = route.GetProperty("primaryActionId").GetString()!;
+            var scope = route.GetProperty("actionScope").GetString()!;
+            Assert.Equal("EXPLICIT_AUDITED_ROUTE_ACTION", route.GetProperty("actionRole").GetString());
+            Assert.Contains(scope, new[] { "SCOPED_SUBFEATURE", "DIAGNOSTIC_EVIDENCE", "LOCAL_STATE" });
+            Assert.False(route.GetProperty("primaryActionClaimsWholeRoute").GetBoolean());
+            Assert.False(string.IsNullOrWhiteSpace(route.GetProperty("actionDomain").GetString()));
+            Assert.False(string.IsNullOrWhiteSpace(route.GetProperty("actionLimitation").GetString()));
+            Assert.False(string.IsNullOrWhiteSpace(route.GetProperty("provider").GetString()));
+            Assert.False(string.IsNullOrWhiteSpace(route.GetProperty("handler").GetString()));
+            Assert.True(validIds.Contains(id) || id.StartsWith("local.", StringComparison.Ordinal) || id.StartsWith("diagnostic.", StringComparison.Ordinal), $"{name}: undeclared primary action {id}");
+            Assert.True(route.GetProperty("supportsVerification").GetBoolean(), $"{name}: missing read-back/verification");
+            if (scope == "SCOPED_SUBFEATURE" || scope == "LOCAL_STATE")
+                Assert.True(route.GetProperty("supportsRollback").GetBoolean(), $"{name}: mutation without rollback");
+            if (scope == "DIAGNOSTIC_EVIDENCE")
+                Assert.Equal("ExportCurrentRouteEvidenceCommand", route.GetProperty("evidenceExportCommand").GetString());
+            if (route.GetProperty("sharedActionRoutes").GetArrayLength() > 1)
+                Assert.False(string.IsNullOrWhiteSpace(route.GetProperty("sharedActionJustification").GetString()));
+        }
+    }
+
+    [Fact]
     public void AiAssistantOfflineAdvisorDiagnosesExplainsAndSuggestsOnlyRegisteredActions()
     {
         var dir = TempDir();

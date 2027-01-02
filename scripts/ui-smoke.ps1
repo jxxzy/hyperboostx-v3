@@ -1,4 +1,4 @@
-param([string]$Executable,[string]$DataDirectory,[string]$OutputDirectory,[string]$NavigationCatalog=(Join-Path $PSScriptRoot '..\src\HyperBoostX.App\Assets\navigation.json'),[string]$ActionCoverageOutput=(Join-Path $PSScriptRoot '..\docs\registry\ui-action-coverage.json'),[string]$RollbackCoveragePath=(Join-Path $PSScriptRoot '..\docs\registry\action-rollback-coverage.json'))
+param([switch]$AllowUnavailableCapabilities,[string]$Executable,[string]$DataDirectory,[string]$OutputDirectory,[string]$NavigationCatalog=(Join-Path $PSScriptRoot '..\src\HyperBoostX.App\Assets\navigation.json'),[string]$ActionCoverageOutput=(Join-Path $PSScriptRoot '..\docs\registry\ui-action-coverage.json'),[string]$RollbackCoveragePath=(Join-Path $PSScriptRoot '..\docs\registry\action-rollback-coverage.json'),[switch]$NavigationOnly)
 $ErrorActionPreference='Stop'
 trap {
  $failure=$_
@@ -13,7 +13,7 @@ Add-Type -AssemblyName UIAutomationClient
 Add-Type -AssemblyName UIAutomationTypes
 Add-Type -AssemblyName System.Windows.Forms
 Add-Type -AssemblyName System.Drawing
-Add-Type -TypeDefinition 'using System; using System.Runtime.InteropServices; public static class HbxDialogNative { [DllImport("user32.dll")] public static extern IntPtr SendMessage(IntPtr h, uint m, IntPtr w, IntPtr l); [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h); [DllImport("user32.dll")] public static extern IntPtr GetWindow(IntPtr h, uint command); }'
+Add-Type -TypeDefinition 'using System; using System.Runtime.InteropServices; public static class HbxDialogNative { [DllImport("user32.dll")] public static extern IntPtr SendMessage(IntPtr h, uint m, IntPtr w, IntPtr l); [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h); [DllImport("user32.dll")] public static extern IntPtr GetWindow(IntPtr h, uint command); [DllImport("user32.dll", SetLastError=true)] public static extern bool PrintWindow(IntPtr h, IntPtr hdc, uint flags); }'
 New-Item -ItemType Directory -Force -Path $OutputDirectory | Out-Null
 New-Item -ItemType Directory -Force -Path $DataDirectory | Out-Null
 # Seed isolated smoke fixtures inside $DataDirectory (zero host %TEMP% or Startup folder mutation)
@@ -47,6 +47,7 @@ function Wait-RouteWorkflowStatus([string]$Regex,[int]$TimeoutSec=35){
   $wfEl=$window.FindFirst([System.Windows.Automation.TreeScope]::Descendants,$wfCond)
   $prevEl=$window.FindFirst([System.Windows.Automation.TreeScope]::Descendants,$prevCond)
   if($wfEl){$last=$wfEl.Current.Name}
+  if($last -cmatch '^Rollback=RollbackFailed'){throw "Route rollback failed: $last"}
   if($prevEl -and $prevEl.Current.IsEnabled -and $last -cmatch '^Error:'){throw "RouteWorkflowStatus reported error while waiting for '$Regex': $last"}
   if($prevEl -and $prevEl.Current.IsEnabled -and $last -cmatch $Regex){return $last}
   Start-Sleep -Milliseconds 120
@@ -59,7 +60,15 @@ function Save-WindowScreenshot([string]$Path){
  $bounds=$window.Current.BoundingRectangle
  $bitmap=New-Object System.Drawing.Bitmap([int]$bounds.Width,[int]$bounds.Height)
  $graphics=[System.Drawing.Graphics]::FromImage($bitmap)
- try{$graphics.CopyFromScreen([int]$bounds.X,[int]$bounds.Y,0,0,$bitmap.Size);$bitmap.Save($Path)}
+ try{
+  # Capture the window directly to avoid screen-coordinate and DPI mismatches
+  # in non-interactive hosted Windows sessions.
+  $hdc=$graphics.GetHdc()
+  try{$captured=[HbxDialogNative]::PrintWindow([IntPtr]$window.Current.NativeWindowHandle,$hdc,2)}
+  finally{$graphics.ReleaseHdc($hdc)}
+  if(!$captured){$graphics.CopyFromScreen([int]$bounds.X,[int]$bounds.Y,0,0,$bitmap.Size)}
+  $bitmap.Save($Path)
+ }
  finally{$graphics.Dispose();$bitmap.Dispose()}
 }
 function Invoke-ControlById([string]$AutomationId){
@@ -387,6 +396,7 @@ foreach($route in $routes){
  $selected=Select-RouteByName $page
  $results += [pscustomobject]@{Page=$page;Selected=$selected}
  if(!$selected){throw "Navigation failed: $page"}
+ if($NavigationOnly){continue}
  if($actionableMap.ContainsKey($page)){
   $preSnapTxId=''
   $preBoostTxId=''
@@ -428,8 +438,20 @@ finally:
     if($LASTEXITCODE -ne 0){throw 'Failed to seed out-of-range memory-guard-threshold for Application Health workflow test.'}
     $appHealthSeeded=$true
    }
+   Write-Output "Checking route workflow: $page"
    Invoke-ControlById 'PrimaryPreviewButton'
-   $wfPrev=Wait-RouteWorkflowStatus '^(?:PreviewReady:|PreviewVerified=True)' 35
+   try {
+    $wfPrev=Wait-RouteWorkflowStatus '^(?:PreviewReady:|PreviewVerified=True)' 35
+   } catch {
+    # Only a preview rejected by the OS capability check may be recorded as
+    # unavailable. No apply or rollback is invoked for this route.
+    if(-not $AllowUnavailableCapabilities -or $_.Exception.Message -notmatch "Error: HBX-CAP-0001:") { throw }
+    $reason=$_.Exception.Message
+    Write-Warning "Route '$page' capability unavailable: $reason"
+    $routeActionChecks += [pscustomobject]@{route=$page;passed=$false;capabilityUnavailable=$true;reason=$reason}
+    $allRouteWorkflowChecks += [pscustomobject]@{route=$page;kind='CapabilityUnavailable';passed=$false;reason=$reason}
+    continue
+   }
    Invoke-ControlById 'PrimaryActionButton'
    $wfApply=Wait-RouteWorkflowStatus '^(?:Verified:|AlreadyDesiredState:|ElevationBoundaryOnly:)' 35
    $txMatch=[regex]::Match($wfApply,'TxId=([^\s|;]+)')
@@ -691,9 +713,16 @@ finally:
   if($capRows -le 0){throw "$page dedicated capability report returned no visible evidence."}
  }
  if($page -eq 'Repair & Troubleshooting'){
-  Invoke-ControlById 'SfcVerifyOnlyButton';$deadline=[DateTime]::UtcNow.AddSeconds(30);$repairRows=0
-  while([DateTime]::UtcNow -lt $deadline){$repairRows=Get-GridRowCount 'ObservationFacts';if($repairRows -gt 0){break};Start-Sleep -Milliseconds 150}
-  if($repairRows -le 0){throw 'Repair SFC verification did not render output or PermissionRequired evidence.'}
+  Invoke-ControlById 'SfcVerifyOnlyButton'
+  # SFC can take several minutes on a hosted Windows runner. Existing report
+  # rows may belong to the previous workflow, so wait for the new status.
+  $deadline=[DateTime]::UtcNow.AddSeconds(600);$sfcDone=$false
+  while([DateTime]::UtcNow -lt $deadline){
+   if($search.Current.IsEnabled -and $status.Current.Name -match 'SFC /verifyonly finished'){ $sfcDone=$true; break }
+   Start-Sleep -Milliseconds 250
+  }
+  if(!$sfcDone){throw "Repair SFC verification did not finish: $($status.Current.Name)"}
+  if((Get-GridRowCount 'ObservationFacts') -le 0){throw 'Repair SFC verification did not render output or PermissionRequired evidence.'}
   Invoke-ControlById 'RunNetworkResetPreviewButton';$deadline=[DateTime]::UtcNow.AddSeconds(20);$previewDone=$false
   while([DateTime]::UtcNow -lt $deadline){if($status.Current.Name -match 'MTU entries|default routes'){ $previewDone=$true; break };Start-Sleep -Milliseconds 150}
   Record-UiActionResult $page 'script.network.mtu_check' 'RunNetworkResetPreviewButton' 'MTU entries|default routes' $status.Current.Name
@@ -873,6 +902,15 @@ finally:
   Select-ComboOptionById 'ThemeSelection' 'Dark'
  }
 }
+if($NavigationOnly){
+ if($results.Count -ne 73 -or @($results | Where-Object {!$_.Selected}).Count -gt 0){throw 'Navigation-only smoke did not select all 73 routes.'}
+ $results | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $OutputDirectory 'ui-navigation.json') -Encoding UTF8
+ $window.GetCurrentPattern([System.Windows.Automation.WindowPattern]::Pattern).Close()
+ if(!$p.WaitForExit(10000)){throw 'Application did not exit cleanly after navigation-only smoke.'}
+ if($smokeChild -and !$smokeChild.HasExited){Stop-Process -Id $smokeChild.Id -Force -ErrorAction SilentlyContinue}
+ Write-Output 'Navigation-only UI smoke passed: 73/73 routes; no primary action, Windows mutation, or installer lifecycle was exercised.'
+ return
+}
 Record-UiActionResult 'Settings' 'settings.roundtrip.import_reset' 'ResetSettingsButton' 'verified' 'Export/ImportCancel/ImportApprove/ResetDecline/ResetApprove verified'
 if($results.Count -ne 73 -or @($results | Where-Object {!$_.Selected}).Count -gt 0){throw 'Not all 73 reference routes were selected by UI Automation.'}
 $search.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).SetValue('Settings')
@@ -962,17 +1000,19 @@ if(!$p.WaitForExit(15000)){throw 'Restarted application did not exit cleanly.'}
 if($smokeChild -and !$smokeChild.HasExited){Stop-Process -Id $smokeChild.Id -Force -ErrorAction SilentlyContinue}
 $routePassedCount=@($routeActionChecks | Where-Object { $_.passed }).Count
 $allRoutePassedCount=@($allRouteWorkflowChecks | Where-Object { $_.passed }).Count
-$deadMenuCount=73 - $allRoutePassedCount
+$unavailableCount=@($allRouteWorkflowChecks | Where-Object { $_.kind -eq 'CapabilityUnavailable' }).Count
+$deadMenuCount=73 - @($results | Where-Object { $_.Selected }).Count
 $fullRbCount=@($routeActionChecks | Where-Object { $_.restoredVerified -and -not $_.elevationBoundaryOnly -and -not $_.alreadyDesiredState }).Count
 $alreadyDesiredCount=@($routeActionChecks | Where-Object { $_.alreadyDesiredState }).Count
 $elevBoundaryCount=@($routeActionChecks | Where-Object { $_.elevationBoundaryOnly }).Count
 $uiCovPayload=[ordered]@{
- schemaVersion=3
+ schemaVersion=4
  generatedBy='scripts/ui-smoke.ps1'
  measuredUtc=[DateTimeOffset]::UtcNow.ToString('o')
  routesSelected=$results.Count
  allRouteWorkflowsTotal=$allRouteWorkflowChecks.Count
  allRouteWorkflowsPassed=$allRoutePassedCount
+ capabilityUnavailableCount=$unavailableCount
  deadMenuCount=$deadMenuCount
  actionableRoutesTotal=$actionableMap.Count
  actionableRoutesPassed=$routePassedCount
@@ -988,13 +1028,14 @@ $uiCovPayload=[ordered]@{
 }
 $uiCovJson=$uiCovPayload | ConvertTo-Json -Depth 5
 [System.IO.File]::WriteAllText((Join-Path $OutputDirectory 'ui-action-coverage.json'),$uiCovJson,[System.Text.UTF8Encoding]::new($false))
-if(![string]::IsNullOrWhiteSpace($ActionCoverageOutput)){
+if($unavailableCount -eq 0 -and ![string]::IsNullOrWhiteSpace($ActionCoverageOutput)){
  New-Item -ItemType Directory -Force -Path (Split-Path -Parent $ActionCoverageOutput) | Out-Null
  [System.IO.File]::WriteAllText($ActionCoverageOutput,$uiCovJson,[System.Text.UTF8Encoding]::new($false))
 }
 if(@($actionResults | Where-Object { -not $_.verified }).Count -gt 0){throw 'One or more UI action invocations failed verification.'}
-if($allRouteWorkflowChecks.Count -ne 73 -or $allRoutePassedCount -ne 73 -or $deadMenuCount -ne 0){throw "73/73 route workflow smoke incomplete: $allRoutePassedCount/73 passed, deadMenuCount=$deadMenuCount."}
-if($actionableMap.Count -lt 65 -or $routePassedCount -ne $actionableMap.Count){throw "Actionable route smoke incomplete: $routePassedCount/$($actionableMap.Count) passed."}
+if($allRouteWorkflowChecks.Count -ne 73 -or ($allRoutePassedCount + $unavailableCount) -ne 73 -or $deadMenuCount -ne 0){throw "Route workflow smoke incomplete: $allRoutePassedCount/73 passed, unavailable=$unavailableCount, deadMenuCount=$deadMenuCount."}
+if($unavailableCount -gt 0 -and -not $AllowUnavailableCapabilities){throw "Strict UI smoke requires all 73 workflows; unavailable=$unavailableCount."}
+if($actionableMap.Count -lt 65 -or ($routePassedCount + $unavailableCount) -ne $actionableMap.Count){throw "Actionable route smoke incomplete: $routePassedCount/$($actionableMap.Count) passed."}
 Write-Output 'Settings workflows passed: export/privacy, import cancel/approval, reset decline/approval, persistence after restart.'
 Write-Output 'Single-instance workflows passed: duplicate launch activated existing window; distinct data directory launched separately and was stopped by test cleanup.'
-Write-Output ('UI smoke passed: '+$results.Count+' reference routes; '+$allRoutePassedCount+'/73 ALL route workflows (deadMenuCount='+$deadMenuCount+'); '+$routePassedCount+'/'+$actionableMap.Count+' actionable route workflows (rollback='+$fullRbCount+', alreadyDesired='+$alreadyDesiredCount+', elevBoundary='+$elevBoundaryCount+'); exit code '+$p.ExitCode)
+Write-Output ('UI smoke completed: '+$results.Count+' reference routes; '+$allRoutePassedCount+'/73 verified workflows, '+$unavailableCount+' unavailable (deadMenuCount='+$deadMenuCount+'); '+$routePassedCount+'/'+$actionableMap.Count+' actionable route workflows (rollback='+$fullRbCount+', alreadyDesired='+$alreadyDesiredCount+', elevBoundary='+$elevBoundaryCount+'); exit code '+$p.ExitCode)

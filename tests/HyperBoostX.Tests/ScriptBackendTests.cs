@@ -10,6 +10,9 @@ using Xunit;
 
 namespace HyperBoostX.Tests;
 
+// Real Windows PowerShell processes need an isolated test window to avoid
+// competing with the rest of the suite for CPU and process startup resources.
+[Collection("PowerShell integration")]
 public sealed class ScriptBackendTests
 {
     private static string TempDir()
@@ -516,3 +519,6 @@ public sealed class ScriptBackendTests
         Assert.Equal(expected, File.ReadAllText(matrixPath).Replace("\r\n", "\n"));
     }
 }
+
+[CollectionDefinition("PowerShell integration", DisableParallelization = true)]
+public sealed class PowerShellIntegrationCollection;

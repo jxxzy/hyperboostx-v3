@@ -4,3 +4,6 @@ docs/datasets/*.xlsx binary
 src/HyperBoostX.App/Assets/**/*.ico binary
 src/HyperBoostX.App/Assets/**/*.png binary
 packaging/*.ico binary
+
+# Script integrity hashes cover the exact packaged bytes on every platform.
+scripts/backend/*.ps1 text eol=lf

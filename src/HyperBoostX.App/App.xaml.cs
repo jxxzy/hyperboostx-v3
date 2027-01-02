@@ -173,7 +173,7 @@ public partial class App:System.Windows.Application
         Set("Border2Brush",light?"#CBD7E6":"#263A51");
         Set("TextBrush",light?"#14243B":"#EEF5FF");
         Set("SubTextBrush",light?"#556983":"#A2B2C9");
-        Set("MutedBrush",light?"#71849B":"#70859D");
+        Set("MutedBrush",light?"#52667D":"#91A5BC");
         Set("AccentBrush",light?"#168F6E":"#69E3B0");
         Set("AccentForegroundBrush",light?"#FFFFFF":"#062920");
         Set("AccentSurfaceBrush",light?"#E3F5EE":"#112B2D");

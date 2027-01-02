@@ -65,7 +65,9 @@ public sealed class RegistryAction(string id,string name,string center,string pa
     public Task WriteAsync(string target,State state,CancellationToken token)
     {
         Validate(target);token.ThrowIfCancellationRequested();
-        if(!state.Exists||state.Kind!="DWord"||!int.TryParse(state.Value,out var number)||number is <0 or >1)throw new HbxException("HBX-REG-0005: Invalid preference state.");
+        // Desired values are fixed by the registered action. Rollback must also
+        // restore the exact original DWORD, which may contain other bit patterns.
+        if(!state.Exists||state.Kind!="DWord"||!int.TryParse(state.Value,System.Globalization.NumberStyles.Integer,System.Globalization.CultureInfo.InvariantCulture,out var number))throw new HbxException("HBX-REG-0005: Invalid preference state.");
         using var key=Registry.CurrentUser.OpenSubKey(path,true)??throw new HbxException("HBX-REG-0006: Preference key disappeared.");
         key.SetValue(value,number,RegistryValueKind.DWord);key.Flush();return Task.CompletedTask;
     }

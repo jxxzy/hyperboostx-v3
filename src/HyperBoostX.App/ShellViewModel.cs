@@ -41,6 +41,7 @@ public sealed partial class ShellViewModel:INotifyPropertyChanged
     private bool _reducedMotion;
     private bool _isNarrowLayout;
     private bool _isCompactTopbar;
+    private double _windowWidth = 1440;
     private bool _showAllFeatures;
     private readonly Dictionary<string,DiagnosticReport> _routeReportCache=new(StringComparer.Ordinal);
     private ActionInfo? _selectedAction;
@@ -194,6 +195,19 @@ public sealed partial class ShellViewModel:INotifyPropertyChanged
     public string Mode{get=>_mode;set{_mode=value;Runtime.Journal.SetSetting("mode",value);if(value!="Expert"&&_activeRouteTab=="Technical")ActiveRouteTab="Workspace";Notify();Notify(nameof(Expert));Notify(nameof(CurrentRoutePrimaryActionIdDisplay));HistoryView.Refresh();RefreshPrototypeRouteCards();}}
     public bool ReducedMotion{get=>_reducedMotion;set{if(_reducedMotion==value)return;_reducedMotion=value;Runtime.Journal.SetSetting("reduced-motion",value.ToString());Notify();Notify(nameof(LoadingProgressIndeterminate));}}
     public bool IsNarrowLayout{get=>_isNarrowLayout;private set{if(_isNarrowLayout==value)return;_isNarrowLayout=value;Notify();Notify(nameof(ShowRightContextRail));Notify(nameof(ShowBottomContextRail));}}
+    public int RegisteredActionCount => Runtime.Engine.Actions.Count;
+    public string ReversibleActionSummary
+    {
+        get
+        {
+            var actions = Runtime.Engine.Actions;
+            return $"{actions.Count(a => a.Reversible)}/{actions.Count}";
+        }
+    }
+    public bool IsMinimalTopbar => _windowWidth < 650;
+    public bool IsCompactDashboard => _windowWidth < 800;
+    public int DashboardMetricColumns => _windowWidth < 600 ? 1 : _windowWidth < 1100 ? 2 : 4;
+    public int DashboardQuickColumns => _windowWidth < 600 ? 1 : _windowWidth < 1000 ? 2 : 3;
     public bool IsCompactTopbar{get=>_isCompactTopbar;private set{if(_isCompactTopbar==value)return;_isCompactTopbar=value;Notify();}}
     public string Language
     {

@@ -1084,22 +1084,30 @@
      </StackPanel>
     </StackPanel>
     <Grid Grid.Column="2" Margin="8,0,12,0" VerticalAlignment="Center">
-     <TextBox x:Name="SearchBox" Text="{Binding Search,UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding Busy,Converter={StaticResource InverseBool}}" Height="36" Padding="12,6,62,6" ToolTip="{Binding Localization[Search]}" AutomationProperties.Name="{Binding Localization[Search]}" AutomationProperties.AutomationId="SearchFeatures"/>
-     <Button Content="{StaticResource ShortcutCtrlK}" Command="{Binding OpenCommandPaletteCommand}" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,6,0" Padding="7,2" MinHeight="22" FontSize="9.5" AutomationProperties.Name="{Binding Localization[CommandPalette]}" AutomationProperties.AutomationId="OpenCommandPaletteButton"/>
+     <TextBox x:Name="SearchBox" Text="{Binding Search,UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding Busy,Converter={StaticResource InverseBool}}" Height="36" ToolTip="{Binding Localization[Search]}" AutomationProperties.Name="{Binding Localization[Search]}" AutomationProperties.AutomationId="SearchFeatures">
+      <TextBox.Style><Style TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}"><Setter Property="Padding" Value="12,6,62,6"/><Style.Triggers><DataTrigger Binding="{Binding IsMinimalTopbar}" Value="True"><Setter Property="Padding" Value="10,6"/></DataTrigger></Style.Triggers></Style></TextBox.Style>
+     </TextBox>
+     <Button Content="{StaticResource ShortcutCtrlK}" Command="{Binding OpenCommandPaletteCommand}" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,6,0" Padding="7,2" MinHeight="22" FontSize="9.5" AutomationProperties.Name="{Binding Localization[CommandPalette]}" AutomationProperties.AutomationId="OpenCommandPaletteButton">
+      <Button.Style><Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}"><Style.Triggers><DataTrigger Binding="{Binding IsMinimalTopbar}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers></Style></Button.Style>
+     </Button>
     </Grid>
     <ComboBox x:Name="LanguageSelector" Grid.Column="3" ItemsSource="{Binding LanguageOptions}" SelectedValuePath="Code" DisplayMemberPath="DisplayName" SelectedValue="{Binding Language,UpdateSourceTrigger=PropertyChanged}" MinHeight="34" Margin="0,0,6,0" ToolTip="{Binding Localization[Language]}" AutomationProperties.Name="{Binding Localization[Language]}" AutomationProperties.AutomationId="LanguageSelection">
-     <ComboBox.Style><Style TargetType="ComboBox" BasedOn="{StaticResource {x:Type ComboBox}}"><Setter Property="Width" Value="146"/><Style.Triggers><DataTrigger Binding="{Binding IsCompactTopbar}" Value="True"><Setter Property="Width" Value="104"/></DataTrigger></Style.Triggers></Style></ComboBox.Style>
+     <ComboBox.Style><Style TargetType="ComboBox" BasedOn="{StaticResource {x:Type ComboBox}}"><Setter Property="Width" Value="146"/><Style.Triggers><DataTrigger Binding="{Binding IsCompactTopbar}" Value="True"><Setter Property="Width" Value="104"/></DataTrigger><DataTrigger Binding="{Binding IsMinimalTopbar}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers></Style></ComboBox.Style>
     </ComboBox>
     <ComboBox Grid.Column="4" ItemsSource="{Binding Modes}" SelectedItem="{Binding Mode}" MinHeight="34" Margin="0,0,6,0" ToolTip="{Binding Localization[UserMode]}" AutomationProperties.Name="{Binding Localization[UserMode]}">
-     <ComboBox.Style><Style TargetType="ComboBox" BasedOn="{StaticResource {x:Type ComboBox}}"><Setter Property="Width" Value="102"/><Style.Triggers><DataTrigger Binding="{Binding IsCompactTopbar}" Value="True"><Setter Property="Width" Value="80"/></DataTrigger></Style.Triggers></Style></ComboBox.Style>
+     <ComboBox.Style><Style TargetType="ComboBox" BasedOn="{StaticResource {x:Type ComboBox}}"><Setter Property="Width" Value="102"/><Style.Triggers><DataTrigger Binding="{Binding IsCompactTopbar}" Value="True"><Setter Property="Width" Value="80"/></DataTrigger><DataTrigger Binding="{Binding IsMinimalTopbar}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers></Style></ComboBox.Style>
     </ComboBox>
     <ComboBox Grid.Column="5" ItemsSource="{Binding Themes}" SelectedItem="{Binding Theme}" MinHeight="34" Margin="0,0,6,0" ToolTip="{Binding Localization[Theme]}" AutomationProperties.Name="{Binding Localization[Theme]}" AutomationProperties.AutomationId="ThemeSelection">
-     <ComboBox.Style><Style TargetType="ComboBox" BasedOn="{StaticResource {x:Type ComboBox}}"><Setter Property="Width" Value="82"/><Style.Triggers><DataTrigger Binding="{Binding IsCompactTopbar}" Value="True"><Setter Property="Width" Value="68"/></DataTrigger></Style.Triggers></Style></ComboBox.Style>
+     <ComboBox.Style><Style TargetType="ComboBox" BasedOn="{StaticResource {x:Type ComboBox}}"><Setter Property="Width" Value="82"/><Style.Triggers><DataTrigger Binding="{Binding IsCompactTopbar}" Value="True"><Setter Property="Width" Value="68"/></DataTrigger><DataTrigger Binding="{Binding IsMinimalTopbar}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers></Style></ComboBox.Style>
     </ComboBox>
-    <Button Grid.Column="6" Content="{StaticResource GlyphSnapshot}" Command="{Binding OpenSnapshotsCommand}" Padding="9,5" MinHeight="34" Margin="0,0,5,0" ToolTip="{Binding Localization[OpenSnapshotsTooltip]}" AutomationProperties.Name="{Binding Localization[OpenSnapshotsTooltip]}" AutomationProperties.AutomationId="TopbarSnapshotsButton"/>
+    <Button Grid.Column="6" Content="{StaticResource GlyphSnapshot}" Command="{Binding OpenSnapshotsCommand}" Padding="9,5" MinHeight="34" Margin="0,0,5,0" ToolTip="{Binding Localization[OpenSnapshotsTooltip]}" AutomationProperties.Name="{Binding Localization[OpenSnapshotsTooltip]}" AutomationProperties.AutomationId="TopbarSnapshotsButton">
+     <Button.Style><Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}"><Style.Triggers><DataTrigger Binding="{Binding IsMinimalTopbar}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers></Style></Button.Style>
+    </Button>
     <Button Grid.Column="7" Content="◉" Command="{Binding NotificationsCommand}" Padding="9,5" MinHeight="34" Margin="0,0,5,0" ToolTip="{Binding Localization[Notifications]}" AutomationProperties.Name="{Binding Localization[Notifications]}"/>
     <Button Grid.Column="8" Content="{StaticResource GlyphSettings}" Command="{Binding OpenSettingsCommand}" Padding="9,5" MinHeight="34" Margin="0,0,5,0" ToolTip="{Binding Localization[OpenSettingsTooltip]}" AutomationProperties.Name="{Binding Localization[OpenSettingsTooltip]}" AutomationProperties.AutomationId="TopbarSettingsButton"/>
-    <Button Grid.Column="9" Content="?" Command="{Binding HelpCommand}" Padding="9,5" MinHeight="34" Margin="0,0,5,0" ToolTip="{Binding Localization[Help]}" AutomationProperties.Name="{Binding Localization[Help]}"/>
+    <Button Grid.Column="9" Content="?" Command="{Binding HelpCommand}" Padding="9,5" MinHeight="34" Margin="0,0,5,0" ToolTip="{Binding Localization[Help]}" AutomationProperties.Name="{Binding Localization[Help]}">
+     <Button.Style><Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}"><Style.Triggers><DataTrigger Binding="{Binding IsMinimalTopbar}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers></Style></Button.Style>
+    </Button>
     <Button Grid.Column="10" Content="{Binding Localization[About]}" Command="{Binding AboutCommand}" Padding="10,5" MinHeight="34" Margin="0,0,8,0" ToolTip="{Binding Localization[About]}" AutomationProperties.Name="{Binding Localization[About]}">
      <Button.Style><Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}"><Style.Triggers><DataTrigger Binding="{Binding IsCompactTopbar}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers></Style></Button.Style>
     </Button>
@@ -1362,6 +1370,11 @@
           <TextBlock Text="{Binding Localization[NexoraidPerformanceSystem]}" Foreground="{DynamicResource AccentBrush}" FontSize="9.5" FontWeight="Bold"/>
          </StackPanel>
          <TextBlock Text="{Binding Localization[MakeResourcesCount]}" FontSize="30" FontWeight="Bold" Margin="0,0,0,8"/>
+         <WrapPanel Margin="0,0,0,8">
+          <WrapPanel.Style><Style TargetType="WrapPanel"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding IsCompactDashboard}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></WrapPanel.Style>
+          <TextBlock Text="{Binding Localization[Readiness]}" Foreground="{DynamicResource SubTextBrush}" Margin="0,0,8,0"/>
+          <TextBlock Text="{Binding LiveScoreDisplay}" Foreground="{DynamicResource AccentBrush}" FontWeight="SemiBold"/>
+         </WrapPanel>
          <TextBlock Text="{Binding Localization[ReadActualState]}" Foreground="{DynamicResource SubTextBrush}" MaxWidth="600" FontSize="13"/>
          <WrapPanel Margin="0,18,0,0">
           <Button Content="{Binding Localization[RunSmartScan]}" Command="{Binding SmartScanCommand}" Background="{DynamicResource AccentBrush}" Foreground="{DynamicResource AccentForegroundBrush}" BorderBrush="{DynamicResource AccentBrush}" FontWeight="SemiBold" Margin="0,0,8,6"/>
@@ -1371,6 +1384,7 @@
          </WrapPanel>
         </StackPanel>
         <Grid Grid.Column="1" Width="178" Height="178" VerticalAlignment="Center" Margin="20,0,0,0">
+         <Grid.Style><Style TargetType="Grid"><Style.Triggers><DataTrigger Binding="{Binding IsCompactDashboard}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers></Style></Grid.Style>
          <Ellipse Width="174" Height="174" Stroke="{DynamicResource HeroBorderBrush}" StrokeThickness="1" Opacity="0.35"/>
          <Ellipse Width="148" Height="148" Stroke="{DynamicResource AccentBrush}" StrokeThickness="1" Opacity="0.22"/>
          <Border Width="122" Height="122" CornerRadius="61" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="4" Background="{DynamicResource SurfaceBrush}" HorizontalAlignment="Center" VerticalAlignment="Center">
@@ -1486,7 +1500,7 @@
         </StackPanel>
        </Border>
        <StackPanel Visibility="{Binding IsDashboard,Converter={StaticResource BoolVisibility}}" Margin="0,0,0,16">
-        <UniformGrid Columns="4" Margin="0,0,-10,6">
+        <UniformGrid Columns="{Binding DashboardMetricColumns}" Margin="0,0,-10,6">
          <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="12" Padding="15" Margin="0,0,10,10">
           <StackPanel><DockPanel><Ellipse DockPanel.Dock="Right" Width="7" Height="7" Fill="{DynamicResource AccentBrush}" VerticalAlignment="Center"/><TextBlock Text="{Binding Localization[KpiCpuLoad]}" Foreground="{DynamicResource SubTextBrush}" FontSize="10" FontWeight="Bold"/></DockPanel><TextBlock Text="{Binding LiveCpu}" FontSize="22" FontWeight="Bold" Margin="0,7,0,3" AutomationProperties.AutomationId="KpiCpuValue"/><TextBlock Text="{Binding Localization[TwoSecondSystemSample]}" Foreground="{DynamicResource MutedBrush}" FontSize="9" Margin="0,0,0,7"/><ProgressBar Minimum="0" Maximum="100" Value="{Binding CpuLoadPercent,Mode=OneWay}"/></StackPanel>
          </Border>
@@ -1565,7 +1579,7 @@
          </Border>
         </Grid>
         <TextBlock Text="{Binding Localization[QuickAccessTitle]}" FontSize="14.5" FontWeight="Bold" Margin="0,2,0,10"/>
-        <UniformGrid Columns="3" Margin="0,0,-10,6">
+        <UniformGrid Columns="{Binding DashboardQuickColumns}" Margin="0,0,-10,6">
          <Button Style="{StaticResource PrototypeFeatureCardButtonStyle}" Command="{Binding OpenQuickGameBoostCommand}" Margin="0,0,10,10" AutomationProperties.Name="{Binding Localization[QuickTitleGameBoost]}" AutomationProperties.AutomationId="QuickGameBoostTile">
           <StackPanel><Border Width="30" Height="30" CornerRadius="8" Background="{DynamicResource AccentSoftBrush}" HorizontalAlignment="Left" Margin="0,0,0,9"><TextBlock Text="{StaticResource GlyphGaming}" Foreground="{DynamicResource AccentBrush}" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border><TextBlock Text="{Binding Localization[QuickTitleGameBoost]}" FontWeight="Bold" FontSize="12"/><TextBlock Text="{Binding Localization[QuickGameBoostDesc]}" Foreground="{DynamicResource MutedBrush}" FontSize="10" Margin="0,3,0,6"/><TextBlock Text="{Binding Localization[ProtoFullWorkflowTag]}" Foreground="{DynamicResource AccentBrush}" FontSize="8" FontWeight="Bold"/></StackPanel>
          </Button>
@@ -1613,11 +1627,11 @@
          </Border>
         </Grid>
         <TextBlock Text="{Binding Localization[ProtoFeatureMapTitle]}" FontSize="14.5" FontWeight="Bold" Margin="0,2,0,10"/>
-        <UniformGrid Columns="4" Margin="0,0,-10,0">
+        <UniformGrid Columns="{Binding DashboardMetricColumns}" Margin="0,0,-10,0">
          <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="14" Margin="0,0,10,0"><StackPanel><TextBlock Text="{Binding Localization[ProtoMapModulesLabel]}" Foreground="{DynamicResource MutedBrush}" FontSize="8.5" FontWeight="Bold"/><TextBlock Text="{StaticResource GlyphCount73}" FontSize="22" FontWeight="Bold" Margin="0,5,0,2"/><TextBlock Text="{Binding Localization[ProtoMapModulesDesc]}" Foreground="{DynamicResource MutedBrush}" FontSize="9.5"/></StackPanel></Border>
          <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="14" Margin="0,0,10,0"><StackPanel><TextBlock Text="{Binding Localization[ProtoMapCapsLabel]}" Foreground="{DynamicResource MutedBrush}" FontSize="8.5" FontWeight="Bold"/><TextBlock Text="{StaticResource GlyphCount371}" FontSize="22" FontWeight="Bold" Margin="0,5,0,2"/><TextBlock Text="{Binding Localization[ProtoMapCapsDesc]}" Foreground="{DynamicResource MutedBrush}" FontSize="9.5"/></StackPanel></Border>
-         <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="14" Margin="0,0,10,0"><StackPanel><TextBlock Text="{Binding Localization[ProtoMapActionsLabel]}" Foreground="{DynamicResource MutedBrush}" FontSize="8.5" FontWeight="Bold"/><TextBlock Text="{StaticResource GlyphCount95}" FontSize="22" FontWeight="Bold" Margin="0,5,0,2"/><TextBlock Text="{Binding Localization[ProtoMapActionsDesc]}" Foreground="{DynamicResource MutedBrush}" FontSize="9.5"/></StackPanel></Border>
-         <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="14" Margin="0,0,10,0"><StackPanel><TextBlock Text="{Binding Localization[ProtoMapRecoveryLabel]}" Foreground="{DynamicResource MutedBrush}" FontSize="8.5" FontWeight="Bold"/><TextBlock Text="{StaticResource GlyphCount100Pct}" FontSize="22" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" Margin="0,5,0,2"/><TextBlock Text="{Binding Localization[ProtoMapRecoveryDesc]}" Foreground="{DynamicResource MutedBrush}" FontSize="9.5"/></StackPanel></Border>
+         <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="14" Margin="0,0,10,0"><StackPanel><TextBlock Text="{Binding Localization[ProtoMapActionsLabel]}" Foreground="{DynamicResource MutedBrush}" FontSize="8.5" FontWeight="Bold"/><TextBlock Text="{Binding RegisteredActionCount}" FontSize="22" FontWeight="Bold" Margin="0,5,0,2"/><TextBlock Text="{Binding Localization[ProtoMapActionsDesc]}" Foreground="{DynamicResource MutedBrush}" FontSize="9.5"/></StackPanel></Border>
+         <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="14" Margin="0,0,10,0"><StackPanel><TextBlock Text="{Binding Localization[ProtoMapRecoveryLabel]}" Foreground="{DynamicResource MutedBrush}" FontSize="8.5" FontWeight="Bold"/><TextBlock Text="{Binding ReversibleActionSummary}" FontSize="22" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" Margin="0,5,0,2"/><TextBlock Text="{Binding Localization[ProtoMapRecoveryDesc]}" Foreground="{DynamicResource MutedBrush}" FontSize="9.5"/></StackPanel></Border>
         </UniformGrid>
        </StackPanel>
      <ContentControl Content="{Binding}" Focusable="False">

@@ -2,6 +2,8 @@ import hashlib
 import json
 import re
 import struct
+import subprocess
+from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -9,6 +11,7 @@ BLOCKERS_JSON = ROOT / "docs" / "registry" / "release-blockers.json"
 SBOM = ROOT / "dist" / "SBOM.cdx.json"
 MANIFEST = ROOT / "dist" / "release-manifest.json"
 FEATURE_CONTRACTS = ROOT / "docs" / "registry" / "feature-contracts.json"
+ROUTE_FEATURE_CONTRACT = ROOT / "docs" / "registry" / "route-feature-contract.json"
 ROUTE_ACTION_COVERAGE = ROOT / "docs" / "registry" / "route-action-coverage.json"
 READ_ONLY_REMEDIATION = ROOT / "docs" / "registry" / "read-only-route-remediation.json"
 ACTION_ROLLBACK_COVERAGE = ROOT / "docs" / "registry" / "action-rollback-coverage.json"
@@ -81,6 +84,84 @@ def check_count_sync():
     tr_tools = tr.get("inventory", {}).get("externalToolDefinitions", 0)
     ok = (rt_actions == 114 and tr_actions == 114 and tr_tools == 21)
     return ok, f"runtime.json actions={rt_actions}, traceability actions={tr_actions}, external tools={tr_tools}"
+
+
+def check_route_domain_contract():
+    if not ROUTE_FEATURE_CONTRACT.is_file() or not ROUTE_ACTION_COVERAGE.is_file() or not RUNTIME_JSON.is_file():
+        return False, "route-feature-contract, route-action-coverage, or runtime registry missing"
+    contract = json.loads(ROUTE_FEATURE_CONTRACT.read_text(encoding="utf-8-sig"))
+    coverage = json.loads(ROUTE_ACTION_COVERAGE.read_text(encoding="utf-8-sig"))
+    runtime = json.loads(RUNTIME_JSON.read_text(encoding="utf-8-sig"))
+    routes = contract.get("routes", [])
+    by_name = {r.get("routeName"): r for r in routes}
+    action_ids = {a["Id"] for a in runtime.get("Actions", [])}
+    errors = []
+    if len(routes) != 73 or len(by_name) != 73 or contract.get("routeActionSpecCount") != 73:
+        errors.append("expected 73 distinct explicitly audited routes")
+    domains = {}
+    for row in coverage.get("routes", []):
+        name = row.get("RouteName")
+        audited = by_name.get(name)
+        if audited is None:
+            errors.append(f"{name}: route action audit missing")
+            continue
+        action_id = audited.get("primaryActionId") or ""
+        scope = audited.get("actionScope")
+        if action_id != row.get("PrimaryActionId"):
+            errors.append(f"{name}: declared/covered primary ActionId mismatch")
+        if action_id not in action_ids and not action_id.startswith(("local.", "diagnostic.")):
+            errors.append(f"{name}: no registered provider for {action_id}")
+        if scope not in {"SCOPED_SUBFEATURE", "LOCAL_STATE", "DIAGNOSTIC_EVIDENCE"}:
+            errors.append(f"{name}: missing honest primary-action scope")
+        if not audited.get("actionDomain") or not audited.get("actionLimitation"):
+            errors.append(f"{name}: missing domain or limitation")
+        if not audited.get("provider") or not audited.get("handler"):
+            errors.append(f"{name}: missing provider/handler")
+        if scope in {"SCOPED_SUBFEATURE", "LOCAL_STATE"} and not (audited.get("supportsVerification") and audited.get("supportsRollback")):
+            errors.append(f"{name}: mutation lacks read-back or rollback")
+        if scope == "DIAGNOSTIC_EVIDENCE" and audited.get("evidenceExportCommand") != "ExportCurrentRouteEvidenceCommand":
+            errors.append(f"{name}: diagnostic lacks evidence export")
+        if len(audited.get("sharedActionRoutes", [])) > 1 and not audited.get("sharedActionJustification"):
+            errors.append(f"{name}: duplicate ActionId lacks shared-scope justification")
+        if action_id in domains and domains[action_id] != audited.get("actionDomain"):
+            errors.append(f"{name}: duplicate ActionId crosses domains")
+        domains[action_id] = audited.get("actionDomain")
+    if errors:
+        return False, f"{len(errors)} route-domain violation(s): " + "; ".join(errors[:5])
+    return True, "73/73 explicit route-action audits; scoped actions, provider IDs, diagnostic export, and shared-domain reuse validated"
+
+
+def check_fresh_release_verification():
+    if not MANIFEST.is_file() or not UI_ACTION_COVERAGE.is_file():
+        return False, "release manifest or full UI action evidence missing"
+    try:
+        manifest = json.loads(MANIFEST.read_text(encoding="utf-8-sig"))
+        ui = json.loads(UI_ACTION_COVERAGE.read_text(encoding="utf-8-sig"))
+        head = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True, timeout=5).strip()
+        built_at = datetime.fromisoformat(manifest["generatedAtUtc"]).astimezone(timezone.utc)
+        ui_at = datetime.fromisoformat(ui["measuredUtc"]).astimezone(timezone.utc)
+    except (OSError, ValueError, KeyError, subprocess.CalledProcessError, subprocess.TimeoutExpired) as exc:
+        return False, f"cannot validate release provenance: {type(exc).__name__}"
+    reasons = []
+    if manifest.get("gitCommit") != head:
+        reasons.append("package gitCommit does not match current HEAD")
+    if ui_at < built_at:
+        reasons.append("full UI action evidence predates the package")
+    if ui.get("allRouteWorkflowsPassed") != 73 or ui.get("actionableRoutesPassed") != 65:
+        reasons.append("full UI action coverage is incomplete")
+    # A dirty source tree always requires a fresh build and UI qualification, even
+    # when the commit hash happens to match a previously packaged source.
+    try:
+        dirty = subprocess.check_output(
+            ["git", "status", "--porcelain", "--", "src", "tests", "docs/registry", "scripts/ui-smoke.ps1"],
+            cwd=ROOT, text=True, timeout=5).strip()
+        if dirty:
+            reasons.append("implementation, tests, or canonical registries have uncommitted changes")
+    except (OSError, subprocess.CalledProcessError, subprocess.TimeoutExpired):
+        reasons.append("cannot inspect current source changes")
+    if reasons:
+        return False, "; ".join(reasons)
+    return True, "manifest commit matches source, full UI evidence postdates package, and source/registries are clean"
 
 
 def check_branding_icons():
@@ -623,6 +704,9 @@ def main():
     fc_ok, fc_detail = check_contracts()
     product_checks.append(("PROD-CONTRACTS", "444 explicit FeatureContractRegistry items & M0-M6 maturity", fc_ok, fc_detail))
 
+    domain_ok, domain_detail = check_route_domain_contract()
+    product_checks.append(("PROD-ROUTE-DOMAIN", "73 explicit route-action domain and scope audits", domain_ok, domain_detail))
+
     cov_ok, cov_detail = check_route_action_coverage()
     product_checks.append(("PROD-ACTION-COVERAGE", "8-workspace & 73-route actionability metadata coverage", cov_ok, cov_detail))
 
@@ -639,7 +723,7 @@ def main():
     product_checks.append(("PROD-SCRIPT-ROLLBACK", "Zero-rollback route elimination & 73-route remediation ledger", sr_ok, sr_detail))
 
     smk40_ok, smk40_detail = check_40_route_action_smoke()
-    product_checks.append(("PROD-40-ROUTE-ACTION-SMOKE", "65/65 actionable routes inline UI Preview/Apply/Verify/Rollback smoke", smk40_ok, smk40_detail))
+    product_checks.append(("PROD-40-ROUTE-ACTION-SMOKE", "Recorded UI Preview/Apply/Verify/Rollback evidence (freshness checked separately)", smk40_ok, smk40_detail))
 
     map_ok, map_detail = check_script_ui_mapping()
     product_checks.append(("PROD-SCRIPT-UI-MAPPING", "61/61 PS1 scripts mapped to Route/Command/Button/Test/Evidence", map_ok, map_detail))
@@ -678,7 +762,7 @@ def main():
     product_checks.append(("PROD-WORKFLOW-LIFECYCLE", "73/73 routes declare Preview/Apply/Verify lifecycle", wfl_ok, wfl_detail))
 
     rbv_ok, rbv_detail = check_readback_verification()
-    product_checks.append(("PROD-READBACK-VERIFICATION", "73/73 live read-back verification + evidence files", rbv_ok, rbv_detail))
+    product_checks.append(("PROD-READBACK-VERIFICATION", "Recorded read-back verification + evidence files (freshness checked separately)", rbv_ok, rbv_detail))
 
     sa_ok, sa_detail = check_script_allowlist()
     product_checks.append(("PROD-SCRIPT-ALLOWLIST", "Closed AllowlistedCommandBroker (0 arbitrary shell)", sa_ok, sa_detail))
@@ -693,10 +777,10 @@ def main():
     product_checks.append(("PROD-PROTOTYPE-UI-PARITY", "Prototype UX shell parity (tabs, favorites, mini-monitor, badges)", proto_ok, proto_detail))
 
     uat_ok, uat_detail = check_full_uat_suite()
-    product_checks.append(("PROD-FULL-UAT-SUITE", "Full automated UAT suite (UI + language + CLI + perf + static)", uat_ok, uat_detail))
+    product_checks.append(("PROD-FULL-UAT-SUITE", "Recorded automated UAT suite (freshness checked separately)", uat_ok, uat_detail))
 
     ui_ok, ui_detail = check_ui_action_flow()
-    product_checks.append(("PROD-UI-ACTION-FLOW", "Live UI Automation action workflows across desktop routes", ui_ok, ui_detail))
+    product_checks.append(("PROD-UI-ACTION-FLOW", "Recorded UI Automation action workflows (freshness checked separately)", ui_ok, ui_detail))
 
     loc_ok, loc_detail = check_localization_parity()
     product_checks.append(("PROD-LOCALIZATION-PARITY", "6-language localization key & format-placeholder parity", loc_ok, loc_detail))
@@ -750,18 +834,22 @@ def main():
     product_checks.append(("PROD-BLOCKERS", "Structured release blocker ledger valid", blockers_valid, f"{len(blockers)} tracked blocker(s)"))
 
     product_passed = all(ok for _, _, ok, _ in product_checks)
+    fresh_passed, fresh_detail = check_fresh_release_verification()
     open_env_blockers = [b for b in blockers if b.get("actualStatus", "").lower() != "closed"]
     env_passed = len(open_env_blockers) == 0 and blockers_valid
 
     if not product_passed:
         verdict = "PRODUCT FUNCTIONAL GATE INCOMPLETE"
-    elif env_passed:
+    elif env_passed and fresh_passed:
         verdict = "FINAL STABLE — READY TO PUBLISH"
+    elif not fresh_passed:
+        verdict = "CORE FUNCTIONAL GATE PASSED — FRESH RELEASE VERIFICATION PENDING"
     else:
         verdict = "CORE FUNCTIONALLY COMPLETE — ENVIRONMENT QUALIFICATION PENDING"
 
     print("=== HyperBoostX V3 Two-Gate Automated Validator ===")
     print(f"PRODUCT_FUNCTIONAL_GATE:          {'PASS' if product_passed else 'FAIL'}")
+    print(f"FRESH_RELEASE_VERIFICATION_GATE:  {'PASS' if fresh_passed else 'PENDING'} ({fresh_detail})")
     print(f"ENVIRONMENT_QUALIFICATION_GATE:   {'PASS' if env_passed else f'PENDING ({len(open_env_blockers)} open blocker(s))'}")
     print(f"VERDICT:                          {verdict}")
     print("\nProduct Functional Checks:")

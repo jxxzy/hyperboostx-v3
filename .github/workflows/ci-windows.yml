@@ -32,6 +32,10 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Verify script bytes and manifest
+        shell: pwsh
+        run: python scripts/verify_script_bytes.py
+
       - name: Restore dependencies
         shell: pwsh
         run: dotnet restore HyperBoostX.sln
@@ -83,6 +87,10 @@ jobs:
           }
           Write-Output "Secret scan clean across $($files.Count) active canonical files."
 
+      - name: Ensure NSIS is available
+        shell: pwsh
+        run: ./scripts/ensure-nsis.ps1
+
       - name: Package Installer, Portable ZIP, SBOM, Checksums & Portable Smoke
         shell: pwsh
         run: powershell -NoProfile -ExecutionPolicy Bypass -File scripts/package.ps1 -SkipTests
@@ -106,6 +114,14 @@ jobs:
           ) -join "`n"
           $summary | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
           $out | Select-Object -First 10 | ForEach-Object { Write-Output $_ }
+          if ($exit -eq 0) { exit 0 }
+          $counts = @($out | Where-Object { $_ -match '^Open status counts: ' })
+          $pendingOnly = '^Open status counts: EXTERNAL_QUALIFICATION_REQUIRED\([A-Z0-9-]+\)=\d+(, EXTERNAL_QUALIFICATION_REQUIRED\([A-Z0-9-]+\)=\d+)*$'
+          if ($exit -eq 1 -and $counts.Count -eq 1 -and $counts[0] -match $pendingOnly) {
+            Write-Output 'Stable gate remains closed pending external qualification.'
+            exit 0
+          }
+          throw "Stable gate audit failed unexpectedly (exit $exit)."
 
       - name: Upload Test Results, SBOM, Checksums & Release Manifest
         if: always()
@@ -145,7 +161,7 @@ jobs:
           $exe = Join-Path $PWD "artifacts\ci-publish\win-x64\HyperBoostX.exe"
           $data = Join-Path $PWD "artifacts\ci-ui-smoke-data"
           $out = Join-Path $PWD "artifacts\ci-ui-smoke-evidence"
-          powershell -NoProfile -ExecutionPolicy Bypass -File scripts/ui-smoke.ps1 -Executable $exe -DataDirectory $data -OutputDirectory $out
+          powershell -NoProfile -ExecutionPolicy Bypass -File scripts/ui-smoke.ps1 -Executable $exe -DataDirectory $data -OutputDirectory $out -AllowUnavailableCapabilities
 
       - name: Upload UI Smoke Evidence
         if: always()

@@ -10,7 +10,7 @@
   <SolidColorBrush x:Key="Border2Brush" Color="#263A51"/>
   <SolidColorBrush x:Key="TextBrush" Color="#EEF5FF"/>
   <SolidColorBrush x:Key="SubTextBrush" Color="#A2B2C9"/>
-  <SolidColorBrush x:Key="MutedBrush" Color="#70859D"/>
+  <SolidColorBrush x:Key="MutedBrush" Color="#91A5BC"/>
   <SolidColorBrush x:Key="AccentBrush" Color="#69E3B0"/>
   <SolidColorBrush x:Key="AccentForegroundBrush" Color="#062920"/>
   <SolidColorBrush x:Key="AccentSurfaceBrush" Color="#112B2D"/>
@@ -78,7 +78,7 @@
     <Setter.Value>
      <ControlTemplate TargetType="TextBox">
       <Border x:Name="TbBd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="8">
-       <ScrollViewer x:Name="PART_ContentHost" Margin="0" VerticalAlignment="Center"/>
+       <ScrollViewer x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}" VerticalAlignment="Center"/>
       </Border>
       <ControlTemplate.Triggers>
        <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="TbBd" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/></Trigger>
@@ -120,6 +120,7 @@
          </ControlTemplate>
         </ToggleButton.Template>
        </ToggleButton>
+       <Border x:Name="SelectionFocus" BorderThickness="1" BorderBrush="Transparent" CornerRadius="8" IsHitTestVisible="False"/>
        <ContentPresenter Content="{TemplateBinding SelectionBoxItem}" ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}" ContentTemplateSelector="{TemplateBinding ItemTemplateSelector}" ContentStringFormat="{TemplateBinding SelectionBoxItemStringFormat}" Margin="10,0,28,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
        <Popup Name="PART_Popup" Placement="Bottom" IsOpen="{TemplateBinding IsDropDownOpen}" AllowsTransparency="True" Focusable="False">
         <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" MinWidth="{Binding ActualWidth,RelativeSource={RelativeSource TemplatedParent}}">
@@ -127,7 +128,12 @@
         </Border>
        </Popup>
       </Grid>
-      <ControlTemplate.Triggers><Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.5"/></Trigger></ControlTemplate.Triggers>
+      <ControlTemplate.Triggers>
+       <Trigger Property="IsKeyboardFocusWithin" Value="True">
+        <Setter TargetName="SelectionFocus" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+       </Trigger>
+       <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.5"/></Trigger>
+      </ControlTemplate.Triggers>
      </ControlTemplate>
     </Setter.Value>
    </Setter>

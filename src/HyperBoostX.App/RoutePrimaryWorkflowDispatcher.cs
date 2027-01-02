@@ -809,14 +809,15 @@ public sealed partial class ShellViewModel
                 return await PreviewActionPlanAsync(routeName, "notifications.rule.apply", $"RAM|{thresh}|5|True", token);
             }
             case "Safe Tweak Library":
-            case "CPU Optimization":
-            case "Process & Task Manager":
             {
                 var sp = PickSafeTargetProcess();
                 var desiredPrio = string.Equals(sp.Priority, "BelowNormal", StringComparison.OrdinalIgnoreCase) ? "Normal" : "BelowNormal";
                 var target = ProcessPriorityAction.Target(sp.Pid, sp.StartTimeUtcTicks, sp.SessionId, desiredPrio);
                 return await PreviewActionPlanAsync(routeName, "process.priority.set", target, token);
             }
+            case "CPU Optimization":
+            case "Process & Task Manager":
+                return await PreviewActionPlanAsync(routeName, "process.telemetry.scan", "", token);
             case "Advanced Tweaks":
                 return await PreviewToggleWithFallbackAsync(routeName,
                 [
@@ -886,13 +887,7 @@ public sealed partial class ShellViewModel
                     ("gaming.background_recording.disable", "gaming.background_recording.enable")
                 ], token);
             case "GPU Center":
-            {
-                var smokeExe = Path.Combine(Runtime.Journal.Root, "smoke-gpu-target.exe");
-                var exe = File.Exists(smokeExe) ? smokeExe : Path.Combine(AppContext.BaseDirectory, "hbx.exe");
-                var p1 = await Runtime.Workflow.PreviewAsync(new FeatureRequest("graphics.gpu_preference.set", $"{exe}|HighPerformance"), token);
-                var target = p1.Before == p1.Desired ? $"{exe}|PowerSaving" : $"{exe}|HighPerformance";
-                return await PreviewActionPlanAsync(routeName, "graphics.gpu_preference.set", target, token);
-            }
+                return await PreviewActionPlanAsync(routeName, "gpu.inventory.scan", "", token);
             case "Startup Manager":
             {
                 return await PreviewActionPlanAsync(routeName, "startup.autorun.scan", "", token);
@@ -950,11 +945,7 @@ public sealed partial class ShellViewModel
                     IsLocalUndo: false, IsElevationBoundary: true, ProtectedTargetBlocked: invalidBlocked, PreviewToken: null);
             }
             case "Storage Center":
-                return await PreviewToggleWithFallbackAsync(routeName,
-                [
-                    ("windows.storage.storage_sense_temp.enable", "windows.storage.storage_sense_temp.disable"),
-                    ("windows.storage.storage_sense.enable", "windows.storage.storage_sense.disable")
-                ], token);
+                return await PreviewActionPlanAsync(routeName, "storage.center.scan", "", token);
             case "Cleanup Center":
             {
                 var scan = Runtime.Cleanup.Scan(token);
