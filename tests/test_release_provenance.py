@@ -10,6 +10,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from release_provenance import ARTIFACTS, PAYLOAD, check_candidate, sha256
+import collect_subfeature_evidence as sub_collector
 import validate_release_gates as gates
 import verify_closure_evidence as closure_verifier
 
@@ -156,6 +157,95 @@ class ReleaseProvenanceTests(unittest.TestCase):
             (signing / name).write_text("Status Valid\nchain line\n\"AllSigned\": true\nExitCode=0\n", encoding="utf-8")
         with patch.object(closure_verifier, "EVIDENCE", self.root / "evidence"):
             self.assertFalse(closure_verifier.verify_blk_sign()["verified"])
+
+    def _write_sample_trx(self, finish_utc: datetime, outcomes: dict[str, str]) -> Path:
+        trx = self.root / "sample.trx"
+        defs = []
+        results = []
+        for idx, (method, outcome) in enumerate(outcomes.items(), 1):
+            tid = f"00000000-0000-0000-0000-{idx:012d}"
+            cls, _, mname = method.rpartition(".")
+            defs.append(
+                f'<UnitTest name="{mname}" id="{tid}"><TestMethod className="HyperBoostX.Tests.{cls}" name="{mname}" /></UnitTest>'
+            )
+            results.append(
+                f'<UnitTestResult testId="{tid}" testName="HyperBoostX.Tests.{method}" outcome="{outcome}" '
+                f'duration="00:00:00.010" startTime="{finish_utc.isoformat()}" endTime="{finish_utc.isoformat()}" />'
+            )
+        xml = (
+            '<?xml version="1.0" encoding="utf-8"?>'
+            '<TestRun xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">'
+            f'<Times finish="{finish_utc.isoformat()}" />'
+            f'<TestDefinitions>{"".join(defs)}</TestDefinitions>'
+            f'<Results>{"".join(results)}</Results>'
+            '</TestRun>'
+        )
+        trx.write_text(xml, encoding="utf-8")
+        return trx
+
+    def _write_371_contracts(self, test_id: str) -> None:
+        contracts = {
+            "contracts": [
+                {
+                    "RouteName": f"Route{i}",
+                    "Subfeatures": [
+                        {
+                            "Id": f"feature.{i:03d}",
+                            "Name": f"Sub {i}",
+                            "Provider": "NativeProvider",
+                            "Command": "ScanCommand",
+                            "Handler": "Handler",
+                            "ActionId": None,
+                            "HonestStatus": "REAL_ANALYSIS",
+                            "Maturity": "M2_RealAnalysis",
+                            "Evidence": {"TestIds": [test_id]},
+                        }
+                    ],
+                }
+                for i in range(371)
+            ]
+        }
+        (self.root / "docs" / "registry" / "feature-contracts.json").write_text(
+            json.dumps(contracts), encoding="utf-8"
+        )
+
+    def test_subfeature_collector_fails_closed_on_failed_missing_or_stale_trx(self):
+        self._write_371_contracts("FixtureTests.VerifyBehavior")
+        built_at = datetime.fromisoformat(self.manifest["generatedAtUtc"])
+
+        # 1. Failed test in TRX must be rejected
+        failed_trx = self._write_sample_trx(built_at + timedelta(seconds=30), {"FixtureTests.VerifyBehavior": "Failed"})
+        with self.assertRaises(ValueError):
+            sub_collector.collect_subfeature_evidence(self.root, failed_trx, git_commit=self.head)
+
+        # 2. Missing declared TestId must be rejected
+        missing_trx = self._write_sample_trx(built_at + timedelta(seconds=30), {"FixtureTests.OtherTest": "Passed"})
+        with self.assertRaises(ValueError):
+            sub_collector.collect_subfeature_evidence(self.root, missing_trx, git_commit=self.head)
+
+        # 3. Stale TRX predating release-manifest must be rejected
+        stale_trx = self._write_sample_trx(built_at - timedelta(minutes=5), {"FixtureTests.VerifyBehavior": "Passed"})
+        with self.assertRaises(ValueError):
+            sub_collector.collect_subfeature_evidence(self.root, stale_trx, git_commit=self.head)
+
+        # 4. Valid post-package TRX produces ledger that passes check_candidate cleanly
+        valid_trx = self._write_sample_trx(built_at + timedelta(seconds=30), {"FixtureTests.VerifyBehavior": "Passed"})
+        ledger_path = sub_collector.collect_subfeature_evidence(self.root, valid_trx, git_commit=self.head)
+        self.assertTrue(ledger_path.is_file())
+        self.assertEqual([], self.errors())
+
+    def test_stale_commit_or_tampered_subfeature_observation_is_rejected(self):
+        manifest_hash = self.ui["provenance"]["releaseManifestSha256"]
+        ledger_path = self.root / "evidence" / "release-candidate" / manifest_hash / "subfeature-verification.json"
+        ledger = json.loads(ledger_path.read_text(encoding="utf-8"))
+        # Tamper first observation JSON
+        obs_path = self.root / ledger["subfeatures"][0]["evidenceRelativePath"]
+        obs_path.write_text(json.dumps({"featureId": "forged", "result": "PASS"}), encoding="utf-8")
+        self.assertIn("subfeature evidence file/hash missing or mismatched", " ".join(self.errors()))
+        # Wrong sourceCommit in ledger
+        ledger["subfeatures"][0]["sourceCommit"] = "b" * 40
+        ledger_path.write_text(json.dumps(ledger), encoding="utf-8")
+        self.assertIn("stale, incomplete, duplicated, or not package-bound", " ".join(self.errors()))
 
 
 if __name__ == "__main__":

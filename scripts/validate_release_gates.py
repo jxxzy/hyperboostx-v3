@@ -204,7 +204,11 @@ def check_environment_qualification(head: str, blockers: list[dict]) -> tuple[bo
             if relative in expected or not re.fullmatch(r"[A-Fa-f0-9]{64}", digest):
                 return False, "invalid or duplicate evidence checksum"
             expected[relative] = digest.upper()
-        files = {p.relative_to(ROOT / "evidence").as_posix(): p for p in (ROOT / "evidence").rglob("*") if p.is_file() and p != sums_path}
+        files = {
+            p.relative_to(ROOT / "evidence").as_posix(): p
+            for p in (ROOT / "evidence").rglob("*")
+            if p.is_file() and p != sums_path and not p.relative_to(ROOT / "evidence").as_posix().startswith("release-candidate/")
+        }
         if set(expected) != set(files) or any(sha256(files[name]) != expected[name] for name in files):
             return False, "evidence checksums missing, extra, or mismatched"
         stable = subprocess.run([sys.executable, str(ROOT / "scripts" / "validate_stable_gate.py")], cwd=ROOT, capture_output=True, text=True, timeout=120)

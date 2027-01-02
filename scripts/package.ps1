@@ -65,18 +65,17 @@ try {
   $signingCert = Get-ChildItem -Path Cert:\CurrentUser\My,Cert:\LocalMachine\My -CodeSigningCert -ErrorAction SilentlyContinue | Where-Object { $_.Thumbprint -eq $cleanThumb } | Select-Object -First 1
   if($null -eq $signingCert){throw "Code signing certificate with thumbprint '$cleanThumb' not found in CurrentUser\\My or LocalMachine\\My."}
   if($signingCert.Subject -eq $signingCert.Issuer){throw "Self-signed certificate '$($signingCert.Subject)' is refused for production signing (BLK-SIGN-001 requires a trusted CA certificate)."}
+  if(-not $signtoolExe){throw 'Production RFC3161 signing requires signtool.exe; no alternate timestamp method is accepted.'}
+  $signingChain=New-Object System.Security.Cryptography.X509Certificates.X509Chain
+  $signingChain.ChainPolicy.RevocationMode=[System.Security.Cryptography.X509Certificates.X509RevocationMode]::Online
+  if(-not $signingChain.Build($signingCert)){throw 'Production signing certificate chain or revocation verification failed.'}
   foreach($binName in $ownedBinaries){
    $binPath = Join-Path $publish $binName
    if(!(Test-Path -LiteralPath $binPath)){continue}
-   if($signtoolExe){
-    & $signtoolExe sign /fd SHA256 /tr $TimestampServer /td SHA256 /sha1 $cleanThumb $binPath | Out-Null
-    if($LASTEXITCODE -ne 0){throw "signtool sign failed for $binName (exit $LASTEXITCODE)"}
-    & $signtoolExe verify /pa /all /v $binPath | Out-Null
-    if($LASTEXITCODE -ne 0){throw "signtool verify failed for $binName (exit $LASTEXITCODE)"}
-   } else {
-    $res = Set-AuthenticodeSignature -LiteralPath $binPath -Certificate $signingCert -HashAlgorithm SHA256 -TimestampServer $TimestampServer
-    if($res.Status -ne 'Valid' -or $null -eq $res.TimeStamperCertificate){throw "Authenticode signing/timestamping failed for $binName ($($res.Status)): $($res.StatusMessage)"}
-   }
+   & $signtoolExe sign /fd SHA256 /tr $TimestampServer /td SHA256 /sha1 $cleanThumb $binPath | Out-Null
+   if($LASTEXITCODE -ne 0){throw "signtool sign failed for $binName (exit $LASTEXITCODE)"}
+   & $signtoolExe verify /pa /all /v $binPath | Out-Null
+   if($LASTEXITCODE -ne 0){throw "signtool verify failed for $binName (exit $LASTEXITCODE)"}
   }
  }
  $workerHash = (Get-FileHash -LiteralPath (Join-Path $publish 'HyperBoostX.Worker.exe') -Algorithm SHA256).Hash
@@ -169,23 +168,16 @@ try {
 
  $setupPath=Join-Path $root 'dist/HyperBoostX-v3-Setup-x64.exe'
  if($null -ne $signingCert){
-  if($signtoolExe){
-   & $signtoolExe sign /fd SHA256 /tr $TimestampServer /td SHA256 /sha1 $cleanThumb $setupPath | Out-Null
-   if($LASTEXITCODE -ne 0){throw "signtool sign failed for Setup (exit $LASTEXITCODE)"}
-   & $signtoolExe verify /pa /all /v $setupPath | Out-Null
-   if($LASTEXITCODE -ne 0){throw "signtool verify failed for Setup (exit $LASTEXITCODE)"}
-  } else {
-   $setupRes = Set-AuthenticodeSignature -LiteralPath $setupPath -Certificate $signingCert -HashAlgorithm SHA256 -TimestampServer $TimestampServer
-   if($setupRes.Status -ne 'Valid' -or $null -eq $setupRes.TimeStamperCertificate){throw "Authenticode signing/timestamping failed for Setup ($($setupRes.Status)): $($setupRes.StatusMessage)"}
-  }
+  & $signtoolExe sign /fd SHA256 /tr $TimestampServer /td SHA256 /sha1 $cleanThumb $setupPath | Out-Null
+  if($LASTEXITCODE -ne 0){throw "signtool sign failed for Setup (exit $LASTEXITCODE)"}
+  & $signtoolExe verify /pa /all /v $setupPath | Out-Null
+  if($LASTEXITCODE -ne 0){throw "signtool verify failed for Setup (exit $LASTEXITCODE)"}
   $evSignDir = Join-Path $root 'evidence\BLK-SIGN-001'
   New-Item -ItemType Directory -Force -Path $evSignDir | Out-Null
   "signtool sign /fd SHA256 /tr $TimestampServer /td SHA256 /sha1 <REDACTED_THUMBPRINT> <owned-binaries-and-setup>" | Set-Content -LiteralPath (Join-Path $evSignDir 'signing-command.txt') -Encoding UTF8
   $allSignTargets = @($ownedBinaries | ForEach-Object { Join-Path $publish $_ } | Where-Object { Test-Path -LiteralPath $_ }) + @($setupPath)
   ($allSignTargets | ForEach-Object { Get-AuthenticodeSignature -LiteralPath $_ | Format-List Path,Status,StatusMessage,SignerCertificate,TimeStamperCertificate | Out-String }) -join "`n" | Set-Content -LiteralPath (Join-Path $evSignDir 'signature-report.txt') -Encoding UTF8
-  $chain = New-Object System.Security.Cryptography.X509Certificates.X509Chain
-  $null = $chain.Build($signingCert)
-  ($chain.ChainElements | ForEach-Object { "Subject=$($_.Certificate.Subject) | Issuer=$($_.Certificate.Issuer) | NotAfter=$($_.Certificate.NotAfter.ToUniversalTime().ToString('O'))" }) | Set-Content -LiteralPath (Join-Path $evSignDir 'certificate-chain.txt') -Encoding UTF8
+  ($signingChain.ChainElements | ForEach-Object { "Subject=$($_.Certificate.Subject) | Issuer=$($_.Certificate.Issuer) | NotAfter=$($_.Certificate.NotAfter.ToUniversalTime().ToString('O'))" }) | Set-Content -LiteralPath (Join-Path $evSignDir 'certificate-chain.txt') -Encoding UTF8
   $reqOut = & (Join-Path $publish 'hbx.exe') verify-signed $publish --require-signed 2>&1
   $reqRc = $LASTEXITCODE
   "ExitCode=$reqRc`n$($reqOut -join "`n")" | Set-Content -LiteralPath (Join-Path $evSignDir 'require-signed-result.txt') -Encoding UTF8

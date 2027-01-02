@@ -3,6 +3,7 @@
 **/obj-*/
 artifacts/
 dist/
+evidence/release-candidate/
 packaging/payload-install.nsh
 packaging/payload-uninstall.nsh
 .tools/

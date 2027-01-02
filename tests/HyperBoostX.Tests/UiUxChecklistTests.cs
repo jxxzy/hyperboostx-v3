@@ -247,6 +247,15 @@ public sealed class UiUxChecklistTests(WpfApplicationFixture wpf)
                     var line = mainXaml.Split('\n').First(l => l.Contains($"AutomationId=\"{id}\""));
                     Assert.Contains("ToolTip=", line);
                 }
+                // Compact topbar Mode selector must fit "Beginner" on one line (>= 94px)
+                Assert.Contains("Grid.Column=\"4\" ItemsSource=\"{Binding Modes}\"", mainXaml);
+                var modeIdx = mainXaml.IndexOf("Grid.Column=\"4\" ItemsSource=\"{Binding Modes}\"", StringComparison.Ordinal);
+                Assert.Contains("Value=\"94\"", mainXaml.Substring(modeIdx, 520));
+                // RestoreHistoryGrid headers must expose localized UIA AutomationProperties.Name
+                var restoreGridLine = mainXaml.Split('\n').First(l => l.Contains("AutomationId=\"RestoreHistoryGrid\""));
+                Assert.Contains("AutomationProperties.Name\" Value=\"{Binding DataContext.Localization[Action]", restoreGridLine);
+                Assert.Contains("AutomationProperties.Name\" Value=\"{Binding DataContext.Localization[Status]", restoreGridLine);
+                Assert.Contains("AutomationProperties.Name\" Value=\"{Binding DataContext.Localization[Started]", restoreGridLine);
             }
             finally { CleanupDir(root); }
         }, TimeSpan.FromSeconds(45));

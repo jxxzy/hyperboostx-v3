@@ -281,6 +281,8 @@ def main():
     for p in sorted(EVIDENCE.rglob("*")):
         if p.is_file() and p.name != "SHA256SUMS.txt":
             rel = p.relative_to(EVIDENCE).as_posix()
+            if rel.startswith("release-candidate/"):
+                continue
             sha_lines.append(f"{sha256_file(p)}  {rel}")
     (EVIDENCE / "SHA256SUMS.txt").write_text("\n".join(sha_lines) + ("\n" if sha_lines else ""), encoding="ascii")
 
@@ -321,6 +323,8 @@ def main():
     for p in sorted(EVIDENCE.rglob("*")):
         if p.is_file() and p.name != "SHA256SUMS.txt":
             rel = p.relative_to(EVIDENCE).as_posix()
+            if rel.startswith("release-candidate/"):
+                continue
             sha_lines.append(f"{sha256_file(p)}  {rel}")
     (EVIDENCE / "SHA256SUMS.txt").write_text("\n".join(sha_lines) + "\n", encoding="ascii")
 
