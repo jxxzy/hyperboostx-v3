@@ -1,6 +1,8 @@
 # HyperBoostX V3 — UI/UX Testing Report
 
-- Generated: `2027-01-02T06:48:01.2840496+00:00`
+2027-01-02 continuation: the current audit rerun passed 9/9 against the latest local packaged candidate. An earlier run exposed intermittent `ThemeSelection` popup timing; `scripts/run-uiux-audit.ps1` now handles an already-selected option and re-expands the popup. Navigation-only UI smoke passed 73/73. This is not strict 73/73 action/UAT evidence, nor complete 100–200% DPI and screen-reader qualification; those remain pending on a suitable Windows VM/hardware matrix.
+
+- Generated: `2027-01-02T07:40:53.8227904+00:00`
 - Live UI/UX Checks: **9/9 PASS**
 - Evidence JSON: `docs/evidence/uiux-audit-report.json`
 

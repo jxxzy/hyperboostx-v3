@@ -14,6 +14,26 @@ Add-Type -AssemblyName UIAutomationTypes
 Add-Type -AssemblyName System.Windows.Forms
 Add-Type -AssemblyName System.Drawing
 Add-Type -TypeDefinition 'using System; using System.Runtime.InteropServices; public static class HbxDialogNative { [DllImport("user32.dll")] public static extern IntPtr SendMessage(IntPtr h, uint m, IntPtr w, IntPtr l); [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h); [DllImport("user32.dll")] public static extern IntPtr GetWindow(IntPtr h, uint command); [DllImport("user32.dll", SetLastError=true)] public static extern bool PrintWindow(IntPtr h, IntPtr hdc, uint flags); }'
+$repoRoot=Split-Path -Parent $PSScriptRoot
+$releaseManifestFile=Join-Path $repoRoot 'dist\release-manifest.json'
+$sourceCommit=(& git -C $repoRoot rev-parse HEAD 2>$null | Select-Object -First 1)
+$exeSha256=(Get-FileHash -LiteralPath $Executable -Algorithm SHA256).Hash
+$releaseManifestSha256=$null
+if(Test-Path -LiteralPath $releaseManifestFile){
+ $releaseManifest=Get-Content -LiteralPath $releaseManifestFile -Raw | ConvertFrom-Json
+ $releaseManifestSha256=(Get-FileHash -LiteralPath $releaseManifestFile -Algorithm SHA256).Hash
+}
+if(-not $NavigationOnly -and -not $AllowUnavailableCapabilities){
+ if(-not $releaseManifest){throw 'Strict UI smoke requires a freshly generated release manifest.'}
+ if($releaseManifest.gitCommit -ne $sourceCommit -or $releaseManifest.payloadSha256.'HyperBoostX.exe' -ne $exeSha256){
+  throw 'Strict UI smoke executable/commit does not match the packaged release candidate.'
+ }
+}
+$strictEvidenceRoot=$null
+if(-not $NavigationOnly -and -not $AllowUnavailableCapabilities){
+ $strictEvidenceRoot=Join-Path $repoRoot ('evidence\release-candidate\'+$releaseManifestSha256+'\ui')
+ New-Item -ItemType Directory -Force -Path $strictEvidenceRoot | Out-Null
+}
 New-Item -ItemType Directory -Force -Path $OutputDirectory | Out-Null
 New-Item -ItemType Directory -Force -Path $DataDirectory | Out-Null
 # Seed isolated smoke fixtures inside $DataDirectory (zero host %TEMP% or Startup folder mutation)
@@ -475,12 +495,23 @@ finally:
    }
    $rowPassed=($txId.Length -gt 0) -and $evExists -and ($wfVerify -cmatch '^Verify=PASS') -and ($restoredVerified -or $isElev -or $isAlreadyDesired)
    if($isElev -and (-not $evObj.ProtectedTargetBlocked -or -not $evObj.ElevationBoundaryOnly)){$rowPassed=$false}
+   $archivedEvidence=$null
+   $archivedSha=$null
+   if($rowPassed -and $strictEvidenceRoot){
+    $archiveName=$txId+'.json'
+    $archivePath=Join-Path $strictEvidenceRoot $archiveName
+    Copy-Item -LiteralPath $evPath -Destination $archivePath -Force
+    $archivedEvidence='evidence/release-candidate/'+$releaseManifestSha256+'/ui/'+$archiveName
+    $archivedSha=(Get-FileHash -LiteralPath $archivePath -Algorithm SHA256).Hash
+   }
    $routeActionChecks += [pscustomobject]@{
     route=$page
     actionId=$evObj.ActionId
     txId=$txId
     evidencePath=$evPath
     evidenceExists=$evExists
+    archivedEvidence=$archivedEvidence
+    archivedSha256=$archivedSha
     statusObserved=$wfApply
     previewVerified=($wfPrev -cmatch '^(?:PreviewReady:|PreviewVerified=True)')
     verifyPassed=($wfVerify -cmatch '^Verify=PASS')
@@ -1006,9 +1037,10 @@ $fullRbCount=@($routeActionChecks | Where-Object { $_.restoredVerified -and -not
 $alreadyDesiredCount=@($routeActionChecks | Where-Object { $_.alreadyDesiredState }).Count
 $elevBoundaryCount=@($routeActionChecks | Where-Object { $_.elevationBoundaryOnly }).Count
 $uiCovPayload=[ordered]@{
- schemaVersion=4
+ schemaVersion=5
  generatedBy='scripts/ui-smoke.ps1'
  measuredUtc=[DateTimeOffset]::UtcNow.ToString('o')
+ provenance=[ordered]@{gitCommit=$sourceCommit;executableSha256=$exeSha256;releaseManifestSha256=$releaseManifestSha256}
  routesSelected=$results.Count
  allRouteWorkflowsTotal=$allRouteWorkflowChecks.Count
  allRouteWorkflowsPassed=$allRoutePassedCount

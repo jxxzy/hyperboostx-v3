@@ -174,11 +174,12 @@ if ($stubHits.Count -gt 0 -or $bareButtons.Count -gt 0 -or $deadMenuCount -ne 0)
 }
 
 $report = [ordered]@{
-    schemaVersion = 1
+    schemaVersion = 2
     generatedBy = 'scripts/uat-full-suite.ps1'
     startedUtc = $startedUtc
     completedUtc = [DateTimeOffset]::UtcNow.ToString('o')
     executable = $Executable
+    provenance = $uiCov.provenance
     uiSmoke = [ordered]@{
         routesSelected = $uiCov.routesSelected
         allRouteWorkflowsTotal = $uiCov.allRouteWorkflowsTotal

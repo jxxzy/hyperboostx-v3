@@ -48,6 +48,10 @@ jobs:
         shell: pwsh
         run: dotnet test HyperBoostX.sln -c Release --no-build --nologo --logger "trx;LogFileName=ci-tests.trx" --results-directory artifacts/test-results
 
+      - name: Reject stale or forged release provenance
+        shell: pwsh
+        run: python -m unittest discover -s tests -p test_release_provenance.py -v
+
       - name: NuGet Vulnerability Audit
         shell: pwsh
         run: |

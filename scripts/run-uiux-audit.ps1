@@ -118,6 +118,11 @@ function Invoke-Id($WinEl, [string]$Id) {
 function Select-Combo($WinEl, $PidCond, [string]$Id, [string]$OptionName) {
     $el = Find-Id $WinEl $Id
     if (-not $el) { throw "Combo not found: $Id" }
+    $selection = $null
+    if ($el.TryGetCurrentPattern([System.Windows.Automation.SelectionPattern]::Pattern, [ref]$selection)) {
+        $selected = @($selection.Current.GetSelection())
+        if ($selected.Count -eq 1 -and $selected[0].Current.Name -eq $OptionName) { return }
+    }
     $exp = $null
     if (-not $el.TryGetCurrentPattern([System.Windows.Automation.ExpandCollapsePattern]::Pattern, [ref]$exp)) { throw "Combo not expandable: $Id" }
     $exp.Expand()
@@ -126,6 +131,7 @@ function Select-Combo($WinEl, $PidCond, [string]$Id, [string]$OptionName) {
     $sel = $null
     $deadline = [DateTime]::UtcNow.AddSeconds(5)
     while ([DateTime]::UtcNow -lt $deadline -and -not $sel) {
+        if ($exp.Current.ExpandCollapseState -ne [System.Windows.Automation.ExpandCollapseState]::Expanded) { $exp.Expand() }
         $opts = $WinEl.FindAll([System.Windows.Automation.TreeScope]::Descendants, $optCond)
         foreach ($o in $opts) { if ($o.TryGetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern, [ref]$sel)) { break } }
         if (-not $sel) {
@@ -134,7 +140,7 @@ function Select-Combo($WinEl, $PidCond, [string]$Id, [string]$OptionName) {
         }
         if (-not $sel) { Start-Sleep -Milliseconds 120 }
     }
-    if (-not $sel) { throw "Combo option not found: $OptionName in $Id" }
+    if (-not $sel) { throw "Combo option not found: $OptionName in $Id (expanded=$($exp.Current.ExpandCollapseState))" }
     $sel.Select()
     try { $exp.Collapse() } catch {}
     Start-Sleep -Milliseconds 300

@@ -3,8 +3,11 @@ import json
 import re
 import struct
 import subprocess
+import sys
 from datetime import datetime, timezone
 from pathlib import Path
+from release_provenance import check_candidate, load_json, sha256
+import verify_closure_evidence as closure_verifier
 
 ROOT = Path(__file__).resolve().parents[1]
 BLOCKERS_JSON = ROOT / "docs" / "registry" / "release-blockers.json"
@@ -132,36 +135,90 @@ def check_route_domain_contract():
 
 
 def check_fresh_release_verification():
-    if not MANIFEST.is_file() or not UI_ACTION_COVERAGE.is_file():
-        return False, "release manifest or full UI action evidence missing"
+    uat_path = ROOT / "docs" / "evidence" / "uat-full-report.json"
+    if not all(path.is_file() for path in (MANIFEST, UI_ACTION_COVERAGE, uat_path)):
+        return False, "release manifest or full UI/UAT action evidence missing"
     try:
-        manifest = json.loads(MANIFEST.read_text(encoding="utf-8-sig"))
-        ui = json.loads(UI_ACTION_COVERAGE.read_text(encoding="utf-8-sig"))
+        manifest = load_json(MANIFEST)
+        ui = load_json(UI_ACTION_COVERAGE)
+        uat = load_json(uat_path)
         head = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True, timeout=5).strip()
-        built_at = datetime.fromisoformat(manifest["generatedAtUtc"]).astimezone(timezone.utc)
-        ui_at = datetime.fromisoformat(ui["measuredUtc"]).astimezone(timezone.utc)
-    except (OSError, ValueError, KeyError, subprocess.CalledProcessError, subprocess.TimeoutExpired) as exc:
+        reasons = check_candidate(ROOT, head, manifest, ui, uat)
+    except (OSError, ValueError, KeyError, TypeError, AttributeError, subprocess.CalledProcessError, subprocess.TimeoutExpired) as exc:
         return False, f"cannot validate release provenance: {type(exc).__name__}"
-    reasons = []
-    if manifest.get("gitCommit") != head:
-        reasons.append("package gitCommit does not match current HEAD")
-    if ui_at < built_at:
-        reasons.append("full UI action evidence predates the package")
-    if ui.get("allRouteWorkflowsPassed") != 73 or ui.get("actionableRoutesPassed") != 65:
-        reasons.append("full UI action coverage is incomplete")
     # A dirty source tree always requires a fresh build and UI qualification, even
     # when the commit hash happens to match a previously packaged source.
     try:
-        dirty = subprocess.check_output(
-            ["git", "status", "--porcelain", "--", "src", "tests", "docs/registry", "scripts/ui-smoke.ps1"],
-            cwd=ROOT, text=True, timeout=5).strip()
+        dirty_lines = subprocess.check_output(
+            ["git", "status", "--porcelain", "--", "src", "tests", "docs/registry", "scripts", "packaging"],
+            cwd=ROOT, text=True, timeout=5).splitlines()
+        # This single tracked JSON is a generated observation from the strict
+        # smoke itself. Its bytes are independently validated above.
+        dirty = [line for line in dirty_lines if line[3:].replace("\\", "/") != "docs/registry/ui-action-coverage.json"]
         if dirty:
             reasons.append("implementation, tests, or canonical registries have uncommitted changes")
     except (OSError, subprocess.CalledProcessError, subprocess.TimeoutExpired):
         reasons.append("cannot inspect current source changes")
     if reasons:
         return False, "; ".join(reasons)
-    return True, "manifest commit matches source, full UI evidence postdates package, and source/registries are clean"
+    return True, "artifact/payload hashes and strict UI/UAT evidence match this clean package and commit"
+
+
+def check_environment_qualification(head: str, blockers: list[dict]) -> tuple[bool, str]:
+    required = ("BLK-SIGN-001", "BLK-ETW-002", "BLK-VM-003", "BLK-HW-004", "BLK-SOAK-005")
+    ledger = {b.get("blockerId"): b for b in blockers}
+    if any(ledger.get(bid, {}).get("actualStatus") != "Closed" for bid in required):
+        return False, "five required blockers are not all Closed in the registry"
+    closure_path = ROOT / "evidence" / "closure-manifest.json"
+    sums_path = ROOT / "evidence" / "SHA256SUMS.txt"
+    if not closure_path.is_file() or not sums_path.is_file() or not MANIFEST.is_file():
+        return False, "closure manifest, evidence checksums, or package manifest missing"
+    try:
+        closure = load_json(closure_path)
+        package = load_json(MANIFEST)
+        signed = {item.get("file"): item for item in package.get("signatures", [])}
+        for name in ("HyperBoostX.exe", "hbx.exe", "HyperBoostX.Worker.exe", "HyperBoostX-v3-Setup-x64.exe"):
+            if signed.get(name, {}).get("status") != "Valid" or not signed.get(name, {}).get("timestamper"):
+                return False, f"package signature/timestamp missing: {name}"
+        if closure.get("gitCommit") != head or closure.get("externalQualificationComplete") is not True:
+            return False, "closure manifest is stale or external qualification incomplete"
+        if datetime.fromisoformat(closure["generatedAtUtc"]) < datetime.fromisoformat(package["generatedAtUtc"]):
+            return False, "closure verification predates package"
+        for bid, verifier in (("BLK-SIGN-001", closure_verifier.verify_blk_sign),
+                              ("BLK-ETW-002", closure_verifier.verify_blk_etw),
+                              ("BLK-VM-003", closure_verifier.verify_blk_vm),
+                              ("BLK-HW-004", closure_verifier.verify_blk_hw),
+                              ("BLK-SOAK-005", closure_verifier.verify_blk_soak)):
+            recorded = closure.get(bid, {})
+            actual = verifier()
+            if recorded.get("status") != "CLOSED" or recorded.get("verified") is not True or actual.get("status") != "CLOSED" or actual.get("verified") is not True:
+                return False, f"{bid} closure is not verified against current evidence"
+        expected = {}
+        for line in sums_path.read_text(encoding="ascii").splitlines():
+            digest, relative = line.split(None, 1)
+            relative = relative.strip()
+            if relative in expected or not re.fullmatch(r"[A-Fa-f0-9]{64}", digest):
+                return False, "invalid or duplicate evidence checksum"
+            expected[relative] = digest.upper()
+        files = {p.relative_to(ROOT / "evidence").as_posix(): p for p in (ROOT / "evidence").rglob("*") if p.is_file() and p != sums_path}
+        if set(expected) != set(files) or any(sha256(files[name]) != expected[name] for name in files):
+            return False, "evidence checksums missing, extra, or mismatched"
+        stable = subprocess.run([sys.executable, str(ROOT / "scripts" / "validate_stable_gate.py")], cwd=ROOT, capture_output=True, text=True, timeout=120)
+        if stable.returncode != 0:
+            return False, "canonical Stable gate failed"
+    except (OSError, ValueError, TypeError, KeyError, AttributeError, subprocess.TimeoutExpired) as exc:
+        return False, f"cannot validate environment evidence: {type(exc).__name__}"
+    return True, "five blocker artifacts reverified, hashes current, canonical Stable gate passed"
+
+
+def check_canonical_stable_gate() -> tuple[bool, str]:
+    try:
+        result = subprocess.run([sys.executable, str(ROOT / "scripts" / "validate_stable_gate.py")],
+                                cwd=ROOT, capture_output=True, text=True, timeout=120)
+        first = (result.stdout or result.stderr).splitlines()
+        return result.returncode == 0, first[0] if first else f"exit {result.returncode}"
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        return False, f"cannot run canonical gate: {type(exc).__name__}"
 
 
 def check_branding_icons():
@@ -836,11 +893,13 @@ def main():
     product_passed = all(ok for _, _, ok, _ in product_checks)
     fresh_passed, fresh_detail = check_fresh_release_verification()
     open_env_blockers = [b for b in blockers if b.get("actualStatus", "").lower() != "closed"]
-    env_passed = len(open_env_blockers) == 0 and blockers_valid
+    head = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True, timeout=5).strip()
+    env_passed, env_detail = check_environment_qualification(head, blockers) if blockers_valid else (False, "blocker registry invalid")
+    canonical_passed, canonical_detail = check_canonical_stable_gate()
 
     if not product_passed:
         verdict = "PRODUCT FUNCTIONAL GATE INCOMPLETE"
-    elif env_passed and fresh_passed:
+    elif env_passed and fresh_passed and canonical_passed:
         verdict = "FINAL STABLE — READY TO PUBLISH"
     elif not fresh_passed:
         verdict = "CORE FUNCTIONAL GATE PASSED — FRESH RELEASE VERIFICATION PENDING"
@@ -850,7 +909,8 @@ def main():
     print("=== HyperBoostX V3 Two-Gate Automated Validator ===")
     print(f"PRODUCT_FUNCTIONAL_GATE:          {'PASS' if product_passed else 'FAIL'}")
     print(f"FRESH_RELEASE_VERIFICATION_GATE:  {'PASS' if fresh_passed else 'PENDING'} ({fresh_detail})")
-    print(f"ENVIRONMENT_QUALIFICATION_GATE:   {'PASS' if env_passed else f'PENDING ({len(open_env_blockers)} open blocker(s))'}")
+    print(f"ENVIRONMENT_QUALIFICATION_GATE:   {'PASS' if env_passed else f'PENDING ({len(open_env_blockers)} open blocker(s))'} ({env_detail})")
+    print(f"CANONICAL_STABLE_GATE:           {'PASS' if canonical_passed else 'PENDING'} ({canonical_detail})")
     print(f"VERDICT:                          {verdict}")
     print("\nProduct Functional Checks:")
     for cid, name, ok, detail in product_checks:

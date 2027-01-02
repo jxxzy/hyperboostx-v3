@@ -292,8 +292,9 @@ try {
 
  $gitCommit=(& git rev-parse HEAD 2>$null | Select-Object -First 1)
  $sbomObj=Get-Content -LiteralPath $sbomPath -Raw | ConvertFrom-Json
- $setupSigned=($signatures | Where-Object { $_.file -eq 'HyperBoostX-v3-Setup-x64.exe' } | Select-Object -First 1).status
- $verdict=$(if($stableGateStatus -eq 'PASS' -and $setupSigned -eq 'Valid' -and $installerSmokeStatus -eq 'PASS'){'FINAL STABLE — READY TO PUBLISH'}else{'DEVELOPMENT INCOMPLETE'})
+ # Package creation precedes strict UI/UAT qualification of these exact bytes.
+ # The packaging stage must never self-certify FINAL STABLE.
+ $verdict='DEVELOPMENT INCOMPLETE'
 
  $artifactEntries=@()
  foreach($h in $hashes){
@@ -314,6 +315,11 @@ try {
   version='3.0.0'
   generatedAtUtc=[DateTimeOffset]::UtcNow.ToString('O')
   gitCommit=$gitCommit
+  payloadSha256=[ordered]@{
+   'HyperBoostX.exe'=(Get-FileHash -LiteralPath (Join-Path $publish 'HyperBoostX.exe') -Algorithm SHA256).Hash
+   'hbx.exe'=(Get-FileHash -LiteralPath (Join-Path $publish 'hbx.exe') -Algorithm SHA256).Hash
+   'HyperBoostX.Worker.exe'=(Get-FileHash -LiteralPath (Join-Path $publish 'HyperBoostX.Worker.exe') -Algorithm SHA256).Hash
+  }
   targetFramework='net10.0-windows'
   verdict=$verdict
   gates=[ordered]@{

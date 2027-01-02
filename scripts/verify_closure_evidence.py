@@ -10,6 +10,7 @@ or relaxing criteria. Produces:
 import csv
 import hashlib
 import json
+import os
 import subprocess
 from datetime import datetime, timezone
 from pathlib import Path
@@ -34,6 +35,33 @@ def git_head() -> str:
         return "unknown"
 
 
+def verify_live_authenticode() -> bool:
+    """Text reports cannot establish signing; inspect the exact candidate binaries."""
+    paths = [ROOT / "artifacts" / "publish" / "win-x64" / name for name in
+             ("HyperBoostX.exe", "hbx.exe", "HyperBoostX.Worker.exe")]
+    paths.append(ROOT / "dist" / "HyperBoostX-v3-Setup-x64.exe")
+    if any(not path.is_file() for path in paths):
+        return False
+    env = os.environ.copy()
+    env["HBX_SIGN_TARGETS"] = json.dumps([str(path) for path in paths])
+    command = (
+        "$paths=$env:HBX_SIGN_TARGETS | ConvertFrom-Json; "
+        "@($paths | ForEach-Object { $s=Get-AuthenticodeSignature -LiteralPath $_; "
+        "[pscustomobject]@{File=[IO.Path]::GetFileName($_);Status=$s.Status.ToString();"
+        "Timestamped=($null -ne $s.TimeStamperCertificate)} }) | ConvertTo-Json -Compress"
+    )
+    try:
+        result = subprocess.run(["powershell.exe", "-NoProfile", "-NonInteractive", "-Command", command],
+                                env=env, capture_output=True, text=True, timeout=45, check=True)
+        rows = json.loads(result.stdout)
+        if not isinstance(rows, list):
+            return False
+        return {row.get("File") for row in rows} == {path.name for path in paths} and all(
+            row.get("Status") == "Valid" and row.get("Timestamped") is True for row in rows)
+    except (OSError, ValueError, subprocess.SubprocessError):
+        return False
+
+
 def verify_blk_sign() -> dict:
     d = EVIDENCE / "BLK-SIGN-001"
     required = ["signing-command.txt", "signature-report.txt", "certificate-chain.txt", "require-signed-result.txt", "checksums.txt"]
@@ -51,7 +79,7 @@ def verify_blk_sign() -> dict:
     has_valid = "Status" in sig_txt and "Valid" in sig_txt and "NotSigned" not in sig_txt
     has_chain = len([ln for ln in chain_txt.splitlines() if ln.strip()]) >= 2
     has_req_ok = "ExitCode=0" in req_txt and '"AllSigned": true' in req_txt
-    if has_valid and has_chain and has_req_ok:
+    if has_valid and has_chain and has_req_ok and verify_live_authenticode():
         return {
             "status": "CLOSED",
             "evidence": "evidence/BLK-SIGN-001/",
@@ -237,12 +265,13 @@ def main():
     commit = git_head()
 
     manifest = {
-        "schemaVersion": 1,
+        "schemaVersion": 2,
         "generatedAtUtc": now_utc,
         "gitCommit": commit,
         **results,
-        "final_stable": all_closed,
-        "verdict": "FINAL STABLE — READY TO PUBLISH" if all_closed else "CORE FUNCTIONALLY COMPLETE — ENVIRONMENT QUALIFICATION PENDING",
+        "externalQualificationComplete": all_closed,
+        "final_stable": False,
+        "verdict": "EXTERNAL QUALIFICATION COMPLETE — FINAL RELEASE GATE REQUIRED" if all_closed else "ENVIRONMENT QUALIFICATION PENDING",
     }
     manifest_path = EVIDENCE / "closure-manifest.json"
     manifest_path.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
@@ -260,7 +289,7 @@ def main():
         "",
         f"- **Generated UTC:** `{now_utc}`",
         f"- **Git Commit:** `{commit}`",
-        f"- **Final Stable Eligible:** `{str(all_closed).lower()}`",
+        f"- **External Qualification Complete:** `{str(all_closed).lower()}`",
         f"- **Honest Verdict:** **`{manifest['verdict']}`**",
         "",
         "## Five Mandatory External Qualification Blockers",
@@ -281,7 +310,7 @@ def main():
         "5. **`BLK-SOAK-005` (72h Signed Build Endurance):** `powershell -File scripts/soak-test.ps1 -Hours 72`",
         "6. **Re-Verify Closure Gate:** `python scripts/verify_closure_evidence.py`",
         "",
-        "> **Strict Rule:** `final_stable` becomes `true` ONLY when all 5 blockers programmatically verify `CLOSED` with genuine non-synthetic artifacts.",
+        "> **Strict Rule:** Closing external blockers alone never grants FINAL STABLE; run `validate_release_gates.py` after strict same-package UI/UAT and canonical Stable verification.",
     ]
     report_text = "\n".join(md_lines) + "\n"
     (EVIDENCE / "FINAL-STABLE-GATE.md").write_text(report_text, encoding="utf-8")
@@ -295,7 +324,7 @@ def main():
             sha_lines.append(f"{sha256_file(p)}  {rel}")
     (EVIDENCE / "SHA256SUMS.txt").write_text("\n".join(sha_lines) + "\n", encoding="ascii")
 
-    print(json.dumps({"verdict": manifest["verdict"], "final_stable": all_closed, "statuses": {k: v["status"] for k, v in results.items()}}, indent=2))
+    print(json.dumps({"verdict": manifest["verdict"], "externalQualificationComplete": all_closed, "final_stable": False, "statuses": {k: v["status"] for k, v in results.items()}}, indent=2))
 
 
 if __name__ == "__main__":
